@@ -7,6 +7,7 @@ owns what see [TEAM.md](TEAM.md).
 
 | When | What happened | Tests | App relaunched |
 |---|---|---|---|
+| 2026-09-29 15:00 | Simulators cleaned to a single iPhone 17 Pro; 11 GB free. Stream C (match scoring UI) restarted; stream D queued after it. | 189 ✅ | yes |
 | 2026-09-29 14:35 | Disk full (102 MB free) — streams C and D stopped before their first commit; project build caches cleared. Check-ins now wait for ≥ 8 GB free. | 189 ✅ | yes |
 | 2026-09-29 14:20 | Stream A (batting analytics) merged as m7 — Skills, drills, Review Deck. Streams C (scoring UI) and D (teams & stats UI) started. | 189 ✅ | yes |
 | 2026-09-29 08:45 | Stream B (scoring engine) merged as m6. Stream A paused at usage limit — resumes next check-in. | 148 ✅ | no |

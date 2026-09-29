@@ -1,0 +1,52 @@
+# Runs on every pull request and every push to main, so heavy builds happen on GitHub's
+# machines instead of the developer Mac. A PR is merged only when this is green.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Contract (schemas + fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r contract/tools/requirements.txt
+      - name: Fixtures are reproducible
+        run: |
+          python3 contract/tools/generate_fixtures.py
+          git diff --exit-code contract/fixtures
+      - name: Validate
+        run: python3 contract/tools/validate.py
+
+  ios:
+    name: iOS (package tests + app build)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest Xcode on the runner
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Swift package tests (CRCore)
+        working-directory: ios/Packages/CRCore
+        run: swift test
+      - name: Build app for the simulator
+        working-directory: ios
+        run: |
+          xcodebuild -project CrickRoutes.xcodeproj -scheme CrickRoutes \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build -quiet

@@ -14,7 +14,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In progress: polish (Phase 15).
+- In progress: **I** accounts, **J** scoring collaboration & shot map ([docs/SOCIAL.md](docs/SOCIAL.md)).
+
+## m13-polish · 2026-09-30
+- Dynamic Type everywhere (was fixed-size), VoiceOver labels/adjustable ball strip/chart descriptors, 44pt targets, Reduce Motion, contrast fixes, light-mode pass, friendly empty/error states incl. unreadable files, StatsCache (leaderboards ~120 → 4 replays). Merged via PR #6.
 
 ## m12-video-player-link · 2026-09-29
 - Who's batting? picker links each video session to a player; player profiles gain a Technique section (top skills, trends, sessions); Me counts the linked player's sessions; cross-tab navigation fix. Merged via PR #5.

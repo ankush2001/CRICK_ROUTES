@@ -3,6 +3,7 @@ import Observation
 import UIKit
 import CRContract
 import CRDomain
+import CRScoring
 
 /// Drives: setup → pick/record → preview → upload → analysis → done.
 /// Owns no UI; every step's state lives here so screens stay simple.
@@ -44,6 +45,8 @@ final class NewAnalysisFlow {
     private(set) var upload: UploadState = .idle
     private(set) var analysis: AnalysisState = .idle
     private(set) var sessionId = SessionRecord.newID()
+    /// The user picked (or cleared) the batter themselves, so the Me default stops applying.
+    private(set) var batterChosen = false
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -52,6 +55,7 @@ final class NewAnalysisFlow {
 
     init(env: AppEnvironment) {
         self.env = env
+        refreshBatter()
     }
 
     // MARK: Navigation
@@ -86,6 +90,37 @@ final class NewAnalysisFlow {
     func removeBowler(_ id: String) {
         guard setup.bowlers.count > 1 else { return }
         setup.bowlers.removeAll { $0.id == id }
+    }
+
+    // MARK: Batter
+
+    /// Keeps "Who's batting?" valid: drops a player who was removed from the roster, and until
+    /// the user chooses, follows the Me profile's "This is me" player (else not set).
+    func refreshBatter() {
+        if let id = setup.batterID, env.scoring.player(PlayerID(id)) == nil { setup.batterID = nil }
+        guard !batterChosen else { return }
+        let me = MeProfileStore().profile?.linkedPlayerID?.rawValue
+        setup.batterID = SessionLinks.defaultBatter(meLinkedPlayerID: me,
+                                                    roster: Set(env.scoring.players.map(\.id.rawValue)))
+    }
+
+    /// The user's choice under "Who's batting?". `nil` means not set, which never blocks analysis.
+    /// A player with a known batting hand also sets the hand, since that decides off and leg side.
+    func chooseBatter(_ id: String?) {
+        batterChosen = true
+        setup.batterID = id
+        if let id, let hand = env.scoring.player(PlayerID(id))?.battingHand, hand != .unknown {
+            setup.battingHand = hand
+        }
+    }
+
+    /// Opens the setup step for a new analysis of `batterID` (from a player profile). Ignored
+    /// while an upload or analysis is running so it can't interrupt one.
+    func startNewAnalysis(batterID: String) {
+        guard !isBusy else { return }
+        if step == .pipeline { startOver() }
+        chooseBatter(batterID)
+        step = .setup
     }
 
     // MARK: Video

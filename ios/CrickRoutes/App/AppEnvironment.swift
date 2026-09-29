@@ -20,6 +20,9 @@ final class AppEnvironment {
     var selectedTab: AppTab = AppTab(rawValue: LaunchOptions.tab ?? "") ?? .home
     /// A screen another tab asked the Matches tab to open (consumed by `MatchesHomeScreen`).
     var pendingMatchRoute: MatchRoute?
+    /// A player another tab asked the Analyse tab to start a new analysis for (a `PlayerID` raw
+    /// value, consumed by `NewAnalysisScreen`).
+    var pendingAnalysisBatter: String?
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
          zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore) {
@@ -59,6 +62,12 @@ final class AppEnvironment {
     func resumeScoring(_ matchID: String) {
         pendingMatchRoute = .scoring(matchID)
         selectedTab = .matches
+    }
+
+    /// Switches to the Analyse tab with `batterID` picked under "Who's batting?".
+    func startAnalysis(batterID: String) {
+        pendingAnalysisBatter = batterID
+        selectedTab = .analyse
     }
 }
 

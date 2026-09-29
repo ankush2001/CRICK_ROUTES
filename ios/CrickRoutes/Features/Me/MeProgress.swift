@@ -13,6 +13,10 @@ struct MeProgressData: Equatable {
     var metrics: [MetricDefinition] = []
     /// `false` when the metrics config couldn't be read. The section then hides its numbers.
     var available = true
+    /// The user's own sessions left out of "My sessions" because another player was batting.
+    var otherBattersLeftOut = 0
+    /// "My sessions" was filtered by the "This is me" player.
+    var filteredByMe = false
 
     static let metricsConfig: MetricsConfig? = {
         do { return try BundledContract.decode(MetricsConfig.self, config: "metrics.v1") } catch {
@@ -20,12 +24,22 @@ struct MeProgressData: Equatable {
         }
     }()
 
-    static func load(env: AppEnvironment) async -> MeProgressData {
+    /// `meLinkedPlayerID` is the Me profile's "This is me" player. When set, "My sessions" keeps
+    /// sessions batted by that player **and** sessions with no batter set: sessions recorded before
+    /// batter linking existed have none, and they are almost always the user's own nets, so
+    /// dropping them would erase their history. Sessions the user said were another player are
+    /// left out so a teammate's video never enters their trend. See `SessionLinks.countsAsMine`.
+    static func load(env: AppEnvironment, meLinkedPlayerID: String?) async -> MeProgressData {
         guard let config = metricsConfig else { return MeProgressData(available: false) }
         let evaluator = SkillMetricEvaluator(config: config, zones: env.zones)
         var data = MeProgressData(metrics: config.metrics)
+        data.filteredByMe = meLinkedPlayerID != nil
         let summaries = (try? await env.sessions.sessions()) ?? []
         for s in summaries where isAnalysed(s) {
+            if !s.isDemo, !SessionLinks.countsAsMine(linkable(s), meLinkedPlayerID: meLinkedPlayerID) {
+                data.otherBattersLeftOut += 1
+                continue
+            }
             guard let result = try? await env.sessions.result(for: s.id) else { continue }
             let session = ProgressSession(id: s.id, date: s.date, title: s.title,
                                           isSimulated: result.engine.isSimulated, isExample: s.isDemo)
@@ -34,6 +48,10 @@ struct MeProgressData: Equatable {
             if s.isDemo { data.examples.append(snap) } else { data.mine.append(snap) }
         }
         return data
+    }
+
+    static func linkable(_ s: SessionSummary) -> LinkableSession {
+        LinkableSession(id: s.id, date: s.date, batterID: s.batterID, isExample: s.isDemo, isAnalysed: isAnalysed(s))
     }
 
     /// Sessions whose analysis finished, even if thin. Failed or unfinished ones have nothing to plot.
@@ -91,6 +109,13 @@ struct MeProgressSection: View {
             if scope == .examples {
                 Label("Example sessions bundled with the app. Not your batting.", systemImage: "info.circle")
                     .font(CRFont.caption).foregroundStyle(CRColor.simulated)
+            }
+            if scope == .mine, data.filteredByMe {
+                Text(data.otherBattersLeftOut > 0
+                     ? "Your sessions and ones with no batter set. \(data.otherBattersLeftOut) with another batter \(data.otherBattersLeftOut == 1 ? "is" : "are") left out."
+                     : "Your sessions and ones with no batter set.")
+                    .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text("\(snapshots.count) analysed \(snapshots.count == 1 ? "session" : "sessions"). A change is only stated when the first and latest sessions each have at least medium confidence and \(ProgressRules.minimumBallsToCompare) balls.")
                 .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import CRContract
+import CRDomain
 import CRScoring
 
 /// Who the user is. Stored only on this phone.

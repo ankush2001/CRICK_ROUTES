@@ -1,5 +1,6 @@
 import SwiftUI
 import CRContract
+import CRDomain
 import CRDesign
 
 /// Settings: analysis defaults, videos and storage, notifications, privacy, about.

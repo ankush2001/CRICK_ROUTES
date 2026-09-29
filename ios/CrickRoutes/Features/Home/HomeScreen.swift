@@ -8,13 +8,14 @@ struct HomeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var sessions: [SessionSummary] = []
     @State private var latest: AnalysisModel?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.l) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(greeting).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-                    Text("Your batting").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                    Text("Your batting").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
                 }
 
                 if let live = env.scoring.liveMatch {
@@ -73,7 +74,7 @@ struct HomeScreen: View {
     private func latestCard(_ m: AnalysisModel) -> some View {
         let summary = sessions.first { $0.id == m.result.sessionId }
         return NavigationLink(value: summary.map { SessionRoute(id: $0.id) }) {
-            HStack(alignment: .top, spacing: CRSpacing.m) {
+            CRAdaptiveStack(alignment: .top, spacing: CRSpacing.m) {
                 VStack(alignment: .leading, spacing: CRSpacing.s) {
                     CRMicroLabel("Latest session")
                     Text(FixtureSessionRepository.title(for: m.result)).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
@@ -86,8 +87,9 @@ struct HomeScreen: View {
                     if m.result.engine.isSimulated { CRSimulatedTag() }
                 }
                 PitchMapView(model: m, interactive: false, markerRadius: 3.2)
-                    .frame(width: 128)
+                    .frame(width: 128, height: typeSize.isAccessibilitySize ? 200 : nil)
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .crCard()
         }

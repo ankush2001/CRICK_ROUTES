@@ -68,7 +68,7 @@ struct TeamEditorScreen: View {
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                        .font(CRFont.number(17, weight: .bold))
+                        .crNumberFont(17, weight: .bold)
                         .focused($focus, equals: .short)
                         .frame(maxWidth: 90)
                     }
@@ -79,7 +79,7 @@ struct TeamEditorScreen: View {
                 Section {
                     ForEach(Array(squad.enumerated()), id: \.element) { i, id in
                         HStack(spacing: CRSpacing.s) {
-                            Text("\(i + 1)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textTertiary).frame(width: 24)
+                            Text("\(i + 1)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textTertiary).frame(width: 24)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(player(id)?.name ?? id.rawValue).foregroundStyle(CRColor.textPrimary)
                                 if let p = player(id), p.role != nil || drafts[id] != nil {

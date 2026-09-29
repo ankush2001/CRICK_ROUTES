@@ -69,7 +69,7 @@ struct ExtrasPicker: View {
                     ForEach(options, id: \.self) { runs in
                         Button { commit(runs) } label: {
                             VStack(spacing: 0) {
-                                Text(label(runs)).font(CRFont.number(26, weight: .bold))
+                                Text(label(runs)).crNumberFont(26, weight: .bold)
                                 if let caption = caption(runs) { Text(caption).font(CRFont.micro).opacity(0.7) }
                             }
                             .foregroundStyle(CRColor.textPrimary)
@@ -149,7 +149,7 @@ struct OtherRunsPicker: View {
             HStack(spacing: CRSpacing.xs) {
                 ForEach([4, 5, 7], id: \.self) { runs in
                     Button { if session.record(.ball(.runs(runs))) { done() } } label: {
-                        Text("\(runs)").font(CRFont.number(28, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                        Text("\(runs)").crNumberFont(28, weight: .bold).foregroundStyle(CRColor.textPrimary)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                     .buttonStyle(KeyStyle(fill: CRColor.surface, stroke: CRColor.surfaceStroke))
@@ -390,7 +390,7 @@ struct NewBatterPicker: View {
                 Text(s.how).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
             Spacer()
-            Text(s.score).font(CRFont.number(20, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+            Text(s.score).crNumberFont(20, weight: .bold).foregroundStyle(CRColor.textPrimary)
         }
         .crCard(padding: CRSpacing.s)
         .accessibilityElement(children: .combine)
@@ -470,7 +470,7 @@ struct BowlerPicker: View {
                 }
                 Spacer()
                 if let line, line.legalBalls > 0 || line.runsConceded > 0 {
-                    Text(MatchText.figures(line)).font(CRFont.number(15)).foregroundStyle(CRColor.textSecondary)
+                    Text(MatchText.figures(line)).crNumberFont(15).foregroundStyle(CRColor.textSecondary)
                 }
                 Image(systemName: reason == nil ? "chevron.right" : "nosign")
                     .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
@@ -491,7 +491,7 @@ struct BowlerPicker: View {
                 Text(session.name(over.bowler)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 Spacer()
                 Text("\(over.runs) \(over.runs == 1 ? "run" : "runs")\(over.wickets > 0 ? " · \(over.wickets) wkt" : "")")
-                    .font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                    .crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textPrimary)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {

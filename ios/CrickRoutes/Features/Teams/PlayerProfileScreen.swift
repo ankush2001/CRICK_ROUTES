@@ -64,17 +64,17 @@ struct PlayerProfileScreen: View {
 
     private func header(_ player: ScoringPlayer) -> some View {
         let teams = env.scoring.teams(containing: player.id)
-        return HStack(alignment: .center, spacing: CRSpacing.m) {
+        return CRAdaptiveStack(alignment: .center, spacing: CRSpacing.m) {
             PlayerAvatar(player: player, color: env.scoring.color(for: player.id), size: 64)
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: CRSpacing.xs) {
+                CRAdaptiveStack(spacing: CRSpacing.xs) {
                     Text(player.name).font(CRFont.title).foregroundStyle(CRColor.textPrimary)
                         .lineLimit(2).minimumScaleFactor(0.8)
                     if ExampleData.isExample(player.id) { ExampleTag() }
                 }
                 Text(player.detailLine).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 if teams.isEmpty {
-                    Text("Not in a team").font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+                    Text("Not in a team").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 } else {
                     HStack(spacing: CRSpacing.xs) {
                         ForEach(teams) { team in
@@ -114,7 +114,7 @@ private struct BattingBlock: View {
                 Text(c.matches == 0 ? "Stats appear after their first scored match." : "Hasn't batted yet in \(StatText.plural(c.matches, "match", "matches")).")
                     .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
             } else {
-                HStack(alignment: .top) {
+                CRAdaptiveStack(alignment: .top) {
                     CRStat("\(c.runs)", label: "Runs", size: 34)
                     Spacer()
                     CRStat(StatText.average(c.average), label: c.average == nil ? "Avg · no dismissals" : "Average", size: 34)
@@ -122,20 +122,16 @@ private struct BattingBlock: View {
                     CRStat(StatText.strikeRate(c.strikeRate), label: "Strike rate", size: 34)
                 }
                 Divider().overlay(CRColor.surfaceStroke)
-                Grid(alignment: .leading, horizontalSpacing: CRSpacing.s, verticalSpacing: CRSpacing.s) {
-                    GridRow {
-                        StatCell(value: "\(c.matches)", label: "Matches")
-                        StatCell(value: "\(c.innings)", label: "Innings")
-                        StatCell(value: "\(c.notOuts)", label: "Not outs")
-                        StatCell(value: StatText.highest(c), label: "Highest")
-                    }
-                    GridRow {
-                        StatCell(value: "\(c.fifties)/\(c.hundreds)", label: "50s/100s")
-                        StatCell(value: "\(c.fours)/\(c.sixes)", label: "4s/6s")
-                        StatCell(value: "\(c.ducks)", label: "Ducks")
-                        StatCell(value: "\(c.balls)", label: "Balls")
-                    }
-                }
+                StatGrid(items: [
+                    ("\(c.matches)", "Matches"),
+                    ("\(c.innings)", "Innings"),
+                    ("\(c.notOuts)", "Not outs"),
+                    (StatText.highest(c), "Highest"),
+                    ("\(c.fifties)/\(c.hundreds)", "50s/100s"),
+                    ("\(c.fours)/\(c.sixes)", "4s/6s"),
+                    ("\(c.ducks)", "Ducks"),
+                    ("\(c.balls)", "Balls"),
+                ])
             }
         }
         .crCard()
@@ -155,7 +151,7 @@ private struct BowlingBlock: View {
                 Text(style == BowlingStyle.none ? "Doesn't bowl." : "Bowling stats appear after their first over.")
                     .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
             } else {
-                HStack(alignment: .top) {
+                CRAdaptiveStack(alignment: .top) {
                     CRStat("\(c.wickets)", label: "Wickets", size: 34)
                     Spacer()
                     CRStat(StatText.economy(c.economy), label: "Economy", size: 34)
@@ -163,20 +159,15 @@ private struct BowlingBlock: View {
                     CRStat(StatText.average(c.average), label: c.average == nil ? "Avg · no wickets" : "Average", size: 34)
                 }
                 Divider().overlay(CRColor.surfaceStroke)
-                Grid(alignment: .leading, horizontalSpacing: CRSpacing.s, verticalSpacing: CRSpacing.s) {
-                    GridRow {
-                        StatCell(value: "\(c.innings)", label: "Innings")
-                        StatCell(value: StatText.overs(c), label: "Overs")
-                        StatCell(value: StatText.best(c), label: "Best")
-                        StatCell(value: StatText.bowlingStrikeRate(c.strikeRate), label: "Strike rate")
-                    }
-                    GridRow {
-                        StatCell(value: "\(c.runsConceded)", label: "Runs")
-                        StatCell(value: "\(c.maidens)", label: "Maidens")
-                        StatCell(value: "\(c.fiveWicketHauls)", label: "5W")
-                        Color.clear.frame(height: 1)
-                    }
-                }
+                StatGrid(items: [
+                    ("\(c.innings)", "Innings"),
+                    (StatText.overs(c), "Overs"),
+                    (StatText.best(c), "Best"),
+                    (StatText.bowlingStrikeRate(c.strikeRate), "Strike rate"),
+                    ("\(c.runsConceded)", "Runs"),
+                    ("\(c.maidens)", "Maidens"),
+                    ("\(c.fiveWicketHauls)", "5W"),
+                ])
             }
         }
         .crCard()
@@ -187,9 +178,9 @@ private struct BlockHeader: View {
     let title: String
     let sample: String
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        CRAdaptiveStack(alignment: .firstTextBaseline) {
             Text(title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary).accessibilityAddTraits(.isHeader)
-            Spacer()
+            Spacer(minLength: 0)
             Text(sample).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
         }
     }
@@ -198,15 +189,18 @@ private struct BlockHeader: View {
 /// Last five innings, newest first.
 private struct FormStrip: View {
     let innings: [PlayerMatchLine]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack(alignment: .firstTextBaseline) {
+            CRAdaptiveStack(alignment: .firstTextBaseline) {
                 Text("Recent form").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Spacer()
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
                 Text("Last \(StatText.plural(innings.count, "innings", "innings")) · newest first").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
-            HStack(spacing: CRSpacing.xs) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CRSpacing.xs), count: typeSize.isAccessibilitySize ? 2 : 5),
+                      spacing: CRSpacing.xs) {
                 ForEach(innings) { line in
                     if let b = line.batting { chip(b, line) }
                 }
@@ -226,13 +220,13 @@ private struct FormStrip: View {
         let big = b.runs >= 50
         return VStack(spacing: 2) {
             Text("\(b.runs)\(b.isOut ? "" : "*")")
-                .font(CRFont.number(22, weight: .bold))
+                .crNumberFont(22, weight: .bold)
                 .foregroundStyle(duck ? CRColor.Contact.beaten : CRColor.textPrimary)
             Text(duck ? "duck" : "(\(b.balls))")
                 .font(CRFont.caption)
                 .foregroundStyle(duck ? CRColor.Contact.beaten : CRColor.textSecondary)
             Text(line.opponent.map { "v \($0)" } ?? line.date.formatted(.dateTime.day().month()))
-                .font(CRFont.micro).foregroundStyle(CRColor.textTertiary).lineLimit(1)
+                .font(CRFont.micro).foregroundStyle(CRColor.textSecondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, minHeight: 64)
         .padding(.vertical, 6)
@@ -262,9 +256,10 @@ private struct RunsTrend: View {
             line.batting.map { Point(id: line.id, index: i + 1, runs: $0.runs, notOut: !$0.isOut) }
         }
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack(alignment: .firstTextBaseline) {
+            CRAdaptiveStack(alignment: .firstTextBaseline) {
                 Text("Runs per match").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Spacer()
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
                 Text("\(StatText.plural(points.count, "innings", "innings")) · oldest → newest").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
             if let average {
@@ -294,15 +289,23 @@ private struct RunsTrend: View {
             .chartYAxis {
                 AxisMarks(position: .leading) { _ in
                     AxisGridLine().foregroundStyle(CRColor.surfaceStroke)
-                    AxisValueLabel().font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                    AxisValueLabel().font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
                 }
             }
             .chartXAxis {
-                AxisMarks { _ in AxisValueLabel().font(CRFont.micro).foregroundStyle(CRColor.textTertiary) }
+                AxisMarks { _ in AxisValueLabel().font(CRFont.micro).foregroundStyle(CRColor.textSecondary) }
             }
             .frame(height: 170)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Runs per innings, oldest first: " + points.map { "\($0.runs)\($0.notOut ? " not out" : "")" }.joined(separator: ", "))
+            .accessibilityLabel("Runs per innings chart")
+            .accessibilityValue("Oldest first: " + points.map { "\($0.runs)\($0.notOut ? " not out" : "")" }.joined(separator: ", ")
+                                + (average.map { ". Career average \(StatText.average($0))" } ?? ""))
+            .accessibilityChartDescriptor(SeriesChartDescriptor(
+                title: "Runs per innings",
+                summary: average.map { "Career average \(StatText.average($0))." } ?? "No average yet: never dismissed.",
+                xTitle: "Innings", yTitle: "Runs",
+                yRange: 0...Double(max(points.map(\.runs).max() ?? 0, 10)),
+                points: points.map { .init(label: "Innings \($0.index)", value: Double($0.runs), detail: $0.notOut ? "not out" : "") }))
         }
         .crCard()
     }
@@ -313,16 +316,16 @@ private struct MatchLineRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(line.title).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary).lineLimit(1)
-                Spacer()
+            CRAdaptiveStack {
+                Text(line.title).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary).lineLimit(2)
+                Spacer(minLength: 0)
                 Text(line.date.formatted(.dateTime.day().month())).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
-            HStack(spacing: CRSpacing.m) {
+            CRAdaptiveStack(spacing: CRSpacing.m) {
                 if let b = line.batting {
                     Label("\(b.runs)\(b.isOut ? "" : "*") (\(b.balls))", systemImage: "figure.cricket")
                 } else {
-                    Label("Didn't bat", systemImage: "figure.cricket").foregroundStyle(CRColor.textTertiary)
+                    Label("Didn't bat", systemImage: "figure.cricket")
                 }
                 if let w = line.bowling {
                     Label("\(w.wickets)/\(w.runsConceded) (\(w.oversText) ov)", systemImage: "cricket.ball")
@@ -330,7 +333,7 @@ private struct MatchLineRow: View {
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(CRColor.textTertiary)
             }
-            .font(CRFont.number(14))
+            .crNumberFont(14)
             .foregroundStyle(CRColor.textSecondary)
         }
         .crCard(padding: CRSpacing.s)

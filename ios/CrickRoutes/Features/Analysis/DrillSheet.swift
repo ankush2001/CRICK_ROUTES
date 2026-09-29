@@ -65,12 +65,12 @@ struct DrillSheet: View {
         HStack(alignment: .top, spacing: CRSpacing.l) {
             VStack(alignment: .leading, spacing: 2) {
                 CRMicroLabel("Target")
-                Text(drill.target).font(CRFont.number(20, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                Text(drill.target).crNumberFont(20, weight: .bold).foregroundStyle(CRColor.textPrimary)
             }
             if let minutes = drill.durationMinutes {
                 VStack(alignment: .leading, spacing: 2) {
                     CRMicroLabel("Time")
-                    Text("\(minutes) min").font(CRFont.number(20, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                    Text("\(minutes) min").crNumberFont(20, weight: .bold).foregroundStyle(CRColor.textPrimary)
                 }
             }
             Spacer(minLength: 0)
@@ -84,7 +84,7 @@ struct DrillSheet: View {
             ForEach(Array(drill.steps.enumerated()), id: \.offset) { i, step in
                 HStack(alignment: .firstTextBaseline, spacing: CRSpacing.s) {
                     Text("\(i + 1)")
-                        .font(CRFont.number(13, weight: .bold))
+                        .crNumberFont(13, weight: .bold)
                         .foregroundStyle(CRColor.textPrimary)
                         .frame(width: 24, height: 24)
                         .background(CRColor.surface, in: Circle())

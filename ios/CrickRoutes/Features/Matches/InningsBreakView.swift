@@ -26,8 +26,8 @@ struct InningsBreakView: View {
                         CRMicroLabel("Innings break")
                         HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
                             TeamBadge(team: session.team(first.battingTeam))
-                            Text(MatchText.score(first)).font(CRFont.display).foregroundStyle(CRColor.textPrimary)
-                            Text("(\(first.oversText))").font(CRFont.number(20, weight: .medium)).foregroundStyle(CRColor.textSecondary)
+                            Text(MatchText.score(first)).crNumberFont(44, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                            Text("(\(first.oversText))").crNumberFont(20, weight: .medium).foregroundStyle(CRColor.textSecondary)
                         }
                         let balls = session.match.config.ballsPerInnings
                         Text("\(session.teamName(batting)) need \(first.runs + 1) to win from \(balls) balls.")
@@ -110,7 +110,7 @@ struct MatchResultView: View {
                             TeamBadge(team: session.team(inn.battingTeam))
                             Text(session.teamName(inn.battingTeam)).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                             Spacer()
-                            Text("\(MatchText.score(inn)) (\(inn.oversText))").font(CRFont.number(20, weight: .bold))
+                            Text("\(MatchText.score(inn)) (\(inn.oversText))").crNumberFont(20, weight: .bold)
                                 .foregroundStyle(CRColor.textPrimary)
                         }
                         .accessibilityElement(children: .combine)

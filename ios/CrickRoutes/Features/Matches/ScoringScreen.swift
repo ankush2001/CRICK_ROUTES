@@ -106,10 +106,11 @@ struct ScoringPad: View {
 
     private var live: some View {
         VStack(spacing: CRSpacing.s) {
-            ScoreHeader(session: session, flash: flash, callout: callout)
-            Spacer(minLength: 0)
-            MatchPulse(session: session)
-            Spacer(minLength: 0)
+            // At large text sizes the header and pulse scroll; the keypad always stays put.
+            ViewThatFits(in: .vertical) {
+                context
+                ScrollView { context.padding(.bottom, CRSpacing.s) }.scrollBounceBehavior(.basedOnSize)
+            }
             if let message = session.message {
                 ScoringMessageBanner(text: message)
                     .transition(.opacity)
@@ -119,6 +120,15 @@ struct ScoringPad: View {
         .padding(.horizontal, CRSpacing.m)
         .padding(.bottom, CRSpacing.xs)
         .animation(CRMotion.animation(CRMotion.select, reduceMotion: reduceMotion), value: session.message)
+    }
+
+    private var context: some View {
+        VStack(spacing: CRSpacing.s) {
+            ScoreHeader(session: session, flash: flash, callout: callout)
+            Spacer(minLength: 0)
+            MatchPulse(session: session)
+            Spacer(minLength: 0)
+        }
     }
 
     @ToolbarContentBuilder
@@ -193,31 +203,32 @@ struct ScoreHeader: View {
     }
 
     private func scoreRow(_ inn: InningsState) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
+        CRAdaptiveStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: CRSpacing.xs) {
                     TeamBadge(team: session.team(inn.battingTeam))
                     Text("Innings \(session.state.innings.count) · \(MatchText.format(session.match.config))")
-                        .font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                        .font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
-                    Text(MatchText.score(inn)).font(CRFont.display).foregroundStyle(CRColor.textPrimary)
+                    Text(MatchText.score(inn)).crNumberFont(44, weight: .bold).foregroundStyle(CRColor.textPrimary)
                         .contentTransition(.numericText())
-                    Text("(\(inn.oversText))").font(CRFont.number(20, weight: .medium)).foregroundStyle(CRColor.textSecondary)
+                    Text("(\(inn.oversText))").crNumberFont(20, weight: .medium).foregroundStyle(CRColor.textSecondary)
                 }
+                .fixedSize()
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(session.teamName(inn.battingTeam)) \(inn.runs) for \(inn.wickets), \(inn.oversText) overs")
-            Spacer()
+            Spacer(minLength: 0)
             if let callout {
                 Text(callout)
-                    .font(CRFont.number(22, weight: .heavy))
+                    .crNumberFont(22, weight: .heavy)
                     .foregroundStyle(callout == "WICKET" ? CRColor.Contact.beaten : CRColor.Contact.middled)
                     .transition(.opacity)
                     .accessibilityHidden(true)
             } else {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(MatchText.rate(inn.runRate)).font(CRFont.number(20)).foregroundStyle(CRColor.textPrimary)
+                    Text(MatchText.rate(inn.runRate)).crNumberFont(20).foregroundStyle(CRColor.textPrimary)
                     CRMicroLabel("CRR")
                 }
                 .accessibilityElement(children: .ignore)
@@ -227,11 +238,10 @@ struct ScoreHeader: View {
     }
 
     private func chaseRow(_ inn: InningsState, _ chase: String) -> some View {
-        HStack(spacing: CRSpacing.xs) {
+        CRAdaptiveStack(spacing: CRSpacing.xs) {
             Text("Target \(inn.target ?? 0)").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-            Text("·").foregroundStyle(CRColor.textTertiary)
             Text(chase).font(CRFont.caption.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
-            Spacer()
+            Spacer(minLength: 0)
             if let rrr = inn.requiredRunRate {
                 Text("RRR \(MatchText.rate(rrr))").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
@@ -240,7 +250,7 @@ struct ScoreHeader: View {
     }
 
     private func battersRow(_ inn: InningsState, _ state: MatchState) -> some View {
-        HStack(spacing: CRSpacing.s) {
+        CRAdaptiveStack(spacing: CRSpacing.s) {
             batter(state.striker, inn, onStrike: true)
             batter(state.nonStriker, inn, onStrike: false)
         }
@@ -255,11 +265,11 @@ struct ScoreHeader: View {
                 .foregroundStyle(onStrike ? CRColor.textPrimary : CRColor.textTertiary)
             Text(id.map(session.name) ?? "New batter")
                 .font(onStrike ? CRFont.headline : CRFont.callout)
-                .foregroundStyle(id == nil ? CRColor.textTertiary : onStrike ? CRColor.textPrimary : CRColor.textSecondary)
-                .lineLimit(1)
+                .foregroundStyle(id == nil ? CRColor.textSecondary : onStrike ? CRColor.textPrimary : CRColor.textSecondary)
+                .lineLimit(2)
             if let line {
-                Text("\(line.runs)").font(CRFont.number(17, weight: .bold)).foregroundStyle(CRColor.textPrimary)
-                Text("(\(line.balls))").font(CRFont.number(13, weight: .medium)).foregroundStyle(CRColor.textSecondary)
+                Text("\(line.runs)").crNumberFont(17, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                Text("(\(line.balls))").crNumberFont(13, weight: .medium).foregroundStyle(CRColor.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -276,7 +286,7 @@ struct ScoreHeader: View {
                 .lineLimit(1)
             Spacer()
             if let line = state.bowler.flatMap(inn.bowler) {
-                Text(MatchText.figures(line)).font(CRFont.number(15)).foregroundStyle(CRColor.textPrimary)
+                Text(MatchText.figures(line)).crNumberFont(15).foregroundStyle(CRColor.textPrimary)
                     .accessibilityLabel("\(line.oversText) overs, \(line.maidens) maidens, \(line.runsConceded) runs, \(line.wickets) wickets")
             }
         }
@@ -286,9 +296,10 @@ struct ScoreHeader: View {
     private func thisOver(_ state: MatchState) -> some View {
         // A completed over with no prompt pending means the next over hasn't started yet.
         let over = state.thisOver.flatMap { $0.isComplete && state.prompt == nil ? nil : $0 }
-        return HStack(spacing: CRSpacing.xs) {
+        return CRAdaptiveStack(spacing: CRSpacing.xs) {
             CRMicroLabel(over.map { $0.isComplete ? "Over \($0.number)" : "This over" } ?? "This over")
-                .frame(width: 74, alignment: .leading)
+                .frame(minWidth: 74, alignment: .leading)
+                .fixedSize()
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -307,7 +318,7 @@ struct ScoreHeader: View {
                 }
             }
             if let over, !over.balls.isEmpty {
-                Text("\(over.runs)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textSecondary)
+                Text("\(over.runs)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textSecondary)
                     .accessibilityLabel("\(over.runs) runs this over")
             }
         }
@@ -329,7 +340,7 @@ struct MatchPulse: View {
             HStack(alignment: .top, spacing: CRSpacing.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     CRMicroLabel("Partnership")
-                    Text("\(partnership) (\(balls))").font(CRFont.number(17)).foregroundStyle(CRColor.textPrimary)
+                    Text("\(partnership) (\(balls))").crNumberFont(17).foregroundStyle(CRColor.textPrimary)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer()
@@ -340,7 +351,7 @@ struct MatchPulse: View {
                             ForEach(Array(recent), id: \.number) { over in
                                 VStack(spacing: 0) {
                                     Text("\(over.runs)\(over.wickets > 0 ? "/\(over.wickets)" : "")")
-                                        .font(CRFont.number(15, weight: .bold))
+                                        .crNumberFont(15, weight: .bold)
                                         .foregroundStyle(over.wickets > 0 ? CRColor.Contact.beaten : CRColor.textPrimary)
                                     Text("ov \(over.number)").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
                                 }
@@ -380,10 +391,12 @@ struct Keypad: View {
             extraKey("Bye", caption: "byes", kind: .bye)
             extraKey("LB", caption: "leg byes", kind: .legBye)
             Button { action = .wicket } label: {
-                keyLabel("OUT", caption: "wicket", fg: .white, font: CRFont.number(22, weight: .heavy))
+                keyLabel("OUT", caption: "wicket", fg: CRColor.Contact.onBeaten, size: 22, weight: .heavy)
             }
             .buttonStyle(KeyStyle(fill: CRColor.Contact.beaten, stroke: .clear))
             .accessibilityLabel("Wicket")
+            .accessibilityHint("Choose how the batter was out")
+            .accessibilityShowsLargeContentViewer()
             Button { session.undo() } label: {
                 VStack(spacing: 2) {
                     Image(systemName: "arrow.uturn.backward").font(.system(size: 20, weight: .bold))
@@ -395,32 +408,42 @@ struct Keypad: View {
             .buttonStyle(KeyStyle(fill: .clear, stroke: CRColor.textTertiary))
             .disabled(!session.canUndo)
             .accessibilityLabel("Undo last ball")
+            .accessibilityShowsLargeContentViewer()
         }
+        // The keys are already big (78 pt, 30 pt numerals). Past XXXL they'd stop fitting four
+        // across, so they stop growing there and a long press shows the Large Content Viewer.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func runKey(_ runs: Int, caption: String? = nil) -> some View {
         Button {
             session.ball(runs == 4 ? .four : runs == 6 ? .six : .runs(runs))
         } label: {
-            keyLabel("\(runs)", caption: caption, fg: CRColor.textPrimary, font: CRFont.number(30, weight: .bold))
+            keyLabel("\(runs)", caption: caption, fg: CRColor.textPrimary, size: 30, weight: .bold)
         }
         .buttonStyle(KeyStyle(fill: CRColor.surface, stroke: runs >= 4 ? CRColor.Contact.middled.opacity(0.6) : CRColor.surfaceStroke))
         .accessibilityLabel(runs == 0 ? "Dot ball" : runs == 4 ? "Four" : runs == 6 ? "Six" : "\(runs) \(runs == 1 ? "run" : "runs")")
+        .accessibilityHint("Records the ball")
+        .accessibilityShowsLargeContentViewer()
     }
 
     private func extraKey(_ title: String, caption: String, kind: ExtraKind) -> some View {
         Button { action = .extra(kind) } label: {
-            keyLabel(title, caption: caption, fg: CRColor.warning, font: CRFont.number(22, weight: .bold))
+            keyLabel(title, caption: caption, fg: CRColor.warning, size: 22, weight: .bold)
         }
         .buttonStyle(KeyStyle(fill: CRColor.warning.opacity(0.1), stroke: CRColor.warning.opacity(0.35)))
         .accessibilityLabel(caption.capitalized)
+        .accessibilityHint("Choose the runs with it")
+        .accessibilityShowsLargeContentViewer()
     }
 
-    private func keyLabel(_ title: String, caption: String?, fg: Color, font: Font) -> some View {
+    private func keyLabel(_ title: String, caption: String?, fg: Color, size: CGFloat, weight: Font.Weight) -> some View {
         VStack(spacing: 0) {
-            Text(title).font(font)
-            if let caption { Text(caption).font(CRFont.micro).opacity(0.7) }
+            Text(title).crNumberFont(size, weight: weight)
+            if let caption { Text(caption).font(CRFont.micro).opacity(0.85) }
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .foregroundStyle(fg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -434,11 +457,11 @@ struct KeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: CRRadius.control + 4, style: .continuous)
         configuration.label
-            .frame(height: 78)
+            .frame(minHeight: 78)
             .background(fill, in: shape)
             .overlay(shape.stroke(stroke, lineWidth: 1))
             .overlay(shape.fill(Color.white.opacity(configuration.isPressed ? 0.08 : 0)))
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .scaleEffect(configuration.isPressed && !UIAccessibility.isReduceMotionEnabled ? 0.96 : 1)
             .opacity(isEnabled ? 1 : 0.35)
             .animation(CRMotion.select, value: configuration.isPressed)
             .contentShape(shape)

@@ -11,6 +11,7 @@ struct ReviewDeck: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Snapshot taken when the deck opens, so cards don't reshuffle as labels change.
     @State private var remaining: [String] = []
@@ -77,6 +78,7 @@ struct ReviewDeck: View {
               systemImage: model.persistsEdits ? "internaldrive" : "info.circle")
             .font(CRFont.caption)
             .foregroundStyle(model.persistsEdits ? CRColor.textSecondary : CRColor.simulated)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, CRSpacing.xs)
     }
@@ -85,7 +87,7 @@ struct ReviewDeck: View {
         let zones = model.zones(of: d)
         let confidence = ReviewQueue.reviewConfidence(d)
         return VStack(alignment: .leading, spacing: CRSpacing.m) {
-            HStack(alignment: .firstTextBaseline) {
+            CRAdaptiveStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Ball \(d.index)").font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
                     Text("\(Copy.bowler(model.bowler(of: d))) · \(Copy.time(d.timing.release ?? d.timing.start))")
@@ -263,7 +265,7 @@ struct ReviewDeck: View {
                     .buttonStyle(CRPrimaryButtonStyle())
             }
         } else {
-            HStack(spacing: CRSpacing.s) {
+            CRAdaptiveStack(spacing: CRSpacing.s) {
                 deckButton("Not a ball", symbol: "xmark", hint: "Removes it from every stat") { act(.reject, on: d) }
                 deckButton("Fix", symbol: "pencil", hint: "Correct the shot, contact, runs or dismissal") { startFixing(d) }
                 Button { act(.confirm, on: d) } label: { Label("Looks right", systemImage: "checkmark") }
@@ -280,7 +282,8 @@ struct ReviewDeck: View {
                 Text(title).font(CRFont.caption)
             }
             .foregroundStyle(CRColor.textPrimary)
-            .frame(width: 76, height: 54)
+            .frame(minWidth: 76, minHeight: 54)
+            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
             .background(CRColor.surface, in: RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous).stroke(CRColor.surfaceStroke, lineWidth: 1))
         }

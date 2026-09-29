@@ -22,7 +22,7 @@ struct TeamsHomeScreen: View {
         NavigationStack(path: $path) {
             ScrollViewReader { proxy in ScrollView {
                 VStack(alignment: .leading, spacing: CRSpacing.l) {
-                    Text("Teams").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                    Text("Teams").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
                     if isEmpty {
                         emptyState
                     } else {
@@ -165,9 +165,9 @@ struct TeamsHomeScreen: View {
         let wickets = Dictionary(env.scoring.leaderboard(.wickets, players: all, limit: .max), uniquingKeysWith: { a, _ in a })
         return VStack(alignment: .leading, spacing: CRSpacing.s) {
             TeamsSearchField(prompt: "Search \(all.count) players", text: $search)
-            HStack {
+            CRAdaptiveStack {
                 CRMicroLabel(query.isEmpty ? StatText.plural(all.count, "player") : "\(shown.count) of \(all.count)")
-                Spacer()
+                Spacer(minLength: 0)
                 Button { sheet = .newPlayer } label: { Label("New player", systemImage: "plus") }
                     .buttonStyle(CRSecondaryButtonStyle())
             }
@@ -200,13 +200,13 @@ private struct TeamCard: View {
         HStack(spacing: 0) {
             Rectangle().fill(Color(teamHex: team.colorHex)).frame(width: 6)
             VStack(alignment: .leading, spacing: CRSpacing.xs) {
-                HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
+                CRAdaptiveStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
                     TeamShortBadge(team: team)
-                    Text(team.name).font(CRFont.headline).foregroundStyle(CRColor.textPrimary).lineLimit(1)
+                    Text(team.name).font(CRFont.headline).foregroundStyle(CRColor.textPrimary).lineLimit(2)
                     Spacer(minLength: 0)
                     if ExampleData.isExample(team.id) { ExampleTag() }
                 }
-                HStack(spacing: CRSpacing.s) {
+                CRAdaptiveStack(spacing: CRSpacing.s) {
                     Label(StatText.plural(team.playerIDs.count, "player"), systemImage: "person.fill")
                     Text(record.summary)
                 }
@@ -231,7 +231,9 @@ struct TeamShortBadge: View {
     let team: ScoringTeam
     var body: some View {
         Text(team.shortName.ifEmpty("—"))
-            .font(CRFont.number(14, weight: .bold))
+            .crNumberFont(14, weight: .bold)
+            .lineLimit(1)
+            .fixedSize()
             .foregroundStyle(CRColor.textPrimary)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(Color(teamHex: team.colorHex).opacity(0.3), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -244,19 +246,22 @@ struct PlayerRow: View {
     let teams: [ScoringTeam]
     let runs: Int?
     let wickets: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: CRSpacing.s) {
             PlayerAvatar(player: player, color: teams.first.map { Color(teamHex: $0.colorHex) } ?? CRColor.textTertiary)
+            CRAdaptiveStack(spacing: CRSpacing.xs) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(player.name).font(CRFont.headline).foregroundStyle(CRColor.textPrimary).lineLimit(1)
-                Text(subtitle).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(1)
+                Text(player.name).font(CRFont.headline).foregroundStyle(CRColor.textPrimary).lineLimit(2)
+                Text(subtitle).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(2)
             }
-            Spacer(minLength: CRSpacing.xs)
-            VStack(alignment: .trailing, spacing: 2) {
-                if let runs { Text("\(runs) runs").font(CRFont.number(14, weight: .semibold)).foregroundStyle(CRColor.textPrimary) }
-                if let wickets { Text(StatText.plural(wickets, "wkt")).font(CRFont.number(13)).foregroundStyle(CRColor.textSecondary) }
-                if runs == nil && wickets == nil { Text("No matches yet").font(CRFont.caption).foregroundStyle(CRColor.textTertiary) }
+            Spacer(minLength: 0)
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                if let runs { Text("\(runs) runs").crNumberFont(14, weight: .semibold).foregroundStyle(CRColor.textPrimary) }
+                if let wickets { Text(StatText.plural(wickets, "wkt")).crNumberFont(13).foregroundStyle(CRColor.textSecondary) }
+                if runs == nil && wickets == nil { Text("No matches yet").font(CRFont.caption).foregroundStyle(CRColor.textSecondary) }
+            }
             }
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(CRColor.textTertiary)
         }

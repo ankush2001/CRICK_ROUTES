@@ -74,8 +74,8 @@ private struct FlowContent: View {
                 case .pipeline: PipelineStep(flow: flow, openSession: openSession)
                 }
             }
-            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                    removal: .opacity))
+            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                              removal: .opacity))
         }
         .animation(reduceMotion ? CRMotion.reduced : CRMotion.sheet, value: flow.step)
     }
@@ -84,8 +84,21 @@ private struct FlowContent: View {
 /// Step indicator. Completed steps are tappable to go back.
 private struct FlowStepper: View {
     let flow: NewAnalysisFlow
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            steps
+            // Four labels can't share a row at accessibility sizes; name the current step instead.
+            if typeSize.isAccessibilitySize {
+                Text("Step \(flow.step.rawValue + 1) of 4 · \(flow.step.title)")
+                    .font(CRFont.caption).foregroundStyle(CRColor.textPrimary)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var steps: some View {
         HStack(spacing: CRSpacing.xs) {
             ForEach(NewAnalysisFlow.Step.allCases, id: \.self) { step in
                 let state: StepState = step < flow.step ? .done : (step == flow.step ? .current : .upcoming)
@@ -95,15 +108,24 @@ private struct FlowStepper: View {
                             .fill(state == .upcoming ? AnyShapeStyle(CRColor.surface) : AnyShapeStyle(CRColor.accent))
                             .opacity(state == .done ? 0.55 : 1)
                             .frame(height: 4)
-                        Text(step.title)
-                            .font(CRFont.caption)
-                            .foregroundStyle(state == .current ? CRColor.textPrimary : CRColor.textTertiary)
+                        if !typeSize.isAccessibilitySize {
+                            Text(step.title)
+                                .font(CRFont.caption)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .foregroundStyle(state == .current ? CRColor.textPrimary
+                                                 : state == .done ? CRColor.textSecondary : CRColor.textTertiary)
+                        }
                     }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(state == .upcoming)
                 .allowsHitTesting(!flow.isBusy)
-                .accessibilityLabel("\(step.title), step \(step.rawValue + 1) of 4\(state == .current ? ", current" : "")")
+                .accessibilityLabel("\(step.title), step \(step.rawValue + 1) of 4")
+                .accessibilityValue(state == .current ? "Current" : state == .done ? "Done" : "Not started")
+                .accessibilityHint(state == .done ? "Goes back to this step" : "")
             }
         }
     }
@@ -278,7 +300,7 @@ private struct BowlerEditor: View {
                     if knowsSpeed {
                         HStack {
                             Slider(value: $speed, in: 50...150, step: 1)
-                            Text("\(Int(speed)) km/h").font(CRFont.number(15)).frame(width: 80, alignment: .trailing)
+                            Text("\(Int(speed)) km/h").crNumberFont(15).frame(width: 80, alignment: .trailing)
                         }
                     }
                 } footer: {

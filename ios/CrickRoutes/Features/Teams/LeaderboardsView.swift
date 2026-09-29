@@ -92,22 +92,27 @@ private struct BoardCard: View {
         let player = players.first { $0.id == id }
         return HStack(spacing: CRSpacing.s) {
             Text("\(rank + 1)")
-                .font(CRFont.number(15, weight: .bold))
-                .foregroundStyle(rank == 0 ? CRColor.textPrimary : CRColor.textTertiary)
-                .frame(width: 22)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(player?.name ?? id.rawValue).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
-                    .lineLimit(1)
-                Text(sample(id)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                .crNumberFont(15, weight: .bold)
+                .foregroundStyle(rank == 0 ? CRColor.textPrimary : CRColor.textSecondary)
+                .frame(minWidth: 22)
+                .accessibilityLabel("Rank \(rank + 1)")
+            CRAdaptiveStack(spacing: CRSpacing.xxs) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(player?.name ?? id.rawValue).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
+                        .lineLimit(2)
+                    Text(sample(id)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Text(format(value))
+                    .crNumberFont(rank == 0 ? 24 : 18, weight: .bold)
+                    .foregroundStyle(CRColor.textPrimary)
             }
-            Spacer(minLength: CRSpacing.xs)
-            Text(format(value))
-                .font(CRFont.number(rank == 0 ? 24 : 18, weight: .bold))
-                .foregroundStyle(CRColor.textPrimary)
         }
         .padding(.vertical, 8)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens their profile")
     }
 
     private func format(_ v: Double) -> String {

@@ -157,7 +157,7 @@ struct BallChip: View {
     var body: some View {
         let label = MatchText.chip(ball)
         Text(label)
-            .font(CRFont.number(label.count > 2 ? 12 : 15, weight: .bold))
+            .crNumberFont(label.count > 2 ? 12 : 15, weight: .bold)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(foreground)
@@ -174,7 +174,7 @@ struct BallChip: View {
     }
 
     private var foreground: Color {
-        if ball.wicket != nil { return .white }
+        if ball.wicket != nil { return CRColor.Contact.onBeaten }
         if ball.isBoundary { return CRColor.onAccent }
         if ball.extra != nil { return CRColor.warning }
         return CRColor.textPrimary
@@ -201,6 +201,7 @@ struct TeamBadge: View {
             Circle().fill(team?.color ?? CRColor.textTertiary).frame(width: 10, height: 10)
             Text(team?.shortName ?? "—").font(CRFont.micro).tracking(0.6).foregroundStyle(CRColor.textSecondary)
         }
+        .fixedSize()
         .accessibilityHidden(true)
     }
 }

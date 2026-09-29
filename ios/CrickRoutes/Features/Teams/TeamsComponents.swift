@@ -75,7 +75,7 @@ struct ResultStrip: View {
         HStack(spacing: 4) {
             ForEach(Array(results.enumerated()), id: \.offset) { _, r in
                 Text(String(r))
-                    .font(CRFont.number(12, weight: .bold))
+                    .crNumberFont(12, weight: .bold)
                     .foregroundStyle(r == "W" ? CRColor.onAccent : CRColor.textPrimary)
                     .frame(width: 22, height: 22)
                     .background(color(r), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -102,11 +102,11 @@ struct StatCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(CRFont.number(19, weight: .semibold))
+                .crNumberFont(19, weight: .semibold)
                 .foregroundStyle(value == StatText.none ? CRColor.textTertiary : CRColor.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(label).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(1)
+            Text(label).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -186,5 +186,21 @@ extension ScoringStore {
         for match in matches where ExampleData.isExample(matchID: match.id) { deleteMatch(match.id) }
         for team in teams where ExampleData.isExample(team.id) { deleteTeam(team.id) }
         for player in players where ExampleData.isExample(player.id) { deletePlayer(player.id) }
+    }
+}
+
+/// A grid of `StatCell`s: four across, two across at accessibility text sizes.
+struct StatGrid: View {
+    let items: [(String, String)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CRSpacing.s, alignment: .topLeading),
+                                 count: typeSize.isAccessibilitySize ? 2 : 4),
+                  alignment: .leading, spacing: CRSpacing.s) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                StatCell(value: item.0, label: item.1)
+            }
+        }
     }
 }

@@ -45,7 +45,7 @@ struct MatchesHomeScreen: View {
         let recent = rows.filter { !$0.isLive }
         return ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.l) {
-                Text("Matches").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                Text("Matches").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
 
                 if rows.isEmpty {
                     emptyState
@@ -114,11 +114,13 @@ private struct LiveMatchCard: View {
         let match = row.match
         NavigationLink(value: MatchRoute.scoring(match.id)) {
             VStack(alignment: .leading, spacing: CRSpacing.s) {
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2).fill(CRColor.Contact.beaten).frame(width: 8, height: 8)
-                    CRMicroLabel("Live", color: CRColor.Contact.beaten)
-                    Text("· \(MatchText.format(match.config))").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
-                    Spacer()
+                CRAdaptiveStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 2).fill(CRColor.Contact.beaten).frame(width: 8, height: 8)
+                        CRMicroLabel("Live", color: CRColor.Contact.beaten)
+                        Text("· \(MatchText.format(match.config))").font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
+                    }
+                    Spacer(minLength: 0)
                     Text(match.config.date.formatted(.dateTime.day().month())).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
                 Text(match.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
@@ -147,9 +149,9 @@ private struct RecentMatchRow: View {
         let match = row.match
         NavigationLink(value: MatchRoute.scorecard(match.id)) {
             VStack(alignment: .leading, spacing: CRSpacing.xs) {
-                HStack {
-                    Text(match.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary).lineLimit(1)
-                    Spacer()
+                CRAdaptiveStack {
+                    Text(match.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary).lineLimit(2)
+                    Spacer(minLength: 0)
                     Text("\(MatchText.format(match.config)) · \(match.config.date.formatted(.dateTime.day().month()))")
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
@@ -173,16 +175,21 @@ private struct ScoreLines: View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(order, id: \.self) { teamID in
                 let inn = state?.innings.first { $0.battingTeam == teamID }
-                HStack {
-                    TeamBadge(team: match.team(teamID))
-                    Text(match.team(teamID)?.name ?? teamID.rawValue).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-                        .lineLimit(1)
-                    Spacer()
+                CRAdaptiveStack {
+                    HStack {
+                        TeamBadge(team: match.team(teamID))
+                        Text(match.team(teamID)?.name ?? teamID.rawValue).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
                     if let inn {
-                        Text(MatchText.score(inn)).font(CRFont.number(20, weight: .bold)).foregroundStyle(CRColor.textPrimary)
-                        Text("(\(inn.oversText))").font(CRFont.number(13)).foregroundStyle(CRColor.textSecondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(MatchText.score(inn)).crNumberFont(20, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                            Text("(\(inn.oversText))").crNumberFont(13).foregroundStyle(CRColor.textSecondary)
+                        }
+                        .fixedSize()
                     } else {
-                        Text("Yet to bat").font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+                        Text("Yet to bat").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                     }
                 }
                 .accessibilityElement(children: .combine)

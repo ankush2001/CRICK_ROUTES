@@ -23,8 +23,16 @@ struct BallStrip: View {
             }
             .onAppear { if let id = model.selectedID { proxy.scrollTo(id, anchor: .center) } }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Deliveries")
+        // One adjustable element for VoiceOver rather than a tiny button per ball: swipe up or
+        // down to step through deliveries (the same as the pitch map).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Ball strip")
+        .accessibilityValue(model.selected.map { "Ball \($0.index) of \(model.deliveries.count), \(ContactCategory($0).title)" }
+                            ?? "\(model.deliveries.count) deliveries")
+        .accessibilityHint("Swipe up or down to move between deliveries.")
+        .accessibilityAdjustableAction { direction in
+            withAnimation(CRMotion.select) { model.step(direction == .increment ? 1 : -1) }
+        }
     }
 
     private func tick(_ d: CRContractDelivery) -> some View {
@@ -37,7 +45,7 @@ struct BallStrip: View {
         } label: {
             VStack(spacing: 4) {
                 Text("\(d.index)")
-                    .font(CRFont.number(11, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(selected ? CRColor.accent : CRColor.textTertiary)
                     .fixedSize()
                     .frame(width: 14)

@@ -49,7 +49,7 @@ struct CaptureCoachView: View {
                 Spacer()
                 if camera.status == .recording {
                     Text(Duration.seconds(elapsed).formatted(.time(pattern: .minuteSecond)))
-                        .font(CRFont.number(20, weight: .semibold)).foregroundStyle(.white)
+                        .crNumberFont(20, weight: .semibold).foregroundStyle(.white)
                         .padding(.horizontal, 14).frame(height: 36)
                         .background(CRColor.Contact.beaten, in: Capsule())
                 }

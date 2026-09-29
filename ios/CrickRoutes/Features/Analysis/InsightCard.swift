@@ -10,15 +10,16 @@ struct InsightCard: View {
     let onWatch: () -> Void
     var onDrill: (Drill) -> Void = { _ in }
     @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isFocus: Bool { insight.kind == .focusArea }
     private var tint: Color { isFocus ? CRColor.warning : CRColor.Contact.middled }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack {
+            CRAdaptiveStack {
                 CRMicroLabel(isFocus ? "Focus area" : "Strength", color: tint)
-                Spacer()
+                Spacer(minLength: 0)
                 CRConfidencePill(.init(insight.confidence), detail: "\(insight.confidence.rawValue.capitalized) · \(insight.stats.sampleSize) balls")
             }
             Text(insight.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
@@ -35,7 +36,7 @@ struct InsightCard: View {
                             Label("Drill: \(drill.title)", systemImage: "figure.cricket")
                                 .font(CRFont.callout.weight(.semibold))
                                 .foregroundStyle(CRColor.textPrimary)
-                                .padding(.horizontal, 14).frame(minHeight: 40)
+                                .padding(.horizontal, 14).frame(minHeight: 44)
                                 .overlay(Capsule().stroke(CRColor.surfaceStroke, lineWidth: 1))
                                 .contentShape(Capsule())
                         }
@@ -43,23 +44,27 @@ struct InsightCard: View {
                         .accessibilityHint("Opens the full drill")
                     }
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
 
-            HStack {
+            CRAdaptiveStack {
                 Button(action: onWatch) {
                     Label("Watch the \(insight.evidenceDeliveryIds.count) balls", systemImage: "play.rectangle.on.rectangle")
                 }
                 .buttonStyle(CRSecondaryButtonStyle())
-                Spacer()
+                Spacer(minLength: 0)
                 Button {
                     withAnimation(CRMotion.sheet) { expanded.toggle() }
                 } label: {
                     Label(expanded ? "Less" : "Why & drill", systemImage: expanded ? "chevron.up" : "chevron.down")
                         .font(CRFont.caption)
                         .foregroundStyle(CRColor.textSecondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(expanded ? "Show less" : "Why it matters and a drill")
+                .accessibilityValue(expanded ? "Expanded" : "Collapsed")
             }
         }
         .crCard()

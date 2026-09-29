@@ -14,7 +14,11 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In progress: **A** batting analytics, **B** scoring engine.
+- In progress: **A** batting analytics (paused at usage limit; hourly check-in resumes it). Next: **C** scoring UI, **D** teams & stats UI.
+
+## m6-scoring-engine · 2026-09-29
+- `CRScoring`: event-sourced ball-by-ball scoring (every law in docs/SCORING.md §4), scorecards, results, career stats and leaderboards.
+- 11 hand-checked golden matches in `contract/scoring/` shared with Android; 89 new tests (148 total).
 
 ## m5-video-workflow · 2026-09-29
 - Analyse tab: session setup → choose/record video → quality check → upload → analysis checklist.

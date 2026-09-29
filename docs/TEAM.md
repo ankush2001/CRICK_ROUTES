@@ -9,9 +9,9 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 | # | Stream | Owner | Branch | Owns | Depends on | Status |
 |---|---|---|---|---|---|---|
 | A | Batting analytics: skill metrics, drills, Review Deck | agent `analytics` | `feature/batting-analytics` | `CRDomain/Metrics*`, `CRDomain/Drills*`, `contract/config/{metrics,drills}.v1.json`, `Features/Analysis/{Skills*,Drill*,ReviewDeck*}` | — | 🟡 in progress |
-| B | Scoring engine (`CRScoring`) + golden fixtures | agent `scoring-core` | `feature/scoring-engine` | `CRCore/Sources/CRScoring`, `CRCore/Tests/CRScoringTests`, `contract/scoring/` | [SCORING.md](SCORING.md) §3–4, §7 | 🟡 in progress |
-| C | Match scoring UI (setup, scoring pad, scorecard) | wave 2 | `feature/scoring-ui` | `Features/Matches/` | B | ⚪ waiting on B |
-| D | Teams, players, career stats & leaderboards UI | wave 2 | `feature/teams-stats-ui` | `Features/Teams/` | B | ⚪ waiting on B |
+| B | Scoring engine (`CRScoring`) + golden fixtures | agent `scoring-core` | `feature/scoring-engine` | `CRCore/Sources/CRScoring`, `CRCore/Tests/CRScoringTests`, `contract/scoring/` | [SCORING.md](SCORING.md) §3–4, §7 | 🟢 merged (m6) |
+| C | Match scoring UI (setup, scoring pad, scorecard) | wave 2 | `feature/scoring-ui` | `Features/Matches/` | B | ⚪ ready to start |
+| D | Teams, players, career stats & leaderboards UI | wave 2 | `feature/teams-stats-ui` | `Features/Teams/` | B | ⚪ ready to start |
 | E | Android foundation (Kotlin/Compose) | later | `feature/android-foundation` | `android/` | contract | ⚪ not started |
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged

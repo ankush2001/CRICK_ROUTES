@@ -55,7 +55,7 @@ struct MatchesHomeScreen: View {
                     Button { path.append(.setup) } label: { Label("New match", systemImage: "plus") }
                         .buttonStyle(CRPrimaryButtonStyle())
                     if !recent.isEmpty {
-                        VStack(alignment: .leading, spacing: CRSpacing.xs) {
+                        LazyVStack(alignment: .leading, spacing: CRSpacing.xs) {
                             CRSectionHeader("Recent", trailing: "\(recent.count) \(recent.count == 1 ? "match" : "matches")")
                             ForEach(recent) { row in
                                 RecentMatchRow(row: row)

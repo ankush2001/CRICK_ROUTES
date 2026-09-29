@@ -177,7 +177,7 @@ final class AnalysisModel {
                 try await repository.save(newResult)
                 saveError = nil
             } catch {
-                saveError = "Couldn't save your review: \(error.localizedDescription)"
+                saveError = "Your review couldn't be saved (\(error.localizedDescription)). It still counts until you close the app; free up some space and review a ball again to save."
             }
         }
     }

@@ -90,7 +90,7 @@ struct PlayerProfileScreen: View {
     }
 
     private func matchesList(_ lines: [PlayerMatchLine]) -> some View {
-        VStack(alignment: .leading, spacing: CRSpacing.xs) {
+        LazyVStack(alignment: .leading, spacing: CRSpacing.xs) {
             CRSectionHeader("Matches", trailing: StatText.plural(lines.count, "match", "matches"))
             ForEach(lines) { line in
                 NavigationLink(value: TeamsRoute.scorecard(line.matchID)) { MatchLineRow(line: line) }

@@ -18,11 +18,11 @@ Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged
 
 ## Workspaces
 
-`git worktree` can't be used while the repo lives in iCloud-synced `~/Documents`: git's
-bulk object reads fail with `mmap failed: Operation canceled`. Until the repo moves (to
-`~/Developer/CRICK_ROUTES` or a GitHub clone), each stream gets a baseline copy of `main`
-under `~/Developer/crick-routes-worktrees/<stream>`, commits there, and the integrator
-imports the commits with `git format-patch` / `git am`.
+The repo lives at `~/Developer/CRICK_ROUTES` (a GitHub clone, outside iCloud). Each stream
+works in its own `git worktree` on its own branch and pushes it; the integrator merges to `main`.
+(Streams A and B started earlier in baseline copies under `~/Developer/crick-routes-worktrees/`,
+from when the repo was in iCloud-synced `~/Documents`; their commits are imported with
+`git format-patch` / `git am`.)
 
 ## Shared files (integrator only)
 
@@ -34,7 +34,7 @@ These are edited only while merging, so parallel branches don't conflict:
 
 1. Stay inside your owned directories. If you need a shared file changed, describe the change in your final report.
 2. The Xcode project uses **synchronized folders**: new Swift files under `ios/CrickRoutes/` are picked up automatically. Never edit `project.pbxproj` by hand; regenerate it with `ios/tools/gen_pbxproj.py`.
-3. The repo lives in iCloud-synced `~/Documents`, so **build output must go outside it**:
+3. Use your own build folders so parallel builds don't collide:
    `swift test --scratch-path $TMPDIR/cr-<you>/pkg` and `xcodebuild … -derivedDataPath $TMPDIR/cr-<you>/dd`.
 4. Tests come with the code, using Swift Testing (`import Testing`). All existing tests must still pass (`make test`).
 5. Keep the product's honesty rules: cautious wording, show confidence and sample size, and never invent numbers the data doesn't support.

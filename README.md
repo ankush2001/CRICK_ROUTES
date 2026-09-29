@@ -37,7 +37,8 @@ Both platforms' test suites decode every fixture; a contract change that breaks 
 ### iOS
 - Xcode 26+ (accept licence: `sudo xcodebuild -license accept`)
 - Everything: `make test` (validates the contract, then runs the `CRCore` Swift tests)
-- Build output goes to `$TMPDIR` because iCloud-synced `~/Documents` breaks code signing
+- See it running: `make run-ios` (opens the iPhone 18 Pro simulator in DeviceHub); `make help` lists all commands
+- Keep the repo outside iCloud-synced folders (e.g. `~/Developer`): iCloud breaks code signing and git's object reads
 
 ### Android
 - Android Studio (latest stable), JDK 17 — later phase.

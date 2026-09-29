@@ -11,7 +11,7 @@ struct ScorecardScreen: View {
 
     var body: some View {
         Group {
-            if let match = env.scoring.match(matchID), let state = try? match.state() {
+            if let match = env.scoring.match(matchID), let state = env.scoring.state(of: match) {
                 content(match, state)
             } else {
                 ContentUnavailableView("Scorecard unavailable", systemImage: "list.bullet.rectangle",
@@ -47,7 +47,7 @@ struct ScorecardScreen: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: ScorecardText.text(for: match)) {
+                ShareLink(item: ScorecardText.text(for: match, state: state)) {
                     Label("Share scorecard", systemImage: "square.and.arrow.up")
                 }
                 .tint(CRColor.textPrimary)
@@ -61,7 +61,7 @@ struct ScorecardScreen: View {
             Text(match.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
             Text("\(MatchText.format(match.config)) · \(match.config.playersPerSide)-a-side · \(match.config.date.formatted(date: .abbreviated, time: .omitted))")
                 .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-            Text(match.headline)
+            Text(match.headline(state))
                 .font(CRFont.headline)
                 .foregroundStyle(state.result == nil ? CRColor.textSecondary : CRColor.textPrimary)
                 .padding(.top, 4)
@@ -283,11 +283,11 @@ struct OverStrip: View {
 
 /// Plain-text scorecard for sharing (never posted anywhere by the app).
 enum ScorecardText {
-    static func text(for match: Match) -> String {
-        guard let state = try? match.state() else { return match.title }
+    static func text(for match: Match, state: MatchState? = nil) -> String {
+        guard let state = state ?? (try? match.state()) else { return match.title }
         var out: [String] = []
         out.append("\(match.title) · \(MatchText.format(match.config)) · \(match.config.date.formatted(date: .abbreviated, time: .omitted))")
-        out.append(match.headline)
+        out.append(match.headline(state))
         for inn in state.innings {
             let team = match.team(inn.battingTeam)?.name ?? inn.battingTeam.rawValue
             out.append("")

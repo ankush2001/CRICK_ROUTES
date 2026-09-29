@@ -158,7 +158,7 @@ extension ScoringStore {
         let letters: [Character] = matchesByDate
             .filter { $0.config.teamA == team || $0.config.teamB == team }
             .compactMap { match in
-                guard let result = (try? match.state())?.result else { return nil }
+                guard let result = state(of: match)?.result else { return nil }
                 guard let winner = result.winner else { return "T" }
                 return winner == team ? "W" : "L"
             }

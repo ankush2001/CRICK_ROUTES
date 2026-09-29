@@ -45,8 +45,8 @@ struct LeaderboardsView: View {
                     .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
             }
             ForEach(Self.boards) { board in
-                BoardCard(board: board, rows: CareerStats.leaderboard(board.metric, players: players, matches: store.matches, limit: 5),
-                          players: players, matches: store.matches)
+                BoardCard(board: board, rows: store.leaderboard(board.metric, players: players, limit: 5),
+                          players: players)
                     .id(board.metric.rawValue)
             }
             Text("Stats count every saved match, for whichever side the player was in.")
@@ -59,7 +59,6 @@ private struct BoardCard: View {
     let board: LeaderboardsView.Board
     let rows: [(PlayerID, Double)]
     let players: [ScoringPlayer]
-    let matches: [Match]
     @Environment(AppEnvironment.self) private var env
 
     var body: some View {
@@ -126,13 +125,13 @@ private struct BoardCard: View {
         let detail: String
         switch board.metric {
         case .runs, .battingAverage:
-            let b = CareerStats.batting(id, in: matches)
+            let b = env.scoring.batting(id)
             detail = StatText.plural(b.innings, "inns", "inns") + (board.metric == .battingAverage ? " · \(StatText.plural(b.dismissals, "out", "outs"))" : "")
         case .strikeRate:
-            let b = CareerStats.batting(id, in: matches)
+            let b = env.scoring.batting(id)
             detail = "\(b.runs) off \(StatText.plural(b.balls, "ball"))"
         case .wickets, .economy:
-            let b = CareerStats.bowling(id, in: matches)
+            let b = env.scoring.bowling(id)
             detail = "\(StatText.overs(b)) overs · \(StatText.plural(b.innings, "inns", "inns"))"
         }
         return teams.isEmpty ? detail : "\(teams) · \(detail)"

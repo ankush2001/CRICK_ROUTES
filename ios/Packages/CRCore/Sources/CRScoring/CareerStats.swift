@@ -112,24 +112,32 @@ public enum CareerStats {
     /// sample (or with no value) are left out; ties keep the order of `players`.
     public static func leaderboard(_ metric: LeaderboardMetric, players: [ScoringPlayer], matches: [Match], limit: Int) -> [(PlayerID, Double)] {
         let replayed = replay(matches)
+        return leaderboard(metric, players: players, limit: limit,
+                           batting: { batting($0, in: replayed) }, bowling: { bowling($0, in: replayed) })
+    }
+
+    /// The ranking rule, with the career lookups supplied by the caller (so `StatsCache` can
+    /// reuse its memoised careers).
+    static func leaderboard(_ metric: LeaderboardMetric, players: [ScoringPlayer], limit: Int,
+                            batting: (PlayerID) -> BattingCareer, bowling: (PlayerID) -> BowlingCareer) -> [(PlayerID, Double)] {
         var rows: [(index: Int, id: PlayerID, value: Double)] = []
         for (index, player) in players.enumerated() {
             let value: Double?
             switch metric {
             case .runs:
-                let b = batting(player.id, in: replayed)
+                let b = batting(player.id)
                 value = b.innings > 0 ? Double(b.runs) : nil
             case .battingAverage:
-                let b = batting(player.id, in: replayed)
+                let b = batting(player.id)
                 value = b.innings >= minimumInnings ? b.average : nil
             case .strikeRate:
-                let b = batting(player.id, in: replayed)
+                let b = batting(player.id)
                 value = b.innings >= minimumInnings ? b.strikeRate : nil
             case .wickets:
-                let b = bowling(player.id, in: replayed)
+                let b = bowling(player.id)
                 value = b.innings > 0 ? Double(b.wickets) : nil
             case .economy:
-                let b = bowling(player.id, in: replayed)
+                let b = bowling(player.id)
                 value = b.legalBalls >= minimumLegalBalls ? b.economy : nil
             }
             if let value { rows.append((index, player.id, value)) }

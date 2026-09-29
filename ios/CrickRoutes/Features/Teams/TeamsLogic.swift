@@ -57,10 +57,12 @@ struct TeamRecord: Hashable, Sendable {
         return "\(played) played · " + parts.joined(separator: " ")
     }
 
-    static func of(_ team: TeamID, in matches: [Match]) -> TeamRecord {
+    /// `state` replays a match; the app passes `ScoringStore.state(of:)` so replays are cached.
+    static func of(_ team: TeamID, in matches: [Match],
+                   state: (Match) -> MatchState? = { try? $0.state() }) -> TeamRecord {
         var r = TeamRecord()
         for match in matches where match.config.teamA == team || match.config.teamB == team {
-            guard let result = (try? match.state())?.result else { continue }
+            guard let result = state(match)?.result else { continue }
             r.played += 1
             if let winner = result.winner {
                 if winner == team { r.won += 1 } else { r.lost += 1 }
@@ -87,11 +89,12 @@ struct PlayerMatchLine: Identifiable, Sendable {
     var scoreText: String? { batting.map { "\($0.runs)\($0.isOut ? "" : "*")" } }
 
     /// Every match the player appears in (squad, batting or bowling), oldest first.
-    static func lines(for player: PlayerID, in matches: [Match]) -> [PlayerMatchLine] {
+    static func lines(for player: PlayerID, in matches: [Match],
+                      state replay: (Match) -> MatchState? = { try? $0.state() }) -> [PlayerMatchLine] {
         matches
             .sorted { $0.config.date < $1.config.date }
             .compactMap { match in
-                guard let state = try? match.state() else { return nil }
+                guard let state = replay(match) else { return nil }
                 let ownTeam = match.teams.first { $0.playerIDs.contains(player) }
                 let batting = state.innings.lazy.compactMap { $0.batter(player) }.first
                 let bowling = state.innings.lazy.compactMap { $0.bowler(player) }

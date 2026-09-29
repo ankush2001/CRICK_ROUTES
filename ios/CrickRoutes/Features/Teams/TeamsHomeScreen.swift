@@ -123,7 +123,7 @@ struct TeamsHomeScreen: View {
             }
             ForEach(env.scoring.teams) { team in
                 NavigationLink(value: TeamsRoute.team(team.id)) {
-                    TeamCard(team: team, record: TeamRecord.of(team.id, in: env.scoring.matches),
+                    TeamCard(team: team, record: TeamRecord.of(team.id, in: env.scoring.matches, state: env.scoring.state(of:)),
                              results: env.scoring.recentResults(for: team.id))
                 }
                 .buttonStyle(.plain)
@@ -160,9 +160,9 @@ struct TeamsHomeScreen: View {
         let all = env.scoring.players.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         let query = search.trimmingCharacters(in: .whitespaces)
         let shown = query.isEmpty ? all : all.filter { $0.name.localizedCaseInsensitiveContains(query) }
-        // Two engine passes for the whole list, rather than two per row.
-        let runs = Dictionary(CareerStats.leaderboard(.runs, players: all, matches: env.scoring.matches, limit: .max), uniquingKeysWith: { a, _ in a })
-        let wickets = Dictionary(CareerStats.leaderboard(.wickets, players: all, matches: env.scoring.matches, limit: .max), uniquingKeysWith: { a, _ in a })
+        // Cached careers: no replays unless a match changed since the last render.
+        let runs = Dictionary(env.scoring.leaderboard(.runs, players: all, limit: .max), uniquingKeysWith: { a, _ in a })
+        let wickets = Dictionary(env.scoring.leaderboard(.wickets, players: all, limit: .max), uniquingKeysWith: { a, _ in a })
         return VStack(alignment: .leading, spacing: CRSpacing.s) {
             TeamsSearchField(prompt: "Search \(all.count) players", text: $search)
             HStack {

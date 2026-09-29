@@ -147,7 +147,7 @@ struct MeScreen: View {
             CRSectionHeader("Match stats")
             if let id = profiles.profile?.linkedPlayerID, let player = env.scoring.player(id) {
                 NavigationLink(value: MeRoute.player(id)) {
-                    MeMatchStatsCard(player: player, matches: env.scoring.matches)
+                    MeMatchStatsCard(player: player, batting: env.scoring.batting(player.id), bowling: env.scoring.bowling(player.id))
                 }
                 .buttonStyle(.plain)
             } else {

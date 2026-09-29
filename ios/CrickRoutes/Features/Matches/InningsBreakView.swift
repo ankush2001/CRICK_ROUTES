@@ -124,7 +124,7 @@ struct MatchResultView: View {
                 .buttonStyle(CRPrimaryButtonStyle())
 
                 HStack(spacing: CRSpacing.s) {
-                    ShareLink(item: ScorecardText.text(for: session.match)) {
+                    ShareLink(item: ScorecardText.text(for: session.match, state: session.state)) {
                         Label("Share", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(CRSecondaryButtonStyle())

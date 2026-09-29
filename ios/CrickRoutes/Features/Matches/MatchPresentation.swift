@@ -115,8 +115,11 @@ enum MatchText {
 
 extension Match {
     /// The match's result, live score line or setup state, for lists.
-    var headline: String {
-        guard let state = try? state() else { return "Couldn't read this match" }
+    var headline: String { headline(try? state()) }
+
+    /// `headline` from an already-replayed state (lists pass the store's cached one).
+    func headline(_ state: MatchState?) -> String {
+        guard let state else { return "Couldn't read this match" }
         if let result = state.result { return result.text(teams: teams) }
         if let inn = state.currentInnings, !inn.isComplete, let need = inn.runsNeeded {
             let name = team(inn.battingTeam)?.name ?? inn.battingTeam.rawValue

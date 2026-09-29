@@ -17,8 +17,8 @@ struct HomeScreen: View {
                     Text("Your batting").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
                 }
 
-                if let live = env.scoring.matchesByDate.first(where: \.isLive) {
-                    HomeLiveMatchCard(match: live) { env.resumeScoring(live.id) }
+                if let live = env.scoring.liveMatch {
+                    HomeLiveMatchCard(match: live, state: env.scoring.state(of: live)) { env.resumeScoring(live.id) }
                 }
 
                 if let latest { latestCard(latest) }

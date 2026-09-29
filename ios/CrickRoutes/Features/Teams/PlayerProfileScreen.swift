@@ -30,9 +30,9 @@ struct PlayerProfileScreen: View {
 
     private func content(_ player: ScoringPlayer) -> some View {
         let matches = env.scoring.matches
-        let batting = CareerStats.batting(player.id, in: matches)
-        let bowling = CareerStats.bowling(player.id, in: matches)
-        let lines = PlayerMatchLine.lines(for: player.id, in: matches)
+        let batting = env.scoring.batting(player.id)
+        let bowling = env.scoring.bowling(player.id)
+        let lines = PlayerMatchLine.lines(for: player.id, in: matches, state: env.scoring.state(of:))
         let innings = lines.filter { $0.batting != nil }
         return ScrollViewReader { proxy in ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.m) {

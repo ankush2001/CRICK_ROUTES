@@ -29,10 +29,10 @@ struct TeamDetailScreen: View {
     private func content(_ team: ScoringTeam) -> some View {
         let store = env.scoring
         let squad = store.players(in: team)
-        let record = TeamRecord.of(team.id, in: store.matches)
+        let record = TeamRecord.of(team.id, in: store.matches, state: store.state(of:))
         let matches = store.matchesByDate.filter { $0.config.teamA == team.id || $0.config.teamB == team.id }
-        let runs = Dictionary(CareerStats.leaderboard(.runs, players: squad, matches: store.matches, limit: .max), uniquingKeysWith: { a, _ in a })
-        let wickets = Dictionary(CareerStats.leaderboard(.wickets, players: squad, matches: store.matches, limit: .max), uniquingKeysWith: { a, _ in a })
+        let runs = Dictionary(store.leaderboard(.runs, players: squad, limit: .max), uniquingKeysWith: { a, _ in a })
+        let wickets = Dictionary(store.leaderboard(.wickets, players: squad, limit: .max), uniquingKeysWith: { a, _ in a })
         return ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.m) {
                 header(team, record: record)
@@ -132,7 +132,7 @@ struct TeamDetailScreen: View {
                 Spacer()
                 Text(match.config.date.formatted(.dateTime.day().month())).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
-            Text(match.headline).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+            Text(match.headline(env.scoring.state(of: match))).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
         }
         .crCard(padding: CRSpacing.s)
     }

@@ -40,7 +40,7 @@ struct MatchesHomeScreen: View {
     }
 
     private var list: some View {
-        let rows = env.scoring.matchesByDate.map { MatchRow(match: $0, state: try? $0.state()) }
+        let rows = env.scoring.matchesByDate.map { MatchRow(match: $0, state: env.scoring.state(of: $0)) }
         let live = rows.filter(\.isLive)
         let recent = rows.filter { !$0.isLive }
         return ScrollView {
@@ -123,7 +123,7 @@ private struct LiveMatchCard: View {
                 }
                 Text(match.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
                 ScoreLines(match: match, state: row.state)
-                Text(match.headline).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                Text(match.headline(row.state)).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 HStack {
                     Spacer()
                     Label("Resume scoring", systemImage: "play.fill")
@@ -154,7 +154,7 @@ private struct RecentMatchRow: View {
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
                 ScoreLines(match: match, state: row.state)
-                Text(match.headline)
+                Text(match.headline(row.state))
                     .font(CRFont.callout.weight(.semibold))
                     .foregroundStyle(CRColor.textPrimary)
             }

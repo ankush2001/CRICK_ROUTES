@@ -6,10 +6,11 @@ import CRDesign
 /// and resumes scoring. Styled like the Matches tab's own live card.
 struct HomeLiveMatchCard: View {
     let match: Match
+    let state: MatchState?
     let onResume: () -> Void
 
     var body: some View {
-        let innings = (try? match.state())?.innings.last
+        let innings = state?.innings.last
         Button(action: onResume) {
             VStack(alignment: .leading, spacing: CRSpacing.s) {
                 HStack(spacing: 6) {
@@ -32,7 +33,7 @@ struct HomeLiveMatchCard: View {
                     }
                 }
                 HStack {
-                    Text(match.headline).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                    Text(match.headline(state)).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                     Spacer()
                     Label("Resume scoring", systemImage: "play.fill")
                         .font(CRFont.callout.weight(.semibold))

@@ -33,6 +33,7 @@ struct NewAnalysisScreen: View {
             guard flow == nil else { return }
             let f = NewAnalysisFlow(env: env)
             flow = f
+            consumePendingBatter()
             if let path = LaunchOptions.importVideo {
                 // Copy so the flow can take ownership of the file like a real import.
                 let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("launch-\(UUID().uuidString).\((path as NSString).pathExtension)")
@@ -42,6 +43,16 @@ struct NewAnalysisScreen: View {
                 if LaunchOptions.autoRun { f.startPipeline() }
             }
         }
+        .onChange(of: env.pendingAnalysisBatter) { consumePendingBatter() }
+    }
+
+    /// A player profile asked for a new analysis of that player.
+    private func consumePendingBatter() {
+        guard let flow, let id = env.pendingAnalysisBatter else { return }
+        env.pendingAnalysisBatter = nil
+        guard !flow.isBusy else { return }
+        path = []
+        flow.startNewAnalysis(batterID: id)
     }
 }
 
@@ -123,7 +134,11 @@ private struct SetupStep: View {
                     .pickerStyle(.segmented)
                 }
 
-                section("You bat") {
+                section("Who's batting?") {
+                    BatterRow(flow: flow)
+                }
+
+                section("Batting hand") {
                     Picker("Batting hand", selection: $flow.setup.battingHand) {
                         Text("Right-handed").tag(BattingHand.right)
                         Text("Left-handed").tag(BattingHand.left)
@@ -177,6 +192,7 @@ private struct SetupStep: View {
             }
             .padding(CRSpacing.m)
         }
+        .onAppear { flow.refreshBatter() }
         .sheet(isPresented: $addingBowler) {
             BowlerEditor { flow.addBowler($0) }
                 .presentationDetents([.medium, .large])

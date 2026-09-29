@@ -16,13 +16,13 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged
 
-## Workspaces
+## Workspaces and merging (GitHub flow)
 
-The repo lives at `~/Developer/CRICK_ROUTES` (a GitHub clone, outside iCloud). Each stream
-works in its own `git worktree` on its own branch and pushes it; the integrator merges to `main`.
-(Streams A and B started earlier in baseline copies under `~/Developer/crick-routes-worktrees/`,
-from when the repo was in iCloud-synced `~/Documents`; their commits are imported with
-`git format-patch` / `git am`.)
+1. Each stream works in a `git worktree` under `~/Developer/crick-routes-worktrees/<stream>`, on the branch `feature/<stream>`.
+2. When the stream is done, the integrator pushes the branch and opens a **pull request** on GitHub.
+3. **GitHub Actions CI** (`.github/workflows/ci.yml`) validates the contract, runs every Swift package test and builds the app on GitHub's machines. The integrator also runs `make test` and a quick check on the simulator locally.
+4. The PR is merged only when both are green.
+5. The branch, the worktree and its `$TMPDIR/cr-<stream>` build files are then deleted, which keeps the Mac's disk free.
 
 ## Shared files (integrator only)
 

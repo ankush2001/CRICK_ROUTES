@@ -5,7 +5,10 @@ import CRDesign
 /// Observation → why it may matter → what to try, always with its evidence.
 struct InsightCard: View {
     let insight: PatternInsight
+    /// The drill behind "Try this". `nil` hides the drill button.
+    var drill: Drill? = nil
     let onWatch: () -> Void
+    var onDrill: (Drill) -> Void = { _ in }
     @State private var expanded = false
 
     private var isFocus: Bool { insight.kind == .focusArea }
@@ -27,6 +30,18 @@ struct InsightCard: View {
                     block("What it suggests", insight.interpretation)
                     block("Why it may matter", insight.impact)
                     block("Try this", insight.recommendation)
+                    if let drill {
+                        Button { onDrill(drill) } label: {
+                            Label("Drill: \(drill.title)", systemImage: "figure.cricket")
+                                .font(CRFont.callout.weight(.semibold))
+                                .foregroundStyle(CRColor.textPrimary)
+                                .padding(.horizontal, 14).frame(minHeight: 40)
+                                .overlay(Capsule().stroke(CRColor.surfaceStroke, lineWidth: 1))
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens the full drill")
+                    }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }

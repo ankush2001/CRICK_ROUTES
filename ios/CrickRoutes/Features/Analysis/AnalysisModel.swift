@@ -12,15 +12,29 @@ final class AnalysisModel {
         var id: String { rawValue }
     }
 
-    let result: AnalysisResult
+    /// A set of balls played back one after another: an insight's or a skill's evidence.
+    struct EvidenceReel: Equatable {
+        let title: String
+        let deliveryIds: [String]
+    }
+
+    private(set) var result: AnalysisResult
     let zones: ZoneClassifier
-    let insights: [PatternInsight]
-    let deliveries: [Delivery]
+    private(set) var insights: [PatternInsight]
+    /// Skill metrics, in config order. Empty when the skills catalog isn't available.
+    private(set) var skills: [SkillMetricOutcome]
+    /// Every delivery except those the user marked "not a delivery", in video order.
+    private(set) var deliveries: [Delivery]
     let playback: PlaybackController
+    /// Metric definitions and drills. `nil` hides the Skills section.
+    let catalog: SkillsCatalog?
+    /// Review edits are saved to disk (own sessions) or kept in memory (bundled demos).
+    let persistsEdits: Bool
+    private(set) var saveError: String?
 
     private(set) var selectedID: String?
-    /// The insight whose evidence is being played back ("Evidence Reel").
-    private(set) var evidence: PatternInsight?
+    /// The balls being played back ("Evidence Reel").
+    private(set) var evidence: EvidenceReel?
     var categoryFilter: Set<ContactCategory> = []
     var hideLowConfidence = false
     var panel: Panel = .pitchMap
@@ -32,12 +46,21 @@ final class AnalysisModel {
 
     @ObservationIgnored private let zoneCache: [String: DeliveryZones]
     @ObservationIgnored private let bowlers: [String: Bowler]
+    @ObservationIgnored private let patterns: PatternEvaluator
+    @ObservationIgnored private let repository: (any SessionRepository)?
+    @ObservationIgnored private var undoStack: [AnalysisResult] = []
 
-    init(result: AnalysisResult, zones: ZoneClassifier, patterns: PatternEvaluator, playback: PlaybackController? = nil) {
+    init(result: AnalysisResult, zones: ZoneClassifier, patterns: PatternEvaluator, playback: PlaybackController? = nil,
+         catalog: SkillsCatalog? = nil, repository: (any SessionRepository)? = nil) {
         self.result = result
         self.zones = zones
-        self.deliveries = result.deliveries.sorted { $0.timing.start < $1.timing.start }
+        self.patterns = patterns
+        self.catalog = catalog
+        self.repository = repository
+        self.persistsEdits = repository?.persistsEdits(for: result.sessionId) ?? false
+        self.deliveries = Self.usable(result)
         self.insights = patterns.insights(for: result)
+        self.skills = catalog?.metrics.evaluate(result) ?? []
         self.playback = playback ?? SimulatedPlayback(duration: result.input.durationSeconds)
         let bowlers = Dictionary(uniqueKeysWithValues: result.context.bowlers.map { ($0.id, $0) })
         self.bowlers = bowlers
@@ -67,7 +90,7 @@ final class AnalysisModel {
 
     /// Deliveries passing the active filters (evidence reel overrides category filters).
     func isVisible(_ d: Delivery) -> Bool {
-        if let evidence { return evidence.evidenceDeliveryIds.contains(d.id) }
+        if let evidence { return evidence.deliveryIds.contains(d.id) }
         if hideLowConfidence, (d.ball?.pitch?.confidence ?? 0) < Self.lowConfidence { return false }
         return categoryFilter.isEmpty || categoryFilter.contains(ContactCategory(d))
     }
@@ -77,6 +100,13 @@ final class AnalysisModel {
 
     func insights(containing d: Delivery) -> [PatternInsight] {
         insights.filter { $0.evidenceDeliveryIds.contains(d.id) }
+    }
+
+    /// Balls worth a second look: unreviewed, or still an uncertain guess.
+    var reviewQueue: [Delivery] { ReviewQueue.deliveries(in: result) }
+
+    private static func usable(_ r: AnalysisResult) -> [Delivery] {
+        r.deliveries.filter { $0.reviewState != .rejected }.sorted { $0.timing.start < $1.timing.start }
     }
 
     // MARK: Intents
@@ -101,11 +131,54 @@ final class AnalysisModel {
     }
 
     func playEvidence(_ insight: PatternInsight) {
-        evidence = insight
+        playEvidence(insight.evidenceDeliveryIds, title: insight.title)
+    }
+
+    /// Plays just these balls, in video order, and dims everything else.
+    func playEvidence(_ deliveryIds: [String], title: String, autoplay: Bool = true) {
+        evidence = EvidenceReel(title: title, deliveryIds: deliveryIds)
         panel = .pitchMap
-        if let first = deliveries.first(where: { insight.evidenceDeliveryIds.contains($0.id) }) {
+        if let first = deliveries.first(where: { deliveryIds.contains($0.id) }) {
             select(first.id)
-            playback.play()
+            if autoplay { playback.play() }
+        }
+    }
+
+    // MARK: Review
+
+    /// Applies a Review Deck decision, recomputes insights and skills, and saves.
+    func review(_ action: ReviewAction, deliveryId: String) {
+        undoStack.append(result)
+        update(result.applying(action, to: deliveryId))
+    }
+
+    var canUndoReview: Bool { !undoStack.isEmpty }
+
+    func undoReview() {
+        guard let previous = undoStack.popLast() else { return }
+        update(previous)
+    }
+
+    private func update(_ newResult: AnalysisResult) {
+        result = newResult
+        deliveries = Self.usable(newResult)
+        insights = patterns.insights(for: newResult)
+        skills = catalog?.metrics.evaluate(newResult) ?? []
+        if let id = selectedID, !deliveries.contains(where: { $0.id == id }) {
+            selectedID = deliveries.first?.id
+        }
+        if let reel = evidence {
+            let kept = reel.deliveryIds.filter { id in deliveries.contains { $0.id == id } }
+            evidence = kept.isEmpty ? nil : EvidenceReel(title: reel.title, deliveryIds: kept)
+        }
+        guard let repository else { return }
+        Task { [self] in
+            do {
+                try await repository.save(newResult)
+                saveError = nil
+            } catch {
+                saveError = "Couldn't save your review: \(error.localizedDescription)"
+            }
         }
     }
 

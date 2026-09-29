@@ -5,8 +5,16 @@ import Foundation
 /// `-tab analyse -importVideo /path/clip.mp4 -autoRun`
 enum LaunchOptions {
     static var openSession: String? { value(for: "-openSession") }
-    /// "card" | "insights" | "map"
+    /// "card" | "skills" | "insights" | "map"
     static var scrollTo: String? { value(for: "-scrollTo") }
+    /// Open the Review Deck once the session loads.
+    static var openReviewDeck: Bool { flag("-openReviewDeck") }
+    /// Start the Review Deck's first card in "fix" mode.
+    static var reviewFix: Bool { flag("-reviewFix") }
+    /// Open the drill sheet for this drill id, e.g. `-openDrill drill_offstump_gate`.
+    static var openDrill: String? { value(for: "-openDrill") }
+    /// Expand "How it's calculated" on this metric, e.g. `-expandMetric footwork`.
+    static var expandMetric: String? { value(for: "-expandMetric") }
     /// Index into the session's insights to start the Evidence Reel for.
     static var playEvidence: Int? { value(for: "-playEvidence").flatMap(Int.init) }
     static var panel: String? { value(for: "-panel") }

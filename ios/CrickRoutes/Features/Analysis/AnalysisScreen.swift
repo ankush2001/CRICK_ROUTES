@@ -34,7 +34,8 @@ struct SessionAnalysisRoute: View {
                     let playback: PlaybackController? = env.sessions.videoURL(for: sessionId).map {
                         AVPlaybackController(url: $0, duration: r.input.durationSeconds)
                     }
-                    model = AnalysisModel(result: r, zones: env.zones, patterns: env.patterns, playback: playback)
+                    model = AnalysisModel(result: r, zones: env.zones, patterns: env.patterns, playback: playback,
+                                          catalog: SkillsCatalog.bundled(zones: env.zones), repository: env.sessions)
                 }
             } catch { self.error = error }
         }
@@ -43,6 +44,8 @@ struct SessionAnalysisRoute: View {
 
 struct AnalysisScreen: View {
     @Bindable var model: AnalysisModel
+    @State private var shownDrill: Drill?
+    @State private var reviewing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -71,6 +74,12 @@ struct AnalysisScreen: View {
                             .transition(.opacity)
                             .id("card")
                     }
+                    if let catalog = model.catalog {
+                        SkillsSection(model: model, catalog: catalog,
+                                      onDrill: { shownDrill = $0 },
+                                      onReview: { reviewing = true })
+                            .id("skills")
+                    }
                     insightsSection.id("insights")
                 }
                 .padding(CRSpacing.m)
@@ -83,6 +92,21 @@ struct AnalysisScreen: View {
         .navigationTitle(FixtureSessionRepository.title(for: model.result))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { model.playback.pause() }
+        .sheet(item: $shownDrill) { drill in
+            if let catalog = model.catalog { DrillSheet(catalog: catalog, drill: drill) }
+        }
+        .sheet(isPresented: $reviewing) {
+            ReviewDeck(model: model, startInFixMode: LaunchOptions.reviewFix)
+        }
+        .overlay(alignment: .bottom) {
+            if let error = model.saveError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(CRFont.caption).foregroundStyle(CRColor.warning)
+                    .padding(CRSpacing.s)
+                    .crGlass(in: Capsule())
+                    .padding(CRSpacing.m)
+            }
+        }
     }
 
     private func applyLaunchOptions(_ proxy: ScrollViewProxy) async {
@@ -95,6 +119,11 @@ struct AnalysisScreen: View {
         if let target = LaunchOptions.scrollTo {
             try? await Task.sleep(for: .milliseconds(300))
             proxy.scrollTo(target, anchor: .top)
+        }
+        if let id = LaunchOptions.openDrill, let drill = model.catalog?.drill(id) {
+            shownDrill = drill
+        } else if LaunchOptions.openReviewDeck {
+            reviewing = true
         }
     }
 
@@ -160,7 +189,7 @@ struct AnalysisScreen: View {
         VStack(alignment: .leading, spacing: CRSpacing.xs) {
             if let evidence = model.evidence {
                 HStack {
-                    Label("\(evidence.evidenceDeliveryIds.count) balls · \(evidence.title)", systemImage: "play.rectangle.on.rectangle")
+                    Label("\(evidence.deliveryIds.count) balls · \(evidence.title)", systemImage: "play.rectangle.on.rectangle")
                         .font(CRFont.caption).foregroundStyle(CRColor.accent)
                         .lineLimit(1)
                     Spacer()
@@ -209,9 +238,9 @@ struct AnalysisScreen: View {
                     .crCard()
             } else {
                 ForEach(model.insights) { insight in
-                    InsightCard(insight: insight) {
-                        withAnimation(CRMotion.select) { model.playEvidence(insight) }
-                    }
+                    InsightCard(insight: insight, drill: model.catalog?.drill(insight.drillId),
+                                onWatch: { withAnimation(CRMotion.select) { model.playEvidence(insight) } },
+                                onDrill: { shownDrill = $0 })
                 }
             }
         }

@@ -23,8 +23,9 @@ public enum SharePayload: Sendable {
     }
 }
 
-public enum ShareKind: String, Sendable, CaseIterable {
+public enum ShareKind: String, Sendable, CaseIterable, Identifiable {
     case team, match, handover
+    public var id: String { rawValue }
 }
 
 /// A team and its players, in batting order.

@@ -65,6 +65,7 @@ struct ShotPlacementSheet: View {
         }
         .padding(.horizontal, CRSpacing.m)
         .padding(.bottom, CRSpacing.s)
+        .frame(maxHeight: .infinity, alignment: .top)
         .navigationTitle("Where did it go?")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

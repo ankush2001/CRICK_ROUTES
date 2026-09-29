@@ -61,11 +61,27 @@ struct ShareImporter {
     }
 }
 
+/// Presents `ScanShareCodeSheet` with `.sheet(item:)`.
+struct ScanRequest: Identifiable {
+    let id = UUID()
+    var code: String?
+}
+
 /// Teams › Scan QR and Matches › Scan QR: camera, photo or paste → preview → import.
 struct ScanShareCodeSheet: View {
     /// What to open after importing.
     let onImported: (ShareImportOutcome) -> Void
-    var initialCode: String?
+
+    /// `initialCode` (debug launches, or a code handed over by another screen) is read at once.
+    init(onImported: @escaping (ShareImportOutcome) -> Void, initialCode: String? = nil) {
+        self.onImported = onImported
+        guard let initialCode else { return }
+        do {
+            _payload = State(initialValue: try ShareCode.decode(initialCode))
+        } catch {
+            _error = State(initialValue: ShareImporter.describe(error))
+        }
+    }
 
     enum Source: String, CaseIterable, Identifiable {
         case camera = "Camera", photo = "Photo", paste = "Paste"
@@ -105,9 +121,6 @@ struct ScanShareCodeSheet: View {
             }
         }
         .tint(CRColor.accent)
-        .onAppear {
-            if let initialCode { read(initialCode) }
-        }
     }
 
     private var reader: some View {

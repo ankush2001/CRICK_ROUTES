@@ -14,10 +14,8 @@ struct MatchesHomeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var path: [MatchRoute] = []
     @State private var pendingDelete: Match?
-    @State private var scanning = false
-    #if DEBUG
-    @State private var debugScanCode: String?
-    #endif
+    /// Scan QR sheet (with a code already read, for debug launches).
+    @State private var scan: ScanRequest?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -41,21 +39,13 @@ struct MatchesHomeScreen: View {
             if let route = MatchesDebug.prepare(store: env.scoring) { path = route }
             if let launch = CollabDebug.prepareMatches(env: env) {
                 if let route = launch.path { path = route }
-                if let code = launch.scanCode { debugScanCode = code; scanning = true }
+                if let code = launch.scanCode { scan = ScanRequest(code: code) }
             }
             #endif
         }
-        .sheet(isPresented: $scanning) {
-            ScanShareCodeSheet(onImported: open, initialCode: scanCode)
+        .sheet(item: $scan) { request in
+            ScanShareCodeSheet(onImported: open, initialCode: request.code)
         }
-    }
-
-    private var scanCode: String? {
-        #if DEBUG
-        debugScanCode
-        #else
-        nil
-        #endif
     }
 
     /// After a scan: snapshots open their scorecard, handovers the scoring screen, teams go to Teams.
@@ -76,7 +66,7 @@ struct MatchesHomeScreen: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Matches").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
                     Spacer()
-                    Button { scanning = true } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
+                    Button { scan = ScanRequest() } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
                         .buttonStyle(CRSecondaryButtonStyle())
                         .accessibilityHint("Open a match someone shared, or take over scoring")
                 }

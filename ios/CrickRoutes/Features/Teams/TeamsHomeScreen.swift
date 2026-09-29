@@ -17,10 +17,8 @@ struct TeamsHomeScreen: View {
     @State private var sheet: TeamsSheet?
     @State private var search = ""
     @State private var confirmRemoveExamples = false
-    @State private var scanning = false
-    #if DEBUG
-    @State private var debugScanCode: String?
-    #endif
+    /// Scan QR sheet (with a code already read, for debug launches).
+    @State private var scan: ScanRequest?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -29,7 +27,7 @@ struct TeamsHomeScreen: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Teams").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
                         Spacer()
-                        Button { scanning = true } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
+                        Button { scan = ScanRequest() } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
                             .buttonStyle(CRSecondaryButtonStyle())
                             .accessibilityHint("Add a team someone shared with a QR code")
                     }
@@ -91,20 +89,12 @@ struct TeamsHomeScreen: View {
                 path = NavigationPath(debug.path)
                 sheet = debug.sheet
             }
-            if let code = CollabDebug.prepareTeams(env: env) { debugScanCode = code; scanning = true }
+            if let code = CollabDebug.prepareTeams(env: env) { scan = ScanRequest(code: code) }
             #endif
         }
-        .sheet(isPresented: $scanning) {
-            ScanShareCodeSheet(onImported: open, initialCode: scanCode)
+        .sheet(item: $scan) { request in
+            ScanShareCodeSheet(onImported: open, initialCode: request.code)
         }
-    }
-
-    private var scanCode: String? {
-        #if DEBUG
-        debugScanCode
-        #else
-        nil
-        #endif
     }
 
     /// After a scan: a team opens here; matches open in the Matches tab.

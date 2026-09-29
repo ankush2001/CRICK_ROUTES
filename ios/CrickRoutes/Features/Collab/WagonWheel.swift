@@ -73,12 +73,13 @@ private struct ZoneSummary: View {
                             .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                     }
                 }
+                let top = Double(max(1, ranked.first?.runs ?? 1))
                 ForEach(ranked, id: \.region) { z in
                     let share = zones.totalRuns > 0 ? Double(z.runs) / Double(zones.totalRuns) : 0
                     HStack(spacing: CRSpacing.xs) {
                         Text(z.region.title).font(CRFont.callout).foregroundStyle(CRColor.textPrimary).frame(minWidth: 92, alignment: .leading)
                         GeometryReader { geo in
-                            Capsule().fill(CRColor.textSecondary.opacity(0.5)).frame(width: max(4, geo.size.width * share))
+                            Capsule().fill(CRColor.textSecondary.opacity(0.5)).frame(width: max(4, geo.size.width * Double(z.runs) / top))
                         }
                         .frame(height: 6)
                         Text("\(z.runs)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textPrimary).frame(minWidth: 30, alignment: .trailing)

@@ -20,7 +20,7 @@ struct ContactPickerPresenter: UIViewControllerRepresentable {
 
     func updateUIViewController(_ host: UIViewController, context: Context) {
         context.coordinator.parent = self
-        guard isPresented, host.presentedViewController == nil, !context.coordinator.presenting else { return }
+        guard isPresented, !context.coordinator.presenting else { return }
         context.coordinator.presenting = true
         let picker = CNContactPickerViewController()
         picker.delegate = context.coordinator
@@ -28,7 +28,22 @@ struct ContactPickerPresenter: UIViewControllerRepresentable {
         picker.predicateForEnablingContact = NSPredicate(format: "phoneNumbers.@count > 0")
         // One number: picked straight away. Several: the user taps the one to use.
         picker.predicateForSelectionOfContact = NSPredicate(format: "phoneNumbers.@count == 1")
-        DispatchQueue.main.async { host.present(picker, animated: true) }
+        // Present from the top of the stack: the host may sit inside a sheet or a list row.
+        DispatchQueue.main.async {
+            guard let top = Self.topController(from: host) else {
+                context.coordinator.presenting = false
+                isPresented = false
+                return
+            }
+            top.present(picker, animated: true)
+        }
+    }
+
+    static func topController(from host: UIViewController) -> UIViewController? {
+        var top = host.view.window?.rootViewController
+            ?? UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+        while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
+        return top
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }

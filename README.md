@@ -1,0 +1,46 @@
+# Crick Routes
+
+Native iOS + Android cricket batting analysis.
+**Video → Data → Understanding → Coaching → Improvement.**
+
+The apps are *video-first* and *analytics-engine-independent*: both consume one versioned
+`AnalysisResult` contract. V1 uses a clearly-labelled **simulated** (mock) analytics engine;
+on-device pose and cloud computer-vision engines can replace it without UI changes.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `contract/` | Source of truth shared by both apps: JSON Schema, zone configs, golden fixtures, fixture generator |
+| `docs/` | Product & architecture plan ([docs/PLAN.md](docs/PLAN.md)) |
+| `ios/` | SwiftUI app + local Swift packages (`CRCore`, …) |
+| `android/` | Kotlin / Jetpack Compose app (later phase) |
+
+## Branching
+
+Single trunk (`main`) with platform folders. Work happens on short-lived branches
+(`feature/ios-pitch-map`, `feature/contract-v1.1`, …) merged by PR. Releases are tagged
+per platform (`ios-v0.1`, `android-v0.1`).
+
+## Contract
+
+- Schema: `contract/schema/analysis-result.schema.json` (`analysisVersion` = `1.0`)
+- Zone thresholds: `contract/config/zones.pace.json`, `contract/config/zones.spin.json`
+- Fixtures: `contract/fixtures/*.json` — regenerate with
+  `python3 contract/tools/generate_fixtures.py` (deterministic, seeded)
+
+Both platforms' test suites decode every fixture; a contract change that breaks either app fails CI.
+
+## Setup
+
+### iOS
+- Xcode 26+ (accept licence: `sudo xcodebuild -license accept`)
+- Domain package tests: `cd ios/Packages/CRCore && swift test`
+
+### Android
+- Android Studio (latest stable), JDK 17 — later phase.
+
+## Secrets
+
+Nothing secret is committed. OAuth client IDs and API endpoints come from
+untracked config files (`Secrets.xcconfig`, `local.properties`); templates end in `.example`.

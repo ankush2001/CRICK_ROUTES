@@ -1,0 +1,42 @@
+# --- Secrets & local config (never commit) ---
+.env
+.env.*
+!.env.example
+*.xcconfig.local
+Secrets.xcconfig
+local.properties
+google-services.json
+GoogleService-Info.plist
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+
+# --- macOS ---
+.DS_Store
+
+# --- Xcode / Swift ---
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.build/
+.swiftpm/
+Packages/*/Package.resolved.bak
+
+# --- Android / Gradle ---
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+!.idea/codeStyles/
+
+# --- Python tooling ---
+__pycache__/
+.venv/
+
+# --- Tool output ---
+graphify-out/

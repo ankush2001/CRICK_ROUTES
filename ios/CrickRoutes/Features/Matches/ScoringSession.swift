@@ -33,7 +33,7 @@ final class ScoringSession {
             state = try match.state()
         } catch {
             state = MatchState()
-            replayError = "This match's ball-by-ball record couldn't be replayed."
+            replayError = "This match's ball-by-ball record couldn't be read. Go back rather than scoring here, so the saved record isn't overwritten."
         }
     }
 
@@ -80,7 +80,7 @@ final class ScoringSession {
             state = try match.state()
             replayError = nil
         } catch {
-            replayError = "This match's ball-by-ball record couldn't be replayed."
+            replayError = "This match's ball-by-ball record couldn't be read. Go back rather than scoring here, so the saved record isn't overwritten."
         }
     }
 

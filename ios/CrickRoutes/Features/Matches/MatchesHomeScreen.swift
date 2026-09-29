@@ -46,6 +46,7 @@ struct MatchesHomeScreen: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.l) {
                 Text("Matches").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                env.scoring.issueBanner
 
                 if rows.isEmpty {
                     emptyState

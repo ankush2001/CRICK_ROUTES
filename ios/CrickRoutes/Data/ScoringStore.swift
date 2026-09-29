@@ -13,6 +13,8 @@ final class ScoringStore {
     private(set) var teams: [ScoringTeam] = []
     private(set) var matches: [Match] = []
     private(set) var loadError: String?
+    /// The last failed write (the change is still in memory), until the user dismisses it.
+    private(set) var saveError: String?
 
     /// Replayed match states and career lines, so lists don't replay every match on every
     /// render. Invalidated on every match save and delete (see `StatsCache`).
@@ -70,8 +72,9 @@ final class ScoringStore {
         stats.invalidate(matchID: match.id)
         do {
             try encoder.encode(match).write(to: matchURL(match.id), options: .atomic)
+            saveError = nil
         } catch {
-            loadError = "Couldn't save the match: \(error.localizedDescription)"
+            saveError = "The last ball couldn't be saved (\(error.localizedDescription)). It's still on screen; free up some space on your phone, then score the next ball to save again."
         }
     }
 
@@ -141,18 +144,31 @@ final class ScoringStore {
                 players = roster.players
                 teams = roster.teams
             } catch {
-                loadError = "Your teams file couldn't be read."
+                // Keep a copy before anything can overwrite it, so the data isn't lost for good.
+                let backup = dir.appendingPathComponent("roster.unreadable-\(Int(Date().timeIntervalSince1970)).json")
+                try? fm.copyItem(at: rosterURL, to: backup)
+                loadError = "Your teams and players file couldn't be read, so Teams starts empty. A copy was kept on this phone. Matches and their scorecards are unaffected."
             }
         }
         let files = (try? fm.contentsOfDirectory(at: dir.appendingPathComponent("Matches"), includingPropertiesForKeys: nil)) ?? []
-        matches = files.filter { $0.pathExtension == "json" }.compactMap { try? decoder.decode(Match.self, from: Data(contentsOf: $0)) }
+        let jsons = files.filter { $0.pathExtension == "json" }
+        matches = jsons.compactMap { try? decoder.decode(Match.self, from: Data(contentsOf: $0)) }
+        let unreadable = jsons.count - matches.count
+        if unreadable > 0 {
+            let note = "\(unreadable) saved \(unreadable == 1 ? "match" : "matches") couldn't be read and \(unreadable == 1 ? "is" : "are") hidden. The \(unreadable == 1 ? "file is" : "files are") kept, so nothing else is affected."
+            loadError = loadError.map { "\($0) \(note)" } ?? note
+        }
     }
+
+    /// The user has seen the storage message.
+    func dismissLoadError() { loadError = nil }
+    func dismissSaveError() { saveError = nil }
 
     private func persistRoster() {
         do {
             try encoder.encode(Roster(players: players, teams: teams)).write(to: rosterURL, options: .atomic)
         } catch {
-            loadError = "Couldn't save your teams: \(error.localizedDescription)"
+            saveError = "Your teams couldn't be saved (\(error.localizedDescription)). Free up some space on your phone and try the change again."
         }
     }
 

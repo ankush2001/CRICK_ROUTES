@@ -23,6 +23,7 @@ struct TeamsHomeScreen: View {
             ScrollViewReader { proxy in ScrollView {
                 VStack(alignment: .leading, spacing: CRSpacing.l) {
                     Text("Teams").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                    env.scoring.issueBanner
                     if isEmpty {
                         emptyState
                     } else {

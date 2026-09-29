@@ -11,10 +11,16 @@ struct ScoringScreen: View {
     var body: some View {
         Group {
             if let session {
-                ScoringPad(session: session)
+                VStack(spacing: 0) {
+                    if let error = env.scoring.saveError {
+                        StatusBanner(title: "Couldn't save", message: error) { env.scoring.dismissSaveError() }
+                            .padding([.horizontal, .top], CRSpacing.m)
+                    }
+                    ScoringPad(session: session)
+                }
             } else {
                 ContentUnavailableView("Match not found", systemImage: "questionmark.circle",
-                                       description: Text("It may have been deleted."))
+                                       description: Text("It may have been deleted. Go back to Matches to start a new one."))
             }
         }
         .background(CRColor.background)
@@ -52,6 +58,7 @@ struct ScoringPad: View {
             if let error = session.replayError {
                 ScoringMessageBanner(text: error).padding(CRSpacing.m)
             }
+
             switch state.prompt {
             case .matchOver:
                 MatchResultView(session: session)

@@ -98,6 +98,9 @@ struct HomeScreen: View {
 
 struct SessionRow: View {
     let session: SessionSummary
+    /// Off where the batter is already known, such as on their own profile.
+    var showsBatter = true
+    @Environment(AppEnvironment.self) private var env
 
     var body: some View {
         NavigationLink(value: SessionRoute(id: session.id)) {
@@ -111,6 +114,12 @@ struct SessionRow: View {
                     Text(session.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
                     Text("\(session.date.formatted(.dateTime.day().month())) · \(detail)")
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                    if let batter {
+                        Label(batter, systemImage: "person.fill")
+                            .labelStyle(CompactLabelStyle())
+                            .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                            .accessibilityLabel("Batter: \(batter)")
+                    }
                 }
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(CRColor.textTertiary)
@@ -118,6 +127,12 @@ struct SessionRow: View {
             .crCard(padding: CRSpacing.s)
         }
         .buttonStyle(.plain)
+    }
+
+    /// The linked batter's name, when set and still on the roster.
+    private var batter: String? {
+        guard showsBatter else { return nil }
+        return session.batterID.flatMap { env.scoring.player(PlayerID($0))?.name }
     }
 
     private var detail: String {
@@ -149,6 +164,16 @@ struct SessionRow: View {
         case .failed: CRColor.Contact.beaten
         case .lowConfidence, .insufficientData, .partiallyAnalyzed: CRColor.warning
         default: CRColor.accent
+        }
+    }
+}
+
+/// Icon and title with a tighter gap than the default label.
+private struct CompactLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.imageScale(.small)
+            configuration.title
         }
     }
 }

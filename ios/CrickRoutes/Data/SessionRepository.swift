@@ -12,6 +12,8 @@ struct SessionSummary: Identifiable, Hashable {
     let isSimulated: Bool
     /// Bundled example session rather than one the user recorded.
     let isDemo: Bool
+    /// The roster player batting in the video (`PlayerID` raw value), when the user said.
+    var batterID: String? = nil
 }
 
 /// Where the app gets stored sessions. V1: the user's local sessions + bundled demos.
@@ -106,7 +108,8 @@ final class CombinedSessionRepository: SessionRepository {
                 title: rec.result.map(FixtureSessionRepository.title(for:)) ?? "Your video",
                 date: rec.createdAt, status: status, deliveryCount: rec.result?.deliveries.count ?? 0,
                 captureProfile: rec.result?.input.captureProfile ?? .unknown,
-                isSimulated: rec.result?.engine.isSimulated ?? true, isDemo: false)
+                isSimulated: rec.result?.engine.isSimulated ?? true, isDemo: false,
+                batterID: rec.setup.batterID)
         }
         return mine + (try await demos.sessions())
     }

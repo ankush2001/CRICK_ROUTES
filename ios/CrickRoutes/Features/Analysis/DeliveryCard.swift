@@ -1,0 +1,118 @@
+import SwiftUI
+import CRContract
+import CRDomain
+import CRDesign
+
+typealias CRContractDelivery = CRContract.Delivery
+
+/// Everything known about one ball, each fact with its own confidence.
+/// Anything the engine couldn't measure says so instead of being hidden or guessed.
+struct DeliveryCard: View {
+    let model: AnalysisModel
+    let delivery: CRContractDelivery
+
+    var body: some View {
+        let category = ContactCategory(delivery)
+        let zones = model.zones(of: delivery)
+        VStack(alignment: .leading, spacing: CRSpacing.m) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ball \(delivery.index)").font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
+                    Text("\(Copy.bowler(model.bowler(of: delivery))) · \(Copy.time(delivery.timing.release ?? delivery.timing.start))")
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+                Spacer()
+                Label(category.title, systemImage: category.symbol)
+                    .font(CRFont.caption)
+                    .foregroundStyle(category.color)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(category.color.opacity(0.14), in: Capsule())
+            }
+
+            Grid(alignment: .leading, horizontalSpacing: CRSpacing.m, verticalSpacing: CRSpacing.m) {
+                GridRow {
+                    field("Length", zones.map { Copy.length($0.length) }, zones?.confidence, missing: "Not measured")
+                    field("Line", zones.map { Copy.line($0.line) }, zones?.confidence, missing: "Not measured")
+                }
+                GridRow {
+                    field("Shot", delivery.shot?.type.map { Copy.shot($0.value) }, delivery.shot?.type?.confidence)
+                    field("Contact", contactText, delivery.contact?.timing?.confidence ?? delivery.contact?.quality?.confidence)
+                }
+                GridRow {
+                    field("Footwork", footworkText, delivery.movement?.initial?.confidence)
+                    field("Head", delivery.movement?.headStability.map { Copy.headStability($0.value) },
+                          delivery.movement?.headStability?.confidence)
+                }
+                GridRow {
+                    field("Balance", delivery.movement?.balanceAtContact.map { Copy.balance($0.value) },
+                          delivery.movement?.balanceAtContact?.confidence)
+                    field("Runs", runsText, nil, missing: "Not labelled", userLabelled: delivery.outcome?.runs?.source == .userLabeled)
+                }
+            }
+
+            let related = model.insights(containing: delivery)
+            if !related.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    CRMicroLabel("Part of a pattern")
+                    ForEach(related) { insight in
+                        Label(insight.title, systemImage: insight.kind == .focusArea ? "scope" : "star.fill")
+                            .font(CRFont.callout)
+                            .foregroundStyle(insight.kind == .focusArea ? CRColor.warning : CRColor.Contact.middled)
+                    }
+                }
+            }
+        }
+        .crCard()
+    }
+
+    private var contactText: String? {
+        guard let c = delivery.contact else { return nil }
+        if delivery.shot?.type?.value == .leave { return "Left alone" }
+        return [c.timing.map { Copy.timing($0.value) }, c.quality.map { _ in ContactCategory(delivery).title }]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private var footworkText: String? {
+        guard let m = delivery.movement?.initial else { return nil }
+        if m.value == .forward, let stride = delivery.movement?.frontFootStrideM {
+            return "Forward · \(String(format: "%.1f", stride.value)) m"
+        }
+        return Copy.movement(m.value)
+    }
+
+    private var runsText: String? {
+        guard let runs = delivery.outcome?.runs else { return nil }
+        if let dismissal = delivery.outcome?.dismissal, dismissal.value != .none { return "Out" }
+        return runs.value == 0 ? "Dot" : "\(runs.value)"
+    }
+
+    private func field(_ label: String, _ value: String?, _ confidence: Double?, missing: String = "Not measured",
+                       userLabelled: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            CRMicroLabel(label)
+            Text(value ?? missing)
+                .font(CRFont.headline)
+                .foregroundStyle(value == nil ? CRColor.textTertiary : CRColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+            if let confidence, value != nil {
+                CRConfidencePill(value: confidence)
+            } else if userLabelled {
+                Label("You labelled", systemImage: "hand.tap").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension ContactCategory {
+    var symbol: String {
+        switch self {
+        case .middled: "circle.fill"
+        case .edged: "diamond.fill"
+        case .beaten: "xmark"
+        case .pads: "square.fill"
+        case .left: "circle"
+        }
+    }
+}

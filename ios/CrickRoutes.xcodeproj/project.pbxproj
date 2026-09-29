@@ -1,0 +1,327 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		FED7270BC3D65D46CEBF900C /* CRContract in Frameworks */ = {isa = PBXBuildFile; productRef = 62346EA6FA0813D8B620EC96 /* CRContract */; };
+		3B0BAD8934135EAA77C99BA2 /* CRDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 2BC496FBF6549D1F85046CE3 /* CRDomain */; };
+		7B3A46064BA398EE40571B3B /* CREngines in Frameworks */ = {isa = PBXBuildFile; productRef = A89DB4DA4C75042B8609E54A /* CREngines */; };
+		75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A6105A2CFD4E39E758B86EC2 /* CRDesign */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		3A293A6451DF9883B3606D67 /* CrickRoutes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CrickRoutes.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		322D358247C33B35E2886C10 /* CrickRoutes */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CrickRoutes; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EB630694A2388E4E7FCAE709 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FED7270BC3D65D46CEBF900C /* CRContract in Frameworks */,
+				3B0BAD8934135EAA77C99BA2 /* CRDomain in Frameworks */,
+				7B3A46064BA398EE40571B3B /* CREngines in Frameworks */,
+				75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		043EAF5F54266FC74B20BEE8 = {
+			isa = PBXGroup;
+			children = (
+				322D358247C33B35E2886C10 /* CrickRoutes */,
+				CFA6147BDB835E31CB2A27E3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CFA6147BDB835E31CB2A27E3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3A293A6451DF9883B3606D67 /* CrickRoutes.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		88A4CBE322C9788E5B6B3BEF /* CrickRoutes */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D442F7FC726D687E6C035318 /* Build configuration list for PBXNativeTarget "CrickRoutes" */;
+			buildPhases = (
+				A815240A055FB22C160C2D2B /* Sources */,
+				EB630694A2388E4E7FCAE709 /* Frameworks */,
+				27C5FC8858F6C6EB77EF7103 /* Resources */,
+				F5F5E9D11A8C54B4CCCAF368 /* Bundle contract */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				322D358247C33B35E2886C10 /* CrickRoutes */,
+			);
+			name = CrickRoutes;
+			packageProductDependencies = (
+				62346EA6FA0813D8B620EC96 /* CRContract */,
+				2BC496FBF6549D1F85046CE3 /* CRDomain */,
+				A89DB4DA4C75042B8609E54A /* CREngines */,
+				A6105A2CFD4E39E758B86EC2 /* CRDesign */,
+			);
+			productName = CrickRoutes;
+			productReference = 3A293A6451DF9883B3606D67 /* CrickRoutes.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		97F7A78029C4D0A7E5E6A734 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					88A4CBE322C9788E5B6B3BEF = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 366DC76C42EB2D59178571C4 /* Build configuration list for PBXProject "CrickRoutes" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 043EAF5F54266FC74B20BEE8;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3F809F2ED8C973DFEA49B6E4 /* XCLocalSwiftPackageReference "Packages/CRCore" */,
+				32D248F2FBC719CC0F33FBD2 /* XCLocalSwiftPackageReference "Packages/CRDesign" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CFA6147BDB835E31CB2A27E3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				88A4CBE322C9788E5B6B3BEF /* CrickRoutes */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		27C5FC8858F6C6EB77EF7103 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F5F5E9D11A8C54B4CCCAF368 /* Bundle contract */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle contract";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\n# Bundle the shared contract (fixtures + configs) so the mock engine and domain rules can load them.\n# -X strips extended attributes (iCloud-synced sources otherwise break codesigning).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Contract\"\nmkdir -p \"$DEST/fixtures\" \"$DEST/config\"\ncp -X \"${SRCROOT}/../contract/fixtures/\"*.json \"$DEST/fixtures/\"\ncp -X \"${SRCROOT}/../contract/config/\"*.json \"$DEST/config/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A815240A055FB22C160C2D2B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A4B242185C59F1B3CB2FAD30 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)", );
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		116AAC509FB27CE539EC8EE7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		2C0D3502FDF759A0576DF076 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Crick Routes";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F970048D6D1DF3BD85440495 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Crick Routes";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		366DC76C42EB2D59178571C4 /* Build configuration list for PBXProject "CrickRoutes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4B242185C59F1B3CB2FAD30 /* Debug */,
+				116AAC509FB27CE539EC8EE7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D442F7FC726D687E6C035318 /* Build configuration list for PBXNativeTarget "CrickRoutes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2C0D3502FDF759A0576DF076 /* Debug */,
+				F970048D6D1DF3BD85440495 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		3F809F2ED8C973DFEA49B6E4 /* XCLocalSwiftPackageReference "Packages/CRCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/CRCore;
+		};
+		32D248F2FBC719CC0F33FBD2 /* XCLocalSwiftPackageReference "Packages/CRDesign" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/CRDesign;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		62346EA6FA0813D8B620EC96 /* CRContract */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CRContract;
+		};
+		2BC496FBF6549D1F85046CE3 /* CRDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CRDomain;
+		};
+		A89DB4DA4C75042B8609E54A /* CREngines */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CREngines;
+		};
+		A6105A2CFD4E39E758B86EC2 /* CRDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CRDesign;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 97F7A78029C4D0A7E5E6A734 /* Project object */;
+}

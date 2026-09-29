@@ -5,7 +5,7 @@ import CRDomain
 /// What the user told us before analysis. Persisted with the session.
 struct SessionSetup: Codable, Equatable {
     var mode: SessionMode = .nets
-    var battingHand: BattingHand = .right
+    var battingHand: BattingHand = SessionSetup.defaultBattingHand
     var cameraPosition: CameraPosition = .sideOnOff
     var onTripod = true
     var bowlers: [Bowler] = [Bowler(id: "bwl_1", type: .pace, arm: .right, angle: .over)]
@@ -15,6 +15,16 @@ struct SessionSetup: Codable, Equatable {
             sessionId: sessionId, mode: mode, battingHand: battingHand,
             captureProfile: VideoQualityChecker.captureProfile(for: video, onTripod: onTripod),
             cameraPosition: cameraPosition, bowlers: bowlers, video: video)
+    }
+
+    /// `UserDefaults` key for the batting hand new analyses start with (set in Me › Settings).
+    static let defaultBattingHandKey = "analysis.defaultBattingHand"
+
+    /// Right-handed until the user picks a default in Me › Settings.
+    static var defaultBattingHand: BattingHand {
+        UserDefaults.standard.string(forKey: defaultBattingHandKey)
+            .flatMap(BattingHand.init(rawValue:))
+            .flatMap { $0 == .unknown ? nil : $0 } ?? .right
     }
 }
 
@@ -94,6 +104,34 @@ final class LocalSessionStore {
     func delete(_ id: String) {
         if let r = record(id) { try? fm.removeItem(at: videoURL(for: r)) }
         try? fm.removeItem(at: sessionsDir.appendingPathComponent("\(id).json"))
+    }
+
+    // MARK: Storage (Me › Settings)
+
+    /// Bytes on disk for a session: its video plus its record.
+    func storageBytes(for record: SessionRecord) -> Int64 {
+        size(of: videoURL(for: record)) + size(of: sessionsDir.appendingPathComponent("\(record.id).json"))
+    }
+
+    /// Bytes used by every stored session and video, including files no record points to.
+    func totalStorageBytes() -> Int64 {
+        [sessionsDir, videosDir].reduce(0) { total, dir in
+            let files = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            return total + files.reduce(0) { $0 + size(of: $1) }
+        }
+    }
+
+    /// Deletes every session and video the user created. Bundled examples are unaffected.
+    func deleteAll() {
+        for dir in [sessionsDir, videosDir] {
+            for file in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [] {
+                try? fm.removeItem(at: file)
+            }
+        }
+    }
+
+    private func size(of url: URL) -> Int64 {
+        Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
     }
 
     private let encoder: JSONEncoder = {

@@ -9,7 +9,7 @@ struct CrickRoutesApp: App {
         WindowGroup {
             switch environment {
             case .success(let env):
-                RootTabView().environment(env)
+                RootTabView().accountOnboarding().environment(env)
             case .failure(let error):
                 ContentUnavailableView {
                     Label("Crick Routes couldn't start", systemImage: "exclamationmark.triangle")

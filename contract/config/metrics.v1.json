@@ -1,0 +1,175 @@
+{
+  "configVersion": "1.0",
+  "id": "metrics-default-v1",
+  "sessionMinimumDeliveries": 12,
+  "defaultMinSamples": 8,
+  "defaultMinConfidence": 0.6,
+  "scoreBands": { "strong": 75, "steady": 55 },
+  "excludedNote": " {excluded} other balls were left out because a measurement was missing or below {minConfidence}% confidence.",
+  "fixHints": {
+    "pitchLocation": "Record in slow motion (120 fps or more) from a fixed camera, and calibrate the pitch when asked.",
+    "initialMovement": "Film side-on from a tripod with your whole body, feet included, in frame.",
+    "headStability": "Film side-on from a tripod with your head and shoulders clearly in frame.",
+    "balance": "Film side-on from a tripod with your whole body in frame.",
+    "shotType": "Keep the whole bat swing in frame, or confirm shot types in the Review Deck.",
+    "contactTiming": "Record in slow motion (120 fps or more) from a fixed camera.",
+    "contactQuality": "Record in slow motion from a fixed camera, or confirm contact in the Review Deck.",
+    "shotDirection": "Film from behind the batter or the bowler so the ball can be followed after contact.",
+    "bowlerInfo": "Add who was bowling when you set up the session."
+  },
+  "metrics": [
+    {
+      "id": "footwork",
+      "title": "Footwork",
+      "category": "Movement",
+      "kind": "LENGTH_MATCHED_MOVEMENT",
+      "params": {
+        "lengthMovements": [
+          { "lengths": ["YORKER", "FULL", "GOOD"], "movements": ["FORWARD"] },
+          { "lengths": ["BACK_OF_LENGTH", "SHORT"], "movements": ["BACK", "ACROSS"] }
+        ]
+      },
+      "drillIds": ["drill_call_the_length", "drill_back_foot_punch"],
+      "copy": {
+        "howCalculated": "We counted {n} balls where both the length and your first movement were measured with at least {minConfidence}% confidence. Your first movement suited the length on {hits} of them: forward to full and good-length balls, back to back-of-length and short balls. {hits} ÷ {n} = {score}/100.",
+        "observation": {
+          "strong": "Your feet went the right way for the length on {hits} of {n} balls. That's a solid base.",
+          "steady": "Your feet suited the length on {hits} of {n} balls. The other {misses} are worth a look.",
+          "focus": "Your first movement didn't suit the length on {misses} of {n} balls. Waiting a fraction longer to read the length may help."
+        },
+        "evidence": "Feet didn't suit the length"
+      }
+    },
+    {
+      "id": "head_stability",
+      "title": "Head stability",
+      "category": "Movement",
+      "kind": "SHARE_AT_OR_ABOVE",
+      "params": { "measure": "HEAD_STABILITY", "threshold": 0.75 },
+      "drillIds": ["drill_tennis_ball_short", "drill_hold_the_finish"],
+      "copy": {
+        "howCalculated": "Head stillness is estimated from body tracking on a 0–1 scale for each ball. We counted {n} balls measured with at least {minConfidence}% confidence. Your head was still ({threshold} or more) on {hits} of them. {hits} ÷ {n} = {score}/100.",
+        "observation": {
+          "strong": "Your head stayed still through the shot on {hits} of {n} balls.",
+          "steady": "Your head was still on {hits} of {n} balls and moved more on the other {misses}.",
+          "focus": "Your head moved noticeably on {misses} of {n} balls. A stiller head usually makes line and bounce easier to judge."
+        },
+        "evidence": "Head moving"
+      }
+    },
+    {
+      "id": "balance",
+      "title": "Balance",
+      "category": "Movement",
+      "kind": "SHARE_AT_OR_ABOVE",
+      "params": { "measure": "BALANCE", "threshold": 0.75 },
+      "drillIds": ["drill_hold_the_finish"],
+      "copy": {
+        "howCalculated": "Balance at contact is estimated from body tracking on a 0–1 scale for each ball. We counted {n} balls measured with at least {minConfidence}% confidence. You were balanced ({threshold} or more) on {hits} of them. {hits} ÷ {n} = {score}/100.",
+        "observation": {
+          "strong": "You were balanced at contact on {hits} of {n} balls.",
+          "steady": "You were balanced at contact on {hits} of {n} balls. On {misses}, your weight looked a little off.",
+          "focus": "Your balance at contact looked off on {misses} of {n} balls. Holding your finish is a good way to check it."
+        },
+        "evidence": "Off balance at contact"
+      }
+    },
+    {
+      "id": "contact_quality",
+      "title": "Contact quality",
+      "category": "Contact",
+      "kind": "CONTACT_SUCCESS",
+      "params": {
+        "intents": ["DEFEND", "ATTACK"],
+        "successQualities": ["MIDDLED"],
+        "successTimings": ["ON_TIME"]
+      },
+      "drillIds": ["drill_offstump_gate", "drill_soft_hands_defence"],
+      "copy": {
+        "howCalculated": "Of the balls you played at (leaves don't count), we counted {n} where the shot, timing and contact were all measured with at least {minConfidence}% confidence. {hits} were both on time and middled. {hits} ÷ {n} = {score}/100.",
+        "observation": {
+          "strong": "You were on time and middled the ball on {hits} of {n} balls you played. That's a strength.",
+          "steady": "You were on time and middled it on {hits} of {n} balls you played.",
+          "focus": "Contact looks like an area to work on: {hits} of {n} balls you played were on time and middled."
+        },
+        "evidence": "Not on time or not middled"
+      }
+    },
+    {
+      "id": "shot_selection",
+      "title": "Shot selection",
+      "category": "Decisions",
+      "kind": "SHOT_SELECTION",
+      "params": {
+        "leaveScope": { "length": ["GOOD", "BACK_OF_LENGTH", "SHORT"], "line": ["OUTSIDE_OFF", "WIDE_OUTSIDE_OFF"] },
+        "playScope": { "length": ["YORKER", "FULL", "GOOD", "BACK_OF_LENGTH"], "line": ["LEG_STUMP", "MIDDLE", "OFF_STUMP"] }
+      },
+      "drillIds": ["drill_leave_decision"],
+      "copy": {
+        "howCalculated": "We looked at {n} balls with a clear decision to make, using where each ball pitched and the shot you played (both measured with at least {minConfidence}% confidence). From a good length or shorter outside off stump, leaving counts as the good call. On the stumps, playing at the ball does. You made that call on {hits}: {breakdown}. {hits} ÷ {n} = {score}/100.",
+        "observation": {
+          "strong": "Your leave-or-play decisions looked sound on {hits} of {n} balls.",
+          "steady": "You made the textbook call on {hits} of {n} balls: {breakdown}.",
+          "focus": "Your decisions matched the textbook on {hits} of {n} balls: {breakdown}. Deciding earlier may help."
+        },
+        "parts": {
+          "leave": "you left {leaves} of {leaveN} outside off",
+          "play": "you played at {plays} of {playN} on the stumps"
+        },
+        "evidence": "Played outside off or left on the stumps"
+      }
+    },
+    {
+      "id": "defence",
+      "title": "Defence",
+      "category": "Contact",
+      "kind": "CONTACT_SUCCESS",
+      "params": { "intents": ["DEFEND"], "successQualities": ["MIDDLED"] },
+      "drillIds": ["drill_soft_hands_defence", "drill_offstump_gate"],
+      "copy": {
+        "howCalculated": "We counted {n} defensive shots (forward and back defence) where the contact was measured with at least {minConfidence}% confidence. {hits} were middled. The other {misses} were beaten, edged or hit the pad. {hits} ÷ {n} = {score}/100.",
+        "observation": {
+          "strong": "Your defence held firm: {hits} of {n} defensive shots were middled.",
+          "steady": "{hits} of {n} defensive shots were middled. {misses} were beaten, edged or hit the pad.",
+          "focus": "Defence looks like an area to work on: {misses} of {n} defensive shots were beaten, edged or hit the pad."
+        },
+        "evidence": "Beaten, edged or hit the pad in defence"
+      }
+    },
+    {
+      "id": "attack",
+      "title": "Attack",
+      "category": "Scoring",
+      "kind": "CONTACT_SUCCESS",
+      "params": { "intents": ["ATTACK"], "successQualities": ["MIDDLED"], "includeLabelledRuns": true },
+      "drillIds": ["drill_drive_gates", "drill_scoring_zones"],
+      "copy": {
+        "howCalculated": "We counted {n} attacking shots (drives, cuts, pulls and the rest) where the contact was measured with at least {minConfidence}% confidence. {hits} were middled. {hits} ÷ {n} = {score}/100. Runs are shown only when you've labelled them, and they don't change the score.",
+        "observation": {
+          "strong": "You middled {hits} of {n} attacking shots.",
+          "steady": "You middled {hits} of {n} attacking shots.",
+          "focus": "You middled {hits} of {n} attacking shots. Picking the right ball to attack may help."
+        },
+        "runsNote": " You labelled runs on {runsBalls} of these shots: {runs} in all.",
+        "runsMissingNote": " Label runs in the Review Deck to see what these shots were worth.",
+        "evidence": "Attacking shots not middled"
+      }
+    },
+    {
+      "id": "scoring_zones",
+      "title": "Scoring zones",
+      "category": "Scoring",
+      "kind": "DIRECTION_DISTRIBUTION",
+      "params": { "intents": ["ATTACK"], "straightHalfWidthDeg": 20, "concentratedShare": 0.6, "includeLabelledRuns": true },
+      "drillIds": ["drill_scoring_zones", "drill_drive_gates"],
+      "copy": {
+        "howCalculated": "We used the direction of {n} attacking shots measured with at least {minConfidence}% confidence. Straight means within {straightDeg}° either side of the stumps, and anything wider is off side or leg side. Off side {offN} ({off}%), straight {straightN} ({straight}%), leg side {legN} ({leg}%). This shows where your shots go. It isn't a score.",
+        "observation": {
+          "concentrated": "Most of your attacking shots went {topZone} ({topShare}%). Bowlers may try to take that area away.",
+          "balanced": "Your attacking shots were spread around: {off}% off side, {straight}% straight and {leg}% leg side."
+        },
+        "evidence": "Attacking shots with a measured direction"
+      }
+    }
+  ]
+}

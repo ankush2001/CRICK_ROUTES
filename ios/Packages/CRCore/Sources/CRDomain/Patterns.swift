@@ -76,6 +76,7 @@ public struct PatternRule: Codable, Sendable, Equatable, Identifiable {
 /// Inputs a rule can need. Used to explain *why* something is not measurable.
 public enum AnalysisRequirement: String, Sendable, Hashable, CaseIterable {
     case pitchLocation, shotType, bowlerInfo, contactTiming, contactQuality, initialMovement, headStability, balance
+    case shotDirection
 
     public var userFacingName: String {
         switch self {
@@ -87,6 +88,7 @@ public enum AnalysisRequirement: String, Sendable, Hashable, CaseIterable {
         case .initialMovement: "foot movement"
         case .headStability: "head movement"
         case .balance: "balance"
+        case .shotDirection: "shot direction"
         }
     }
 }

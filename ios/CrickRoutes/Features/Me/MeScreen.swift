@@ -4,6 +4,11 @@ import CRDomain
 import CRScoring
 import CRDesign
 
+private struct ProgressReloadKey: Equatable {
+    var sessions: Int
+    var me: PlayerID?
+}
+
 enum MeRoute: Hashable {
     case settings, videos
     case player(PlayerID)
@@ -13,7 +18,8 @@ enum MeRoute: Hashable {
 struct MeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var profiles = MeProfileStore()
-    @State private var path: [MeRoute] = []
+    /// Untyped so Teams links (teams, scorecards) and video sessions can be pushed too.
+    @State private var path = NavigationPath()
     @State private var editing = false
     @State private var progress = MeProgressData()
     @State private var loaded = false
@@ -76,19 +82,22 @@ struct MeScreen: View {
                 case .scorecard(let id): ScorecardScreen(matchID: id)
                 }
             }
+            // The linked player's Technique section opens video sessions.
+            .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
             .sheet(isPresented: $editing) {
                 MeProfileEditor(store: profiles, players: env.scoring.players)
             }
         }
-        .task(id: env.sessionsVersion) {
+        // Reload when sessions change or the "This is me" link changes (it filters "My sessions").
+        .task(id: ProgressReloadKey(sessions: env.sessionsVersion, me: profiles.profile?.linkedPlayerID)) {
             #if DEBUG
             if let launch = MeDebug.prepare(profiles: profiles, scoring: env.scoring) {
-                path = launch.path
+                path = NavigationPath(launch.path)
                 editing = launch.editProfile
                 if let s = launch.scope { scope = s; scopeChosen = true }
             }
             #endif
-            progress = await MeProgressData.load(env: env)
+            progress = await MeProgressData.load(env: env, meLinkedPlayerID: profiles.profile?.linkedPlayerID?.rawValue)
             if !scopeChosen { scope = progress.mine.isEmpty && !progress.examples.isEmpty ? .examples : .mine }
             loaded = true
         }

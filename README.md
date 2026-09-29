@@ -7,6 +7,8 @@ The apps are *video-first* and *analytics-engine-independent*: both consume one 
 `AnalysisResult` contract. V1 uses a clearly-labelled **simulated** (mock) analytics engine;
 on-device pose and cloud computer-vision engines can replace it without UI changes.
 
+**New here (or a new chat)? Start with [docs/HANDOFF.md](docs/HANDOFF.md).**
+
 ## Repository layout
 
 | Path | Contents |

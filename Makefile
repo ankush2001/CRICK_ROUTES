@@ -35,6 +35,16 @@ run-ios: build-ios   ## Build, install and launch on the simulator (opens Device
 	xcrun simctl terminate "$(SIM)" $(APP_ID) 2>/dev/null || true
 	xcrun simctl launch "$(SIM)" $(APP_ID)
 
+DEVICE    ?= 00008150-001C1D543638C01C
+TEAM      ?= DWUYVNLF2K
+
+run-device:          ## Build, sign and install on the USB-connected iPhone (free team: reinstall every 7 days)
+	cd ios && xcodebuild -project CrickRoutes.xcodeproj -scheme CrickRoutes -destination 'id=$(DEVICE)' \
+	  -derivedDataPath $(BUILD_DIR)/device -allowProvisioningUpdates \
+	  DEVELOPMENT_TEAM=$(TEAM) CODE_SIGN_STYLE=Automatic build -quiet
+	xcrun devicectl device install app --device $(DEVICE) $(BUILD_DIR)/device/Build/Products/Debug-iphoneos/CrickRoutes.app
+	xcrun devicectl device process launch --device $(DEVICE) $(APP_ID) || true
+
 clips:               ## Add the synthetic test videos to the simulator's Photos library
 	./ios/tools/make_test_clips.sh "$(SIM)"
 

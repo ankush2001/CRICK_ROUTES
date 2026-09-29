@@ -16,6 +16,14 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged
 
+## Workspaces
+
+`git worktree` can't be used while the repo lives in iCloud-synced `~/Documents`: git's
+bulk object reads fail with `mmap failed: Operation canceled`. Until the repo moves (to
+`~/Developer/CRICK_ROUTES` or a GitHub clone), each stream gets a baseline copy of `main`
+under `~/Developer/crick-routes-worktrees/<stream>`, commits there, and the integrator
+imports the commits with `git format-patch` / `git am`.
+
 ## Shared files (integrator only)
 
 These are edited only while merging, so parallel branches don't conflict:

@@ -221,7 +221,6 @@ struct OnboardingFlow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: CRSpacing.s, trailing: 0))
             }
             Section {
                 ForEach(players) { p in
@@ -297,6 +296,9 @@ struct OnboardingFlow: View {
 
 /// "Sign in with Apple — needs a paid Apple Developer account", disabled.
 struct AppleSignInUnavailableRow: View {
+    /// As a plain list row (no outline of its own).
+    var inList = false
+
     var body: some View {
         HStack(spacing: CRSpacing.s) {
             Image(systemName: "apple.logo").font(.title3)
@@ -306,9 +308,13 @@ struct AppleSignInUnavailableRow: View {
             Spacer(minLength: 0)
         }
         .foregroundStyle(CRColor.textTertiary)
-        .padding(CRSpacing.s)
+        .padding(inList ? 0 : CRSpacing.s)
         .frame(minHeight: 44)
-        .overlay(RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous).stroke(CRColor.surfaceStroke, lineWidth: 1))
+        .overlay {
+            if !inList {
+                RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous).stroke(CRColor.surfaceStroke, lineWidth: 1)
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Sign in with Apple, not available. Needs a paid Apple Developer account.")
     }

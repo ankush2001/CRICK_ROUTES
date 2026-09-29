@@ -27,9 +27,7 @@ struct AccountScreen: View {
             header
             peopleSection
             Section {
-                AppleSignInUnavailableRow()
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                AppleSignInUnavailableRow(inList: true)
             } footer: {
                 Text("Accounts in this build are local to this phone: nothing is sent to a server, and there's no password. Signing in across devices needs a server, which comes later.")
             }
@@ -195,11 +193,13 @@ struct AccountScreen: View {
 
     static func deletionSummary(_ plan: AccountDeletionPlan) -> String {
         let videos = plan.sessionIDs.count
-        let videoText = videos == 0 ? "no saved videos" : "\(videos) saved \(videos == 1 ? "video and its analysis" : "videos and their analyses")"
+        let videoText = "\(videos) saved \(videos == 1 ? "video and its analysis" : "videos and their analyses")"
         if plan.deletesEverything {
-            return "This removes the account, its profile, \(videoText), and every team, player and match on this phone. Bundled examples stay."
+            let what = videos == 0 ? "" : ", \(videoText)"
+            return "This removes the account, its profile\(what), and every team, player and match on this phone. Bundled examples stay."
         }
-        return "This removes the account, its profile and \(videoText) it created. Teams, players, matches and other people's videos stay."
+        let what = videos == 0 ? "the account and its profile (it saved no videos)" : "the account, its profile and the \(videoText) it created"
+        return "This removes \(what). Teams, players, matches and other people's videos stay."
     }
 
     private func delete(_ account: Account) {

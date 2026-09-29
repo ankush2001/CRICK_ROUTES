@@ -72,6 +72,59 @@ def semantic_zone_errors(cfg: dict) -> list[str]:
     return errs
 
 
+KNOWN_METRIC_KINDS = {
+    "LENGTH_MATCHED_MOVEMENT", "SHARE_AT_OR_ABOVE", "CONTACT_SUCCESS", "SHOT_SELECTION", "DIRECTION_DISTRIBUTION",
+}
+
+
+def semantic_analytics_errors(config_dir: Path) -> list[str]:
+    """Cross-file checks for patterns, metrics and drills: unique ids, and every referenced id exists."""
+    errs = []
+    patterns = load(config_dir / "patterns.v1.json")
+    metrics = load(config_dir / "metrics.v1.json")
+    drills = load(config_dir / "drills.v1.json")
+
+    def unique(kind: str, ids: list[str]) -> set[str]:
+        seen = set()
+        for i in ids:
+            if i in seen:
+                errs.append(f"{kind}: duplicate id {i}")
+            seen.add(i)
+        return seen
+
+    drill_ids = unique("drills", [d["id"] for d in drills["drills"]])
+    metric_ids = unique("metrics", [m["id"] for m in metrics["metrics"]])
+    unique("patterns", [r["id"] for r in patterns["rules"]])
+
+    for r in patterns["rules"]:
+        if r["drillId"] not in drill_ids:
+            errs.append(f"pattern {r['id']}: unknown drill {r['drillId']}")
+    for m in metrics["metrics"]:
+        if m["kind"] not in KNOWN_METRIC_KINDS:
+            errs.append(f"metric {m['id']}: unknown kind {m['kind']}")
+        if not m["drillIds"]:
+            errs.append(f"metric {m['id']}: no drills")
+        for d in m["drillIds"]:
+            if d not in drill_ids:
+                errs.append(f"metric {m['id']}: unknown drill {d}")
+        if "overall" in m["id"]:
+            errs.append(f"metric {m['id']}: there is no overall score")
+    for d in drills["drills"]:
+        for field in ("title", "focus", "why", "setup", "target"):
+            if not d.get(field):
+                errs.append(f"drill {d['id']}: empty {field}")
+        if len(d.get("steps", [])) < 3:
+            errs.append(f"drill {d['id']}: needs at least 3 steps")
+        for m in d.get("improvesMetricIds", []):
+            if m not in metric_ids:
+                errs.append(f"drill {d['id']}: unknown metric {m}")
+    if not 0 < metrics["defaultMinConfidence"] <= 1:
+        errs.append("metrics: defaultMinConfidence must be in (0, 1]")
+    if metrics["defaultMinSamples"] < 1:
+        errs.append("metrics: defaultMinSamples must be >= 1")
+    return errs
+
+
 def main() -> int:
     result_v = Draft202012Validator(load(ROOT / "schema/analysis-result.schema.json"), format_checker=FormatChecker())
     zone_v = Draft202012Validator(load(ROOT / "schema/zone-config.schema.json"))
@@ -93,6 +146,15 @@ def main() -> int:
                 print(f"     {e}")
         else:
             print(f"ok   {rel}")
+
+    analytics_errs = semantic_analytics_errors(ROOT / "config")
+    if analytics_errs:
+        failures += 1
+        print("FAIL contract/config (patterns + metrics + drills)")
+        for e in analytics_errs[:20]:
+            print(f"     {e}")
+    else:
+        print("ok   contract/config (patterns + metrics + drills cross-references)")
 
     print(f"\n{'FAILED' if failures else 'PASSED'}: {failures} file(s) with errors")
     return 1 if failures else 0

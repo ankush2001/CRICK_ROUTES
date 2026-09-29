@@ -1,0 +1,3251 @@
+{
+  "analysisVersion": "1.0",
+  "engine": {
+    "id": "mock",
+    "version": "0.1.0",
+    "isSimulated": true,
+    "capabilities": [
+      "DELIVERY_SEGMENTATION",
+      "PITCH_LOCATION",
+      "POSE",
+      "SHOT_CLASSIFICATION",
+      "CONTACT_ANALYSIS",
+      "BALL_SPEED"
+    ]
+  },
+  "sessionId": "ses_handheld_04",
+  "createdAt": "2026-09-27T16:40:00Z",
+  "status": "LOW_CONFIDENCE",
+  "input": {
+    "captureProfile": "HANDHELD",
+    "cameraPosition": "BEHIND_BATTER",
+    "fps": 30.0,
+    "width": 1920,
+    "height": 1080,
+    "durationSeconds": 1303.973,
+    "battingHand": "RIGHT",
+    "calibration": null
+  },
+  "context": {
+    "mode": "NETS",
+    "bowlers": [
+      {
+        "id": "bwl_raj",
+        "name": "Raj",
+        "type": "PACE",
+        "arm": "RIGHT",
+        "angle": "OVER",
+        "nominalSpeedKph": 126
+      }
+    ]
+  },
+  "overallConfidence": 0.517,
+  "deliveries": [
+    {
+      "id": "ses_handheld_04_d001",
+      "index": 1,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 5.375,
+        "release": 8.148,
+        "bounce": 8.493,
+        "contact": 8.699,
+        "end": 10.634
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.443,
+            "y": 6.833
+          },
+          "confidence": 0.548,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.9,
+          "confidence": 0.649,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.504,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.801,
+          "confidence": 0.454,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.818,
+          "confidence": 0.479,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.878,
+          "confidence": 0.464,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.428,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.477,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.586,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.407,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 4.4,
+          "confidence": 0.326,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.484,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d002",
+      "index": 2,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 33.163,
+        "release": 36.02,
+        "bounce": 36.509,
+        "contact": 36.587,
+        "end": 38.684
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.35,
+            "y": 2.319
+          },
+          "confidence": 0.314,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.1,
+          "confidence": 0.682,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.491,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.715,
+          "confidence": 0.442,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.706,
+          "confidence": 0.466,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.834,
+          "confidence": 0.452,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.417,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.601,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.655,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.548,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.444,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -18.8,
+          "confidence": 0.355,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.463,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d003",
+      "index": 3,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 70.814,
+        "release": 74.01,
+        "bounce": 74.466,
+        "contact": 74.555,
+        "end": 76.22
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.843,
+            "y": 2.794
+          },
+          "confidence": 0.275,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.1,
+          "confidence": 0.561,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.461,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.677,
+          "confidence": 0.415,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.792,
+          "confidence": 0.438,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.764,
+          "confidence": 0.424,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.392,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.635,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.553,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.653,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.649,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 38.1,
+          "confidence": 0.519,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.505,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d004",
+      "index": 4,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 100.896,
+        "release": 103.646,
+        "bounce": 104.046,
+        "contact": 104.185,
+        "end": 106.613
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.03,
+            "y": 4.601
+          },
+          "confidence": 0.308,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 128.7,
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.458,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.102,
+          "confidence": 0.412,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.961,
+          "confidence": 0.435,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.421,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.507,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.521,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.575,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.566,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -4.7,
+          "confidence": 0.453,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.46,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d005",
+      "index": 5,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 139.097,
+        "release": 142.055,
+        "bounce": 142.482,
+        "contact": 142.606,
+        "end": 145.133
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.125,
+            "y": 3.986
+          },
+          "confidence": 0.295,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.8,
+          "confidence": 0.588,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.566,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.812,
+          "confidence": 0.509,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.935,
+          "confidence": 0.538,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.947,
+          "confidence": 0.521,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.481,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.653,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.654,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.596,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 58.6,
+          "confidence": 0.477,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.533,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d006",
+      "index": 6,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 172.45,
+        "release": 174.537,
+        "bounce": 175.027,
+        "contact": 175.089,
+        "end": 176.754
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.083,
+            "y": 1.816
+          },
+          "confidence": 0.467,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.4,
+          "confidence": 0.61,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.484,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.724,
+          "confidence": 0.436,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.632,
+          "confidence": 0.46,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.57,
+          "confidence": 0.445,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.411,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.496,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.695,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.543,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.431,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 2.1,
+          "confidence": 0.345,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.47,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d007",
+      "index": 7,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 206.601,
+        "release": 209.066,
+        "bounce": 209.445,
+        "contact": 209.615,
+        "end": 211.466
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.374,
+            "y": 5.599
+          },
+          "confidence": 0.439,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.2,
+          "confidence": 0.693,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.504,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.632,
+          "confidence": 0.454,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.781,
+          "confidence": 0.479,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.808,
+          "confidence": 0.464,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.428,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.426,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.583,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "GLANCE",
+          "confidence": 0.533,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -158.4,
+          "confidence": 0.426,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.476,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d008",
+      "index": 8,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 234.7,
+        "release": 237.795,
+        "bounce": 238.202,
+        "contact": 238.342,
+        "end": 240.412
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.174,
+            "y": 4.567
+          },
+          "confidence": 0.529,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.6,
+          "confidence": 0.468,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.503,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.827,
+          "confidence": 0.453,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.87,
+          "confidence": 0.478,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.798,
+          "confidence": 0.463,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.428,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.627,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.625,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.624,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.472,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -3.6,
+          "confidence": 0.378,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.533,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d009",
+      "index": 9,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 277.471,
+        "release": 279.81,
+        "bounce": 280.303,
+        "contact": 280.382,
+        "end": 282.53
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.32,
+            "y": 2.339
+          },
+          "confidence": 0.475,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 121.0,
+          "confidence": 0.518,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.638,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.893,
+          "confidence": 0.574,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.864,
+          "confidence": 0.606,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.819,
+          "confidence": 0.587,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.542,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.553,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.59,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.423,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.542,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -21.5,
+          "confidence": 0.434,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.552,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d010",
+      "index": 10,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 311.718,
+        "release": 314.49,
+        "bounce": 314.718,
+        "contact": 315.037,
+        "end": 317.425
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.416,
+            "y": 10.881
+          },
+          "confidence": 0.281,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.6,
+          "confidence": 0.502,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.494,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.145,
+          "confidence": 0.445,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.558,
+          "confidence": 0.469,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.645,
+          "confidence": 0.454,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.63,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.456,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -31.1,
+          "confidence": 0.365,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.477,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d011",
+      "index": 11,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 350.003,
+        "release": 352.818,
+        "bounce": 353.209,
+        "contact": 353.376,
+        "end": 355.017
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.009,
+            "y": 5.408
+          },
+          "confidence": 0.482,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 124.2,
+          "confidence": 0.454,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.554,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.672,
+          "confidence": 0.499,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.892,
+          "confidence": 0.526,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.878,
+          "confidence": 0.51,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.471,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.508,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.704,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.59,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 35.3,
+          "confidence": 0.515,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.547,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d012",
+      "index": 12,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 378.92,
+        "release": 381.212,
+        "bounce": 381.513,
+        "contact": 381.74,
+        "end": 384.048
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.437,
+            "y": 7.928
+          },
+          "confidence": 0.428,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 131.3,
+          "confidence": 0.609,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.486,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.667,
+          "confidence": 0.437,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.587,
+          "confidence": 0.462,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.513,
+          "confidence": 0.447,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.586,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.54,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.589,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_FOOT_PUNCH",
+          "confidence": 0.686,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.546,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d013",
+      "index": 13,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 406.889,
+        "release": 409.655,
+        "bounce": 410.053,
+        "contact": 410.215,
+        "end": 412.382
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.104,
+            "y": 5.234
+          },
+          "confidence": 0.308,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.7,
+          "confidence": 0.637,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.694,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.896,
+          "confidence": 0.625,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 1.0,
+          "confidence": 0.659,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.638,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.59,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.687,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.704,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.467,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.571,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 26.8,
+          "confidence": 0.457,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.565,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d014",
+      "index": 14,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 441.186,
+        "release": 443.294,
+        "bounce": 443.718,
+        "contact": 443.847,
+        "end": 446.289
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.189,
+            "y": 4.141
+          },
+          "confidence": 0.313,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.4,
+          "confidence": 0.453,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.561,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.129,
+          "confidence": 0.505,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.852,
+          "confidence": 0.533,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.887,
+          "confidence": 0.516,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.449,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.499,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.501,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.548,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -16.3,
+          "confidence": 0.438,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.468,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d015",
+      "index": 15,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 484.207,
+        "release": 486.459,
+        "bounce": 486.89,
+        "contact": 487.027,
+        "end": 489.196
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.035,
+            "y": 4.293
+          },
+          "confidence": 0.402,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.1,
+          "confidence": 0.505,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.566,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.958,
+          "confidence": 0.509,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.717,
+          "confidence": 0.538,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.638,
+          "confidence": 0.521,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.481,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.41,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.464,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.524,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.494,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -53.7,
+          "confidence": 0.395,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.468,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d016",
+      "index": 16,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 516.599,
+        "release": 518.654,
+        "bounce": 519.069,
+        "contact": 519.197,
+        "end": 520.824
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.071,
+            "y": 4.175
+          },
+          "confidence": 0.534,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.7,
+          "confidence": 0.643,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.574,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.22,
+          "confidence": 0.517,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.847,
+          "confidence": 0.545,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.964,
+          "confidence": 0.528,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.522,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.412,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.416,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -39.7,
+          "confidence": 0.333,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.555,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d017",
+      "index": 17,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 543.489,
+        "release": 546.506,
+        "bounce": 546.955,
+        "contact": 547.053,
+        "end": 548.666
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.031,
+            "y": 3.124
+          },
+          "confidence": 0.521,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.7,
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "ACROSS",
+          "confidence": 0.531,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.127,
+          "confidence": 0.478,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.855,
+          "confidence": 0.504,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.918,
+          "confidence": 0.489,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.463,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.702,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.622,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -50.2,
+          "confidence": 0.551,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.551,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d018",
+      "index": 18,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 583.554,
+        "release": 586.578,
+        "bounce": 587.007,
+        "contact": 587.146,
+        "end": 589.364
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.211,
+            "y": 4.362
+          },
+          "confidence": 0.278,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 121.9,
+          "confidence": 0.451,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.487,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.694,
+          "confidence": 0.438,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.756,
+          "confidence": 0.463,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.728,
+          "confidence": 0.448,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.414,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.577,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.61,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.566,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 5.2,
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.491,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d019",
+      "index": 19,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 621.182,
+        "release": 623.332,
+        "bounce": 623.585,
+        "end": 625.791
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.839,
+            "y": 10.01
+          },
+          "confidence": 0.336,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.6,
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.55,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.275,
+          "confidence": 0.495,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.678,
+          "confidence": 0.522,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.763,
+          "confidence": 0.506,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.434,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.44,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d020",
+      "index": 20,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 650.97,
+        "release": 654.147,
+        "bounce": 654.517,
+        "contact": 654.709,
+        "end": 657.219
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.028,
+            "y": 6.232
+          },
+          "confidence": 0.328,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.4,
+          "confidence": 0.551,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.553,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.859,
+          "confidence": 0.498,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.818,
+          "confidence": 0.525,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.859,
+          "confidence": 0.509,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.47,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.681,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.498,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 4.6,
+          "confidence": 0.557,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.565,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d021",
+      "index": 21,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 680.377,
+        "release": 682.958,
+        "bounce": 683.312,
+        "contact": 683.511,
+        "end": 685.27
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.101,
+            "y": 6.606
+          },
+          "confidence": 0.487,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.3,
+          "confidence": 0.515,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.513,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.105,
+          "confidence": 0.462,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.764,
+          "confidence": 0.487,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.833,
+          "confidence": 0.472,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.685,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.482,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.528,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.469,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -42.2,
+          "confidence": 0.375,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.538,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d022",
+      "index": 22,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 714.969,
+        "release": 717.982,
+        "bounce": 718.423,
+        "contact": 718.527,
+        "end": 720.603
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.169,
+            "y": 3.341
+          },
+          "confidence": 0.384,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.1,
+          "confidence": 0.549,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.817,
+          "confidence": 0.631,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.877,
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.848,
+          "confidence": 0.645,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.596,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.415,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.458,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.609,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.537,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d023",
+      "index": 23,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 743.849,
+        "release": 746.859,
+        "bounce": 747.242,
+        "contact": 747.414,
+        "end": 749.297
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.494,
+            "y": 5.636
+          },
+          "confidence": 0.283,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 124.9,
+          "confidence": 0.519,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.567,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.225,
+          "confidence": 0.51,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.688,
+          "confidence": 0.539,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.729,
+          "confidence": 0.522,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.543,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.688,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 12.0,
+          "confidence": 0.544,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.518,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d024",
+      "index": 24,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 782.218,
+        "release": 785.32,
+        "bounce": 785.57,
+        "end": 787.502
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.027,
+            "y": 9.443
+          },
+          "confidence": 0.444,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 135.9,
+          "confidence": 0.572,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.135,
+          "confidence": 0.622,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.552,
+          "confidence": 0.656,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.644,
+          "confidence": 0.636,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.59,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.459,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.531,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d025",
+      "index": 25,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 821.281,
+        "release": 823.74,
+        "bounce": 824.137,
+        "contact": 824.282,
+        "end": 826.017
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.007,
+            "y": 4.823
+          },
+          "confidence": 0.437,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.8,
+          "confidence": 0.612,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.681,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.906,
+          "confidence": 0.613,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.776,
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.837,
+          "confidence": 0.627,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.579,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.484,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.601,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.567,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.58,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 6.2,
+          "confidence": 0.464,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.545,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d026",
+      "index": 26,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 848.357,
+        "release": 850.929,
+        "bounce": 851.363,
+        "contact": 851.455,
+        "end": 853.265
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.126,
+            "y": 3.026
+          },
+          "confidence": 0.383,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 131.9,
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.624,
+          "confidence": 0.615,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.84,
+          "confidence": 0.649,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.843,
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.581,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.656,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.557,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.416,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 56.6,
+          "confidence": 0.333,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.534,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d027",
+      "index": 27,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 877.704,
+        "release": 879.768,
+        "bounce": 880.239,
+        "contact": 880.32,
+        "end": 882.15
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.167,
+            "y": 2.472
+          },
+          "confidence": 0.361,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.6,
+          "confidence": 0.552,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.726,
+          "confidence": 0.595,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.759,
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.735,
+          "confidence": 0.608,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.475,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.629,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.456,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LOFTED_DRIVE",
+          "confidence": 0.547,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -10.2,
+          "confidence": 0.438,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.511,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d028",
+      "index": 28,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 915.605,
+        "release": 918.033,
+        "bounce": 918.401,
+        "contact": 918.581,
+        "end": 920.357
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.244,
+            "y": 5.969
+          },
+          "confidence": 0.533,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.3,
+          "confidence": 0.596,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.585,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.662,
+          "confidence": 0.526,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.848,
+          "confidence": 0.556,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.86,
+          "confidence": 0.538,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.522,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.568,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.578,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.47,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 64.3,
+          "confidence": 0.376,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.527,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d029",
+      "index": 29,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 942.886,
+        "release": 945.894,
+        "bounce": 946.222,
+        "contact": 946.439,
+        "end": 948.185
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.183,
+            "y": 7.317
+          },
+          "confidence": 0.331,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.0,
+          "confidence": 0.618,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.649,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.697,
+          "confidence": 0.584,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.585,
+          "confidence": 0.617,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.711,
+          "confidence": 0.597,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.52,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.549,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.528,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.528,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -1.7,
+          "confidence": 0.422,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.507,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d030",
+      "index": 30,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 980.375,
+        "release": 983.165,
+        "bounce": 983.527,
+        "contact": 983.728,
+        "end": 986.231
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.046,
+            "y": 6.55
+          },
+          "confidence": 0.494,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.1,
+          "confidence": 0.521,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.622,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.233,
+          "confidence": 0.56,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.705,
+          "confidence": 0.591,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.745,
+          "confidence": 0.572,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "MISSED",
+          "confidence": 0.565,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.536,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.499,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "GLANCE",
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.587,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d031",
+      "index": 31,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1015.088,
+        "release": 1017.692,
+        "bounce": 1017.985,
+        "contact": 1018.235,
+        "end": 1020.628
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.146,
+            "y": 8.526
+          },
+          "confidence": 0.343,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.4,
+          "confidence": 0.504,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.638,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.218,
+          "confidence": 0.574,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.714,
+          "confidence": 0.606,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.739,
+          "confidence": 0.587,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.468,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.486,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.467,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_FOOT_PUNCH",
+          "confidence": 0.475,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.481,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d032",
+      "index": 32,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1046.869,
+        "release": 1049.441,
+        "bounce": 1049.756,
+        "contact": 1049.987,
+        "end": 1052.267
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.027,
+            "y": 7.812
+          },
+          "confidence": 0.518,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.8,
+          "confidence": 0.477,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.458,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.849,
+          "confidence": 0.412,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.597,
+          "confidence": 0.435,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.713,
+          "confidence": 0.421,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.429,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -1.9,
+          "confidence": 0.343,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.512,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d033",
+      "index": 33,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1078.55,
+        "release": 1081.031,
+        "bounce": 1081.474,
+        "contact": 1081.596,
+        "end": 1083.253
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.086,
+            "y": 3.798
+          },
+          "confidence": 0.287,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.8,
+          "confidence": 0.563,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.729,
+          "confidence": 0.58,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.8,
+          "confidence": 0.612,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.767,
+          "confidence": 0.592,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.547,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.624,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.631,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "STRAIGHT_DRIVE",
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.526,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d034",
+      "index": 34,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1115.735,
+        "release": 1118.047,
+        "bounce": 1118.342,
+        "contact": 1118.567,
+        "end": 1120.704
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.57,
+            "y": 7.997
+          },
+          "confidence": 0.329,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 133.2,
+          "confidence": 0.466,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.687,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.147,
+          "confidence": 0.618,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.732,
+          "confidence": 0.653,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.765,
+          "confidence": 0.632,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.536,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.459,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.583,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.424,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -31.5,
+          "confidence": 0.339,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.494,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d035",
+      "index": 35,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1157.194,
+        "release": 1160.394,
+        "bounce": 1160.73,
+        "end": 1163.16
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.739,
+            "y": 6.838
+          },
+          "confidence": 0.544,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.4,
+          "confidence": 0.52,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.613,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.589,
+          "confidence": 0.552,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.828,
+          "confidence": 0.582,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.842,
+          "confidence": 0.564,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.521,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.513,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.49,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.549,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d036",
+      "index": 36,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1186.203,
+        "release": 1188.206,
+        "bounce": 1188.573,
+        "contact": 1188.748,
+        "end": 1191.168
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.333,
+            "y": 5.863
+          },
+          "confidence": 0.446,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.8,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.584,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.722,
+          "confidence": 0.526,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.832,
+          "confidence": 0.555,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.803,
+          "confidence": 0.537,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.496,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.602,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.558,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.564,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_handheld_04_d037",
+      "index": 37,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1226.327,
+        "release": 1228.572,
+        "bounce": 1228.925,
+        "contact": 1229.136,
+        "end": 1231.075
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.149,
+            "y": 6.85
+          },
+          "confidence": 0.501,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.7,
+          "confidence": 0.538,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.515,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.642,
+          "confidence": 0.464,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.684,
+          "confidence": 0.489,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.768,
+          "confidence": 0.474,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.438,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.474,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.589,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.474,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.479,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 59.1,
+          "confidence": 0.383,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.492,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_handheld_04_d038",
+      "index": 38,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1258.937,
+        "release": 1261.018,
+        "bounce": 1261.379,
+        "end": 1263.95
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.795,
+            "y": 6.217
+          },
+          "confidence": 0.417,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.5,
+          "confidence": 0.591,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.69,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.806,
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.829,
+          "confidence": 0.655,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.882,
+          "confidence": 0.635,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.586,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.475,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.548,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.552,
+      "reviewState": "CONFIRMED"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SIMULATED_DATA",
+      "message": "This analysis was generated by the simulated engine for demonstration. It does not describe your actual batting.",
+      "affects": [
+        "DELIVERY_SEGMENTATION",
+        "PITCH_LOCATION",
+        "POSE",
+        "SHOT_CLASSIFICATION",
+        "CONTACT_ANALYSIS",
+        "BALL_SPEED"
+      ]
+    },
+    {
+      "code": "LOW_FPS",
+      "message": "Recorded at 30 fps. The ball moves about 1.2 m between frames, so bounce positions are rough estimates.",
+      "affects": [
+        "PITCH_LOCATION",
+        "BALL_SPEED"
+      ]
+    },
+    {
+      "code": "CAMERA_MOVING",
+      "message": "The camera moved during recording. Use a tripod or rest the phone on something stable.",
+      "affects": [
+        "PITCH_LOCATION",
+        "POSE"
+      ]
+    },
+    {
+      "code": "NO_CALIBRATION",
+      "message": "Pitch not calibrated. Tap the stumps and crease once to improve pitch-map accuracy.",
+      "affects": [
+        "PITCH_LOCATION"
+      ]
+    }
+  ]
+}

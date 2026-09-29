@@ -1,0 +1,5425 @@
+{
+  "analysisVersion": "1.0",
+  "engine": {
+    "id": "mock",
+    "version": "0.1.0",
+    "isSimulated": true,
+    "capabilities": [
+      "DELIVERY_SEGMENTATION",
+      "PITCH_LOCATION",
+      "POSE",
+      "SHOT_CLASSIFICATION",
+      "CONTACT_ANALYSIS",
+      "BALL_SPEED"
+    ]
+  },
+  "sessionId": "ses_machine_lhb_03",
+  "createdAt": "2026-09-26T09:15:00Z",
+  "status": "COMPLETED",
+  "input": {
+    "captureProfile": "HIGH_FPS",
+    "cameraPosition": "SIDE_ON_OFF",
+    "fps": 240.0,
+    "width": 1920,
+    "height": 1080,
+    "durationSeconds": 1209.362,
+    "battingHand": "LEFT",
+    "calibration": {
+      "method": "TAP_4PT",
+      "imagePoints": [
+        [
+          0.18,
+          0.62
+        ],
+        [
+          0.86,
+          0.58
+        ],
+        [
+          0.2,
+          0.7
+        ],
+        [
+          0.16,
+          0.55
+        ]
+      ],
+      "homography": [
+        28.4,
+        1.2,
+        -5.3,
+        0.4,
+        9.8,
+        -6.1,
+        0.01,
+        0.02,
+        1.0
+      ]
+    }
+  },
+  "context": {
+    "mode": "BOWLING_MACHINE",
+    "bowlers": [
+      {
+        "id": "bwl_machine",
+        "name": "Bowling machine",
+        "type": "MACHINE",
+        "nominalSpeedKph": 115
+      }
+    ]
+  },
+  "overallConfidence": 0.812,
+  "deliveries": [
+    {
+      "id": "ses_machine_lhb_03_d001",
+      "index": 1,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 4.065,
+        "release": 6.355,
+        "bounce": 6.847,
+        "end": 9.522
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.277,
+            "y": 3.11
+          },
+          "confidence": 0.912,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.851,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.801,
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.847,
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.723,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.818,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.86,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d002",
+      "index": 2,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 22.792,
+        "release": 25.104,
+        "bounce": 25.62,
+        "contact": 25.708,
+        "end": 27.874
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.037,
+            "y": 2.465
+          },
+          "confidence": 0.967,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.823,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.836,
+          "confidence": 0.741,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.837,
+          "confidence": 0.782,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.791,
+          "confidence": 0.757,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.7,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.816,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.809,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -12.2,
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.854,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d003",
+      "index": 3,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 40.665,
+        "release": 42.836,
+        "bounce": 43.229,
+        "contact": 43.44,
+        "end": 45.738
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.307,
+            "y": 6.387
+          },
+          "confidence": 0.891,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.752,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.726,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.835,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.806,
+          "confidence": 0.692,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.639,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.726,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.886,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.919,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 7.6,
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.84,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d004",
+      "index": 4,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 58.807,
+        "release": 60.87,
+        "bounce": 61.235,
+        "contact": 61.48,
+        "end": 63.913
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.078,
+            "y": 7.383
+          },
+          "confidence": 0.93,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.817,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.724,
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.545,
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.593,
+          "confidence": 0.752,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.768,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.867,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 4.0,
+          "confidence": 0.639,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.803,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d005",
+      "index": 5,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 80.624,
+        "release": 82.907,
+        "bounce": 83.343,
+        "contact": 83.516,
+        "end": 85.863
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.675,
+            "y": 5.103
+          },
+          "confidence": 0.867,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.716,
+          "confidence": 0.777,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.746,
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.821,
+          "confidence": 0.794,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.9,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.626,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -29.6,
+          "confidence": 0.501,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.804,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d006",
+      "index": 6,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 102.776,
+        "release": 104.833,
+        "bounce": 105.207,
+        "end": 107.681
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.714,
+            "y": 6.918
+          },
+          "confidence": 0.875,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.69,
+          "confidence": 0.702,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.862,
+          "confidence": 0.741,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.89,
+          "confidence": 0.718,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.663,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.821,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d007",
+      "index": 7,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 120.072,
+        "release": 122.195,
+        "bounce": 122.658,
+        "contact": 122.8,
+        "end": 124.799
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.609,
+            "y": 4.179
+          },
+          "confidence": 0.965,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.763,
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.841,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.749,
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.616,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.819,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.866,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.8,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -38.3,
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.827,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d008",
+      "index": 8,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 140.591,
+        "release": 143.124,
+        "bounce": 143.55,
+        "contact": 143.72,
+        "end": 146.186
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.087,
+            "y": 5.132
+          },
+          "confidence": 0.909,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.865,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.18,
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.734,
+          "confidence": 0.822,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.699,
+          "confidence": 0.796,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.763,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.635,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.795,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d009",
+      "index": 9,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 161.341,
+        "release": 164.047,
+        "bounce": 164.573,
+        "contact": 164.646,
+        "end": 166.582
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.471,
+            "y": 2.007
+          },
+          "confidence": 0.898,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.815,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.751,
+          "confidence": 0.733,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.697,
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.683,
+          "confidence": 0.75,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.693,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.708,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.846,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 36.3,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.842,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d010",
+      "index": 10,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 183.787,
+        "release": 186.679,
+        "bounce": 187.22,
+        "contact": 187.274,
+        "end": 189.044
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.129,
+            "y": 1.402
+          },
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.849,
+          "confidence": 0.729,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.827,
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.955,
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.874,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.685,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "STRAIGHT_DRIVE",
+          "confidence": 0.79,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.823,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d011",
+      "index": 11,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 203.886,
+        "release": 205.982,
+        "bounce": 206.415,
+        "contact": 206.598,
+        "end": 208.998
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.48,
+            "y": 5.386
+          },
+          "confidence": 0.881,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.869,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.609,
+          "confidence": 0.782,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.794,
+          "confidence": 0.826,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.996,
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.739,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.646,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.703,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.914,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 28.7,
+          "confidence": 0.619,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.792,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d012",
+      "index": 12,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 222.222,
+        "release": 224.757,
+        "bounce": 225.231,
+        "contact": 225.347,
+        "end": 227.903
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.059,
+            "y": 3.423
+          },
+          "confidence": 0.859,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.622,
+          "confidence": 0.693,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.72,
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.799,
+          "confidence": 0.708,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.654,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.832,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.832,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.843,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -33.3,
+          "confidence": 0.551,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.787,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d013",
+      "index": 13,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 245.769,
+        "release": 248.35,
+        "bounce": 248.864,
+        "contact": 248.955,
+        "end": 251.007
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.099,
+            "y": 2.562
+          },
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.88,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.789,
+          "confidence": 0.792,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.646,
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.721,
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.748,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "MISSED",
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.739,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.813,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.832,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.831,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d014",
+      "index": 14,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 263.33,
+        "release": 265.709,
+        "bounce": 266.177,
+        "contact": 266.311,
+        "end": 267.95
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.077,
+            "y": 3.949
+          },
+          "confidence": 0.885,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.741,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.742,
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.719,
+          "confidence": 0.704,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.846,
+          "confidence": 0.682,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.63,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.794,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "STRAIGHT_DRIVE",
+          "confidence": 0.903,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -7.3,
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.807,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d015",
+      "index": 15,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 280.012,
+        "release": 282.673,
+        "bounce": 283.144,
+        "contact": 283.274,
+        "end": 285.351
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.115,
+            "y": 3.807
+          },
+          "confidence": 0.949,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.84,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.682,
+          "confidence": 0.756,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.694,
+          "confidence": 0.798,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.741,
+          "confidence": 0.773,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.75,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.847,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.837,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.785,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 51.8,
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.831,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d016",
+      "index": 16,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 298.219,
+        "release": 301.35,
+        "bounce": 301.871,
+        "contact": 301.949,
+        "end": 303.626
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.178,
+            "y": 2.156
+          },
+          "confidence": 0.902,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.734,
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.787,
+          "confidence": 0.675,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.705,
+          "confidence": 0.654,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.604,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.641,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.747,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.741,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -32.8,
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.766,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d017",
+      "index": 17,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 320.506,
+        "release": 322.569,
+        "bounce": 322.797,
+        "contact": 323.182,
+        "end": 325.727
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.182,
+            "y": 11.736
+          },
+          "confidence": 0.881,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.8,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.0,
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.684,
+          "confidence": 0.76,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.766,
+          "confidence": 0.736,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.844,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.756,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "HOOK",
+          "confidence": 0.837,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -112.9,
+          "confidence": 0.67,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 2,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.841,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d018",
+      "index": 18,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 343.437,
+        "release": 346.251,
+        "bounce": 346.558,
+        "contact": 346.848,
+        "end": 348.596
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.462,
+            "y": 8.998
+          },
+          "confidence": 0.824,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.784,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.185,
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.694,
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.723,
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.877,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.877,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.851,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 1.0,
+          "confidence": 0.681,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.784,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d019",
+      "index": 19,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 365.967,
+        "release": 368.935,
+        "bounce": 369.46,
+        "end": 371.195
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.898,
+            "y": 2.29
+          },
+          "confidence": 0.86,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.599,
+          "confidence": 0.657,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.864,
+          "confidence": 0.694,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.811,
+          "confidence": 0.672,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.62,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.773,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.84,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.81,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d020",
+      "index": 20,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 384.15,
+        "release": 387.335,
+        "bounce": 387.863,
+        "contact": 387.941,
+        "end": 389.543
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.169,
+            "y": 2.117
+          },
+          "confidence": 0.958,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.845,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.692,
+          "confidence": 0.76,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.802,
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.866,
+          "confidence": 0.777,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.718,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.736,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -60.1,
+          "confidence": 0.589,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.848,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d021",
+      "index": 21,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 406.934,
+        "release": 409.383,
+        "bounce": 409.756,
+        "contact": 409.989,
+        "end": 411.979
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.057,
+            "y": 7.056
+          },
+          "confidence": 0.968,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.806,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.706,
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.657,
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.582,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.848,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.902,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -13.8,
+          "confidence": 0.57,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.803,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d022",
+      "index": 22,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 427.899,
+        "release": 430.342,
+        "bounce": 430.773,
+        "contact": 430.948,
+        "end": 433.244
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.083,
+            "y": 5.229
+          },
+          "confidence": 0.917,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.797,
+          "confidence": 0.692,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.882,
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.968,
+          "confidence": 0.707,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.654,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.868,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.694,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -42.1,
+          "confidence": 0.557,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.77,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d023",
+      "index": 23,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 447.752,
+        "release": 450.226,
+        "bounce": 450.581,
+        "contact": 450.827,
+        "end": 452.787
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.111,
+            "y": 7.544
+          },
+          "confidence": 0.925,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.892,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.174,
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.505,
+          "confidence": 0.847,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.604,
+          "confidence": 0.821,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "MISSED",
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.897,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.854,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.862,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d024",
+      "index": 24,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 470.32,
+        "release": 472.643,
+        "bounce": 472.889,
+        "contact": 473.255,
+        "end": 475.395
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.153,
+            "y": 11.177
+          },
+          "confidence": 0.916,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.754,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.069,
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.485,
+          "confidence": 0.716,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.623,
+          "confidence": 0.694,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.878,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.738,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 115.3,
+          "confidence": 0.59,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 2,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.822,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d025",
+      "index": 25,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 491.132,
+        "release": 493.309,
+        "bounce": 493.75,
+        "contact": 493.912,
+        "end": 495.556
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.195,
+            "y": 4.837
+          },
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.748,
+          "confidence": 0.668,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.678,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.73,
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.631,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.646,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -10.8,
+          "confidence": 0.517,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "CAUGHT",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.761,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d026",
+      "index": 26,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 507.59,
+        "release": 510.509,
+        "bounce": 511.033,
+        "contact": 511.112,
+        "end": 513.091
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.042,
+            "y": 2.174
+          },
+          "confidence": 0.882,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.893,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.631,
+          "confidence": 0.804,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.825,
+          "confidence": 0.848,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.892,
+          "confidence": 0.822,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.838,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.859,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.846,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -19.9,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.865,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d027",
+      "index": 27,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 526.091,
+        "release": 529.107,
+        "bounce": 529.469,
+        "contact": 529.709,
+        "end": 532.233
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.06,
+            "y": 7.345
+          },
+          "confidence": 0.86,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.847,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.213,
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.803,
+          "confidence": 0.805,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.86,
+          "confidence": 0.779,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.811,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.888,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_FOOT_PUNCH",
+          "confidence": 0.83,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 61.5,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.796,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d028",
+      "index": 28,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 547.094,
+        "release": 549.337,
+        "bounce": 549.553,
+        "contact": 549.942,
+        "end": 552.432
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.098,
+            "y": 12.046
+          },
+          "confidence": 0.957,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.816,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.15,
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.7,
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.709,
+          "confidence": 0.751,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.883,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.892,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.752,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.848,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 27.2,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.876,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d029",
+      "index": 29,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 569.29,
+        "release": 571.535,
+        "bounce": 571.888,
+        "contact": 572.139,
+        "end": 573.996
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.089,
+            "y": 7.654
+          },
+          "confidence": 0.958,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.811,
+          "confidence": 0.686,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.631,
+          "confidence": 0.724,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.593,
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.886,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_FOOT_PUNCH",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 56.3,
+          "confidence": 0.594,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.837,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d030",
+      "index": 30,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 590.608,
+        "release": 592.783,
+        "bounce": 593.201,
+        "contact": 593.377,
+        "end": 595.922
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.095,
+            "y": 5.351
+          },
+          "confidence": 0.88,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.784,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.651,
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.744,
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.681,
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.869,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 41.9,
+          "confidence": 0.602,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.767,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d031",
+      "index": 31,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 612.227,
+        "release": 615.348,
+        "bounce": 615.844,
+        "contact": 615.949,
+        "end": 617.918
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.234,
+            "y": 3.016
+          },
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.831,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.745,
+          "confidence": 0.748,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.882,
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.966,
+          "confidence": 0.765,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.885,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.839,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LOFTED_DRIVE",
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -0.5,
+          "confidence": 0.534,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.811,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d032",
+      "index": 32,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 632.006,
+        "release": 634.044,
+        "bounce": 634.439,
+        "contact": 634.65,
+        "end": 637.189
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.321,
+            "y": 6.363
+          },
+          "confidence": 0.898,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.713,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.194,
+          "confidence": 0.642,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.866,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.656,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.623,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.848,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.7,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 1.6,
+          "confidence": 0.56,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.734,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d033",
+      "index": 33,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 652.864,
+        "release": 655.571,
+        "bounce": 656.069,
+        "end": 658.543
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.35,
+            "y": 3.418
+          },
+          "confidence": 0.901,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.08,
+          "confidence": 0.682,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.747,
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.722,
+          "confidence": 0.697,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.84,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.787,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d034",
+      "index": 34,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 670.604,
+        "release": 673.069,
+        "bounce": 673.529,
+        "contact": 673.681,
+        "end": 675.384
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.232,
+            "y": 4.435
+          },
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.835,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.065,
+          "confidence": 0.751,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.872,
+          "confidence": 0.793,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.848,
+          "confidence": 0.768,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.767,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -10.4,
+          "confidence": 0.62,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.82,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d035",
+      "index": 35,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 689.059,
+        "release": 692.154,
+        "bounce": 692.693,
+        "contact": 692.769,
+        "end": 694.512
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.173,
+            "y": 2.021
+          },
+          "confidence": 0.953,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.716,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.666,
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.946,
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.659,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.609,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.859,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.874,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.79,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 5.9,
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.846,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d036",
+      "index": 36,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 707.081,
+        "release": 709.42,
+        "bounce": 709.658,
+        "contact": 710.029,
+        "end": 712.074
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.451,
+            "y": 11.386
+          },
+          "confidence": 0.891,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.892,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.842,
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.617,
+          "confidence": 0.847,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.569,
+          "confidence": 0.821,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.795,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 125.2,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.853,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d037",
+      "index": 37,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 726.878,
+        "release": 728.922,
+        "bounce": 729.45,
+        "contact": 729.527,
+        "end": 731.229
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.447,
+            "y": 2.086
+          },
+          "confidence": 0.859,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.174,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.82,
+          "confidence": 0.728,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.868,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.71,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.857,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.767,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d038",
+      "index": 38,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 747.751,
+        "release": 749.993,
+        "bounce": 750.231,
+        "contact": 750.596,
+        "end": 753.14
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.07,
+            "y": 11.303
+          },
+          "confidence": 0.927,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.877,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.538,
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.842,
+          "confidence": 0.833,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.903,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.83,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.889,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.899,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d039",
+      "index": 39,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 765.689,
+        "release": 768.209,
+        "bounce": 768.554,
+        "end": 771.36
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.433,
+            "y": 8.042
+          },
+          "confidence": 0.9,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.818,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.295,
+          "confidence": 0.736,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.594,
+          "confidence": 0.777,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.502,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.815,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.844,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d040",
+      "index": 40,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 788.745,
+        "release": 791.737,
+        "bounce": 792.317,
+        "contact": 792.344,
+        "end": 794.333
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.046,
+            "y": 0.528
+          },
+          "confidence": 0.868,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.731,
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.829,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.616,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.853,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.755,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.835,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 19.3,
+          "confidence": 0.703,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.831,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d041",
+      "index": 41,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 808.456,
+        "release": 810.624,
+        "bounce": 810.942,
+        "contact": 811.241,
+        "end": 813.462
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.434,
+            "y": 8.97
+          },
+          "confidence": 0.958,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.732,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.788,
+          "confidence": 0.659,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.74,
+          "confidence": 0.695,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.789,
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.672,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.862,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.782,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -23.8,
+          "confidence": 0.571,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.769,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d042",
+      "index": 42,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 827.525,
+        "release": 830.196,
+        "bounce": 830.595,
+        "contact": 830.794,
+        "end": 832.795
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.198,
+            "y": 6.075
+          },
+          "confidence": 0.926,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.821,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.943,
+          "confidence": 0.739,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.714,
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.768,
+          "confidence": 0.755,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.88,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.85,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.797,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.898,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -2.2,
+          "confidence": 0.718,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.881,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d043",
+      "index": 43,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 848.634,
+        "release": 851.513,
+        "bounce": 851.935,
+        "contact": 852.123,
+        "end": 854.588
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.366,
+            "y": 5.577
+          },
+          "confidence": 0.851,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.806,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.414,
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.959,
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.685,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.831,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.715,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.624,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 51.4,
+          "confidence": 0.499,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 2,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.75,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d044",
+      "index": 44,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 870.044,
+        "release": 872.684,
+        "bounce": 873.16,
+        "end": 875.052
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.434,
+            "y": 3.782
+          },
+          "confidence": 0.874,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.666,
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.861,
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.9,
+          "confidence": 0.738,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.682,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.888,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.855,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d045",
+      "index": 45,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 889.844,
+        "release": 893.004,
+        "bounce": 893.219,
+        "contact": 893.604,
+        "end": 895.637
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.279,
+            "y": 12.009
+          },
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.109,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.771,
+          "confidence": 0.728,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.927,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.665,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.891,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 114.2,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.782,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d046",
+      "index": 46,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 908.631,
+        "release": 911.428,
+        "bounce": 911.749,
+        "contact": 912.03,
+        "end": 914.153
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.048,
+            "y": 8.653
+          },
+          "confidence": 0.864,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.795,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.567,
+          "confidence": 0.716,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.584,
+          "confidence": 0.755,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.475,
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.854,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "GLANCE",
+          "confidence": 0.876,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.847,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d047",
+      "index": 47,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 929.834,
+        "release": 932.714,
+        "bounce": 933.083,
+        "contact": 933.312,
+        "end": 935.234
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.158,
+            "y": 6.995
+          },
+          "confidence": 0.917,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.155,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.702,
+          "confidence": 0.715,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.812,
+          "confidence": 0.693,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.832,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.787,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d048",
+      "index": 48,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 949.38,
+        "release": 952.193,
+        "bounce": 952.581,
+        "contact": 952.801,
+        "end": 955.077
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.14,
+            "y": 6.61
+          },
+          "confidence": 0.935,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "ACROSS",
+          "confidence": 0.83,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.182,
+          "confidence": 0.747,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.931,
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.889,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.777,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "SQUARE_DRIVE",
+          "confidence": 0.636,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 82.4,
+          "confidence": 0.509,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.797,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d049",
+      "index": 49,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 969.121,
+        "release": 971.918,
+        "bounce": 972.128,
+        "contact": 972.518,
+        "end": 974.504
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.493,
+            "y": 12.142
+          },
+          "confidence": 0.944,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.14,
+          "confidence": 0.777,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.741,
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.784,
+          "confidence": 0.794,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.806,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "PULL",
+          "confidence": 0.639,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -123.4,
+          "confidence": 0.511,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.813,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d050",
+      "index": 50,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 986.992,
+        "release": 989.277,
+        "bounce": 989.674,
+        "contact": 989.88,
+        "end": 992.033
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.016,
+            "y": 6.237
+          },
+          "confidence": 0.908,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.846,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.62,
+          "confidence": 0.761,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.563,
+          "confidence": 0.804,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.607,
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.719,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "MISSED",
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.746,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.816,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.831,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d051",
+      "index": 51,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1006.637,
+        "release": 1009.656,
+        "bounce": 1010.034,
+        "end": 1012.7
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.559,
+            "y": 6.624
+          },
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.722,
+          "confidence": 0.791,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.871,
+          "confidence": 0.835,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.809,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.747,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.809,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.826,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.844,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d052",
+      "index": 52,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1026.002,
+        "release": 1028.979,
+        "bounce": 1029.49,
+        "end": 1031.274
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.29,
+            "y": 2.473
+          },
+          "confidence": 0.875,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.771,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.863,
+          "confidence": 0.694,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.858,
+          "confidence": 0.732,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.873,
+          "confidence": 0.709,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.655,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.699,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.637,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.761,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d053",
+      "index": 53,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1044.677,
+        "release": 1047.077,
+        "bounce": 1047.563,
+        "contact": 1047.678,
+        "end": 1049.636
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.059,
+            "y": 3.358
+          },
+          "confidence": 0.951,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.733,
+          "confidence": 0.719,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.778,
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.667,
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.657,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -31.1,
+          "confidence": 0.656,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.811,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d054",
+      "index": 54,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1062.044,
+        "release": 1065.126,
+        "bounce": 1065.54,
+        "contact": 1065.727,
+        "end": 1068.043
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.193,
+            "y": 5.637
+          },
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.804,
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.802,
+          "confidence": 0.787,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.88,
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.704,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.629,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.784,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 49.9,
+          "confidence": 0.531,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.75,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d055",
+      "index": 55,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1081.744,
+        "release": 1084.85,
+        "bounce": 1085.254,
+        "contact": 1085.456,
+        "end": 1087.442
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.234,
+            "y": 6.061
+          },
+          "confidence": 0.936,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.91,
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.752,
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.769,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.612,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 33.0,
+          "confidence": 0.515,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.744,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d056",
+      "index": 56,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1102.043,
+        "release": 1104.137,
+        "bounce": 1104.582,
+        "end": 1106.558
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.948,
+            "y": 4.782
+          },
+          "confidence": 0.911,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.128,
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.865,
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.859,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.763,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.798,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d057",
+      "index": 57,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1120.822,
+        "release": 1123.696,
+        "bounce": 1124.089,
+        "end": 1125.924
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.355,
+            "y": 6.644
+          },
+          "confidence": 0.921,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.813,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.725,
+          "confidence": 0.732,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.767,
+          "confidence": 0.772,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.776,
+          "confidence": 0.748,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.687,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.839,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d058",
+      "index": 58,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1142.34,
+        "release": 1145.143,
+        "bounce": 1145.618,
+        "contact": 1145.748,
+        "end": 1147.738
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.193,
+            "y": 3.801
+          },
+          "confidence": 0.928,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.856,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.864,
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.87,
+          "confidence": 0.813,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.994,
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.728,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.797,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.857,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.915,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.755,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -9.9,
+          "confidence": 0.604,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.834,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d059",
+      "index": 59,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1164.805,
+        "release": 1167.088,
+        "bounce": 1167.393,
+        "end": 1169.581
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.025,
+            "y": 9.058
+          },
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.751,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.811,
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.731,
+          "confidence": 0.713,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.722,
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.75,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.776,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_machine_lhb_03_d060",
+      "index": 60,
+      "bowlerId": "bwl_machine",
+      "timing": {
+        "start": 1183.642,
+        "release": 1185.643,
+        "bounce": 1185.901,
+        "contact": 1186.246,
+        "end": 1188.508
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.138,
+            "y": 10.67
+          },
+          "confidence": 0.942,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.049,
+          "confidence": 0.697,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.559,
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.583,
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.906,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.655,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 98.6,
+          "confidence": 0.524,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.754,
+      "reviewState": "CONFIRMED"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SIMULATED_DATA",
+      "message": "This analysis was generated by the simulated engine for demonstration. It does not describe your actual batting.",
+      "affects": [
+        "DELIVERY_SEGMENTATION",
+        "PITCH_LOCATION",
+        "POSE",
+        "SHOT_CLASSIFICATION",
+        "CONTACT_ANALYSIS",
+        "BALL_SPEED"
+      ]
+    }
+  ]
+}

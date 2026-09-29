@@ -1,0 +1,7425 @@
+{
+  "analysisVersion": "1.0",
+  "engine": {
+    "id": "mock",
+    "version": "0.1.0",
+    "isSimulated": true,
+    "capabilities": [
+      "DELIVERY_SEGMENTATION",
+      "PITCH_LOCATION",
+      "POSE",
+      "SHOT_CLASSIFICATION",
+      "CONTACT_ANALYSIS",
+      "BALL_SPEED"
+    ]
+  },
+  "sessionId": "ses_nets_pace_01",
+  "createdAt": "2026-09-20T17:30:00Z",
+  "status": "COMPLETED",
+  "input": {
+    "captureProfile": "TRIPOD_NETS",
+    "cameraPosition": "SIDE_ON_OFF",
+    "fps": 120.0,
+    "width": 1920,
+    "height": 1080,
+    "durationSeconds": 2866.698,
+    "battingHand": "RIGHT",
+    "calibration": {
+      "method": "TAP_4PT",
+      "imagePoints": [
+        [
+          0.18,
+          0.62
+        ],
+        [
+          0.86,
+          0.58
+        ],
+        [
+          0.2,
+          0.7
+        ],
+        [
+          0.16,
+          0.55
+        ]
+      ],
+      "homography": [
+        28.4,
+        1.2,
+        -5.3,
+        0.4,
+        9.8,
+        -6.1,
+        0.01,
+        0.02,
+        1.0
+      ]
+    }
+  },
+  "context": {
+    "mode": "NETS",
+    "bowlers": [
+      {
+        "id": "bwl_raj",
+        "name": "Raj",
+        "type": "PACE",
+        "arm": "RIGHT",
+        "angle": "OVER",
+        "nominalSpeedKph": 126
+      },
+      {
+        "id": "bwl_tom",
+        "name": "Tom",
+        "type": "PACE",
+        "arm": "LEFT",
+        "angle": "OVER",
+        "nominalSpeedKph": 118
+      }
+    ]
+  },
+  "overallConfidence": 0.806,
+  "deliveries": [
+    {
+      "id": "ses_nets_pace_01_d001",
+      "index": 1,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 4.791,
+        "release": 7.756,
+        "bounce": 7.993,
+        "contact": 8.285,
+        "end": 10.081
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.046,
+            "y": 10.271
+          },
+          "confidence": 0.811,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 130.9,
+          "confidence": 0.528,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.9,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.141,
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.766,
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.887,
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.805,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.904,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 5.6,
+          "confidence": 0.723,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.855,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d002",
+      "index": 2,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 32.476,
+        "release": 35.027,
+        "bounce": 35.248,
+        "end": 37.369
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.036,
+            "y": 11.325
+          },
+          "confidence": 0.777,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.1,
+          "confidence": 0.455,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.848,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.12,
+          "confidence": 0.763,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.642,
+          "confidence": 0.806,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.603,
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.779,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d003",
+      "index": 3,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 63.719,
+        "release": 66.436,
+        "bounce": 66.83,
+        "contact": 66.99,
+        "end": 69.022
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.339,
+            "y": 5.198
+          },
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.1,
+          "confidence": 0.69,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.892,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.667,
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.798,
+          "confidence": 0.847,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.754,
+          "confidence": 0.821,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.862,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.768,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 28.0,
+          "confidence": 0.61,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.794,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d004",
+      "index": 4,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 101.085,
+        "release": 103.554,
+        "bounce": 103.888,
+        "contact": 104.103,
+        "end": 106.56
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.535,
+            "y": 7.182
+          },
+          "confidence": 0.771,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.3,
+          "confidence": 0.632,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.801,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.815,
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.64,
+          "confidence": 0.761,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.776,
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.878,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.85,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.878,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 22.8,
+          "confidence": 0.702,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.832,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d005",
+      "index": 5,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 129.437,
+        "release": 132.223,
+        "bounce": 132.469,
+        "contact": 132.758,
+        "end": 134.594
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.056,
+            "y": 10.077
+          },
+          "confidence": 0.876,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.5,
+          "confidence": 0.51,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.738,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.639,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.504,
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.58,
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.917,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.703,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.808,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d006",
+      "index": 6,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 157.258,
+        "release": 159.571,
+        "bounce": 159.79,
+        "contact": 160.112,
+        "end": 161.814
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.108,
+            "y": 11.13
+          },
+          "confidence": 0.86,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 128.2,
+          "confidence": 0.489,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.091,
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.659,
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.652,
+          "confidence": 0.738,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.785,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.703,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 90.9,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 2,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.827,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d007",
+      "index": 7,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 191.543,
+        "release": 193.804,
+        "bounce": 194.097,
+        "contact": 194.411,
+        "end": 196.815
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.334,
+            "y": 9.615
+          },
+          "confidence": 0.932,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 114.1,
+          "confidence": 0.462,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.752,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.153,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.498,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.556,
+          "confidence": 0.692,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.856,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.71,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.749,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "PULL",
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -91.1,
+          "confidence": 0.534,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.802,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d008",
+      "index": 8,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 219.631,
+        "release": 221.749,
+        "bounce": 222.029,
+        "contact": 222.337,
+        "end": 224.584
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.085,
+            "y": 9.726
+          },
+          "confidence": 0.822,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 117.7,
+          "confidence": 0.657,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.724,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.115,
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.687,
+          "confidence": 0.688,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.721,
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.912,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.824,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.84,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.751,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 83.6,
+          "confidence": 0.601,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.802,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d009",
+      "index": 9,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 253.934,
+        "release": 257.077,
+        "bounce": 257.366,
+        "end": 259.256
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.211,
+            "y": 9.223
+          },
+          "confidence": 0.883,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.5,
+          "confidence": 0.629,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.819,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.139,
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.703,
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.816,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.637,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.843,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.848,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d010",
+      "index": 10,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 285.13,
+        "release": 287.849,
+        "bounce": 288.245,
+        "end": 290.435
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.297,
+            "y": 5.698
+          },
+          "confidence": 0.936,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.0,
+          "confidence": 0.525,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.719,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.117,
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.846,
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.904,
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.882,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.846,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d011",
+      "index": 11,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 319.789,
+        "release": 322.744,
+        "bounce": 323.111,
+        "contact": 323.317,
+        "end": 325.043
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.227,
+            "y": 6.574
+          },
+          "confidence": 0.868,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.9,
+          "confidence": 0.641,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.738,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.723,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.797,
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.934,
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.627,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.911,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.823,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.914,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -19.1,
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.858,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d012",
+      "index": 12,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 349.236,
+        "release": 352.147,
+        "bounce": 352.609,
+        "contact": 352.752,
+        "end": 355.274
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.473,
+            "y": 4.225
+          },
+          "confidence": 0.936,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 114.5,
+          "confidence": 0.631,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.83,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.728,
+          "confidence": 0.747,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.784,
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.744,
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.843,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.724,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.746,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 68.2,
+          "confidence": 0.597,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.835,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d013",
+      "index": 13,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 388.089,
+        "release": 390.25,
+        "bounce": 390.663,
+        "contact": 390.797,
+        "end": 393.098
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.065,
+            "y": 4.356
+          },
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.7,
+          "confidence": 0.492,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.897,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.836,
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.661,
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.729,
+          "confidence": 0.825,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.905,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.804,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d014",
+      "index": 14,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 419.405,
+        "release": 421.877,
+        "bounce": 422.302,
+        "contact": 422.439,
+        "end": 424.787
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.479,
+            "y": 4.329
+          },
+          "confidence": 0.901,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.4,
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.837,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.767,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.733,
+          "confidence": 0.795,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.772,
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.71,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.767,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.638,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.841,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 15.4,
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.822,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d015",
+      "index": 15,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 455.397,
+        "release": 458.352,
+        "bounce": 458.613,
+        "contact": 458.904,
+        "end": 460.718
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.049,
+            "y": 9.779
+          },
+          "confidence": 0.819,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.6,
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.842,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.675,
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.718,
+          "confidence": 0.8,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.656,
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.886,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.876,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.75,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.881,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 12.5,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.857,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d016",
+      "index": 16,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 490.422,
+        "release": 492.628,
+        "bounce": 493.022,
+        "contact": 493.173,
+        "end": 495.036
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.198,
+            "y": 4.973
+          },
+          "confidence": 0.897,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.3,
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.83,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.954,
+          "confidence": 0.747,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.728,
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.727,
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.715,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.761,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "GLANCE",
+          "confidence": 0.672,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -141.1,
+          "confidence": 0.538,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "CAUGHT",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.76,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d017",
+      "index": 17,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 528.837,
+        "release": 531.916,
+        "bounce": 532.223,
+        "contact": 532.471,
+        "end": 534.944
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.445,
+            "y": 8.259
+          },
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.0,
+          "confidence": 0.56,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.791,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.7,
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.768,
+          "confidence": 0.751,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.75,
+          "confidence": 0.728,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.842,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.871,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.635,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 43.6,
+          "confidence": 0.508,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.76,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d018",
+      "index": 18,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 558.301,
+        "release": 561.051,
+        "bounce": 561.497,
+        "contact": 561.622,
+        "end": 563.275
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.154,
+            "y": 3.864
+          },
+          "confidence": 0.844,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 121.3,
+          "confidence": 0.539,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.837,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.668,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.85,
+          "confidence": 0.795,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.827,
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.646,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.899,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LOFTED_DRIVE",
+          "confidence": 0.901,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -11.4,
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.807,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d019",
+      "index": 19,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 588.57,
+        "release": 591.589,
+        "bounce": 591.823,
+        "contact": 592.181,
+        "end": 593.987
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.403,
+            "y": 11.285
+          },
+          "confidence": 0.921,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 117.1,
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.736,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.231,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.608,
+          "confidence": 0.699,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.539,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.888,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.708,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 99.4,
+          "confidence": 0.566,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.761,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d020",
+      "index": 20,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 616.224,
+        "release": 619.354,
+        "bounce": 619.677,
+        "contact": 619.921,
+        "end": 621.93
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.143,
+            "y": 7.954
+          },
+          "confidence": 0.833,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.0,
+          "confidence": 0.558,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.865,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.183,
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.652,
+          "confidence": 0.822,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.754,
+          "confidence": 0.796,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.645,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.798,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.875,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 38.7,
+          "confidence": 0.7,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.804,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d021",
+      "index": 21,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 648.257,
+        "release": 651.399,
+        "bounce": 651.872,
+        "contact": 651.975,
+        "end": 654.277
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.496,
+            "y": 3.098
+          },
+          "confidence": 0.881,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.3,
+          "confidence": 0.499,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.706,
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.882,
+          "confidence": 0.812,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.986,
+          "confidence": 0.787,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.809,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.716,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "STRAIGHT_DRIVE",
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 4.3,
+          "confidence": 0.59,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.821,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d022",
+      "index": 22,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 678.053,
+        "release": 680.636,
+        "bounce": 681.13,
+        "end": 683.545
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.409,
+            "y": 2.473
+          },
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.7,
+          "confidence": 0.653,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.755,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.805,
+          "confidence": 0.715,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.874,
+          "confidence": 0.693,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.844,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.791,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d023",
+      "index": 23,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 711.69,
+        "release": 714.875,
+        "bounce": 715.403,
+        "contact": 715.45,
+        "end": 717.868
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.097,
+            "y": 1.22
+          },
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.5,
+          "confidence": 0.539,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.824,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.65,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.578,
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.564,
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.7,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.878,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.743,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.903,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.81,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d024",
+      "index": 24,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 744.202,
+        "release": 747.183,
+        "bounce": 747.521,
+        "contact": 747.803,
+        "end": 749.971
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.128,
+            "y": 8.403
+          },
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 111.8,
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.684,
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.536,
+          "confidence": 0.786,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.538,
+          "confidence": 0.761,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.743,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.841,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.899,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 0.5,
+          "confidence": 0.719,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.831,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d025",
+      "index": 25,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 786.919,
+        "release": 789.189,
+        "bounce": 789.602,
+        "contact": 789.742,
+        "end": 792.183
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.48,
+            "y": 4.526
+          },
+          "confidence": 0.931,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.2,
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "ACROSS",
+          "confidence": 0.858,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.213,
+          "confidence": 0.772,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.854,
+          "confidence": 0.815,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.847,
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.864,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.766,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.876,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.751,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -13.8,
+          "confidence": 0.601,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.851,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d026",
+      "index": 26,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 815.928,
+        "release": 818.55,
+        "bounce": 818.852,
+        "contact": 819.085,
+        "end": 821.509
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.421,
+            "y": 8.025
+          },
+          "confidence": 0.814,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.6,
+          "confidence": 0.471,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.868,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.628,
+          "confidence": 0.781,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.521,
+          "confidence": 0.825,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.487,
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.846,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.682,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_FOOT_PUNCH",
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.806,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d027",
+      "index": 27,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 846.561,
+        "release": 849.314,
+        "bounce": 849.765,
+        "contact": 849.871,
+        "end": 851.619
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.182,
+            "y": 3.307
+          },
+          "confidence": 0.804,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 124.4,
+          "confidence": 0.505,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.809,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.587,
+          "confidence": 0.728,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.827,
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.715,
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.688,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.896,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.762,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.896,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.641,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 34.6,
+          "confidence": 0.513,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.788,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d028",
+      "index": 28,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 883.657,
+        "release": 885.698,
+        "bounce": 885.878,
+        "contact": 886.238,
+        "end": 887.999
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.376,
+            "y": 12.497
+          },
+          "confidence": 0.916,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 128.2,
+          "confidence": 0.541,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.825,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.05,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.703,
+          "confidence": 0.784,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.707,
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.713,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.877,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.842,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -4.4,
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.824,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d029",
+      "index": 29,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 923.684,
+        "release": 926.511,
+        "bounce": 926.917,
+        "contact": 927.063,
+        "end": 929.567
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.001,
+            "y": 4.745
+          },
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.5,
+          "confidence": 0.603,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.801,
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.843,
+          "confidence": 0.818,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.864,
+          "confidence": 0.792,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.732,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.88,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.692,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 62.2,
+          "confidence": 0.626,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.81,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d030",
+      "index": 30,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 952.152,
+        "release": 954.386,
+        "bounce": 954.679,
+        "contact": 954.908,
+        "end": 957.048
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.177,
+            "y": 8.081
+          },
+          "confidence": 0.856,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 132.8,
+          "confidence": 0.665,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.733,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.774,
+          "confidence": 0.66,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.75,
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.611,
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.909,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.709,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.633,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.893,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.848,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d031",
+      "index": 31,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 981.385,
+        "release": 983.842,
+        "bounce": 984.164,
+        "contact": 984.441,
+        "end": 986.14
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.023,
+            "y": 8.56
+          },
+          "confidence": 0.939,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.7,
+          "confidence": 0.519,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.891,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.127,
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.672,
+          "confidence": 0.846,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.725,
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.914,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.862,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.623,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.882,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 54.4,
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.906,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d032",
+      "index": 32,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1023.186,
+        "release": 1026.346,
+        "bounce": 1026.73,
+        "contact": 1026.967,
+        "end": 1029.5
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.007,
+            "y": 6.994
+          },
+          "confidence": 0.821,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 111.6,
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.739,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.624,
+          "confidence": 0.665,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.814,
+          "confidence": 0.702,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.849,
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.717,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.912,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 33.4,
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "CAUGHT",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.827,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d033",
+      "index": 33,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1065.768,
+        "release": 1067.874,
+        "bounce": 1068.365,
+        "contact": 1068.453,
+        "end": 1070.876
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.06,
+            "y": 2.585
+          },
+          "confidence": 0.949,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.7,
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.813,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.831,
+          "confidence": 0.732,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.869,
+          "confidence": 0.772,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.969,
+          "confidence": 0.748,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.834,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.905,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.656,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 54.8,
+          "confidence": 0.525,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.798,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d034",
+      "index": 34,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1102.449,
+        "release": 1105.153,
+        "bounce": 1105.631,
+        "contact": 1105.761,
+        "end": 1108.173
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.186,
+            "y": 3.773
+          },
+          "confidence": 0.9,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 113.8,
+          "confidence": 0.462,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.707,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.747,
+          "confidence": 0.636,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.886,
+          "confidence": 0.672,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.956,
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.601,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.853,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.894,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -5.1,
+          "confidence": 0.69,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.831,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d035",
+      "index": 35,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1142.148,
+        "release": 1145.082,
+        "bounce": 1145.579,
+        "contact": 1145.66,
+        "end": 1147.563
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.379,
+            "y": 2.355
+          },
+          "confidence": 0.864,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.9,
+          "confidence": 0.54,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.832,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.826,
+          "confidence": 0.749,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.865,
+          "confidence": 0.79,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.765,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.707,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.749,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.765,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.632,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 13.9,
+          "confidence": 0.506,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.745,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d036",
+      "index": 36,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1174.228,
+        "release": 1177.267,
+        "bounce": 1177.644,
+        "contact": 1177.879,
+        "end": 1179.931
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.514,
+            "y": 7.059
+          },
+          "confidence": 0.94,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 113.3,
+          "confidence": 0.458,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.811,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.656,
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.49,
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.318,
+          "confidence": 0.746,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.817,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.833,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.767,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.851,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 3.0,
+          "confidence": 0.681,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.855,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d037",
+      "index": 37,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1207.408,
+        "release": 1209.462,
+        "bounce": 1209.874,
+        "end": 1211.903
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.49,
+            "y": 3.98
+          },
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 130.2,
+          "confidence": 0.599,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.732,
+          "confidence": 0.643,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.877,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.856,
+          "confidence": 0.657,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.607,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.653,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.893,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.794,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d038",
+      "index": 38,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1238.701,
+        "release": 1241.276,
+        "bounce": 1241.666,
+        "contact": 1241.812,
+        "end": 1243.84
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.096,
+            "y": 4.9
+          },
+          "confidence": 0.908,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.2,
+          "confidence": 0.515,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.781,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.6,
+          "confidence": 0.703,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.846,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.932,
+          "confidence": 0.719,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.757,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.655,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.637,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -13.2,
+          "confidence": 0.51,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.771,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d039",
+      "index": 39,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1273.184,
+        "release": 1275.343,
+        "bounce": 1275.833,
+        "contact": 1275.916,
+        "end": 1278.111
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.423,
+            "y": 2.451
+          },
+          "confidence": 0.911,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.8,
+          "confidence": 0.527,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.862,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.744,
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.832,
+          "confidence": 0.819,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.807,
+          "confidence": 0.793,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.733,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.761,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.839,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "ON_DRIVE",
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -30.5,
+          "confidence": 0.606,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.823,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d040",
+      "index": 40,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1301.934,
+        "release": 1304.376,
+        "bounce": 1304.596,
+        "contact": 1304.907,
+        "end": 1307.338
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.086,
+            "y": 10.925
+          },
+          "confidence": 0.923,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 130.5,
+          "confidence": 0.629,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.804,
+          "confidence": 0.729,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.509,
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.56,
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.723,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.755,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 105.3,
+          "confidence": 0.63,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.793,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d041",
+      "index": 41,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1342.042,
+        "release": 1344.193,
+        "bounce": 1344.57,
+        "contact": 1344.743,
+        "end": 1347.095
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.431,
+            "y": 5.691
+          },
+          "confidence": 0.827,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.8,
+          "confidence": 0.643,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.754,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.853,
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.829,
+          "confidence": 0.716,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.918,
+          "confidence": 0.694,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.641,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.844,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.792,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.84,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.849,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -21.5,
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.819,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d042",
+      "index": 42,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1373.432,
+        "release": 1375.939,
+        "bounce": 1376.414,
+        "contact": 1376.488,
+        "end": 1378.854
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.058,
+            "y": 2.251
+          },
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.3,
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.793,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.83,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.834,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.849,
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.912,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.702,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.686,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "STRAIGHT_DRIVE",
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -15.8,
+          "confidence": 0.631,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.833,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d043",
+      "index": 43,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1405.002,
+        "release": 1407.42,
+        "bounce": 1407.904,
+        "end": 1409.818
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.276,
+            "y": 2.283
+          },
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.6,
+          "confidence": 0.527,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.891,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.118,
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.983,
+          "confidence": 0.846,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.977,
+          "confidence": 0.82,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.849,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.877,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.857,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d044",
+      "index": 44,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1436.787,
+        "release": 1439.54,
+        "bounce": 1439.947,
+        "contact": 1440.134,
+        "end": 1442.518
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.319,
+            "y": 5.686
+          },
+          "confidence": 0.841,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 116.6,
+          "confidence": 0.473,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.819,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.809,
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.762,
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.817,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.854,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.782,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.893,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 41.3,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.852,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d045",
+      "index": 45,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1469.835,
+        "release": 1472.094,
+        "bounce": 1472.553,
+        "contact": 1472.651,
+        "end": 1474.523
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.246,
+            "y": 3.041
+          },
+          "confidence": 0.765,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 124.4,
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.373,
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.881,
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.963,
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.645,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.79,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.792,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -8.2,
+          "confidence": 0.544,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.749,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d046",
+      "index": 46,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1502.915,
+        "release": 1505.742,
+        "bounce": 1506.201,
+        "contact": 1506.339,
+        "end": 1508.544
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.193,
+            "y": 4.104
+          },
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.9,
+          "confidence": 0.503,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.844,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.592,
+          "confidence": 0.76,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.687,
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.75,
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.717,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.877,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THIN_EDGE",
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 16.2,
+          "confidence": 0.551,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "CAUGHT",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.752,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d047",
+      "index": 47,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1542.261,
+        "release": 1545.366,
+        "bounce": 1545.682,
+        "contact": 1545.948,
+        "end": 1547.844
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.13,
+            "y": 8.446
+          },
+          "confidence": 0.796,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.1,
+          "confidence": 0.677,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.864,
+          "confidence": 0.641,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.58,
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.585,
+          "confidence": 0.655,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.649,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.767,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.746,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d048",
+      "index": 48,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1581.614,
+        "release": 1584.221,
+        "bounce": 1584.547,
+        "end": 1586.554
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.232,
+            "y": 8.088
+          },
+          "confidence": 0.907,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.5,
+          "confidence": 0.489,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.837,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.056,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.799,
+          "confidence": 0.795,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.786,
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.872,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.872,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d049",
+      "index": 49,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1614.468,
+        "release": 1616.548,
+        "bounce": 1617.011,
+        "end": 1619.049
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.658,
+            "y": 2.341
+          },
+          "confidence": 0.853,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 128.8,
+          "confidence": 0.597,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.79,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.609,
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.836,
+          "confidence": 0.75,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.88,
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.671,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.873,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.839,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d050",
+      "index": 50,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1654.299,
+        "release": 1656.806,
+        "bounce": 1657.077,
+        "contact": 1657.367,
+        "end": 1659.691
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.193,
+            "y": 9.592
+          },
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 123.4,
+          "confidence": 0.452,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.889,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.044,
+          "confidence": 0.8,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.717,
+          "confidence": 0.845,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.723,
+          "confidence": 0.818,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.902,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.803,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d051",
+      "index": 51,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1689.627,
+        "release": 1692.232,
+        "bounce": 1692.558,
+        "contact": 1692.783,
+        "end": 1694.672
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.152,
+            "y": 7.513
+          },
+          "confidence": 0.805,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.9,
+          "confidence": 0.592,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.091,
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.684,
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.647,
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.829,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.902,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -4.5,
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.818,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d052",
+      "index": 52,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1719.57,
+        "release": 1721.666,
+        "bounce": 1721.869,
+        "end": 1723.993
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.835,
+            "y": 11.767
+          },
+          "confidence": 0.792,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.1,
+          "confidence": 0.497,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.289,
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.659,
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.65,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.741,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.699,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.737,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d053",
+      "index": 53,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1758.923,
+        "release": 1761.545,
+        "bounce": 1761.927,
+        "contact": 1762.079,
+        "end": 1764.403
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.011,
+            "y": 5.139
+          },
+          "confidence": 0.832,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.7,
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.666,
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.852,
+          "confidence": 0.686,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.737,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.614,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.687,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.855,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.908,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 2.5,
+          "confidence": 0.726,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.787,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d054",
+      "index": 54,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 1795.246,
+        "release": 1798.268,
+        "bounce": 1798.589,
+        "contact": 1798.783,
+        "end": 1800.785
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.237,
+            "y": 6.909
+          },
+          "confidence": 0.831,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 134.5,
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.873,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.798,
+          "confidence": 0.786,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.796,
+          "confidence": 0.829,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.857,
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.645,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.844,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "SQUARE_DRIVE",
+          "confidence": 0.823,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 90.7,
+          "confidence": 0.658,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.793,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d055",
+      "index": 55,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1826.413,
+        "release": 1829.238,
+        "bounce": 1829.674,
+        "contact": 1829.804,
+        "end": 1831.977
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.462,
+            "y": 4.054
+          },
+          "confidence": 0.894,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.5,
+          "confidence": 0.552,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.743,
+          "confidence": 0.635,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.872,
+          "confidence": 0.671,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.826,
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.6,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.785,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.701,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.835,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 27.3,
+          "confidence": 0.646,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.798,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d056",
+      "index": 56,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1854.655,
+        "release": 1857.003,
+        "bounce": 1857.461,
+        "contact": 1857.6,
+        "end": 1859.462
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.151,
+            "y": 4.125
+          },
+          "confidence": 0.829,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 116.2,
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.578,
+          "confidence": 0.702,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.909,
+          "confidence": 0.741,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.892,
+          "confidence": 0.718,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.663,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.848,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -14.8,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.795,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d057",
+      "index": 57,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1896.589,
+        "release": 1899.788,
+        "bounce": 1900.02,
+        "contact": 1900.37,
+        "end": 1902.184
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.492,
+            "y": 11.233
+          },
+          "confidence": 0.923,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.2,
+          "confidence": 0.567,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.156,
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.697,
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.759,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.754,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 110.0,
+          "confidence": 0.585,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 2,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.804,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d058",
+      "index": 58,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1924.203,
+        "release": 1926.971,
+        "bounce": 1927.385,
+        "contact": 1927.581,
+        "end": 1930.066
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.106,
+            "y": 5.832
+          },
+          "confidence": 0.816,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 113.7,
+          "confidence": 0.596,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.703,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.147,
+          "confidence": 0.633,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.729,
+          "confidence": 0.668,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.814,
+          "confidence": 0.647,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "MISSED",
+          "confidence": 0.736,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.86,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.659,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.757,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d059",
+      "index": 59,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1964.262,
+        "release": 1966.594,
+        "bounce": 1966.824,
+        "contact": 1967.167,
+        "end": 1969.661
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.29,
+            "y": 11.174
+          },
+          "confidence": 0.94,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 120.9,
+          "confidence": 0.644,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.148,
+          "confidence": 0.668,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.703,
+          "confidence": 0.705,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.828,
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.787,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.885,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.64,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 95.9,
+          "confidence": 0.512,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 2,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.777,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d060",
+      "index": 60,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 1993.469,
+        "release": 1996.481,
+        "bounce": 1997.057,
+        "contact": 1997.078,
+        "end": 1998.782
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.051,
+            "y": 0.318
+          },
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 116.2,
+          "confidence": 0.688,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.66,
+          "confidence": 0.648,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.516,
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.641,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.612,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.802,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.814,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -57.7,
+          "confidence": 0.651,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.755,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d061",
+      "index": 61,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2030.282,
+        "release": 2033.464,
+        "bounce": 2033.734,
+        "contact": 2034.003,
+        "end": 2035.707
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.069,
+            "y": 9.271
+          },
+          "confidence": 0.899,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 128.6,
+          "confidence": 0.53,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.773,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.15,
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.675,
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.746,
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.828,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.875,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.85,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.909,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 94.3,
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.852,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d062",
+      "index": 62,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2067.615,
+        "release": 2070.713,
+        "bounce": 2071.047,
+        "contact": 2071.265,
+        "end": 2073.484
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.304,
+            "y": 7.248
+          },
+          "confidence": 0.799,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 125.6,
+          "confidence": 0.567,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.748,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.788,
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.627,
+          "confidence": 0.711,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.694,
+          "confidence": 0.688,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.838,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.713,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.782,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d063",
+      "index": 63,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2101.123,
+        "release": 2103.596,
+        "bounce": 2103.957,
+        "end": 2105.765
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.848,
+            "y": 5.994
+          },
+          "confidence": 0.875,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 128.6,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.898,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.739,
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.757,
+          "confidence": 0.853,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.721,
+          "confidence": 0.826,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.763,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.653,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.809,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d064",
+      "index": 64,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2140.394,
+        "release": 2142.68,
+        "bounce": 2142.982,
+        "contact": 2143.214,
+        "end": 2145.117
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.007,
+            "y": 8.006
+          },
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.6,
+          "confidence": 0.696,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.009,
+          "confidence": 0.767,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.566,
+          "confidence": 0.809,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.522,
+          "confidence": 0.784,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "EARLY",
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.749,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -14.3,
+          "confidence": 0.547,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.76,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d065",
+      "index": 65,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2180.249,
+        "release": 2182.899,
+        "bounce": 2183.393,
+        "contact": 2183.431,
+        "end": 2185.108
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.147,
+            "y": 1.045
+          },
+          "confidence": 0.932,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 130.4,
+          "confidence": 0.638,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.705,
+          "confidence": 0.67,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.865,
+          "confidence": 0.707,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.89,
+          "confidence": 0.684,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.632,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.633,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.864,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.693,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "STRAIGHT_DRIVE",
+          "confidence": 0.85,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -2.6,
+          "confidence": 0.68,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.79,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d066",
+      "index": 66,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2217.957,
+        "release": 2220.35,
+        "bounce": 2220.663,
+        "contact": 2220.882,
+        "end": 2223.19
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.035,
+            "y": 7.558
+          },
+          "confidence": 0.864,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 130.4,
+          "confidence": 0.505,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.761,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.165,
+          "confidence": 0.685,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.805,
+          "confidence": 0.723,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.929,
+          "confidence": 0.7,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.763,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.756,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "GLANCE",
+          "confidence": 0.628,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -150.9,
+          "confidence": 0.502,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.754,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d067",
+      "index": 67,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2249.532,
+        "release": 2251.629,
+        "bounce": 2252.03,
+        "contact": 2252.23,
+        "end": 2253.917
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.196,
+            "y": 6.078
+          },
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 115.3,
+          "confidence": 0.546,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "ACROSS",
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.099,
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.906,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.948,
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.87,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.834,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.834,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.743,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 19.3,
+          "confidence": 0.594,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.774,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d068",
+      "index": 68,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2279.311,
+        "release": 2281.899,
+        "bounce": 2282.387,
+        "contact": 2282.495,
+        "end": 2284.714
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.225,
+            "y": 3.135
+          },
+          "confidence": 0.938,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 116.3,
+          "confidence": 0.485,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.725,
+          "confidence": 0.663,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.85,
+          "confidence": 0.7,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 1.0,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.626,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.836,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.724,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.708,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 31.0,
+          "confidence": 0.566,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.805,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d069",
+      "index": 69,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2308.982,
+        "release": 2311.999,
+        "bounce": 2312.369,
+        "contact": 2312.59,
+        "end": 2315.015
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.025,
+            "y": 6.846
+          },
+          "confidence": 0.79,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 117.2,
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.867,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.682,
+          "confidence": 0.78,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.757,
+          "confidence": 0.824,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.817,
+          "confidence": 0.798,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.737,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.917,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.891,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.666,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.686,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -19.4,
+          "confidence": 0.549,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.815,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d070",
+      "index": 70,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2338.577,
+        "release": 2341.737,
+        "bounce": 2342.129,
+        "contact": 2342.329,
+        "end": 2344.096
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.015,
+            "y": 6.162
+          },
+          "confidence": 0.943,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 117.1,
+          "confidence": 0.578,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.184,
+          "confidence": 0.654,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.845,
+          "confidence": 0.691,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.901,
+          "confidence": 0.669,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.875,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.729,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 7.6,
+          "confidence": 0.571,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.772,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d071",
+      "index": 71,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2378.346,
+        "release": 2381.467,
+        "bounce": 2381.801,
+        "contact": 2382.046,
+        "end": 2384.168
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.186,
+            "y": 7.782
+          },
+          "confidence": 0.85,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.8,
+          "confidence": 0.621,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.11,
+          "confidence": 0.729,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.594,
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.602,
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.729,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.898,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.635,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.754,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d072",
+      "index": 72,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2412.481,
+        "release": 2414.623,
+        "bounce": 2415.103,
+        "contact": 2415.243,
+        "end": 2417.29
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.228,
+            "y": 4.011
+          },
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 111.8,
+          "confidence": 0.592,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.649,
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.687,
+          "confidence": 0.697,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.68,
+          "confidence": 0.675,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.624,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.679,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.871,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.847,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.783,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 7.3,
+          "confidence": 0.626,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.739,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d073",
+      "index": 73,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2441.801,
+        "release": 2444.585,
+        "bounce": 2445.006,
+        "contact": 2445.109,
+        "end": 2447.63
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.158,
+            "y": 3.43
+          },
+          "confidence": 0.849,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 132.2,
+          "confidence": 0.543,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.735,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.826,
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.719,
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.679,
+          "confidence": 0.676,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.625,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.754,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.778,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.909,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 59.1,
+          "confidence": 0.727,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.817,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d074",
+      "index": 74,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2471.146,
+        "release": 2474.308,
+        "bounce": 2474.669,
+        "contact": 2474.845,
+        "end": 2476.785
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.313,
+            "y": 5.982
+          },
+          "confidence": 0.914,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 129.0,
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.798,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.683,
+          "confidence": 0.718,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.629,
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.687,
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.678,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "MISSED",
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.874,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.66,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.759,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d075",
+      "index": 75,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2500.044,
+        "release": 2502.474,
+        "bounce": 2502.984,
+        "contact": 2503.02,
+        "end": 2505.381
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.011,
+            "y": 0.942
+          },
+          "confidence": 0.909,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 126.9,
+          "confidence": 0.495,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.854,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.663,
+          "confidence": 0.769,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.888,
+          "confidence": 0.811,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.883,
+          "confidence": 0.786,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.726,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.849,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.804,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.893,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FLICK",
+          "confidence": 0.853,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -50.5,
+          "confidence": 0.682,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.866,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d076",
+      "index": 76,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2538.558,
+        "release": 2541.132,
+        "bounce": 2541.344,
+        "end": 2543.766
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.3,
+            "y": 11.712
+          },
+          "confidence": 0.794,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.0,
+          "confidence": 0.562,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.088,
+          "confidence": 0.652,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.564,
+          "confidence": 0.689,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.559,
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.625,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.838,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.786,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d077",
+      "index": 77,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2567.005,
+        "release": 2569.451,
+        "bounce": 2569.859,
+        "contact": 2570.03,
+        "end": 2571.825
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.052,
+            "y": 5.341
+          },
+          "confidence": 0.789,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.8,
+          "confidence": 0.48,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.873,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.499,
+          "confidence": 0.786,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.825,
+          "confidence": 0.829,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.793,
+          "confidence": 0.803,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.742,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.76,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.72,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.899,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "COVER_DRIVE",
+          "confidence": 0.883,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 46.0,
+          "confidence": 0.706,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.826,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d078",
+      "index": 78,
+      "bowlerId": "bwl_raj",
+      "timing": {
+        "start": 2602.028,
+        "release": 2604.27,
+        "bounce": 2604.529,
+        "contact": 2604.813,
+        "end": 2607.395
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.462,
+            "y": 9.723
+          },
+          "confidence": 0.812,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 127.6,
+          "confidence": 0.537,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.815,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.019,
+          "confidence": 0.733,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.657,
+          "confidence": 0.774,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.707,
+          "confidence": 0.75,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.745,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.862,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.884,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_DEFENCE",
+          "confidence": 0.731,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 4.7,
+          "confidence": 0.585,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.776,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d079",
+      "index": 79,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2634.181,
+        "release": 2636.997,
+        "bounce": 2637.406,
+        "contact": 2637.584,
+        "end": 2639.456
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": -0.16,
+            "y": 5.502
+          },
+          "confidence": 0.829,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 118.1,
+          "confidence": 0.662,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.772,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.742,
+          "confidence": 0.695,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.688,
+          "confidence": 0.733,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.712,
+          "confidence": 0.71,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.656,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.816,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.744,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.792,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "GLANCE",
+          "confidence": 0.826,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -140.7,
+          "confidence": 0.661,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.811,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d080",
+      "index": 80,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2668.997,
+        "release": 2671.417,
+        "bounce": 2671.938,
+        "end": 2674.332
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.478,
+            "y": 1.983
+          },
+          "confidence": 0.863,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 116.8,
+          "confidence": 0.576,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.759,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.592,
+          "confidence": 0.683,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.787,
+          "confidence": 0.721,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.724,
+          "confidence": 0.698,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.645,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.704,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.776,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.799,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d081",
+      "index": 81,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2710.689,
+        "release": 2713.003,
+        "bounce": 2713.334,
+        "end": 2716.049
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.218,
+            "y": 7.633
+          },
+          "confidence": 0.914,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.4,
+          "confidence": 0.526,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.856,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.224,
+          "confidence": 0.77,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.625,
+          "confidence": 0.813,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.615,
+          "confidence": 0.788,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "quality": {
+          "value": "NO_CONTACT",
+          "confidence": 0.885,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "LEAVE",
+          "confidence": 0.813,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.861,
+      "reviewState": "UNREVIEWED"
+    },
+    {
+      "id": "ses_nets_pace_01_d082",
+      "index": 82,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2748.937,
+        "release": 2751.445,
+        "bounce": 2751.663,
+        "contact": 2752.009,
+        "end": 2754.303
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.099,
+            "y": 11.453
+          },
+          "confidence": 0.915,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 122.8,
+          "confidence": 0.687,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.849,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.093,
+          "confidence": 0.764,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.791,
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.864,
+          "confidence": 0.781,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.787,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "THICK_EDGE",
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "PULL",
+          "confidence": 0.729,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -113.2,
+          "confidence": 0.583,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 4,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.82,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d083",
+      "index": 83,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2784.576,
+        "release": 2787.526,
+        "bounce": 2787.938,
+        "contact": 2788.095,
+        "end": 2790.217
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.106,
+            "y": 4.961
+          },
+          "confidence": 0.934,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 121.8,
+          "confidence": 0.582,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.853,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.65,
+          "confidence": 0.768,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.939,
+          "confidence": 0.81,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.976,
+          "confidence": 0.785,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.725,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.695,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.754,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.775,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.642,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 35.9,
+          "confidence": 0.514,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.781,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_nets_pace_01_d084",
+      "index": 84,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 2822.763,
+        "release": 2825.161,
+        "bounce": 2825.379,
+        "contact": 2825.767,
+        "end": 2827.615
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.138,
+            "y": 11.992
+          },
+          "confidence": 0.913,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 114.3,
+          "confidence": 0.61,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "NONE",
+          "confidence": 0.798,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.302,
+          "confidence": 0.718,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.644,
+          "confidence": 0.758,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.754,
+          "confidence": 0.734,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.833,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.754,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.861,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.829,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 102.4,
+          "confidence": 0.663,
+          "source": "SIMULATED"
+        }
+      },
+      "overallConfidence": 0.843,
+      "reviewState": "UNREVIEWED"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SIMULATED_DATA",
+      "message": "This analysis was generated by the simulated engine for demonstration. It does not describe your actual batting.",
+      "affects": [
+        "DELIVERY_SEGMENTATION",
+        "PITCH_LOCATION",
+        "POSE",
+        "SHOT_CLASSIFICATION",
+        "CONTACT_ANALYSIS",
+        "BALL_SPEED"
+      ]
+    }
+  ]
+}

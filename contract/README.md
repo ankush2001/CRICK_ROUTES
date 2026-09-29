@@ -1,0 +1,43 @@
+# Analysis contract v1.0
+
+The single source of truth between analytics engines and both apps.
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `schema/analysis-result.schema.json` | `AnalysisResult` — what any engine returns |
+| `schema/zone-config.schema.json` | Length/line threshold config |
+| `config/zones.pace.json`, `config/zones.spin.json` | Default thresholds (pace also used for machines) |
+| `fixtures/*.json` | Golden sessions. Both apps' tests decode all of them; both mock engines replay them |
+| `tools/generate_fixtures.py` | Seeded generator (stdlib only) — output is byte-identical across runs |
+| `tools/validate.py` | Schema + semantic validation (`pip install -r tools/requirements.txt`) |
+
+## Rules
+
+1. **Pitch coordinates are in the batter frame, metres.** Origin = middle stump at the batter's
+   end; `y` towards the bowler; `x` **positive = off side for both hands**. Analysis logic is
+   written once; only the pitch-map *drawing* mirrors for left-handers.
+2. **Missing means omitted.** An engine that cannot measure something leaves the field out —
+   never `0`, never a guess without a low confidence.
+3. **Every measurement carries `confidence` (0–1) and `source`.** `SIMULATED` values must be
+   labelled in UI; a simulated engine must emit the `SIMULATED_DATA` warning.
+4. **Zones are derived, not stored.** Clients classify `ball.pitch` with a `ZoneConfig`, so
+   thresholds can change without re-analysis.
+5. **Versioning.** `1.x` adds optional fields only (old clients ignore them). A breaking
+   change becomes `2.0` with a client-side migration; stored sessions keep their version.
+
+## Fixtures
+
+| File | Scenario |
+|---|---|
+| `session-nets-pace-rhb` | 84 balls, tripod 120 fps, two pace bowlers — main demo |
+| `session-nets-mixed-rhb` | 66 balls, pace + spin (exercises spin zones) |
+| `session-machine-lhb` | 60 balls, left-hander, bowling machine, 240 fps |
+| `session-handheld-low-confidence` | 30 fps handheld, uncalibrated → `LOW_CONFIDENCE` |
+| `session-broadcast-partial` | Match clips, no pitch mapping → `PARTIALLY_ANALYZED` |
+| `session-insufficient-data` | 4 balls → `INSUFFICIENT_DATA` |
+| `session-failed-unsupported` | No batter found → `FAILED` with recovery text |
+
+The simulated batter has deliberate tendencies (plays at/late on good length in the off-stump
+channel; commits forward to back-of-length) so weakness rules have real signal to find.

@@ -1,0 +1,20 @@
+{
+  "configVersion": "1.0",
+  "id": "spin-default-v1",
+  "appliesTo": ["SPIN"],
+  "length": [
+    { "zone": "YORKER",         "minM": null, "maxM": 1.5 },
+    { "zone": "FULL",           "minM": 1.5,  "maxM": 3.5 },
+    { "zone": "GOOD",           "minM": 3.5,  "maxM": 5.5 },
+    { "zone": "BACK_OF_LENGTH", "minM": 5.5,  "maxM": 7.0 },
+    { "zone": "SHORT",          "minM": 7.0,  "maxM": null }
+  ],
+  "line": [
+    { "zone": "DOWN_LEG",         "minM": null,  "maxM": -0.20 },
+    { "zone": "LEG_STUMP",        "minM": -0.20, "maxM": -0.05 },
+    { "zone": "MIDDLE",           "minM": -0.05, "maxM": 0.05 },
+    { "zone": "OFF_STUMP",        "minM": 0.05,  "maxM": 0.20 },
+    { "zone": "OUTSIDE_OFF",      "minM": 0.20,  "maxM": 0.50 },
+    { "zone": "WIDE_OUTSIDE_OFF", "minM": 0.50,  "maxM": null }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "analysisVersion": "1.0",
+  "engine": {
+    "id": "mock",
+    "version": "0.1.0",
+    "isSimulated": true,
+    "capabilities": [
+      "DELIVERY_SEGMENTATION",
+      "PITCH_LOCATION",
+      "POSE",
+      "SHOT_CLASSIFICATION",
+      "CONTACT_ANALYSIS",
+      "BALL_SPEED"
+    ]
+  },
+  "sessionId": "ses_short_06",
+  "createdAt": "2026-09-28T19:20:00Z",
+  "status": "INSUFFICIENT_DATA",
+  "input": {
+    "captureProfile": "TRIPOD_NETS",
+    "cameraPosition": "SIDE_ON_OFF",
+    "fps": 120.0,
+    "width": 1920,
+    "height": 1080,
+    "durationSeconds": 148.237,
+    "battingHand": "RIGHT",
+    "calibration": {
+      "method": "TAP_4PT",
+      "imagePoints": [
+        [
+          0.18,
+          0.62
+        ],
+        [
+          0.86,
+          0.58
+        ],
+        [
+          0.2,
+          0.7
+        ],
+        [
+          0.16,
+          0.55
+        ]
+      ],
+      "homography": [
+        28.4,
+        1.2,
+        -5.3,
+        0.4,
+        9.8,
+        -6.1,
+        0.01,
+        0.02,
+        1.0
+      ]
+    }
+  },
+  "context": {
+    "mode": "NETS",
+    "bowlers": [
+      {
+        "id": "bwl_tom",
+        "name": "Tom",
+        "type": "PACE",
+        "arm": "LEFT",
+        "angle": "OVER",
+        "nominalSpeedKph": 118
+      }
+    ]
+  },
+  "overallConfidence": 0.772,
+  "deliveries": [
+    {
+      "id": "ses_short_06_d001",
+      "index": 1,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 7.955,
+        "release": 10.965,
+        "bounce": 11.52,
+        "contact": 11.56,
+        "end": 13.896
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.069,
+            "y": 0.941
+          },
+          "confidence": 0.816,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 116.5,
+          "confidence": 0.461,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.793,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.679,
+          "confidence": 0.714,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.798,
+          "confidence": 0.753,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.944,
+          "confidence": 0.73,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": true,
+          "confidence": 0.674,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "UNDER_EYES",
+          "confidence": 0.808,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.869,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.667,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": -17.0,
+          "confidence": 0.534,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.782,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_short_06_d002",
+      "index": 2,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 39.757,
+        "release": 42.71,
+        "bounce": 43.033,
+        "contact": 43.348,
+        "end": 45.125
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.073,
+            "y": 9.14
+          },
+          "confidence": 0.896,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 108.6,
+          "confidence": 0.622,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "BACK",
+          "confidence": 0.897,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.111,
+          "confidence": 0.807,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.779,
+          "confidence": 0.852,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.839,
+          "confidence": 0.825,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "ON_TIME",
+          "confidence": 0.713,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "IN_FRONT",
+          "confidence": 0.779,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.916,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "CUT",
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 84.4,
+          "confidence": 0.538,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.795,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_short_06_d003",
+      "index": 3,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 72.148,
+        "release": 74.267,
+        "bounce": 74.579,
+        "contact": 74.848,
+        "end": 77.351
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.241,
+            "y": 8.575
+          },
+          "confidence": 0.838,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 119.2,
+          "confidence": 0.688,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.732,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.844,
+          "confidence": 0.659,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.505,
+          "confidence": 0.695,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.668,
+          "confidence": 0.673,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.654,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.86,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "MIDDLED",
+          "confidence": 0.707,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "BACK_FOOT_PUNCH",
+          "confidence": 0.712,
+          "source": "SIMULATED"
+        },
+        "directionDeg": {
+          "value": 59.2,
+          "confidence": 0.57,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 1,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.734,
+      "reviewState": "CONFIRMED"
+    },
+    {
+      "id": "ses_short_06_d004",
+      "index": 4,
+      "bowlerId": "bwl_tom",
+      "timing": {
+        "start": 102.635,
+        "release": 104.739,
+        "bounce": 105.174,
+        "contact": 105.344,
+        "end": 107.546
+      },
+      "ball": {
+        "pitch": {
+          "value": {
+            "x": 0.41,
+            "y": 5.056
+          },
+          "confidence": 0.95,
+          "source": "SIMULATED"
+        },
+        "speedKph": {
+          "value": 114.7,
+          "confidence": 0.563,
+          "source": "SIMULATED"
+        }
+      },
+      "movement": {
+        "initial": {
+          "value": "FORWARD",
+          "confidence": 0.722,
+          "source": "SIMULATED"
+        },
+        "frontFootStrideM": {
+          "value": 0.655,
+          "confidence": 0.65,
+          "source": "SIMULATED"
+        },
+        "headStability": {
+          "value": 0.615,
+          "confidence": 0.686,
+          "source": "SIMULATED"
+        },
+        "balanceAtContact": {
+          "value": 0.621,
+          "confidence": 0.664,
+          "source": "SIMULATED"
+        },
+        "headOverBall": {
+          "value": false,
+          "confidence": 0.614,
+          "source": "SIMULATED"
+        }
+      },
+      "contact": {
+        "timing": {
+          "value": "LATE",
+          "confidence": 0.779,
+          "source": "SIMULATED"
+        },
+        "point": {
+          "value": "BEHIND",
+          "confidence": 0.879,
+          "source": "SIMULATED"
+        },
+        "quality": {
+          "value": "BEATEN",
+          "confidence": 0.876,
+          "source": "SIMULATED"
+        }
+      },
+      "shot": {
+        "type": {
+          "value": "FORWARD_DEFENCE",
+          "confidence": 0.663,
+          "source": "SIMULATED"
+        }
+      },
+      "outcome": {
+        "runs": {
+          "value": 0,
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        },
+        "dismissal": {
+          "value": "NONE",
+          "confidence": 1.0,
+          "source": "USER_LABELED"
+        }
+      },
+      "overallConfidence": 0.778,
+      "reviewState": "CONFIRMED"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SIMULATED_DATA",
+      "message": "This analysis was generated by the simulated engine for demonstration. It does not describe your actual batting.",
+      "affects": [
+        "DELIVERY_SEGMENTATION",
+        "PITCH_LOCATION",
+        "POSE",
+        "SHOT_CLASSIFICATION",
+        "CONTACT_ANALYSIS",
+        "BALL_SPEED"
+      ]
+    },
+    {
+      "code": "INSUFFICIENT_DELIVERIES",
+      "message": "Only 4 deliveries were found. Patterns need at least 12 — record a longer session.",
+      "affects": []
+    }
+  ]
+}

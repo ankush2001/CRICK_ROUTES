@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crickroutes.app/schema/zone-config/1.0",
+  "title": "ZoneConfig",
+  "description": "Configurable length/line thresholds. Zones are derived client-side from Delivery.ball.pitch (batter frame, metres), so thresholds can change without re-analysing video. Bands are half-open [min, max); a null bound is unbounded. Bands must be contiguous and non-overlapping.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["configVersion", "id", "appliesTo", "length", "line"],
+  "properties": {
+    "configVersion": { "const": "1.0" },
+    "id": { "type": "string" },
+    "appliesTo": { "type": "array", "minItems": 1, "items": { "enum": ["PACE", "SPIN", "MACHINE"] } },
+    "length": {
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/Band", "properties": { "zone": { "enum": ["YORKER", "FULL", "GOOD", "BACK_OF_LENGTH", "SHORT"] } } }
+    },
+    "line": {
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/Band", "properties": { "zone": { "enum": ["DOWN_LEG", "LEG_STUMP", "MIDDLE", "OFF_STUMP", "OUTSIDE_OFF", "WIDE_OUTSIDE_OFF"] } } }
+    }
+  },
+  "$defs": {
+    "Band": {
+      "type": "object",
+      "required": ["zone", "minM", "maxM"],
+      "properties": {
+        "zone": { "type": "string" },
+        "minM": { "type": ["number", "null"] },
+        "maxM": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

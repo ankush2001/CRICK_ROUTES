@@ -89,4 +89,16 @@ struct CodableTests {
         #expect(try json(p) == #"{"battingHand":"LEFT","bowlingStyle":"spin","id":"p1","name":"Asha","role":"allRounder"}"#)
         #expect(try decode(ScoringPlayer.self, #"{"id":"p2","name":"Batter 2"}"#) == ScoringPlayer(id: "p2", name: "Batter 2"))
     }
+
+    @Test func matchRoundTripsWithEvents() throws {
+        var m = makeMatch()
+        try m.play(.toss(winner: titans, decision: .bowl),
+                   .startInnings(batting: strikers, striker: "a1", nonStriker: "a2", bowler: "b1"),
+                   .ball(.four), .ball(.wide(1)))
+        let back = try JSONDecoder().decode(Match.self, from: JSONEncoder().encode(m))
+        #expect(back.events == m.events)
+        #expect(back.config == m.config)
+        #expect(back.teams == m.teams && back.players == m.players)
+        #expect(try back.state() == m.state())
+    }
 }

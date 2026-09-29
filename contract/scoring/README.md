@@ -1,4 +1,8 @@
-# Scoring contract v0.1
+# Scoring contract v0.2
+
+v0.2 adds optional, backward-compatible fields: a ball's `shot` placement and the match
+roles `ownerAccountID` / `scorerAccountIDs` (see "v0.2 additions" below). Every v0.1 file
+still decodes and re-encodes byte for byte.
 
 The format shared by the iOS (`CRScoring`) and Android scoring engines, plus golden fixtures
 both test suites must pass. Spec: [docs/SCORING.md](../../docs/SCORING.md).
@@ -36,7 +40,7 @@ Events are flat objects with a `"type"` discriminator (never Swift's `{"ball":{"
 |---|---|
 | `toss` | `winner` (team), `decision` (`bat` \| `bowl`) |
 | `startInnings` | `batting` (team), `striker`, `nonStriker`, `bowler` |
-| `ball` | `batRuns`, `extra` (`wide` \| `noBall` \| `bye` \| `legBye` \| null), `extraRuns`, `isBoundary`, `wicket` (`{kind, batter, fielder}` \| null) |
+| `ball` | `batRuns`, `extra` (`wide` \| `noBall` \| `bye` \| `legBye` \| null), `extraRuns`, `isBoundary`, `wicket` (`{kind, batter, fielder}` \| null), optional `shot` (`{angleDeg, distance, type}`, v0.2) |
 | `newBatter`, `newBowler`, `retiredHurt` | `player` |
 | `swapStrike`, `endInnings` | — |
 
@@ -56,6 +60,67 @@ Conventions:
 - An unknown `type`, extra or dismissal kind is a decoding error (the event log must never be
   silently reinterpreted).
 - `battingHand` uses the analysis contract's raw values (`RIGHT`, `LEFT`, `UNKNOWN`).
+- **v0.2 optional fields are omitted when absent** (`shot`, `ownerAccountID`,
+  `scorerAccountIDs`) rather than written as `null`, so logs and configs without them encode
+  exactly as in v0.1. Decoders accept them omitted or `null`.
+
+## v0.2 additions
+
+### Shot placement (`ball.shot`)
+
+```json
+{"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null,
+ "shot":{"angleDeg":58,"distance":"boundary","type":"drive"}}
+```
+
+- **`angleDeg`** — whole degrees in the **batter frame**: `0` straight back past the bowler,
+  positive = off side, negative = leg side, `180` straight behind the keeper (range −179…180;
+  decoders round and wrap other values). A left-hander's cover drive is `+58`, the same as a
+  right-hander's; only drawings are mirrored (`ShotPlacement.viewAngle(batterAngle:hand:)`:
+  view = batter angle for right-handers and unknown, −batter angle for left-handers, on a field
+  drawn from behind the batter with straight up).
+- **`distance`** — `inner` (inside the 30-yard circle), `outer`, `boundary` (reached the rope).
+- **`type`** — `drive`, `cut`, `pull`, `hook`, `flick`, `glance`, `sweep`, `reverseSweep`,
+  `loft`, `defence`, `edge`, `other`, or `null`. Unknown values decode as `other` (a shot is an
+  annotation, never part of the score, so it must not stop a match loading). An unknown
+  `distance` is still a decoding error.
+- A shot **never changes the score**: the reducer ignores it. It can be set on any ball except
+  a wide or a retirement (`Match.setShot(_:forEventAt:)`).
+- **Named regions** (`ShotRegion`, half-open `[lower, upper)` batter-frame ranges): straight
+  −15…15, mid-off 15…40, cover 40…75, point 75…110, third man 110…180, fine leg −180…−125,
+  square leg −125…−75, mid-wicket −75…−40, mid-on −40…−15.
+- `Match.placedShots()` replays the events to attach the striker and bowler to each shot;
+  `ShotZones` sums runs per region (wagon wheels, career scoring zones).
+
+### Roles (`config.ownerAccountID`, `config.scorerAccountIDs`)
+
+Optional strings from the app's account system. `scorerAccountIDs` absent, `null` or empty
+means anyone holding the match may score. `MatchConfig.canScore(accountID:)` also allows a
+`nil` account (signed out / no accounts): V1 can't verify identities across phones, so the list
+only decides between known accounts on one phone. A server can enforce it later.
+
+### Share codes (QR payloads)
+
+`CRScoring/SharePayload.swift`. One string, used for QR codes and pasted links:
+
+```
+crickroutes://import?v=1&k=<team|match|handover>&d=<base64url(zlib(JSON))>&c=<crc32>
+```
+
+- `c` is the CRC-32 (IEEE, 8 lowercase hex digits) of `"<v>|<k>|<d>"`. A mismatch, another
+  `v`, an unknown `k` or damaged data is rejected with a specific `ShareCodeError`.
+- `team`: `{"team": ScoringTeam, "players": [ScoringPlayer]}` — names, roles, hands, styles.
+  **Never phone numbers**: `ScoringPlayer` has no phone field; the app stores numbers separately.
+- `match` (read-only snapshot) and `handover` (with scoring rights, plus
+  `handover: {fromAccountID, issuedAt}`): `{config, teams, players, ids, ev}` where `ev` is the
+  event log as space-separated tokens (players as indexes into `ids`, teams as `a`/`b`):
+  `Tat`/`Tal` toss (bat/bowl), `Sa0,1,7` start innings, `B<runs>[x<w|n|b|l><extraRuns>][!][W<kind><batter>[,<fielder>]][@<angle>,<i|o|b>[,<type>]]`
+  a ball (kinds `b c l r s h o f`; types `dr ct pu hk fl gl sw rs lo de ed ot`), `N3` new batter,
+  `O9` new bowler, `R3` retired hurt, `X` swap strike, `E` end innings. Decoding replays the
+  events, so an illegal log is rejected.
+- A full T20 with a placement on every scoring shot is about 1,900 characters, inside one QR
+  code (2,953 bytes at error correction L). Longer codes throw `.tooLarge` unless encoded with
+  `maxLength: nil` (to share as a link); pasted codes over 400,000 characters are refused.
 
 ## Reducer rules for porting
 
@@ -185,3 +250,9 @@ and `isLegal`, `isRetirement`, `runsRun`; `MatchEvent.type`; `DismissalKind.cred
 `BattingCareer.dismissals`; `BowlingCareer.bestWickets`, `bestRuns`, `oversBowled`;
 `CareerStats.minimumInnings`, `minimumLegalBalls`; `LeaderboardMetric.higherIsBetter`;
 free function `oversText(legalBalls:ballsPerOver:)`.
+
+v0.2: `BallEvent.shot`, `ShotPlacement`, `ShotDistance`, `StrokeType` (named so it doesn't
+clash with the analysis contract's `ShotType`), `ShotRegion`, `PlacedShot`, `ShotZones`,
+`Match.setShot(_:forEventAt:)`, `Match.placedShots()`, `MatchConfig.ownerAccountID`,
+`scorerAccountIDs`, `canScore(accountID:)`, and the share-code types (`SharePayload`,
+`ShareCode`, `ShareCodeError`, `TeamShare`, `HandoverInfo`, `TeamImportPlan`).

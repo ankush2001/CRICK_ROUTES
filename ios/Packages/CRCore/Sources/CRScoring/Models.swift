@@ -45,6 +45,7 @@ public struct ScoringTeam: Codable, Sendable, Identifiable, Hashable {
 ///
 /// JSON: `date` is an ISO 8601 string; `ballsPerOver`, `wideRuns` and `noBallRuns` may be
 /// omitted (defaults 6, 1, 1); `maxOversPerBowler` and `venue` may be omitted or `null`.
+/// `ownerAccountID` and `scorerAccountIDs` (roles, v0.2) are written only when set.
 public struct MatchConfig: Codable, Sendable, Hashable {
     public var id: String
     public var teamA: TeamID
@@ -60,10 +61,14 @@ public struct MatchConfig: Codable, Sendable, Hashable {
     public var noBallRuns: Int = 1
     public var date: Date
     public var venue: String?
+    /// The account that created the match (roles; nil for matches from before accounts).
+    public var ownerAccountID: String?
+    /// Accounts allowed to record balls. nil or empty = anyone on the phone holding the match.
+    public var scorerAccountIDs: [String]?
 
     public init(id: String, teamA: TeamID, teamB: TeamID, oversPerInnings: Int, ballsPerOver: Int = 6,
                 playersPerSide: Int, maxOversPerBowler: Int? = nil, wideRuns: Int = 1, noBallRuns: Int = 1,
-                date: Date = Date(), venue: String? = nil) {
+                date: Date = Date(), venue: String? = nil, ownerAccountID: String? = nil, scorerAccountIDs: [String]? = nil) {
         self.id = id
         self.teamA = teamA
         self.teamB = teamB
@@ -75,14 +80,24 @@ public struct MatchConfig: Codable, Sendable, Hashable {
         self.noBallRuns = noBallRuns
         self.date = date
         self.venue = venue
+        self.ownerAccountID = ownerAccountID
+        self.scorerAccountIDs = scorerAccountIDs
     }
 
     /// Legal balls available in one innings.
     public var ballsPerInnings: Int { oversPerInnings * ballsPerOver }
 
+    /// Whether `accountID` may record balls. Open when no scorers are listed; a nil account
+    /// (signed out, or accounts not available) isn't restricted either: V1 can't verify
+    /// anyone, so the list only decides between known accounts on this phone.
+    public func canScore(accountID: String?) -> Bool {
+        guard let accountID, let scorers = scorerAccountIDs, !scorers.isEmpty else { return true }
+        return scorers.contains(accountID)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, teamA, teamB, oversPerInnings, ballsPerOver, playersPerSide, maxOversPerBowler
-        case wideRuns, noBallRuns, date, venue
+        case wideRuns, noBallRuns, date, venue, ownerAccountID, scorerAccountIDs
     }
 
     public init(from decoder: Decoder) throws {
@@ -102,6 +117,8 @@ public struct MatchConfig: Codable, Sendable, Hashable {
         }
         date = parsed
         venue = try c.decodeIfPresent(String.self, forKey: .venue)
+        ownerAccountID = try c.decodeIfPresent(String.self, forKey: .ownerAccountID)
+        scorerAccountIDs = try c.decodeIfPresent([String].self, forKey: .scorerAccountIDs)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -117,6 +134,8 @@ public struct MatchConfig: Codable, Sendable, Hashable {
         try c.encode(noBallRuns, forKey: .noBallRuns)
         try c.encode(ISO8601.format(date), forKey: .date)
         try c.encode(venue, forKey: .venue)
+        try c.encodeIfPresent(ownerAccountID, forKey: .ownerAccountID)
+        try c.encodeIfPresent(scorerAccountIDs, forKey: .scorerAccountIDs)
     }
 }
 

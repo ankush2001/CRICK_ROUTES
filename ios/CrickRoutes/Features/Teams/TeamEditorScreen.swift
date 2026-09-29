@@ -36,6 +36,12 @@ struct TeamEditorScreen: View {
     @State private var newPlayerName = ""
     @State private var pickingPlayers = false
     @State private var confirmDelete = false
+    /// Mobile numbers changed in this editor (empty = removed), saved with the team. Local only.
+    @State private var draftPhones: [PlayerID: String] = [:]
+    @State private var pickingContact = false
+    @State private var phoneFor: PlayerID?
+    @State private var phoneText = ""
+    @State private var inviting: InviteTarget?
     @FocusState private var focus: Field?
 
     private enum Field { case name, short, newPlayer }
@@ -86,7 +92,13 @@ struct TeamEditorScreen: View {
                                     Text(drafts[id] != nil ? "New player" : p.detailLine)
                                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                                 }
+                                if let phone = phone(id) {
+                                    Label(phone, systemImage: "iphone").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                                        .accessibilityLabel("Mobile \(phone)")
+                                }
                             }
+                            Spacer(minLength: 0)
+                            phoneMenu(id)
                         }
                     }
                     .onMove { squad.move(fromOffsets: $0, toOffset: $1) }
@@ -108,10 +120,14 @@ struct TeamEditorScreen: View {
                             Label("Add from your players", systemImage: "person.crop.circle.badge.plus")
                         }
                     }
+                    Button { pickingContact = true } label: {
+                        Label("Add from Contacts", systemImage: "person.crop.circle.badge.plus")
+                    }
+                    .background(ContactPickerPresenter(isPresented: $pickingContact, onPick: addContact))
                 } header: {
                     Text("Batting order · \(StatText.plural(squad.count, "player"))")
                 } footer: {
-                    Text("Drag to reorder: the top two open the batting. Swipe to remove a player from the team; their stats stay.")
+                    Text("Drag to reorder: the top two open the batting. Swipe to remove a player from the team; their stats stay. Mobile numbers stay on this phone: they're never in match files or QR codes.")
                 }
                 .listRowBackground(CRColor.surface)
 
@@ -138,6 +154,16 @@ struct TeamEditorScreen: View {
             }
             .sheet(isPresented: $pickingPlayers) {
                 RosterPicker(players: availablePlayers) { picked in squad.append(contentsOf: picked) }
+            }
+            .sheet(item: $inviting) { InviteSheet(target: $0) }
+            .alert("Mobile number", isPresented: Binding(get: { phoneFor != nil }, set: { if !$0 { phoneFor = nil } })) {
+                TextField("Mobile number", text: $phoneText)
+                    .keyboardType(.phonePad)
+                    .textContentType(.telephoneNumber)
+                Button("Save") { if let id = phoneFor { draftPhones[id] = PhoneNumber.clean(phoneText) }; phoneFor = nil }
+                Button("Cancel", role: .cancel) { phoneFor = nil }
+            } message: {
+                Text("For inviting \(phoneFor.flatMap { player($0)?.name } ?? "them") to Crick Routes. It stays on this phone.")
             }
             .confirmationDialog("Delete \(trimmedName.ifEmpty("this team"))?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete team", role: .destructive) {
@@ -183,6 +209,43 @@ struct TeamEditorScreen: View {
 
     private func player(_ id: PlayerID) -> ScoringPlayer? { drafts[id] ?? env.scoring.player(id) }
 
+    /// The number as edited here, else as saved (for this account).
+    private func phone(_ id: PlayerID) -> String? {
+        if let draft = draftPhones[id] { return draft.isEmpty ? nil : draft }
+        return env.contacts.phone(for: id, accountID: env.currentAccountID)
+    }
+
+    private func phoneMenu(_ id: PlayerID) -> some View {
+        Menu {
+            Button { phoneText = phone(id) ?? ""; phoneFor = id } label: {
+                Label(phone(id) == nil ? "Add mobile number" : "Change mobile number", systemImage: "iphone")
+            }
+            Button {
+                inviting = InviteTarget(id: id.rawValue, name: player(id)?.name ?? "", phone: phone(id), team: trimmedName.isEmpty ? nil : trimmedName)
+            } label: {
+                Label("Invite to Crick Routes", systemImage: "paperplane")
+            }
+            if phone(id) != nil {
+                Button(role: .destructive) { draftPhones[id] = "" } label: { Label("Remove number", systemImage: "trash") }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle").font(.system(size: 20)).foregroundStyle(CRColor.textSecondary)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel("Contact options for \(player(id)?.name ?? "player")")
+    }
+
+    private func addContact(_ contact: PickedContact) {
+        // The same person picked twice: reuse the roster player with that number or name.
+        let existing = env.scoring.players.first { p in
+            env.contacts.phone(for: p.id, accountID: env.currentAccountID) == contact.phone
+        }
+        let p = existing ?? ScoringPlayer(id: PlayerID(ScoringStore.newID("p")), name: contact.name)
+        if existing == nil { drafts[p.id] = p }
+        if !squad.contains(p.id) { squad.append(p.id) }
+        draftPhones[p.id] = contact.phone
+    }
+
     /// Roster players not already in the squad.
     private var availablePlayers: [ScoringPlayer] {
         env.scoring.players.filter { !squad.contains($0.id) }
@@ -205,6 +268,9 @@ struct TeamEditorScreen: View {
 
     private func save() {
         for id in squad { if let draft = drafts[id] { env.scoring.save(draft) } }
+        for (id, phone) in draftPhones where squad.contains(id) || drafts[id] == nil {
+            env.contacts.setPhone(phone, for: id, accountID: env.currentAccountID)
+        }
         let team = ScoringTeam(id: teamID ?? TeamID(ScoringStore.newID("t")), name: trimmedName, shortName: effectiveShortName,
                                colorHex: colorHex, playerIDs: squad)
         env.scoring.save(team)

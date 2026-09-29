@@ -8,6 +8,7 @@ struct TeamDetailScreen: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
+    @State private var sharing = false
 
     var body: some View {
         Group {
@@ -23,6 +24,14 @@ struct TeamDetailScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) {
             TeamEditorScreen(teamID: teamID, store: env.scoring, onDelete: { dismiss() })
+        }
+        .sheet(isPresented: $sharing) {
+            if let team = env.scoring.team(teamID) { TeamShareSheet(team: team, players: env.scoring.players(in: team)) }
+        }
+        .task {
+            #if DEBUG
+            if CollabDebug.flag("-openTeamShare") { sharing = true }
+            #endif
         }
     }
 
@@ -68,6 +77,10 @@ struct TeamDetailScreen: View {
             .padding(CRSpacing.m)
         }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { sharing = true } label: { Label("Share team as QR code", systemImage: "qrcode") }
+                    .tint(CRColor.textPrimary)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit") { editing = true }.tint(CRColor.textPrimary)
             }

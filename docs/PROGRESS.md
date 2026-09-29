@@ -1,0 +1,10 @@
+# Progress log
+
+The team lead (Claude) checks in every hour. It merges finished workstreams, runs the tests,
+relaunches the app on the iPhone 18 Pro simulator, starts the next workstream, and writes one
+line here. Newest first. For milestone summaries see [CHANGELOG.md](../CHANGELOG.md); for who
+owns what see [TEAM.md](TEAM.md).
+
+| When | What happened | Tests | App relaunched |
+|---|---|---|---|
+| 2026-09-29 08:25 | Hourly check-ins scheduled. Streams A (batting analytics) and B (scoring engine) running. | 59 ✅ | yes |

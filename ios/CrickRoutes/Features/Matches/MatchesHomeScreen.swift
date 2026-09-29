@@ -26,6 +26,12 @@ struct MatchesHomeScreen: View {
                     }
                 }
         }
+        .onChange(of: env.pendingMatchRoute, initial: true) { _, route in
+            // Another tab (Home's live-match card) asked us to open a screen.
+            guard let route else { return }
+            path = [route]
+            env.pendingMatchRoute = nil
+        }
         .task {
             #if DEBUG
             if let route = MatchesDebug.prepare(store: env.scoring) { path = route }

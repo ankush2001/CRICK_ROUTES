@@ -50,6 +50,7 @@ struct ScorecardScreen: View {
                 ShareLink(item: ScorecardText.text(for: match)) {
                     Label("Share scorecard", systemImage: "square.and.arrow.up")
                 }
+                .tint(CRColor.textPrimary)
             }
         }
         .onAppear { selected = max(0, state.innings.count - 1) }
@@ -100,7 +101,7 @@ private struct InningsCard: View {
 
     private var battingTable: some View {
         VStack(spacing: 0) {
-            tableHeader("Batter", ["R", "B", "4s", "6s", "SR"])
+            tableHeader("BATTER", ["R", "B", "4s", "6s", "SR"])
             ForEach(innings.batting, id: \.player) { line in
                 let atCrease = isLive && (line.player == state.striker || line.player == state.nonStriker)
                 VStack(alignment: .leading, spacing: 2) {
@@ -114,7 +115,7 @@ private struct InningsCard: View {
                         cell("\(line.balls)")
                         cell("\(line.fours)")
                         cell("\(line.sixes)")
-                        cell(MatchText.strikeRate(line.strikeRate), width: 50)
+                        cell(MatchText.strikeRate(line.strikeRate), width: 58)
                     }
                     Text(atCrease ? "batting" : MatchText.dismissal(line, in: match))
                         .font(CRFont.caption)
@@ -192,7 +193,7 @@ private struct InningsCard: View {
 
     private var bowlingTable: some View {
         VStack(spacing: 0) {
-            tableHeader("Bowler", ["O", "M", "R", "W", "Econ"])
+            tableHeader("BOWLER", ["O", "M", "R", "W", "ECON"])
             ForEach(innings.bowling, id: \.player) { line in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {
@@ -204,7 +205,7 @@ private struct InningsCard: View {
                         cell("\(line.maidens)")
                         cell("\(line.runsConceded)")
                         cell("\(line.wickets)", bold: true)
-                        cell(MatchText.rate(line.economy), width: 50)
+                        cell(MatchText.rate(line.economy), width: 58)
                     }
                     if line.wides + line.noBalls > 0 {
                         Text([line.wides > 0 ? "\(line.wides) wd" : nil, line.noBalls > 0 ? "\(line.noBalls) nb" : nil]
@@ -227,7 +228,8 @@ private struct InningsCard: View {
         HStack(spacing: 0) {
             CRMicroLabel(first).frame(maxWidth: .infinity, alignment: .leading)
             ForEach(Array(columns.enumerated()), id: \.offset) { i, c in
-                CRMicroLabel(c).frame(width: i == columns.count - 1 ? 50 : 36, alignment: .trailing)
+                Text(c).font(CRFont.micro).tracking(0.6).foregroundStyle(CRColor.textTertiary)
+                    .frame(width: i == columns.count - 1 ? 58 : 36, alignment: .trailing)
             }
         }
         .padding(.bottom, CRSpacing.xxs)

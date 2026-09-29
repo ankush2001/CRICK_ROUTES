@@ -254,11 +254,15 @@ struct WicketFlow: View {
                     Toggle("Off a wide", isOn: $offWide).tint(CRColor.accent).font(CRFont.body)
                         .padding(.bottom, CRSpacing.xs)
                 }
-                Text(kind == .caught ? "Tap the catcher, or skip." : "Tap the keeper, or skip.")
-                    .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                HStack {
+                    Text(kind == .caught ? "Tap the catcher." : "Tap the keeper.")
+                        .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                    Spacer()
+                    Button { commitFielded(kind, fielder: nil) } label: { Text("Skip") }
+                        .buttonStyle(CRSecondaryButtonStyle())
+                        .accessibilityLabel("Skip, fielder not known")
+                }
                 PlayerGrid(session: session, players: fielders) { commitFielded(kind, fielder: $0) }
-                Button { commitFielded(kind, fielder: nil) } label: { Text("Skip — don't know") }
-                    .buttonStyle(CRSecondaryButtonStyle())
             }
             .padding(CRSpacing.m)
         }
@@ -439,11 +443,14 @@ struct BowlerPicker: View {
         .navigationTitle(endOfOver ? "End of over" : "Change bowler")
     }
 
-    /// Bowlers who've bowled (in bowling order) first, then the rest of the squad.
+    /// Eligible bowlers first (those who've bowled, in bowling order, then the rest of the
+    /// squad), then the ones who can't bowl now, dimmed.
     private var candidates: [PlayerID] {
         let squad = session.squad(session.innings?.bowlingTeam)
         let used = (session.innings?.bowling.map(\.player) ?? []).filter(squad.contains)
-        return used + squad.filter { !used.contains($0) }
+        let ordered = used + squad.filter { !used.contains($0) }
+        let eligible = Set(session.state.eligibleBowlers)
+        return ordered.filter(eligible.contains) + ordered.filter { !eligible.contains($0) }
     }
 
     private func row(_ p: PlayerID) -> some View {

@@ -89,16 +89,22 @@ struct MatchSetupScreen: View {
             if quick {
                 nameField("Home team", text: $homeName, color: a.team.color)
                 nameField("Away team", text: $awayName, color: b.team.color)
-                Text("Players start as “Batter 1”, “Batter 2”… and are saved to Teams, so you can name them later.")
-                    .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                if a.isNewTeam || b.isNewTeam {
+                    Text("New players start as “\(Self.placeholder(team: a.team.name, number: 1))”, “\(Self.placeholder(team: b.team.name, number: 1))”… and are saved to Teams, so you can name them later.")
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+                ForEach([a, b].filter { !$0.isNewTeam }, id: \.team.id) { side in
+                    Label("Using your saved \(side.team.name) players.", systemImage: "person.3")
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
             } else {
                 teamMenu("Team 1", selection: $teamA, excluding: teamB)
                 teamMenu("Team 2", selection: $teamB, excluding: teamA)
-                ForEach([a, b].filter { !$0.added.isEmpty }, id: \.team.id) { side in
-                    Label("\(side.team.name) has \(side.players.count - side.added.count) players. \(side.added.count) numbered \(side.added.count == 1 ? "player" : "players") will be added so you can play now.",
-                          systemImage: "person.badge.plus")
-                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                }
+            }
+            ForEach([a, b].filter { !$0.isNewTeam && !$0.added.isEmpty }, id: \.team.id) { side in
+                Label("\(side.team.name) has \(side.players.count - side.added.count) players. \(side.added.count) numbered \(side.added.count == 1 ? "player" : "players") will be added so you can play now.",
+                      systemImage: "person.badge.plus")
+                    .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
         }
         .crCard()
@@ -127,10 +133,11 @@ struct MatchSetupScreen: View {
             }
             .tint(CRColor.accent)
             if limitBowlers {
-                Stepper(value: Binding(get: { bowlerLimit ?? 1 }, set: { customLimit = $0 }), in: 1...max(1, overs)) {
-                    row("Max overs each", "\(bowlerLimit ?? 1)")
+                let limit = bowlerLimit(bowlers: bowling.players.count) ?? 1
+                Stepper(value: Binding(get: { limit }, set: { customLimit = $0 }), in: 1...max(1, overs)) {
+                    row("Max overs each", "\(limit)")
                 }
-                if let limit = bowlerLimit, limit * bowling.players.count < overs {
+                if limit * bowling.players.count < overs {
                     Label("\(bowling.players.count) bowlers × \(limit) \(limit == 1 ? "over" : "overs") can't cover \(overs) overs.",
                           systemImage: "exclamationmark.triangle.fill")
                         .font(CRFont.caption).foregroundStyle(CRColor.warning)
@@ -245,10 +252,13 @@ struct MatchSetupScreen: View {
         }
     }
 
-    /// Default: a fifth of the overs, rounded up (T20 → 4, T10 → 2).
-    private var bowlerLimit: Int? {
+    /// Default: a fifth of the overs rounded up (T20 → 4, T10 → 2), raised if needed so the
+    /// fielding side's players can bowl every over.
+    private func bowlerLimit(bowlers: Int) -> Int? {
         guard limitBowlers else { return nil }
-        return min(overs, customLimit ?? Int((Double(overs) / 5).rounded(.up)))
+        let fifth = Int((Double(overs) / 5).rounded(.up))
+        let cover = Int((Double(overs) / Double(max(1, bowlers))).rounded(.up))
+        return min(overs, customLimit ?? max(fifth, cover))
     }
 
     private var battingIsA: Bool { tossWinnerIsA == (decision == .bat) }
@@ -256,29 +266,45 @@ struct MatchSetupScreen: View {
     private func side(isA: Bool) -> DraftSide {
         let tag = isA ? "a" : "b"
         if quick {
-            let name = (isA ? homeName : awayName).trimmingCharacters(in: .whitespaces)
-            let fallback = isA ? "Home XI" : "Away XI"
-            let players = (1...playersPerSide).map {
-                ScoringPlayer(id: PlayerID("p_\(token)_\(tag)\($0)"), name: "Batter \($0)")
+            let typed = (isA ? homeName : awayName).trimmingCharacters(in: .whitespaces)
+            let name = typed.isEmpty ? (isA ? "Home XI" : "Away XI") : typed
+            // Reuse a roster team of the same name, so repeat quick matches don't pile up teams.
+            if let existing = env.scoring.teams.first(where: { $0.name == name }) {
+                return rosterSide(existing, tag: tag)
             }
-            let team = ScoringTeam(id: TeamID("t_\(token)_\(tag)"), name: name.isEmpty ? fallback : name,
-                                   shortName: Self.shortName(name.isEmpty ? fallback : name, fallback: isA ? "HOM" : "AWY"),
+            let players = (1...playersPerSide).map {
+                ScoringPlayer(id: PlayerID("p_\(token)_\(tag)\($0)"), name: Self.placeholder(team: name, number: $0))
+            }
+            let team = ScoringTeam(id: TeamID("t_\(token)_\(tag)"), name: name,
+                                   shortName: Self.shortName(name, fallback: isA ? "HOM" : "AWY"),
                                    colorHex: isA ? "#F97316" : "#38BDF8", playerIDs: players.map(\.id))
             return DraftSide(team: team, players: players, added: players, isNewTeam: true)
         }
-        guard let id = isA ? teamA : teamB, var team = env.scoring.team(id) else {
+        guard let id = isA ? teamA : teamB, let team = env.scoring.team(id) else {
             return DraftSide(team: ScoringTeam(id: TeamID("none_\(tag)"), name: "Choose a team", shortName: "—",
                                                colorHex: "#8FA3B0", playerIDs: []),
                              players: [], added: [], isNewTeam: false)
         }
+        return rosterSide(team, tag: tag)
+    }
+
+    /// A roster team, topped up with numbered players when it has fewer than `playersPerSide`.
+    private func rosterSide(_ team: ScoringTeam, tag: String) -> DraftSide {
+        var team = team
         let existing = env.scoring.players(in: team)
         let added = existing.count < playersPerSide
             ? (existing.count + 1...playersPerSide).map {
-                ScoringPlayer(id: PlayerID("p_\(token)_\(tag)\($0)"), name: "Batter \($0)")
+                ScoringPlayer(id: PlayerID("p_\(token)_\(tag)\($0)"), name: Self.placeholder(team: team.name, number: $0))
             }
             : []
         team.playerIDs = existing.map(\.id) + added.map(\.id)
         return DraftSide(team: team, players: existing + added, added: added, isNewTeam: false)
+    }
+
+    /// "Home 3" for Home XI: numbered, and never the same name on both sides of a scorecard.
+    static func placeholder(team: String, number: Int) -> String {
+        let word = team.split(separator: " ").first.map(String.init) ?? "Player"
+        return "\(word) \(number)"
     }
 
     static func shortName(_ name: String, fallback: String) -> String {
@@ -320,7 +346,7 @@ struct MatchSetupScreen: View {
         }
         let config = MatchConfig(id: ScoringStore.newID("match"), teamA: a.team.id, teamB: b.team.id,
                                  oversPerInnings: overs, playersPerSide: playersPerSide,
-                                 maxOversPerBowler: bowlerLimit, date: .now)
+                                 maxOversPerBowler: bowlerLimit(bowlers: bowling.players.count), date: .now)
         let events: [MatchEvent] = [
             .toss(winner: tossWinnerIsA ? a.team.id : b.team.id, decision: decision),
             .startInnings(batting: batting.team.id, striker: s, nonStriker: ns, bowler: bw),

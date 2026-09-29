@@ -127,6 +127,7 @@ struct ScoringPad: View {
             NavigationLink(value: MatchRoute.scorecard(session.match.id)) {
                 Label("Scorecard", systemImage: "list.bullet.rectangle")
             }
+            .tint(CRColor.textPrimary)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
@@ -139,6 +140,7 @@ struct ScoringPad: View {
             } label: {
                 Label("More", systemImage: "ellipsis.circle")
             }
+            .tint(CRColor.textPrimary)
             .disabled(session.state.prompt != nil)
         }
     }
@@ -282,7 +284,8 @@ struct ScoreHeader: View {
     }
 
     private func thisOver(_ state: MatchState) -> some View {
-        let over = state.thisOver
+        // A completed over with no prompt pending means the next over hasn't started yet.
+        let over = state.thisOver.flatMap { $0.isComplete && state.prompt == nil ? nil : $0 }
         return HStack(spacing: CRSpacing.xs) {
             CRMicroLabel(over.map { $0.isComplete ? "Over \($0.number)" : "This over" } ?? "This over")
                 .frame(width: 74, alignment: .leading)
@@ -431,7 +434,7 @@ struct KeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: CRRadius.control + 4, style: .continuous)
         configuration.label
-            .frame(height: 70)
+            .frame(height: 78)
             .background(fill, in: shape)
             .overlay(shape.stroke(stroke, lineWidth: 1))
             .overlay(shape.fill(Color.white.opacity(configuration.isPressed ? 0.08 : 0)))

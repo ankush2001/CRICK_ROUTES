@@ -19,7 +19,7 @@ struct HomeScreen: View {
                 }
 
                 if let live = env.scoring.liveMatch {
-                    HomeLiveMatchCard(match: live, state: env.scoring.state(of: live)) { env.resumeScoring(live.id) }
+                    HomeLiveMatchCard(match: live, state: env.scoring.state(of: live), canScore: env.canScore(live)) { env.resumeScoring(live.id) }
                 }
 
                 if let latest { latestCard(latest) }

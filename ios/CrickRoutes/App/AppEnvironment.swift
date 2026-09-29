@@ -28,10 +28,8 @@ final class AppEnvironment {
 
     // MARK: Scoring collaboration (stream J)
 
-    /// The signed-in account's id. Stream I (accounts) owns this: set it on sign-in/out, or
-    /// replace it with a computed property over the auth service. nil = no accounts, and then
-    /// everyone on this phone can score (see `MatchConfig.canScore(accountID:)`).
-    var currentAccountID: String?
+    // `currentAccountID` (below, from stream I's auth service) drives match roles: nil = guest,
+    // and then everyone on this phone can score (see `MatchConfig.canScore(accountID:)`).
     /// Roster players' mobile numbers, on this phone only (never in match JSON or QR codes).
     let contacts = PlayerContactStore()
     /// Matches that are view only on this phone (received snapshots, handed-over matches).

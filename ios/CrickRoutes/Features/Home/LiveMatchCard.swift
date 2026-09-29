@@ -7,6 +7,8 @@ import CRDesign
 struct HomeLiveMatchCard: View {
     let match: Match
     let state: MatchState?
+    /// False when this match is view only on this phone (another scorer, snapshot, handed over).
+    var canScore = true
     let onResume: () -> Void
 
     var body: some View {
@@ -37,7 +39,7 @@ struct HomeLiveMatchCard: View {
                 CRAdaptiveStack {
                     Text(match.headline(state)).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                     Spacer(minLength: 0)
-                    Label("Resume scoring", systemImage: "play.fill")
+                    Label(canScore ? "Resume scoring" : "View match", systemImage: canScore ? "play.fill" : "eye")
                         .font(CRFont.callout.weight(.semibold))
                         .padding(.horizontal, 14).frame(minHeight: 40)
                         .foregroundStyle(CRColor.accent)
@@ -48,6 +50,6 @@ struct HomeLiveMatchCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens scoring for this match")
+        .accessibilityHint(canScore ? "Opens scoring for this match" : "Opens this match, view only")
     }
 }

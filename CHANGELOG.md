@@ -1,0 +1,39 @@
+# Changelog
+
+Every milestone, newest first. Each entry links to its git tag, so you can see exactly what
+changed with `git show <tag> --stat` or `git diff <old-tag> <new-tag>`.
+Decisions and their reasons are in the log at the top of [docs/PLAN.md](docs/PLAN.md).
+Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
+
+**Search the history:**
+- `make changes`: the last 20 commits with tags
+- `git log --oneline --grep="scoring"`: commits mentioning a word
+- `git log -S"PatternEvaluator" --oneline`: commits that added or removed some code
+- `git log --follow -p -- ios/CrickRoutes/Features/Analysis/PitchMapView.swift`: one file's history
+
+## Unreleased
+- Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
+- `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
+- In progress: **A** batting analytics, **B** scoring engine.
+
+## m5-video-workflow · 2026-09-29
+- Analyse tab: session setup → choose/record video → quality check → upload → analysis checklist.
+- Capture Coach camera (highest fps, framing guides), simulated upload with cancel/retry.
+- Your own footage plays in the analysis screen with frame-accurate sync.
+- The mock engine fits the simulated balls to your clip's length and uses your bowlers.
+
+## m4-ios-foundation · 2026-09-29
+- Xcode project, mock analytics engine, Home and Sessions screens.
+- Analysis screen: video stage, ball strip, interactive pitch map, ball card, insights with Evidence Reel.
+
+## m3-design-system · 2026-09-29
+- Floodlit design language ([docs/DESIGN.md](docs/DESIGN.md)), shared tokens, `CRDesign` package.
+
+## m2-domain-core · 2026-09-29
+- `CRCore` package: contract types, zones, left-hander geometry, analysis lifecycle, pattern engine.
+
+## m1-contract · 2026-09-29
+- Versioned analysis contract v1.0, 7 golden fixtures, schema and semantic validator.
+
+## m0-plan · 2026-09-29
+- Product and architecture plan ([docs/PLAN.md](docs/PLAN.md)).

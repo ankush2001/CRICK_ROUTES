@@ -14,7 +14,11 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In progress: **C** match scoring UI, **D** teams & stats UI.
+- In progress: **D** teams & stats UI.
+
+## m8-match-scoring · 2026-09-29
+- Matches tab: quick match or saved teams, one-thumb scoring pad (Undo always visible), wicket in ≤3 taps, end-of-over bowler picker, innings break, result, full scorecard with share. Merged via PR #1 after GitHub CI + local simulator check.
+- GitHub Actions CI on every PR/push; tabs Home · Matches · Analyse · Teams · Me; shared ScoringStore.
 
 ## m7-batting-analytics · 2026-09-29
 - Skills section: 8 skill measures (footwork, head, balance, contact, shot selection, defence, attack, scoring zones), each with "how it's calculated", ball count, confidence and Evidence Reel. No single overall score.

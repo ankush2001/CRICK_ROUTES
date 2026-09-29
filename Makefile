@@ -2,7 +2,7 @@
 BUILD_DIR ?= $(TMPDIR)crick-routes-build
 PY_ENV    ?= $(TMPDIR)crick-routes-venv
 # Simulator to run on (name or UDID). List them with: xcrun simctl list devices available
-SIM       ?= iPhone 18 Pro
+SIM       ?= iPhone 17 Pro
 APP_ID    := app.crickroutes.ios
 
 .PHONY: help fixtures validate test-ios test build-ios run-ios clips changes

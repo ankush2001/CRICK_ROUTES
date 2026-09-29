@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Generates synthetic batting-style test videos (needs ffmpeg) and adds them to a simulator's
 # Photos library, so the "Choose from library" flow can be tried without real footage.
-# Usage: ios/tools/make_test_clips.sh ["iPhone 18 Pro"]
+# Usage: ios/tools/make_test_clips.sh ["iPhone 17 Pro"]
 set -euo pipefail
-SIM=${1:-"iPhone 18 Pro"}
+SIM=${1:-"iPhone 17 Pro"}
 OUT=${TMPDIR:-/tmp}crick-routes-clips
 mkdir -p "$OUT"
 

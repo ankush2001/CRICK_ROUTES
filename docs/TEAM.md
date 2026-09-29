@@ -37,7 +37,8 @@ These are edited only while merging, so parallel branches don't conflict:
 2. The Xcode project uses **synchronized folders**: new Swift files under `ios/CrickRoutes/` are picked up automatically. Never edit `project.pbxproj` by hand; regenerate it with `ios/tools/gen_pbxproj.py`.
 3. Use your own build folders so parallel builds don't collide:
    `swift test --scratch-path $TMPDIR/cr-<you>/pkg` and `xcodebuild … -derivedDataPath $TMPDIR/cr-<you>/dd`.
-4. Tests come with the code, using Swift Testing (`import Testing`). All existing tests must still pass (`make test`).
-5. Keep the product's honesty rules: cautious wording, show confidence and sample size, and never invent numbers the data doesn't support.
-6. Small, logical commits with clear messages, ending with the `Co-Authored-By` trailer.
-7. Final report: what you built, how you verified it, anything not done, and any shared-file changes needed.
+4. **One simulator:** "iPhone 17 Pro" (C7E7F7DA-8CA1-492C-B363-7D977CACEC3D) is shared by the user and the agents, so only one agent runs at a time. Reinstall the latest `main` build (`make run-ios`) when you're done. Delete your `$TMPDIR/cr-<stream>` build folder when you finish, because disk space is tight.
+5. Tests come with the code, using Swift Testing (`import Testing`). All existing tests must still pass (`make test`).
+6. Keep the product's honesty rules: cautious wording, show confidence and sample size, and never invent numbers the data doesn't support.
+7. Small, logical commits with clear messages, ending with the `Co-Authored-By` trailer.
+8. Final report: what you built, how you verified it, anything not done, and any shared-file changes needed.

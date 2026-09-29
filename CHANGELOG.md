@@ -14,7 +14,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In progress: **D** teams & stats UI.
+- Next: live-match card on Home, Me tab (Phase 14), polish (Phase 15).
+
+## m9-teams-stats · 2026-09-29
+- Teams tab: teams, players (searchable), team and player editors, player profiles with batting/bowling careers, form strip and runs chart, and 5 leaderboards with qualifying rules. Example teams can be loaded and removed. Merged via PR #2 after CI + local check.
 
 ## m8-match-scoring · 2026-09-29
 - Matches tab: quick match or saved teams, one-thumb scoring pad (Undo always visible), wicket in ≤3 taps, end-of-over bowler picker, innings break, result, full scorecard with share. Merged via PR #1 after GitHub CI + local simulator check.

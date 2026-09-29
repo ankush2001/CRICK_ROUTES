@@ -11,7 +11,7 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 | A | Batting analytics: skill metrics, drills, Review Deck | agent `analytics` | `feature/batting-analytics` | `CRDomain/Metrics*`, `CRDomain/Drills*`, `contract/config/{metrics,drills}.v1.json`, `Features/Analysis/{Skills*,Drill*,ReviewDeck*}` | — | 🟢 merged (m7) |
 | B | Scoring engine (`CRScoring`) + golden fixtures | agent `scoring-core` | `feature/scoring-engine` | `CRCore/Sources/CRScoring`, `CRCore/Tests/CRScoringTests`, `contract/scoring/` | [SCORING.md](SCORING.md) §3–4, §7 | 🟢 merged (m6) |
 | C | Match scoring UI (setup, scoring pad, scorecard) | agent `scoring-ui` | `feature/scoring-ui` | `Features/Matches/` | B | 🟢 merged (m8, PR #1) |
-| D | Teams, players, career stats & leaderboards UI | agent `teams-stats` | `feature/teams-stats-ui` | `Features/Teams/` | B | 🟡 in progress |
+| D | Teams, players, career stats & leaderboards UI | agent `teams-stats` | `feature/teams-stats-ui` | `Features/Teams/` | B | 🟢 merged (m9, PR #2) |
 | E | Android foundation (Kotlin/Compose) | later | `feature/android-foundation` | `android/` | contract | ⚪ not started |
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged

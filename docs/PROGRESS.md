@@ -7,6 +7,7 @@ owns what see [TEAM.md](TEAM.md).
 
 | When | What happened | Tests | App relaunched |
 |---|---|---|---|
+| 2026-09-29 16:00 | Stream D (teams & stats) merged via PR #2 (CI green + local check). Hourly check-ins stopped at the user's request. | 189 ✅ CI ✅ | yes |
 | 2026-09-29 15:25 | Stream C (match scoring) merged via PR #1 — CI green + local check (scored a ball, undo). Stream D (teams & stats) starting. | 189 ✅ CI ✅ | yes |
 | 2026-09-29 15:00 | Simulators cleaned to a single iPhone 17 Pro; 11 GB free. Stream C (match scoring UI) restarted; stream D queued after it. | 189 ✅ | yes |
 | 2026-09-29 14:35 | Disk full (102 MB free) — streams C and D stopped before their first commit; project build caches cleared. Check-ins now wait for ≥ 8 GB free. | 189 ✅ | yes |

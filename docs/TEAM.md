@@ -14,6 +14,8 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 | D | Teams, players, career stats & leaderboards UI | agent `teams-stats` | `feature/teams-stats-ui` | `Features/Teams/` | B | 🟢 merged (m9, PR #2) |
 | F | Me tab: profile, progress across sessions, settings (Phase 14) | agent `me-tab` | `feature/me-tab` | `Features/Me/` | A | 🟢 merged (m11, PR #4) |
 | G | Link video analysis to players (Technique on profiles) | agent `video-link` | `feature/video-player-link` | `Features/NewAnalysis/`, `Features/Teams/PlayerProfile*`, `Data/LocalSessionStore.swift` | A, D, F | 🟢 merged (m12, PR #5) |
+| I | Accounts: login/logout, onboarding, profile ([SOCIAL.md](SOCIAL.md)) | agent `accounts` | `feature/accounts` | `Features/Account/`, `Data/Auth*` | H | 🟡 in progress |
+| J | Scoring collab: shot map, QR share/scan, roles, mobile invites ([SOCIAL.md](SOCIAL.md)) | agent `scoring-collab` | `feature/scoring-collab` | `Features/Matches/`, `Features/Teams/` (share/scan), `CRScoring` (additive) | H | 🟡 in progress |
 | E | Android foundation (Kotlin/Compose) | later | `feature/android-foundation` | `android/` | contract | ⚪ not started |
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged

@@ -14,7 +14,12 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In progress: **A** batting analytics (paused at usage limit; hourly check-in resumes it). Next: **C** scoring UI, **D** teams & stats UI.
+- In progress: **C** match scoring UI, **D** teams & stats UI.
+
+## m7-batting-analytics · 2026-09-29
+- Skills section: 8 skill measures (footwork, head, balance, contact, shot selection, defence, attack, scoring zones), each with "how it's calculated", ball count, confidence and Evidence Reel. No single overall score.
+- Drill library (9 drills) opened from insights and skills; Review Deck to confirm/correct/reject balls, saved for your own sessions.
+- Validator cross-checks patterns, metrics and drills. 189 tests.
 
 ## m6-scoring-engine · 2026-09-29
 - `CRScoring`: event-sourced ball-by-ball scoring (every law in docs/SCORING.md §4), scorecards, results, career stats and leaderboards.

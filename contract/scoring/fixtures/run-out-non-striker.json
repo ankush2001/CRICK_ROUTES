@@ -1,0 +1,71 @@
+{
+  "description": "Run outs, gus bowling. asha 2 (2/0). asha 1 and ben is run out going for the second: the completed run counts (3/1, FoW at ball 2) and after it ben was at the striker's end, so new batter chen takes strike. chen 0. chen's drive is deflected onto the stumps with asha out of her ground: non-striker run out for no run (3/2 at ball 4); new batter dev goes to the non-striker's end. chen 1 (swap), dev 2 -> 6/2 after 1.0; the over-end swap puts chen on strike. Run outs aren't credited to the bowler: gus 1.0-0-6-0.",
+  "match": {
+    "config": {
+      "id": "golden-run-out",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 2,
+      "ballsPerOver": 6,
+      "playersPerSide": 5,
+      "maxOversPerBowler": null,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-09-29T10:00:00Z",
+      "venue": "Riverside Oval"
+    },
+    "teams": [
+      {"id":"strikers","name":"Strikers","shortName":"STR","colorHex":"#F97316","playerIDs":["asha","ben","chen","dev","eli"]},
+      {"id":"titans","name":"Titans","shortName":"TIT","colorHex":"#2563EB","playerIDs":["gus","hana","ivan","jo","kai"]}
+    ],
+    "players": [
+      {"id":"asha","name":"Asha"},
+      {"id":"ben","name":"Ben"},
+      {"id":"chen","name":"Chen"},
+      {"id":"dev","name":"Dev"},
+      {"id":"eli","name":"Eli"},
+      {"id":"gus","name":"Gus"},
+      {"id":"hana","name":"Hana"},
+      {"id":"ivan","name":"Ivan"},
+      {"id":"jo","name":"Jo"},
+      {"id":"kai","name":"Kai"}
+    ],
+    "events": [
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"gus"},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"runOut","batter":"ben","fielder":"kai"}},
+      {"type":"newBatter","player":"chen"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"runOut","batter":"asha","fielder":"gus"}},
+      {"type":"newBatter","player":"dev"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}
+    ]
+  },
+  "expected": {
+    "prompt": "newBowler",
+    "striker": "chen",
+    "nonStriker": "dev",
+    "bowler": null,
+    "innings": [
+      {
+        "runs": 6,
+        "wickets": 2,
+        "oversText": "1.0",
+        "batting": [
+          {"player":"asha","runs":3,"balls":2,"fours":0,"sixes":0,"out":true,"dismissal":"runOut","fielder":"gus","dismissedBy":null},
+          {"player":"ben","runs":0,"balls":0,"fours":0,"sixes":0,"out":true,"dismissal":"runOut","fielder":"kai","dismissedBy":null},
+          {"player":"chen","runs":1,"balls":3,"fours":0,"sixes":0,"out":false},
+          {"player":"dev","runs":2,"balls":1,"fours":0,"sixes":0,"out":false}
+        ],
+        "bowling": [
+          {"player":"gus","oversText":"1.0","maidens":0,"runs":6,"wickets":0,"wides":0,"noBalls":0}
+        ],
+        "fallOfWickets": [
+          {"wicketNumber":1,"runs":3,"ballsIntoInnings":2,"batter":"ben"},
+          {"wicketNumber":2,"runs":3,"ballsIntoInnings":4,"batter":"asha"}
+        ]
+      }
+    ]
+  }
+}

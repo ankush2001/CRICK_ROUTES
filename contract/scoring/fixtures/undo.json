@@ -1,0 +1,82 @@
+{
+  "description": "Recorded: asha 1; ben c kai (new batter chen); chen 0, 0, 0, 4 ends the over (5/1). Then undo x6 removes the 4 (the over reopens), the three dots, chen's arrival and ben's dismissal: back to 1/0 after 0.1 with ben on strike and not out. Re-recorded: ben 6 and four dots, which end the over: 7/0 after 1.0, ben 6 off 5, gus 1.0-0-7-0, and the over-end swap puts asha on strike.",
+  "match": {
+    "config": {
+      "id": "golden-undo",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 2,
+      "ballsPerOver": 6,
+      "playersPerSide": 5,
+      "maxOversPerBowler": null,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-09-29T10:00:00Z",
+      "venue": "Riverside Oval"
+    },
+    "teams": [
+      {"id":"strikers","name":"Strikers","shortName":"STR","colorHex":"#F97316","playerIDs":["asha","ben","chen","dev","eli"]},
+      {"id":"titans","name":"Titans","shortName":"TIT","colorHex":"#2563EB","playerIDs":["gus","hana","ivan","jo","kai"]}
+    ],
+    "players": [
+      {"id":"asha","name":"Asha"},
+      {"id":"ben","name":"Ben"},
+      {"id":"chen","name":"Chen"},
+      {"id":"dev","name":"Dev"},
+      {"id":"eli","name":"Eli"},
+      {"id":"gus","name":"Gus"},
+      {"id":"hana","name":"Hana"},
+      {"id":"ivan","name":"Ivan"},
+      {"id":"jo","name":"Jo"},
+      {"id":"kai","name":"Kai"}
+    ],
+    "events": [
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"gus"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"caught","batter":"ben","fielder":"kai"}},
+      {"type":"newBatter","player":"chen"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null}
+    ]
+  },
+  "then": [
+    {"op":"undo"},
+    {"op":"undo"},
+    {"op":"undo"},
+    {"op":"undo"},
+    {"op":"undo"},
+    {"op":"undo"},
+    {"op":"record","event":{"type":"ball","batRuns":6,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null}},
+    {"op":"record","event":{"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}},
+    {"op":"record","event":{"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}},
+    {"op":"record","event":{"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}},
+    {"op":"record","event":{"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}}
+  ],
+  "expected": {
+    "prompt": "newBowler",
+    "striker": "asha",
+    "nonStriker": "ben",
+    "bowler": null,
+    "innings": [
+      {
+        "runs": 7,
+        "wickets": 0,
+        "oversText": "1.0",
+        "fallOfWickets": [],
+        "battingOrder": ["asha", "ben"],
+        "batting": [
+          {"player":"asha","runs":1,"balls":1,"fours":0,"sixes":0,"out":false},
+          {"player":"ben","runs":6,"balls":5,"fours":0,"sixes":1,"out":false}
+        ],
+        "bowling": [
+          {"player":"gus","oversText":"1.0","maidens":0,"runs":7,"wickets":0,"wides":0,"noBalls":0}
+        ],
+        "overs": [
+          {"number":1,"bowler":"gus","runs":7,"wickets":0,"isComplete":true}
+        ]
+      }
+    ]
+  }
+}

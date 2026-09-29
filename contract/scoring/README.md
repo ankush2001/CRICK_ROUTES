@@ -1,0 +1,187 @@
+# Scoring contract v0.1
+
+The format shared by the iOS (`CRScoring`) and Android scoring engines, plus golden fixtures
+both test suites must pass. Spec: [docs/SCORING.md](../../docs/SCORING.md).
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `match.schema.json` | A `Match`: config, squads, players and the ball-by-ball events (JSON Schema 2020-12) |
+| `fixture.schema.json` | A golden fixture: `match` + optional `then` steps + `expected` state |
+| `fixtures/*.json` | Hand-checked scenarios; each `description` spells out the arithmetic behind `expected` |
+
+`contract/tools/validate.py` doesn't know about this folder yet; the Swift suite
+(`CRScoringTests/GoldenFixtureTests`) loads every fixture.
+
+## JSON format
+
+Only events are stored. Scorecards, results and stats are always derived by replaying them.
+
+```jsonc
+{
+  "config": { "id": "m1", "teamA": "strikers", "teamB": "titans", "oversPerInnings": 20,
+              "ballsPerOver": 6, "playersPerSide": 11, "maxOversPerBowler": 4,
+              "wideRuns": 1, "noBallRuns": 1, "date": "2026-09-29T10:00:00Z", "venue": null },
+  "teams":   [ { "id": "strikers", "name": "Strikers", "shortName": "STR", "colorHex": "#F97316",
+                 "playerIDs": ["asha", "ben"] } ],
+  "players": [ { "id": "asha", "name": "Asha", "role": "batter", "battingHand": "LEFT", "bowlingStyle": null } ],
+  "events":  [ ... ]
+}
+```
+
+Events are flat objects with a `"type"` discriminator (never Swift's `{"ball":{"_0":…}}` shape):
+
+| `type` | Fields |
+|---|---|
+| `toss` | `winner` (team), `decision` (`bat` \| `bowl`) |
+| `startInnings` | `batting` (team), `striker`, `nonStriker`, `bowler` |
+| `ball` | `batRuns`, `extra` (`wide` \| `noBall` \| `bye` \| `legBye` \| null), `extraRuns`, `isBoundary`, `wicket` (`{kind, batter, fielder}` \| null) |
+| `newBatter`, `newBowler`, `retiredHurt` | `player` |
+| `swapStrike`, `endInnings` | — |
+
+```json
+{"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}
+{"type":"ball","batRuns":1,"extra":"noBall","extraRuns":0,"isBoundary":false,"wicket":{"kind":"runOut","batter":"chen","fielder":null}}
+{"type":"newBowler","player":"p7"}
+```
+
+Conventions:
+
+- **IDs are plain strings.** Player and team IDs are separate namespaces.
+- **Dates** are ISO 8601 strings (fractional seconds allowed), independent of any encoder date strategy.
+- **Encoders write every key**, using `null` for missing optionals. **Decoders accept omitted keys**:
+  `ball` fields default to `batRuns 0, extra null, extraRuns 0, isBoundary false, wicket null`;
+  config `ballsPerOver 6, wideRuns 1, noBallRuns 1`.
+- An unknown `type`, extra or dismissal kind is a decoding error (the event log must never be
+  silently reinterpreted).
+- `battingHand` uses the analysis contract's raw values (`RIGHT`, `LEFT`, `UNKNOWN`).
+
+## Reducer rules for porting
+
+The Swift reducer is `ios/Packages/CRCore/Sources/CRScoring/Reducer.swift`. Per ball, in order:
+
+1. Validate (see `ScoringError`). A ball needs no pending prompt.
+2. Team runs `+= batRuns + extraRuns + penalty` (`wideRuns` on a wide, `noBallRuns` on a no-ball).
+3. Extras: wide → `wides += penalty + extraRuns`; no-ball → `noBalls += penalty`, `byes += extraRuns`;
+   bye → `byes`; leg bye → `legByes`.
+4. Striker: `runs += batRuns`; `balls += 1` unless a wide; boundary 4/6 → fours/sixes.
+5. Bowler: charged `batRuns` + (wide: `penalty + extraRuns`) + (no-ball: `penalty`); legal ball, wide
+   and no-ball counts.
+6. Swap ends if `runsRun = (isBoundary ? 0 : batRuns) + extraRuns` is odd.
+7. Wicket: team wickets +1, credited to the bowler for bowled/caught/LBW/stumped/hit wicket,
+   fall of wicket recorded (score and legal balls after this ball), the dismissed batter's slot
+   (after step 6) becomes vacant → prompt `newBatter`.
+8. If it was the `ballsPerOver`-th legal ball: maiden check, swap ends, prompt `newBowler`.
+9. Innings ends at `playersPerSide − 1` wickets, all overs bowled, target reached (2nd innings),
+   a batter needed with nobody left to bat, or `endInnings`.
+
+`newBatter` fills the vacant slot. Prompts are asked batter first, then bowler.
+
+## Golden fixtures
+
+Each file is `{ "description", "match", "then"?, "expected" }`.
+
+- **`then`** (optional) is applied after loading `match`, in order: `{"op":"undo"}` or
+  `{"op":"record","event":{…}}`. With `"expectError": "<code>"`, `record` must throw that
+  `ScoringError` (by its case name) and leave the events unchanged.
+- **`expected`** is compared with a projection of `MatchState`, using the key names in
+  `fixture.schema.json`: `prompt` (case name or null), `result` (`MatchResult.text(teams:)` or null),
+  `striker`/`nonStriker`/`bowler`, `yetToBat`, `eligibleBowlers`, and per innings `runs`, `wickets`,
+  `legalBalls`, `oversText`, `isComplete`, `target`, `runRate`, `requiredRunRate`, `runsNeeded`,
+  `extras`, `battingOrder`, `bowlingOrder`, `batting`, `bowling` (`runs` = runs conceded),
+  `fallOfWickets`, `overs`.
+
+### Matching rules
+
+1. Objects: every key in `expected` must exist in the projection and match; other keys are ignored.
+2. `batting` and `bowling` rows are matched by `player` (a fixture may list some rows only).
+3. Every other array must have the same length and match element by element.
+4. Numbers match within ±0.01; `null` only matches a missing value.
+5. The fixture's events must re-encode to exactly the same JSON (canonical encoding).
+
+### Fixtures
+
+| File | Covers |
+|---|---|
+| `limited-overs-innings-pair` | A full 5-overs-a-side match (the "normal innings pair"): every scorecard line, extras, FoW, over totals, a maiden, won by runs |
+| `wides-and-no-balls` | Wides with runs and to the rope, no-balls with bat runs, boundary and byes, stumped off a wide, run out off a no-ball |
+| `byes-and-leg-byes` | Byes/leg byes: faced, legal, not charged, odd ones rotate strike |
+| `run-out-non-striker` | Non-striker run out after a completed run and for no run; new batter's end |
+| `caught-strike-change` | MCC 2022 caught law: new batter on strike mid-over, at the non-striker's end off the last ball |
+| `maiden-overs` | Maidens with byes/leg byes; a wide spoils one |
+| `all-out` | Both sides all out (4-a-side), run out not credited to the bowler |
+| `target-reached-mid-over` | Chase ends off the 2nd ball of an over: "won by 3 wickets (4 balls left)" |
+| `tie` | Level scores |
+| `consecutive-overs-blocked` | `bowlerCannotBowlConsecutiveOvers` and `bowlerOverLimit` via `then` |
+| `undo` | Undo past an over end and a wicket, then re-score |
+
+A 50-over match (~800 events) is generated in `CRScoringTests/PerformanceTests` rather than
+stored here.
+
+## Deviations/clarifications
+
+Where docs/SCORING.md is silent or ambiguous, the engine does the following (MCC Laws unless noted).
+
+1. **Toss is optional.** `startInnings` is accepted without a toss ("never block the game"). If a
+   toss was recorded, the first innings must be batted by the side it implies.
+2. **Dismissals off a wide:** stumped, hit wicket (Law 35), run out and obstructing the field.
+   §4.2 lists only run out and stumped; MCC Law 21.18 also allows hit wicket and obstructing.
+   Off a no-ball: run out and obstructing only (hit the ball twice is not modelled).
+3. **No runs with bowled, caught, LBW, stumped or hit wicket** (the ball is dead), and these can't
+   come with byes or leg byes. Run out and obstructing keep the runs completed (law 9). Only run
+   out, obstructing and retired out can dismiss the non-striker.
+4. **Byes/leg byes off a no-ball** (`extraRuns` on a no-ball) go to `Extras.byes` and are not
+   charged to the bowler, as §4.3 says (ICC playing conditions). MCC Law 21.10 would score them as
+   no-ball extras charged to the bowler. The event can't tell byes from leg byes here.
+5. **Units:** `Extras.wides`/`noBalls` are runs; `BowlerLine.wides`/`noBalls` are counts of deliveries.
+6. **Run-out end.** The event has no "crossed" flag. The new batter takes the slot the dismissed
+   batter held after the completed runs were applied (i.e. as if they hadn't crossed on the
+   unfinished run). `swapStrike` corrects it, before or after `newBatter` (it also moves a vacancy).
+7. **Retired out** is recorded as a `ball` with a `retiredOut` wicket and no runs or extra. It is a
+   dead-ball event, not a delivery: no ball counted, not in any over, not credited to the bowler,
+   but it is a wicket with a fall-of-wicket entry. Either batter; also allowed between overs.
+8. **Retired hurt** is not out and not a wicket; in V1 the batter can't return. An innings also ends
+   when a batter is needed and nobody is left to bat, even below `playersPerSide − 1` wickets.
+9. **Mid-over bowler change** (injury or correcting the choice) is a `newBowler` while no prompt is
+   pending. Following Law 17.8 (nobody bowls consecutive overs *or parts of them*), anyone who
+   delivered a ball in the previous over is blocked. A maiden needs one bowler for the whole
+   over. `OverSummary.bowler` is whoever bowled its first ball.
+10. **Over limit:** a bowler may take the ball only if balls already bowled + balls left in the
+    current over ≤ `maxOversPerBowler × ballsPerOver`.
+11. **`endInnings`** closes the first innings (target = runs + 1). In the second innings, before the
+    game is decided, it gives `noResult`.
+12. **Result text:** "Strikers won by 23 runs", "Titans won by 4 wickets (12 balls left)" (singular
+    "1 run", "1 wicket", "1 ball"), "Match tied", "No result". The balls-left note is omitted for a
+    last-ball finish. An unknown team ID falls back to the raw ID.
+13. **Overs** are numbered from 1; `InningsState.overs` includes the over in progress
+    (`isComplete: false`), and an innings can end with a partial over.
+14. **Fall of wicket** `ballsIntoInnings` counts legal balls, including the dismissal ball if legal.
+15. **Bowling order:** the current bowler has a (zero) line before their first ball; a bowler who
+    was replaced before bowling doesn't keep one.
+16. **Stats:** batting strike rate on leaderboards uses the same ≥ 3 innings minimum as averages
+    (§6 names only averages). Runs/wickets boards list players with at least one batting/bowling
+    innings. Ties keep the order of `players`. Economy uses each match's `ballsPerOver`. Best
+    figures are exposed as a computed `best: (wickets, runs)?` backed by `bestWickets`/`bestRuns`
+    (allowed by §3). Matches whose events don't replay are skipped; unfinished matches count as far
+    as they've gone.
+17. **§7 "normal T20 innings pair"** is covered by a 5-overs-a-side match so every value can be
+    checked by hand; the T20 laws are identical, only longer.
+18. **Not modelled in V1:** free hits, penalty runs, Mankad (non-striker run out before delivery,
+    which isn't a ball of the over), hit the ball twice, DLS, super overs.
+
+### Additions to the §3 API (no renames)
+
+Computed rather than stored: `BatterLine.isOut/strikeRate`, `BowlerLine.oversText/economy`,
+`Extras.total`, `InningsState.oversText/runRate/requiredRunRate`. Added helpers:
+`PlayerID/TeamID` `init(_:)`, string literals, `Comparable`; `BallEvent` shorthands (`.dot`, `.runs(n)`,
+`.four`, `.six`, `.wide(n)`, `.noBall(bat:boundary:byes:)`, `.byes(n)`, `.legByes(n)`, `.out(kind, batter)`)
+and `isLegal`, `isRetirement`, `runsRun`; `MatchEvent.type`; `DismissalKind.creditsBowler`,
+`canDismissNonStriker`; `Match.init(…, recording:)`, `team(_:)`, `player(_:)`, `name(of:)`;
+`BatterLine.retiredHurt`; `BowlerLine.ballsPerOver`; `OverSummary.isComplete`, `legalBalls`;
+`InningsState.ballsPerOver`, `maxLegalBalls`, `ballsRemaining`, `runsNeeded`, `batter(_:)`, `bowler(_:)`;
+`MatchState.yetToBat`, `eligibleBowlers`, `currentInnings`, `thisOver`, `isMatchOver`;
+`MatchResult.winner`; `ScoringError.code`; `Prompt` raw values; `MatchConfig.ballsPerInnings`;
+`BattingCareer.dismissals`; `BowlingCareer.bestWickets`, `bestRuns`, `oversBowled`;
+`CareerStats.minimumInnings`, `minimumLegalBalls`; `LeaderboardMetric.higherIsBetter`;
+free function `oversText(legalBalls:ballsPerOver:)`.

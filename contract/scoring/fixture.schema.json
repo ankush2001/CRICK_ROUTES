@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crickroutes.app/schema/scoring/fixture/0.1",
+  "title": "ScoringFixture",
+  "description": "A golden scoring fixture (docs/SCORING.md §7). Load `match`, apply `then` in order, replay, and check `expected` with the matching rules in contract/scoring/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "match", "expected"],
+  "properties": {
+    "description": { "type": "string", "minLength": 1, "description": "The scenario and the hand-checked arithmetic behind `expected`." },
+    "match": { "$ref": "https://crickroutes.app/schema/scoring/match/0.1" },
+    "then": {
+      "type": "array",
+      "description": "Steps applied after loading `match`, through record()/undo(), before checking `expected`.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false, "required": ["op"],
+            "properties": { "op": { "const": "undo" } }
+          },
+          {
+            "type": "object", "additionalProperties": false, "required": ["op", "event"],
+            "properties": {
+              "op": { "const": "record" },
+              "event": { "$ref": "https://crickroutes.app/schema/scoring/match/0.1#/$defs/MatchEvent" },
+              "expectError": {
+                "enum": ["notExpected", "unknownPlayer", "playerAlreadyOut", "bowlerCannotBowlConsecutiveOvers", "bowlerOverLimit", "invalidBall", "matchOver"],
+                "description": "record() must throw this error and leave the events unchanged."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": { "$ref": "#/$defs/ExpectedState" }
+  },
+  "$defs": {
+    "Id": { "type": ["string", "null"] },
+    "Ids": { "type": "array", "items": { "type": "string" } },
+    "Number": { "type": ["number", "null"] },
+    "ExpectedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A subset of the projected MatchState; every key present is checked.",
+      "properties": {
+        "prompt": { "enum": ["toss", "openers", "newBatter", "newBowler", "matchOver", null] },
+        "result": { "type": ["string", "null"], "description": "MatchResult.text(teams:), e.g. \"Strikers won by 23 runs\"." },
+        "striker": { "$ref": "#/$defs/Id" },
+        "nonStriker": { "$ref": "#/$defs/Id" },
+        "bowler": { "$ref": "#/$defs/Id" },
+        "yetToBat": { "$ref": "#/$defs/Ids" },
+        "eligibleBowlers": { "$ref": "#/$defs/Ids" },
+        "innings": { "type": "array", "items": { "$ref": "#/$defs/ExpectedInnings" } }
+      }
+    },
+    "ExpectedInnings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "battingTeam": { "type": "string" },
+        "bowlingTeam": { "type": "string" },
+        "runs": { "type": "integer" },
+        "wickets": { "type": "integer" },
+        "legalBalls": { "type": "integer" },
+        "oversText": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "isComplete": { "type": "boolean" },
+        "target": { "type": ["integer", "null"] },
+        "runRate": { "$ref": "#/$defs/Number" },
+        "requiredRunRate": { "$ref": "#/$defs/Number" },
+        "runsNeeded": { "type": ["integer", "null"] },
+        "extras": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "wides": { "type": "integer" }, "noBalls": { "type": "integer" }, "byes": { "type": "integer" },
+            "legByes": { "type": "integer" }, "total": { "type": "integer" }
+          }
+        },
+        "battingOrder": { "$ref": "#/$defs/Ids" },
+        "bowlingOrder": { "$ref": "#/$defs/Ids" },
+        "batting": {
+          "type": "array",
+          "description": "Rows matched by `player`, so a fixture may list only some batters.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["player"],
+            "properties": {
+              "player": { "type": "string" }, "runs": { "type": "integer" }, "balls": { "type": "integer" },
+              "fours": { "type": "integer" }, "sixes": { "type": "integer" }, "out": { "type": "boolean" },
+              "dismissal": { "type": ["string", "null"] }, "fielder": { "$ref": "#/$defs/Id" },
+              "dismissedBy": { "$ref": "#/$defs/Id" }, "retiredHurt": { "type": "boolean" },
+              "strikeRate": { "$ref": "#/$defs/Number" }
+            }
+          }
+        },
+        "bowling": {
+          "type": "array",
+          "description": "Rows matched by `player`.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["player"],
+            "properties": {
+              "player": { "type": "string" }, "oversText": { "type": "string" }, "legalBalls": { "type": "integer" },
+              "maidens": { "type": "integer" }, "runs": { "type": "integer", "description": "Runs conceded." },
+              "wickets": { "type": "integer" }, "wides": { "type": "integer" }, "noBalls": { "type": "integer" },
+              "economy": { "$ref": "#/$defs/Number" }
+            }
+          }
+        },
+        "fallOfWickets": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "wicketNumber": { "type": "integer" }, "runs": { "type": "integer" },
+              "ballsIntoInnings": { "type": "integer" }, "batter": { "type": "string" }
+            }
+          }
+        },
+        "overs": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "number": { "type": "integer" }, "bowler": { "type": "string" }, "runs": { "type": "integer" },
+              "wickets": { "type": "integer" }, "isComplete": { "type": "boolean" }, "legalBalls": { "type": "integer" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

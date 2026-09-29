@@ -1,0 +1,69 @@
+{
+  "description": "1 over a side. STRIKERS: asha 4, 1, ben 0, 2, wide, 0, 1 = 9/0 (6 legal balls). TITANS need 10: gus 6, 1, hana 0, hana b asha, ivan 1, gus 1 = 9/1 off 6 balls. Scores level: match tied.",
+  "match": {
+    "config": {
+      "id": "golden-tie",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 1,
+      "ballsPerOver": 6,
+      "playersPerSide": 4,
+      "maxOversPerBowler": null,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-09-29T10:00:00Z",
+      "venue": "Riverside Oval"
+    },
+    "teams": [
+      {"id":"strikers","name":"Strikers","shortName":"STR","colorHex":"#F97316","playerIDs":["asha","ben","chen","dev"]},
+      {"id":"titans","name":"Titans","shortName":"TIT","colorHex":"#2563EB","playerIDs":["gus","hana","ivan","jo"]}
+    ],
+    "players": [
+      {"id":"asha","name":"Asha"},
+      {"id":"ben","name":"Ben"},
+      {"id":"chen","name":"Chen"},
+      {"id":"dev","name":"Dev"},
+      {"id":"gus","name":"Gus"},
+      {"id":"hana","name":"Hana"},
+      {"id":"ivan","name":"Ivan"},
+      {"id":"jo","name":"Jo"}
+    ],
+    "events": [
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"gus"},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":"wide","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"startInnings","batting":"titans","striker":"gus","nonStriker":"hana","bowler":"asha"},
+      {"type":"ball","batRuns":6,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"bowled","batter":"hana","fielder":null}},
+      {"type":"newBatter","player":"ivan"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}
+    ]
+  },
+  "expected": {
+    "prompt": "matchOver",
+    "result": "Match tied",
+    "innings": [
+      {
+        "runs": 9,
+        "wickets": 0,
+        "oversText": "1.0",
+        "extras": {"wides":1,"noBalls":0,"byes":0,"legByes":0,"total":1}
+      },
+      {
+        "runs": 9,
+        "wickets": 1,
+        "oversText": "1.0",
+        "target": 10,
+        "isComplete": true
+      }
+    ]
+  }
+}

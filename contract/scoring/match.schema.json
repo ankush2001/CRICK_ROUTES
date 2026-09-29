@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crickroutes.app/schema/scoring/match/0.1",
+  "title": "Match",
+  "description": "A scored limited-overs match: config, squads, players and the ball-by-ball events. State (scorecards, results, stats) is never stored; every client derives it by replaying `events` through the reducer in docs/SCORING.md §4. Optional fields may be omitted or null; encoders write every key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["config", "teams", "players", "events"],
+  "properties": {
+    "config": { "$ref": "#/$defs/MatchConfig" },
+    "teams": { "type": "array", "items": { "$ref": "#/$defs/ScoringTeam" } },
+    "players": { "type": "array", "items": { "$ref": "#/$defs/ScoringPlayer" } },
+    "events": { "type": "array", "items": { "$ref": "#/$defs/MatchEvent" } }
+  },
+  "$defs": {
+    "PlayerID": { "type": "string", "minLength": 1, "description": "Plain string, never an object." },
+    "TeamID": { "type": "string", "minLength": 1, "description": "Plain string, never an object." },
+    "NullablePlayerID": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/PlayerID" }] },
+    "Runs": { "type": "integer", "minimum": 0 },
+
+    "MatchConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "teamA", "teamB", "oversPerInnings", "playersPerSide", "date"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "teamA": { "$ref": "#/$defs/TeamID" },
+        "teamB": { "$ref": "#/$defs/TeamID" },
+        "oversPerInnings": { "type": "integer", "minimum": 1 },
+        "ballsPerOver": { "type": "integer", "minimum": 1, "default": 6 },
+        "playersPerSide": { "type": "integer", "minimum": 2, "description": "All out at playersPerSide - 1 wickets." },
+        "maxOversPerBowler": { "type": ["integer", "null"], "minimum": 0, "description": "null or absent = no limit." },
+        "wideRuns": { "type": "integer", "minimum": 0, "default": 1 },
+        "noBallRuns": { "type": "integer", "minimum": 0, "default": 1 },
+        "date": { "type": "string", "format": "date-time", "description": "ISO 8601, e.g. 2026-09-29T10:00:00Z (fractional seconds allowed)." },
+        "venue": { "type": ["string", "null"] }
+      }
+    },
+
+    "ScoringTeam": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "shortName", "colorHex", "playerIDs"],
+      "properties": {
+        "id": { "$ref": "#/$defs/TeamID" },
+        "name": { "type": "string" },
+        "shortName": { "type": "string" },
+        "colorHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "playerIDs": { "type": "array", "items": { "$ref": "#/$defs/PlayerID" }, "description": "The squad, in default batting order." }
+      }
+    },
+
+    "ScoringPlayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/PlayerID" },
+        "name": { "type": "string" },
+        "role": { "enum": ["batter", "bowler", "allRounder", "wicketKeeper", null] },
+        "battingHand": { "enum": ["RIGHT", "LEFT", "UNKNOWN", null], "description": "Same raw values as the analysis contract's BattingHand." },
+        "bowlingStyle": { "enum": ["pace", "spin", "none", null] }
+      }
+    },
+
+    "DismissalKind": { "enum": ["bowled", "caught", "lbw", "runOut", "stumped", "hitWicket", "retiredOut", "obstructingField"] },
+    "ExtraKind": { "enum": ["wide", "noBall", "bye", "legBye"] },
+
+    "Wicket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "batter"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/DismissalKind" },
+        "batter": { "$ref": "#/$defs/PlayerID", "description": "Who is out (the non-striker for some run outs)." },
+        "fielder": { "$ref": "#/$defs/NullablePlayerID", "description": "Catcher / run-out fielder / keeper; optional." }
+      }
+    },
+
+    "MatchEvent": {
+      "description": "Discriminated by `type`; the other fields sit next to it (no nesting, no `_0` keys).",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "enum": ["toss", "startInnings", "ball", "newBatter", "newBowler", "retiredHurt", "swapStrike", "endInnings"] } },
+      "oneOf": [
+        { "$ref": "#/$defs/TossEvent" },
+        { "$ref": "#/$defs/StartInningsEvent" },
+        { "$ref": "#/$defs/BallEvent" },
+        { "$ref": "#/$defs/PlayerEvent" },
+        { "$ref": "#/$defs/BareEvent" }
+      ]
+    },
+
+    "TossEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "winner", "decision"],
+      "properties": {
+        "type": { "const": "toss" },
+        "winner": { "$ref": "#/$defs/TeamID" },
+        "decision": { "enum": ["bat", "bowl"] }
+      }
+    },
+
+    "StartInningsEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "batting", "striker", "nonStriker", "bowler"],
+      "properties": {
+        "type": { "const": "startInnings" },
+        "batting": { "$ref": "#/$defs/TeamID" },
+        "striker": { "$ref": "#/$defs/PlayerID" },
+        "nonStriker": { "$ref": "#/$defs/PlayerID" },
+        "bowler": { "$ref": "#/$defs/PlayerID" }
+      }
+    },
+
+    "BallEvent": {
+      "description": "One delivery. A `retiredOut` wicket with no runs and no extra is a dead-ball retirement, not a delivery. Omitted fields take their defaults.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "ball" },
+        "batRuns": { "$ref": "#/$defs/Runs", "default": 0, "description": "Credited to the striker (0 for byes, leg byes and wides)." },
+        "extra": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtraKind" }], "default": null },
+        "extraRuns": { "$ref": "#/$defs/Runs", "default": 0, "description": "Runs run on byes/leg byes, or extra runs on a wide/no-ball beyond the automatic penalty." },
+        "isBoundary": { "type": "boolean", "default": false, "description": "batRuns 4 or 6 reached the rope." },
+        "wicket": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/Wicket" }], "default": null }
+      }
+    },
+
+    "PlayerEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "player"],
+      "properties": {
+        "type": { "enum": ["newBatter", "newBowler", "retiredHurt"] },
+        "player": { "$ref": "#/$defs/PlayerID" }
+      }
+    },
+
+    "BareEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": { "type": { "enum": ["swapStrike", "endInnings"] } }
+    }
+  }
+}

@@ -11,7 +11,8 @@ struct TeamsHomeScreen: View {
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var path: [TeamsRoute] = []
+    /// Untyped so a player's video sessions (`SessionRoute`) can be pushed too.
+    @State private var path = NavigationPath()
     @State private var segment: Segment = .teams
     @State private var sheet: TeamsSheet?
     @State private var search = ""
@@ -56,6 +57,8 @@ struct TeamsHomeScreen: View {
                 case .scorecard(let id): ScorecardScreen(matchID: id)
                 }
             }
+            // A player's Technique section opens their video sessions.
+            .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
@@ -74,7 +77,7 @@ struct TeamsHomeScreen: View {
             #if DEBUG
             if let debug = TeamsDebug.prepare(store: env.scoring) {
                 if let s = debug.segment { segment = s }
-                path = debug.path
+                path = NavigationPath(debug.path)
                 sheet = debug.sheet
             }
             #endif

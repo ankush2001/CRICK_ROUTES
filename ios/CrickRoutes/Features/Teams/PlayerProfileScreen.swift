@@ -41,7 +41,7 @@ struct PlayerProfileScreen: View {
                 if innings.count > 0 { FormStrip(innings: Array(innings.suffix(5).reversed())) }
                 if innings.count >= 3 { RunsTrend(innings: innings, average: batting.average).id("trend") }
                 BowlingBlock(c: bowling, role: player.role, style: player.bowlingStyle).id("bowling")
-                TechniqueCard()
+                PlayerTechniqueSection(player: player).id("technique")
                 if !lines.isEmpty { matchesList(Array(lines.reversed())).id("matches") }
             }
             .padding(CRSpacing.m)
@@ -305,28 +305,6 @@ private struct RunsTrend: View {
             .accessibilityLabel("Runs per innings, oldest first: " + points.map { "\($0.runs)\($0.notOut ? " not out" : "")" }.joined(separator: ", "))
         }
         .crCard()
-    }
-}
-
-/// Placeholder for linking analysed video sessions to this player.
-private struct TechniqueCard: View {
-    var body: some View {
-        HStack(alignment: .top, spacing: CRSpacing.s) {
-            Image(systemName: "video.badge.waveform")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(CRColor.textSecondary)
-                .frame(width: 44, height: 44)
-                .background(CRColor.turf, in: RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                CRMicroLabel("Coming soon")
-                Text("Technique (video analysis)").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Text("Linking analysed video sessions to players is coming. Their footwork, contact and scoring areas from the nets will sit right here, next to their match stats.")
-                    .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-            }
-        }
-        .crCard()
-        .accessibilityElement(children: .combine)
     }
 }
 

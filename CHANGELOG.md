@@ -14,7 +14,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- Next: link video analysis to players, polish (Phase 15).
+- In progress: polish (Phase 15).
+
+## m12-video-player-link · 2026-09-29
+- Who's batting? picker links each video session to a player; player profiles gain a Technique section (top skills, trends, sessions); Me counts the linked player's sessions; cross-tab navigation fix. Merged via PR #5.
 
 ## m11-me-tab · 2026-09-29
 - Me tab: profile with "This is me" roster link, per-skill batting progress across sessions (ball counts, confidence, honest change wording, 13 new tests), recurring focus areas, match career stats, settings with video management. Merged via PR #4.

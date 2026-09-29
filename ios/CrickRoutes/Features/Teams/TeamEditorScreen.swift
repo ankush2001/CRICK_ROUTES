@@ -6,7 +6,22 @@ import CRDesign
 /// New players typed here are saved to the roster only when the team is saved.
 struct TeamEditorScreen: View {
     let teamID: TeamID?
-    var onDelete: () -> Void = {}
+    var onDelete: () -> Void
+
+    /// State is seeded here from the store, so it can't be lost if the sheet re-renders.
+    init(teamID: TeamID?, store: ScoringStore, onDelete: @escaping () -> Void = {}) {
+        self.teamID = teamID
+        self.onDelete = onDelete
+        if let teamID, let team = store.team(teamID) {
+            _name = State(initialValue: team.name)
+            _shortName = State(initialValue: team.shortName)
+            _shortNameEdited = State(initialValue: team.shortName != TeamNaming.suggestShortName(team.name))
+            _colorHex = State(initialValue: team.colorHex)
+            _squad = State(initialValue: team.playerIDs)
+        } else {
+            _colorHex = State(initialValue: TeamPalette.suggestion(avoiding: store.teams).hex)
+        }
+    }
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
@@ -14,14 +29,13 @@ struct TeamEditorScreen: View {
     @State private var shortName = ""
     /// Follows the name until the user types their own short name.
     @State private var shortNameEdited = false
-    @State private var colorHex = TeamPalette.colors[0].hex
+    @State private var colorHex: String
     @State private var squad: [PlayerID] = []
     /// Players created in this editor, not yet in the store.
     @State private var drafts: [PlayerID: ScoringPlayer] = [:]
     @State private var newPlayerName = ""
     @State private var pickingPlayers = false
     @State private var confirmDelete = false
-    @State private var loaded = false
     @FocusState private var focus: Field?
 
     private enum Field { case name, short, newPlayer }
@@ -47,7 +61,7 @@ struct TeamEditorScreen: View {
                     HStack {
                         Text("Short name").foregroundStyle(CRColor.textSecondary)
                         Spacer()
-                        TextField("RR", text: Binding(get: { shortName }, set: { v in
+                        TextField("Auto", text: Binding(get: { shortName }, set: { v in
                             shortName = String(v.uppercased().filter { !$0.isWhitespace }.prefix(4))
                             shortNameEdited = true
                         }))
@@ -176,18 +190,7 @@ struct TeamEditorScreen: View {
     }
 
     private func load() {
-        guard !loaded else { return }
-        loaded = true
-        if let teamID, let team = env.scoring.team(teamID) {
-            name = team.name
-            shortName = team.shortName
-            shortNameEdited = team.shortName != TeamNaming.suggestShortName(team.name)
-            colorHex = team.colorHex
-            squad = team.playerIDs
-        } else {
-            colorHex = TeamPalette.suggestion(avoiding: env.scoring.teams).hex
-            focus = .name
-        }
+        if teamID == nil { focus = .name }
     }
 
     private func addNewPlayer() {

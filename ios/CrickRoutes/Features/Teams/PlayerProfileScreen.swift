@@ -24,7 +24,7 @@ struct PlayerProfileScreen: View {
         .navigationTitle(env.scoring.player(playerID)?.name ?? "Player")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) {
-            PlayerEditorScreen(playerID: playerID, onDelete: { dismiss() })
+            PlayerEditorScreen(playerID: playerID, store: env.scoring, onDelete: { dismiss() })
         }
     }
 
@@ -34,17 +34,26 @@ struct PlayerProfileScreen: View {
         let bowling = CareerStats.bowling(player.id, in: matches)
         let lines = PlayerMatchLine.lines(for: player.id, in: matches)
         let innings = lines.filter { $0.batting != nil }
-        return ScrollView {
+        return ScrollViewReader { proxy in ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.m) {
                 header(player)
                 BattingBlock(c: batting)
                 if innings.count > 0 { FormStrip(innings: Array(innings.suffix(5).reversed())) }
-                if innings.count >= 3 { RunsTrend(innings: innings, average: batting.average) }
-                BowlingBlock(c: bowling, role: player.role, style: player.bowlingStyle)
+                if innings.count >= 3 { RunsTrend(innings: innings, average: batting.average).id("trend") }
+                BowlingBlock(c: bowling, role: player.role, style: player.bowlingStyle).id("bowling")
                 TechniqueCard()
-                if !lines.isEmpty { matchesList(Array(lines.reversed())) }
+                if !lines.isEmpty { matchesList(Array(lines.reversed())).id("matches") }
             }
             .padding(CRSpacing.m)
+        }
+        .task {
+            #if DEBUG
+            if let target = TeamsDebug.scrollTarget {
+                try? await Task.sleep(for: .milliseconds(400))
+                proxy.scrollTo(target, anchor: .top)
+            }
+            #endif
+        }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -258,21 +267,27 @@ private struct RunsTrend: View {
                 Spacer()
                 Text("\(StatText.plural(points.count, "innings", "innings")) · oldest → newest").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
-            Chart {
-                ForEach(points) { p in
-                    BarMark(x: .value("Innings", "\(p.index)"), y: .value("Runs", p.runs), width: .ratio(0.55))
-                        .foregroundStyle(CRColor.textPrimary.opacity(0.75))
-                        .cornerRadius(4)
-                        .annotation(position: .top, spacing: 2) {
-                            Text("\(p.runs)\(p.notOut ? "*" : "")").font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
-                        }
+            if let average {
+                HStack(spacing: 6) {
+                    Rectangle().fill(CRColor.warning).frame(width: 16, height: 2).accessibilityHidden(true)
+                    Text("Career average \(StatText.average(average))").font(CRFont.caption).foregroundStyle(CRColor.warning)
                 }
+            }
+            Chart {
                 if let average {
                     RuleMark(y: .value("Average", average))
                         .foregroundStyle(CRColor.warning)
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                        .annotation(position: .top, alignment: .leading, spacing: 2) {
-                            Text("Avg \(StatText.average(average))").font(CRFont.micro).foregroundStyle(CRColor.warning)
+                }
+                ForEach(points) { p in
+                    BarMark(x: .value("Innings", "\(p.index)"), y: .value("Runs", p.runs), width: .ratio(0.55))
+                        .foregroundStyle(CRColor.textPrimary.opacity(0.75))
+                        .cornerRadius(4)
+                        .annotation(position: .top, spacing: 3) {
+                            Text("\(p.runs)\(p.notOut ? "*" : "")")
+                                .font(CRFont.micro).foregroundStyle(CRColor.textPrimary)
+                                .padding(.horizontal, 4).padding(.vertical, 1)
+                                .background(CRColor.surface, in: RoundedRectangle(cornerRadius: 4))
                         }
                 }
             }
@@ -304,11 +319,8 @@ private struct TechniqueCard: View {
                 .background(CRColor.turf, in: RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("Technique (video analysis)").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                    Spacer(minLength: 0)
-                    CRMicroLabel("Coming soon")
-                }
+                CRMicroLabel("Coming soon")
+                Text("Technique (video analysis)").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
                 Text("Linking analysed video sessions to players is coming. Their footwork, contact and scoring areas from the nets will sit right here, next to their match stats.")
                     .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
             }

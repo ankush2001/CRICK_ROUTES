@@ -22,7 +22,7 @@ struct TeamDetailScreen: View {
         .navigationTitle(env.scoring.team(teamID)?.name ?? "Team")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) {
-            TeamEditorScreen(teamID: teamID, onDelete: { dismiss() })
+            TeamEditorScreen(teamID: teamID, store: env.scoring, onDelete: { dismiss() })
         }
     }
 

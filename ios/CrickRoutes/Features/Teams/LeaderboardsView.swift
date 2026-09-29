@@ -47,6 +47,7 @@ struct LeaderboardsView: View {
             ForEach(Self.boards) { board in
                 BoardCard(board: board, rows: CareerStats.leaderboard(board.metric, players: players, matches: store.matches, limit: 5),
                           players: players, matches: store.matches)
+                    .id(board.metric.rawValue)
             }
             Text("Stats count every saved match, for whichever side the player was in.")
                 .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)

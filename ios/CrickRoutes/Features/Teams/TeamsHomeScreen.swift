@@ -19,7 +19,7 @@ struct TeamsHomeScreen: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
+            ScrollViewReader { proxy in ScrollView {
                 VStack(alignment: .leading, spacing: CRSpacing.l) {
                     Text("Teams").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
                     if isEmpty {
@@ -38,6 +38,15 @@ struct TeamsHomeScreen: View {
                 }
                 .padding(CRSpacing.m)
             }
+            .task {
+                #if DEBUG
+                if let target = TeamsDebug.scrollTarget, path.isEmpty {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    proxy.scrollTo(target, anchor: .top)
+                }
+                #endif
+            }
+            }
             .background(CRColor.background)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: TeamsRoute.self) { route in
@@ -50,10 +59,10 @@ struct TeamsHomeScreen: View {
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
-            case .newTeam: TeamEditorScreen(teamID: nil)
-            case .editTeam(let id): TeamEditorScreen(teamID: id)
-            case .newPlayer: PlayerEditorScreen(playerID: nil)
-            case .editPlayer(let id): PlayerEditorScreen(playerID: id)
+            case .newTeam: TeamEditorScreen(teamID: nil, store: env.scoring)
+            case .editTeam(let id): TeamEditorScreen(teamID: id, store: env.scoring)
+            case .newPlayer: PlayerEditorScreen(playerID: nil, store: env.scoring)
+            case .editPlayer(let id): PlayerEditorScreen(playerID: id, store: env.scoring)
             }
         }
         .confirmationDialog("Remove the example data?", isPresented: $confirmRemoveExamples, titleVisibility: .visible) {

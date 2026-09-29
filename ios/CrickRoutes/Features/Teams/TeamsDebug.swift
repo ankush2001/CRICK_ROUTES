@@ -12,6 +12,8 @@ import CRScoring
 /// - `-openTeam <index>`: opens the team at that index.
 /// - `-openTeamEditor [index]`: opens the editor for a new team, or the team at that index.
 /// - `-openPlayerEditor [index]`: opens the editor for a new player, or the player at that index.
+/// - `-scrollTo <id>`: scrolls to a section: `trend|bowling|matches` on a profile, a leaderboard
+///   metric (`battingAverage`, `economy`, …) on the home screen.
 enum TeamsDebug {
     struct Launch {
         var segment: TeamsHomeScreen.Segment?
@@ -20,6 +22,12 @@ enum TeamsDebug {
     }
 
     private static var didRun = false
+
+    static var scrollTarget: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-scrollTo"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
 
     static func prepare(store: ScoringStore) -> Launch? {
         guard !didRun else { return nil }

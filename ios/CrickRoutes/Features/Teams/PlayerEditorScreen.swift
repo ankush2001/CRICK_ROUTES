@@ -6,7 +6,20 @@ import CRDesign
 /// Create or edit a player: name, role, batting hand, bowling style and teams.
 struct PlayerEditorScreen: View {
     let playerID: PlayerID?
-    var onDelete: () -> Void = {}
+    var onDelete: () -> Void
+
+    /// State is seeded here from the store, so it can't be lost if the sheet re-renders.
+    init(playerID: PlayerID?, store: ScoringStore, onDelete: @escaping () -> Void = {}) {
+        self.playerID = playerID
+        self.onDelete = onDelete
+        if let playerID, let p = store.player(playerID) {
+            _name = State(initialValue: p.name)
+            _role = State(initialValue: p.role)
+            _hand = State(initialValue: p.battingHand == .unknown ? nil : p.battingHand)
+            _bowling = State(initialValue: p.bowlingStyle)
+            _memberOf = State(initialValue: Set(store.teams(containing: playerID).map(\.id)))
+        }
+    }
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
@@ -15,7 +28,6 @@ struct PlayerEditorScreen: View {
     @State private var hand: BattingHand?
     @State private var bowling: BowlingStyle?
     @State private var memberOf: Set<TeamID> = []
-    @State private var loaded = false
     @State private var confirmDelete = false
     @FocusState private var nameFocused: Bool
 
@@ -50,6 +62,7 @@ struct PlayerEditorScreen: View {
                         ForEach(BowlingStyle.allCases, id: \.self) { Text($0.title).tag(BowlingStyle?.some($0)) }
                     }
                 }
+                .tint(CRColor.textSecondary)
                 .listRowBackground(CRColor.surface)
 
                 if !env.scoring.teams.isEmpty {
@@ -104,17 +117,7 @@ struct PlayerEditorScreen: View {
     }
 
     private func load() {
-        guard !loaded else { return }
-        loaded = true
-        if let playerID, let p = env.scoring.player(playerID) {
-            name = p.name
-            role = p.role
-            hand = p.battingHand == .unknown ? nil : p.battingHand
-            bowling = p.bowlingStyle
-            memberOf = Set(env.scoring.teams(containing: playerID).map(\.id))
-        } else {
-            nameFocused = true
-        }
+        if playerID == nil { nameFocused = true }
     }
 
     private func save() {

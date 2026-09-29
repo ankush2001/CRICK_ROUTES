@@ -1,6 +1,7 @@
 import SwiftUI
 import CRContract
 import CRDomain
+import CRScoring
 import CRDesign
 
 struct HomeScreen: View {
@@ -14,6 +15,10 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(greeting).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                     Text("Your batting").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                }
+
+                if let live = env.scoring.matchesByDate.first(where: \.isLive) {
+                    HomeLiveMatchCard(match: live) { env.resumeScoring(live.id) }
                 }
 
                 if let latest { latestCard(latest) }

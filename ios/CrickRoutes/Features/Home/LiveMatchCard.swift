@@ -1,0 +1,50 @@
+import SwiftUI
+import CRScoring
+import CRDesign
+
+/// Home-screen card for a match that's still being scored: one tap jumps to the Matches tab
+/// and resumes scoring. Styled like the Matches tab's own live card.
+struct HomeLiveMatchCard: View {
+    let match: Match
+    let onResume: () -> Void
+
+    var body: some View {
+        let innings = (try? match.state())?.innings.last
+        Button(action: onResume) {
+            VStack(alignment: .leading, spacing: CRSpacing.s) {
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 2).fill(CRColor.Contact.beaten).frame(width: 8, height: 8)
+                    CRMicroLabel("Live match", color: CRColor.Contact.beaten)
+                    Text("· \(MatchText.format(match.config))").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                    Spacer()
+                    Text(match.config.date.formatted(.dateTime.day().month()))
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+                Text(match.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
+                if let innings {
+                    HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
+                        Text(match.team(innings.battingTeam)?.shortName ?? innings.battingTeam.rawValue)
+                            .font(CRFont.caption.weight(.semibold)).foregroundStyle(CRColor.textSecondary)
+                        Text("\(innings.runs)-\(innings.wickets)")
+                            .font(CRFont.number(34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                        Text("(\(innings.oversText))")
+                            .font(CRFont.number(17)).foregroundStyle(CRColor.textSecondary)
+                    }
+                }
+                HStack {
+                    Text(match.headline).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                    Spacer()
+                    Label("Resume scoring", systemImage: "play.fill")
+                        .font(CRFont.callout.weight(.semibold))
+                        .padding(.horizontal, 14).frame(minHeight: 40)
+                        .foregroundStyle(CRColor.accent)
+                        .background(CRColor.accent.opacity(0.12), in: Capsule())
+                }
+            }
+            .crCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens scoring for this match")
+    }
+}

@@ -18,6 +18,8 @@ final class AppEnvironment {
     /// Bumped whenever the user's sessions change so lists reload.
     private(set) var sessionsVersion = 0
     var selectedTab: AppTab = AppTab(rawValue: LaunchOptions.tab ?? "") ?? .home
+    /// A screen another tab asked the Matches tab to open (consumed by `MatchesHomeScreen`).
+    var pendingMatchRoute: MatchRoute?
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
          zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore) {
@@ -52,6 +54,12 @@ final class AppEnvironment {
     }
 
     func sessionsDidChange() { sessionsVersion += 1 }
+
+    /// Switches to the Matches tab and opens the scoring screen for `matchID`.
+    func resumeScoring(_ matchID: String) {
+        pendingMatchRoute = .scoring(matchID)
+        selectedTab = .matches
+    }
 }
 
 /// Tabs per docs/SCORING.md §8.

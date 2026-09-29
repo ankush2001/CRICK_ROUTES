@@ -13,6 +13,7 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 | C | Match scoring UI (setup, scoring pad, scorecard) | agent `scoring-ui` | `feature/scoring-ui` | `Features/Matches/` | B | 🟢 merged (m8, PR #1) |
 | D | Teams, players, career stats & leaderboards UI | agent `teams-stats` | `feature/teams-stats-ui` | `Features/Teams/` | B | 🟢 merged (m9, PR #2) |
 | F | Me tab: profile, progress across sessions, settings (Phase 14) | agent `me-tab` | `feature/me-tab` | `Features/Me/` | A | 🟢 merged (m11, PR #4) |
+| G | Link video analysis to players (Technique on profiles) | agent `video-link` | `feature/video-player-link` | `Features/NewAnalysis/`, `Features/Teams/PlayerProfile*`, `Data/LocalSessionStore.swift` | A, D, F | 🟡 in progress |
 | E | Android foundation (Kotlin/Compose) | later | `feature/android-foundation` | `android/` | contract | ⚪ not started |
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged

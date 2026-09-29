@@ -51,7 +51,8 @@ struct BallStrip: View {
                     .frame(width: 14)
                     .opacity(selected || d.index % 6 == 1 ? 1 : 0)
                 ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 3).fill(CRColor.surface).frame(width: 12, height: 36)
+                    // Track: a faint tint of the text colour, visible on both the dark and light background.
+                    RoundedRectangle(cornerRadius: 3).fill(CRColor.textPrimary.opacity(0.08)).frame(width: 12, height: 36)
                     RoundedRectangle(cornerRadius: 3)
                         .fill(category == .left ? AnyShapeStyle(category.color.opacity(0.35)) : AnyShapeStyle(category.color))
                         .frame(width: 12, height: height)

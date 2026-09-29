@@ -266,9 +266,9 @@ struct SkillTrendCard: View {
 /// Key for the progress chart markers.
 struct ConfidenceKey: View {
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: CRSpacing.s) { items }
-            VStack(alignment: .leading, spacing: 4) { items }
+        VStack(alignment: .leading, spacing: 4) {
+            CRFitRow(spacing: CRSpacing.s) { items }
+            Text("Bigger dot = more balls").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Filled dots are high or medium confidence; hollow dots are low confidence. Bigger dots use more balls.")
@@ -278,7 +278,6 @@ struct ConfidenceKey: View {
         item(Circle().fill(CRColor.textPrimary), "High")
         item(Circle().fill(CRColor.textSecondary), "Medium")
         item(Circle().stroke(CRColor.warning, lineWidth: 1.5), "Low confidence")
-        Text("Bigger dot = more balls").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
     }
 
     private func item(_ shape: some View, _ text: String) -> some View {

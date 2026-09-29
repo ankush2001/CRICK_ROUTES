@@ -1,0 +1,446 @@
+import SwiftUI
+import CRScoring
+import CRDesign
+
+/// Loads a stored match into a `ScoringSession` and shows the scoring pad.
+struct ScoringScreen: View {
+    let matchID: String
+    @Environment(AppEnvironment.self) private var env
+    @State private var session: ScoringSession?
+
+    var body: some View {
+        Group {
+            if let session {
+                ScoringPad(session: session)
+            } else {
+                ContentUnavailableView("Match not found", systemImage: "questionmark.circle",
+                                       description: Text("It may have been deleted."))
+            }
+        }
+        .background(CRColor.background)
+        .toolbar(.hidden, for: .tabBar)
+        .onAppear {
+            if session == nil, let match = env.scoring.match(matchID) {
+                session = ScoringSession(match: match, store: env.scoring)
+            }
+        }
+    }
+}
+
+/// User-started steps shown in the scoring sheet (prompts from the engine are shown too).
+enum PadAction: Equatable {
+    case extra(ExtraKind)
+    case wicket
+    case otherRuns
+    case changeBowler
+    case retiredHurt
+}
+
+/// The one-thumb scoring pad (docs/SCORING.md §5): glass header, big keys, Undo always visible.
+struct ScoringPad: View {
+    let session: ScoringSession
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var action: PadAction?
+    @State private var flash = 0.0
+    @State private var callout: String?
+    @State private var confirmEndInnings = false
+
+    var body: some View {
+        let state = session.state
+        VStack(spacing: 0) {
+            if let error = session.replayError {
+                ScoringMessageBanner(text: error).padding(CRSpacing.m)
+            }
+            switch state.prompt {
+            case .matchOver:
+                MatchResultView(session: session)
+            case .openers, .toss:
+                InningsBreakView(session: session)
+            default:
+                live
+            }
+        }
+        .background(CRColor.background)
+        .navigationTitle(session.match.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbar }
+        .sheet(isPresented: sheetShown) {
+            ScoringSheetHost(session: session, action: $action)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .interactiveDismissDisabled(promptNeedsSheet)
+        }
+        .confirmationDialog("End this innings now?", isPresented: $confirmEndInnings, titleVisibility: .visible) {
+            Button("End innings", role: .destructive) { session.record(.endInnings) }
+        } message: {
+            Text("Use this if the innings was declared or abandoned. You can undo it.")
+        }
+        .sensoryFeedback(trigger: session.moment) { _, moment in
+            guard let moment else { return nil }
+            switch moment.kind {
+            case .wicket: return .impact(weight: .heavy, intensity: 1)
+            case .four, .six: return .impact(weight: .medium, intensity: 0.9)
+            case .other: return .impact(flexibility: .soft, intensity: 0.5)
+            default: return .impact(weight: .light, intensity: 0.7)
+            }
+        }
+        .onChange(of: session.moment) { _, moment in celebrate(moment) }
+        .task(id: session.message) {
+            guard session.message != nil else { return }
+            try? await Task.sleep(for: .seconds(3.5))
+            session.message = nil
+        }
+    }
+
+    private var promptNeedsSheet: Bool {
+        session.state.prompt == .newBatter || session.state.prompt == .newBowler
+    }
+
+    private var sheetShown: Binding<Bool> {
+        Binding(get: { action != nil || promptNeedsSheet },
+                set: { if !$0 { action = nil } })
+    }
+
+    // MARK: Live
+
+    private var live: some View {
+        VStack(spacing: CRSpacing.s) {
+            ScoreHeader(session: session, flash: flash, callout: callout)
+            Spacer(minLength: 0)
+            MatchPulse(session: session)
+            Spacer(minLength: 0)
+            if let message = session.message {
+                ScoringMessageBanner(text: message)
+                    .transition(.opacity)
+            }
+            Keypad(session: session, action: $action)
+        }
+        .padding(.horizontal, CRSpacing.m)
+        .padding(.bottom, CRSpacing.xs)
+        .animation(CRMotion.animation(CRMotion.select, reduceMotion: reduceMotion), value: session.message)
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            NavigationLink(value: MatchRoute.scorecard(session.match.id)) {
+                Label("Scorecard", systemImage: "list.bullet.rectangle")
+            }
+            .tint(CRColor.textPrimary)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button { action = .otherRuns } label: { Label("Other runs (4 run, 5)", systemImage: "plus.circle") }
+                Button { session.record(.swapStrike) } label: { Label("Swap strike", systemImage: "arrow.left.arrow.right") }
+                Button { action = .changeBowler } label: { Label("Change bowler", systemImage: "arrow.triangle.2.circlepath") }
+                Button { action = .retiredHurt } label: { Label("Retired hurt", systemImage: "cross.case") }
+                Divider()
+                Button(role: .destructive) { confirmEndInnings = true } label: { Label("End innings", systemImage: "flag.checkered") }
+            } label: {
+                Label("More", systemImage: "ellipsis.circle")
+            }
+            .tint(CRColor.textPrimary)
+            .disabled(session.state.prompt != nil)
+        }
+    }
+
+    private func celebrate(_ moment: ScoringSession.Moment?) {
+        guard let moment, moment.isBig else { return }
+        let text = switch moment.kind {
+        case .four: "FOUR"
+        case .six: "SIX"
+        default: "WICKET"
+        }
+        callout = text
+        if !reduceMotion {
+            withAnimation(.easeIn(duration: 0.06)) { flash = 1 } completion: {
+                withAnimation(.easeOut(duration: 0.55)) { flash = 0 }
+            }
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(1.4))
+            if callout == text { callout = nil }
+        }
+    }
+}
+
+// MARK: - Header
+
+/// Glass header: score, overs, rates, chase, batters, bowler and this over.
+struct ScoreHeader: View {
+    let session: ScoringSession
+    var flash: Double = 0
+    var callout: String?
+
+    var body: some View {
+        let state = session.state
+        let shape = RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous)
+        VStack(alignment: .leading, spacing: CRSpacing.s) {
+            if let inn = state.currentInnings {
+                scoreRow(inn)
+                if let chase = MatchText.chase(inn) { chaseRow(inn, chase) }
+                Divider().overlay(CRColor.surfaceStroke)
+                battersRow(inn, state)
+                bowlerRow(inn, state)
+                thisOver(state)
+            }
+        }
+        .padding(CRSpacing.m)
+        .crGlass(in: shape)
+        .overlay(shape.stroke(CRColor.accent.opacity(flash), lineWidth: 3))
+        .background(shape.fill(CRColor.accent.opacity(flash * 0.18)))
+    }
+
+    private func scoreRow(_ inn: InningsState) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: CRSpacing.xs) {
+                    TeamBadge(team: session.team(inn.battingTeam))
+                    Text("Innings \(session.state.innings.count) · \(MatchText.format(session.match.config))")
+                        .font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: CRSpacing.xs) {
+                    Text(MatchText.score(inn)).font(CRFont.display).foregroundStyle(CRColor.textPrimary)
+                        .contentTransition(.numericText())
+                    Text("(\(inn.oversText))").font(CRFont.number(20, weight: .medium)).foregroundStyle(CRColor.textSecondary)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(session.teamName(inn.battingTeam)) \(inn.runs) for \(inn.wickets), \(inn.oversText) overs")
+            Spacer()
+            if let callout {
+                Text(callout)
+                    .font(CRFont.number(22, weight: .heavy))
+                    .foregroundStyle(callout == "WICKET" ? CRColor.Contact.beaten : CRColor.Contact.middled)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            } else {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(MatchText.rate(inn.runRate)).font(CRFont.number(20)).foregroundStyle(CRColor.textPrimary)
+                    CRMicroLabel("CRR")
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Run rate \(MatchText.rate(inn.runRate))")
+            }
+        }
+    }
+
+    private func chaseRow(_ inn: InningsState, _ chase: String) -> some View {
+        HStack(spacing: CRSpacing.xs) {
+            Text("Target \(inn.target ?? 0)").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            Text("·").foregroundStyle(CRColor.textTertiary)
+            Text(chase).font(CRFont.caption.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
+            Spacer()
+            if let rrr = inn.requiredRunRate {
+                Text("RRR \(MatchText.rate(rrr))").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func battersRow(_ inn: InningsState, _ state: MatchState) -> some View {
+        HStack(spacing: CRSpacing.s) {
+            batter(state.striker, inn, onStrike: true)
+            batter(state.nonStriker, inn, onStrike: false)
+        }
+    }
+
+    private func batter(_ id: PlayerID?, _ inn: InningsState, onStrike: Bool) -> some View {
+        let line = id.flatMap(inn.batter)
+        return HStack(spacing: 6) {
+            Image(systemName: onStrike ? "arrowtriangle.right.fill" : "circle")
+                .font(.system(size: onStrike ? 12 : 6, weight: .bold))
+                .frame(width: 12)
+                .foregroundStyle(onStrike ? CRColor.textPrimary : CRColor.textTertiary)
+            Text(id.map(session.name) ?? "New batter")
+                .font(onStrike ? CRFont.headline : CRFont.callout)
+                .foregroundStyle(id == nil ? CRColor.textTertiary : onStrike ? CRColor.textPrimary : CRColor.textSecondary)
+                .lineLimit(1)
+            if let line {
+                Text("\(line.runs)").font(CRFont.number(17, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                Text("(\(line.balls))").font(CRFont.number(13, weight: .medium)).foregroundStyle(CRColor.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(id.map { "\(session.name($0))\(onStrike ? ", on strike" : ""), \(line?.runs ?? 0) off \(line?.balls ?? 0)" } ?? "Waiting for new batter")
+    }
+
+    private func bowlerRow(_ inn: InningsState, _ state: MatchState) -> some View {
+        HStack(spacing: CRSpacing.xs) {
+            Image(systemName: "cricket.ball.fill").font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+                .frame(width: 12)
+            Text(state.bowler.map(session.name) ?? "Next bowler")
+                .font(CRFont.callout).foregroundStyle(state.bowler == nil ? CRColor.textTertiary : CRColor.textSecondary)
+                .lineLimit(1)
+            Spacer()
+            if let line = state.bowler.flatMap(inn.bowler) {
+                Text(MatchText.figures(line)).font(CRFont.number(15)).foregroundStyle(CRColor.textPrimary)
+                    .accessibilityLabel("\(line.oversText) overs, \(line.maidens) maidens, \(line.runsConceded) runs, \(line.wickets) wickets")
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func thisOver(_ state: MatchState) -> some View {
+        // A completed over with no prompt pending means the next over hasn't started yet.
+        let over = state.thisOver.flatMap { $0.isComplete && state.prompt == nil ? nil : $0 }
+        return HStack(spacing: CRSpacing.xs) {
+            CRMicroLabel(over.map { $0.isComplete ? "Over \($0.number)" : "This over" } ?? "This over")
+                .frame(width: 74, alignment: .leading)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        if let over, !over.balls.isEmpty {
+                            ForEach(Array(over.balls.enumerated()), id: \.offset) { i, ball in
+                                BallChip(ball: ball, isLatest: i == over.balls.count - 1 && !over.isComplete, size: 30).id(i)
+                            }
+                        } else {
+                            Text("New over").font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+                                .frame(height: 30)
+                        }
+                    }
+                }
+                .onChange(of: over?.balls.count) { _, count in
+                    if let count, count > 0 { proxy.scrollTo(count - 1, anchor: .trailing) }
+                }
+            }
+            if let over, !over.balls.isEmpty {
+                Text("\(over.runs)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textSecondary)
+                    .accessibilityLabel("\(over.runs) runs this over")
+            }
+        }
+    }
+}
+
+// MARK: - Between header and keys
+
+/// Partnership and the last few overs: context without a wall of stats.
+struct MatchPulse: View {
+    let session: ScoringSession
+
+    var body: some View {
+        if let inn = session.innings {
+            let lastWicket = inn.fallOfWickets.last
+            let partnership = inn.runs - (lastWicket?.runs ?? 0)
+            let balls = inn.legalBalls - (lastWicket?.ballsIntoInnings ?? 0)
+            let recent = inn.overs.filter(\.isComplete).suffix(4)
+            HStack(alignment: .top, spacing: CRSpacing.m) {
+                VStack(alignment: .leading, spacing: 2) {
+                    CRMicroLabel("Partnership")
+                    Text("\(partnership) (\(balls))").font(CRFont.number(17)).foregroundStyle(CRColor.textPrimary)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer()
+                if !recent.isEmpty {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        CRMicroLabel("Recent overs")
+                        HStack(spacing: 6) {
+                            ForEach(Array(recent), id: \.number) { over in
+                                VStack(spacing: 0) {
+                                    Text("\(over.runs)\(over.wickets > 0 ? "/\(over.wickets)" : "")")
+                                        .font(CRFont.number(15, weight: .bold))
+                                        .foregroundStyle(over.wickets > 0 ? CRColor.Contact.beaten : CRColor.textPrimary)
+                                    Text("ov \(over.number)").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                                }
+                                .frame(minWidth: 38)
+                                .padding(.vertical, 4)
+                                .background(CRColor.surface, in: RoundedRectangle(cornerRadius: CRRadius.chip, style: .continuous))
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("Over \(over.number): \(over.runs) runs, \(over.wickets) wickets")
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, CRSpacing.xs)
+        }
+    }
+}
+
+// MARK: - Keypad
+
+struct Keypad: View {
+    let session: ScoringSession
+    @Binding var action: PadAction?
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: CRSpacing.xs), count: 4)
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: CRSpacing.xs) {
+            runKey(0, caption: "dot")
+            runKey(1)
+            runKey(2)
+            runKey(3)
+            runKey(4, caption: "four")
+            runKey(6, caption: "six")
+            extraKey("Wd", caption: "wide", kind: .wide)
+            extraKey("Nb", caption: "no ball", kind: .noBall)
+            extraKey("Bye", caption: "byes", kind: .bye)
+            extraKey("LB", caption: "leg byes", kind: .legBye)
+            Button { action = .wicket } label: {
+                keyLabel("OUT", caption: "wicket", fg: .white, font: CRFont.number(22, weight: .heavy))
+            }
+            .buttonStyle(KeyStyle(fill: CRColor.Contact.beaten, stroke: .clear))
+            .accessibilityLabel("Wicket")
+            Button { session.undo() } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: "arrow.uturn.backward").font(.system(size: 20, weight: .bold))
+                    Text("Undo").font(CRFont.micro)
+                }
+                .foregroundStyle(CRColor.textPrimary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .buttonStyle(KeyStyle(fill: .clear, stroke: CRColor.textTertiary))
+            .disabled(!session.canUndo)
+            .accessibilityLabel("Undo last ball")
+        }
+    }
+
+    private func runKey(_ runs: Int, caption: String? = nil) -> some View {
+        Button {
+            session.ball(runs == 4 ? .four : runs == 6 ? .six : .runs(runs))
+        } label: {
+            keyLabel("\(runs)", caption: caption, fg: CRColor.textPrimary, font: CRFont.number(30, weight: .bold))
+        }
+        .buttonStyle(KeyStyle(fill: CRColor.surface, stroke: runs >= 4 ? CRColor.Contact.middled.opacity(0.6) : CRColor.surfaceStroke))
+        .accessibilityLabel(runs == 0 ? "Dot ball" : runs == 4 ? "Four" : runs == 6 ? "Six" : "\(runs) \(runs == 1 ? "run" : "runs")")
+    }
+
+    private func extraKey(_ title: String, caption: String, kind: ExtraKind) -> some View {
+        Button { action = .extra(kind) } label: {
+            keyLabel(title, caption: caption, fg: CRColor.warning, font: CRFont.number(22, weight: .bold))
+        }
+        .buttonStyle(KeyStyle(fill: CRColor.warning.opacity(0.1), stroke: CRColor.warning.opacity(0.35)))
+        .accessibilityLabel(caption.capitalized)
+    }
+
+    private func keyLabel(_ title: String, caption: String?, fg: Color, font: Font) -> some View {
+        VStack(spacing: 0) {
+            Text(title).font(font)
+            if let caption { Text(caption).font(CRFont.micro).opacity(0.7) }
+        }
+        .foregroundStyle(fg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct KeyStyle: ButtonStyle {
+    let fill: Color
+    let stroke: Color
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: CRRadius.control + 4, style: .continuous)
+        configuration.label
+            .frame(height: 78)
+            .background(fill, in: shape)
+            .overlay(shape.stroke(stroke, lineWidth: 1))
+            .overlay(shape.fill(Color.white.opacity(configuration.isPressed ? 0.08 : 0)))
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .opacity(isEnabled ? 1 : 0.35)
+            .animation(CRMotion.select, value: configuration.isPressed)
+            .contentShape(shape)
+    }
+}

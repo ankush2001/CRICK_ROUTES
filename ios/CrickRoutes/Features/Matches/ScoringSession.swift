@@ -1,0 +1,142 @@
+import Foundation
+import Observation
+import CRScoring
+
+/// The live scoring model behind `ScoringScreen`. Every change goes through `Match.record` /
+/// `Match.undo`, the state is re-derived from the events, and the match is saved after every
+/// event so it survives the app closing mid-over. No cricket rules live here.
+@MainActor
+@Observable
+final class ScoringSession {
+    private(set) var match: Match
+    private(set) var state: MatchState
+    /// Set when the stored events don't replay (should never happen for app-recorded matches).
+    private(set) var replayError: String?
+    /// A kind, human message for the last rejected event. Cleared by the view after a moment.
+    var message: String?
+    /// The last recorded delivery, for haptics and the boundary / wicket flash.
+    private(set) var moment: Moment?
+
+    @ObservationIgnored private let store: ScoringStore
+
+    struct Moment: Equatable {
+        enum Kind: Equatable { case dot, runs, four, six, wicket, extra, other }
+        let id: Int
+        let kind: Kind
+        var isBig: Bool { kind == .four || kind == .six || kind == .wicket }
+    }
+
+    init(match: Match, store: ScoringStore) {
+        self.match = match
+        self.store = store
+        do {
+            state = try match.state()
+        } catch {
+            state = MatchState()
+            replayError = "This match's ball-by-ball record couldn't be replayed."
+        }
+    }
+
+    // MARK: Recording
+
+    /// Records `event`; on a `ScoringError` shows a kind message and returns `false`.
+    @discardableResult
+    func record(_ event: MatchEvent) -> Bool {
+        do {
+            try match.record(event)
+        } catch let error as ScoringError {
+            message = describe(error)
+            return false
+        } catch {
+            message = "That couldn't be recorded."
+            return false
+        }
+        refresh()
+        store.save(match)
+        if case let .ball(ball) = event { moment = Moment(id: match.events.count, kind: Self.kind(of: ball)) }
+        return true
+    }
+
+    func ball(_ ball: BallEvent) { record(.ball(ball)) }
+
+    /// Undo stops at the match setup (toss and the first innings' openers).
+    var canUndo: Bool { match.events.count > setupEventCount }
+
+    func undo() {
+        guard canUndo else { return }
+        match.undo()
+        refresh()
+        store.save(match)
+        moment = Moment(id: -match.events.count - 1, kind: .other)
+    }
+
+    private var setupEventCount: Int {
+        guard let i = match.events.firstIndex(where: { if case .startInnings = $0 { true } else { false } }) else { return 0 }
+        return i + 1
+    }
+
+    private func refresh() {
+        do {
+            state = try match.state()
+            replayError = nil
+        } catch {
+            replayError = "This match's ball-by-ball record couldn't be replayed."
+        }
+    }
+
+    private static func kind(of ball: BallEvent) -> Moment.Kind {
+        if ball.wicket != nil { return .wicket }
+        if ball.isBoundary { return ball.batRuns == 6 ? .six : .four }
+        if ball.extra != nil { return .extra }
+        return ball.batRuns == 0 ? .dot : .runs
+    }
+
+    // MARK: Lookups
+
+    var innings: InningsState? { state.currentInnings }
+    func name(_ id: PlayerID?) -> String { id.map(match.name(of:)) ?? "—" }
+    func team(_ id: TeamID?) -> ScoringTeam? { id.flatMap(match.team) }
+    func teamName(_ id: TeamID?) -> String { team(id)?.name ?? id?.rawValue ?? "—" }
+    func squad(_ id: TeamID?) -> [PlayerID] { team(id)?.playerIDs ?? [] }
+
+    /// The side batting next when `prompt == .openers` (the side that bowled first), or first
+    /// if no innings has started yet.
+    var nextBattingTeam: TeamID {
+        if let first = state.innings.first { return first.bowlingTeam }
+        for event in match.events {
+            if case let .toss(winner, decision) = event {
+                return decision == .bat ? winner : other(winner)
+            }
+        }
+        return match.config.teamA
+    }
+
+    func other(_ team: TeamID) -> TeamID { team == match.config.teamA ? match.config.teamB : match.config.teamA }
+
+    /// Why a bowling-side player can't bowl right now, or `nil` if they can. Eligibility itself
+    /// comes from the engine (`eligibleBowlers`); this only picks a caption.
+    func bowlerBlockReason(_ player: PlayerID) -> String? {
+        if state.eligibleBowlers.contains(player) { return nil }
+        if player == state.bowler { return "Bowling now" }
+        if let lastOver = innings?.overs.last(where: \.isComplete), lastOver.bowler == player { return "Bowled last over" }
+        if let limit = match.config.maxOversPerBowler, let line = innings?.bowler(player),
+           line.legalBalls >= limit * match.config.ballsPerOver {
+            return "All \(limit) \(limit == 1 ? "over" : "overs") bowled"
+        }
+        return "Can't bowl this over"
+    }
+
+    // MARK: Messages
+
+    func describe(_ error: ScoringError) -> String {
+        switch error {
+        case .notExpected: "That can't be recorded right now. Finish the current step first."
+        case let .unknownPlayer(p): "\(name(p)) isn't in this match's squad."
+        case let .playerAlreadyOut(p): "\(name(p)) is already out."
+        case let .bowlerCannotBowlConsecutiveOvers(p): "\(name(p)) bowled the last over. Pick someone else."
+        case let .bowlerOverLimit(p): "\(name(p)) has used up their overs."
+        case let .invalidBall(reason): reason.hasSuffix(".") ? reason : reason + "."
+        case .matchOver: "The match is over. Undo to change the last ball."
+        }
+    }
+}

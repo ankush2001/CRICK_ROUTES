@@ -1,0 +1,204 @@
+{
+  "configVersion": "1.0",
+  "id": "drills-default-v1",
+  "drills": [
+    {
+      "id": "drill_offstump_gate",
+      "title": "Off-stump gate",
+      "focus": "Timing in the off-stump channel",
+      "why": "Playing the ball under your eyes, rather than reaching for it, turns edges outside off into controlled contact.",
+      "setup": "Put two cones a bat-width apart just outside off stump, about a metre in front of the crease. A partner throws down or feeds good-length balls from 15 m that pass between the cones.",
+      "steps": [
+        "Take your normal stance and trigger as the feeder's arm comes over.",
+        "Get your front foot down towards the line before the ball arrives, not after.",
+        "Let the ball come to you: meet it level with your front pad, under your eyes.",
+        "Play with soft hands and a vertical bat so the ball drops or runs along the ground.",
+        "If the ball is too wide to reach without stretching, leave it with the bat held high."
+      ],
+      "target": "18 balls × 3 sets",
+      "track": [
+        "How many you met under your eyes rather than in front of the pad",
+        "Edges and plays-and-misses per set, aiming for fewer each set"
+      ],
+      "improvesMetricIds": ["contact_quality", "defence"],
+      "equipment": ["Two cones or markers", "A partner or bowling machine", "10–20 balls"],
+      "durationMinutes": 15
+    },
+    {
+      "id": "drill_leave_decision",
+      "title": "Leave or play",
+      "focus": "Shot selection outside off",
+      "why": "Leaving well is a shot. Deciding early which balls to play takes the edge behind out of the game.",
+      "setup": "A feeder mixes balls on the stumps with balls outside off at good length, in a random order. Put a marker on the pitch where off stump's line would be.",
+      "steps": [
+        "Watch the ball out of the hand and say 'play' or 'leave' out loud as early as you can.",
+        "Balls on the stumps: play them with a straight bat.",
+        "Balls outside off: leave them with the bat lifted high and your head over the line.",
+        "Hold your shape for a second after each leave, so it becomes deliberate, not a flinch.",
+        "Between sets, have the feeder move the wide ones a little closer to off stump."
+      ],
+      "target": "24 balls × 2 sets",
+      "track": [
+        "Correct calls out of 24",
+        "Balls outside off you played at, aiming for none"
+      ],
+      "improvesMetricIds": ["shot_selection"],
+      "equipment": ["A partner, sidearm or bowling machine", "A marker", "12–24 balls"],
+      "durationMinutes": 15
+    },
+    {
+      "id": "drill_back_foot_punch",
+      "title": "Back-foot punch",
+      "focus": "Going back to shorter balls",
+      "why": "A small, balanced trigger lets you go back as easily as forward, so back-of-length balls stop cramping you.",
+      "setup": "A feeder throws down back-of-length balls from 15–16 m, landing 7–9 m from you. Put a cone at cover and one at mid-off as targets.",
+      "steps": [
+        "Start with a small trigger; stay light on the balls of your feet.",
+        "Read the length early. If it's back of a length, push back and across towards off stump.",
+        "Stand tall, with your head over the ball and your back elbow high.",
+        "Punch the ball towards the cones with a short follow-through. Don't try to hit it hard.",
+        "Every fourth ball, the feeder throws one full so you have to choose, not guess."
+      ],
+      "target": "20 balls × 3 sets",
+      "track": [
+        "How many back-of-length balls you went back to",
+        "Punches that reached the cones along the ground"
+      ],
+      "improvesMetricIds": ["footwork", "balance"],
+      "equipment": ["Two cones", "A partner or throwdown stick", "10–20 balls"],
+      "durationMinutes": 15
+    },
+    {
+      "id": "drill_tennis_ball_short",
+      "title": "Tennis-ball short balls",
+      "focus": "Head position against shorter balls",
+      "why": "A still head with your eyes level is the key to judging bounce. Tennis balls let you practise it safely and often.",
+      "setup": "A partner uses a racket or throws a wet tennis ball short from about 12 m, so it rises to between chest and head height. Wear a helmet if it gets quick.",
+      "steps": [
+        "Keep your eyes level and watch the ball all the way.",
+        "Move your whole body in line or out of the way; don't just jerk your head.",
+        "Let the partner mix it up: some to ride and play down, some to sway away from, some to pull.",
+        "On the ones you pull, finish balanced with your head still over your feet.",
+        "Rest after each set so you stay sharp and don't start ducking early."
+      ],
+      "target": "15 balls × 3 sets",
+      "track": [
+        "Balls where your head stayed level through the shot (a partner can call it)",
+        "Pulls you finished balanced"
+      ],
+      "improvesMetricIds": ["head_stability"],
+      "equipment": ["Tennis balls (wet them for extra bounce)", "A racket (optional)", "A helmet"],
+      "durationMinutes": 12
+    },
+    {
+      "id": "drill_drive_gates",
+      "title": "Drive gates",
+      "focus": "Driving full balls through gaps",
+      "why": "You already hit full balls well. Aiming for gaps turns good contact into runs.",
+      "setup": "Make three gates two metres wide with cones at cover, mid-off and mid-on, about 15 m away. A feeder gives you full balls on off stump and middle.",
+      "steps": [
+        "Get your front foot close to the pitch of the ball, with your head over your front knee.",
+        "Keep the bat face towards the gate you're aiming at through contact.",
+        "Hit along the ground, with a full, balanced finish.",
+        "Call the gate before the ball is fed, then change the call every three balls.",
+        "Score a point for each ball that goes through the gate you called."
+      ],
+      "target": "30 balls, 10 per gate",
+      "track": [
+        "Points out of 30",
+        "Balls hit in the air, aiming for none"
+      ],
+      "improvesMetricIds": ["attack", "scoring_zones"],
+      "equipment": ["Six cones", "A partner or bowling machine", "10–20 balls"],
+      "durationMinutes": 15
+    },
+    {
+      "id": "drill_call_the_length",
+      "title": "Call the length",
+      "focus": "Moving to suit the length",
+      "why": "Reading the length before you move stops you committing forward to balls you should play back to.",
+      "setup": "Put a marker 6.5–7 m from the batting crease. A feeder varies the length at random, some fuller than the marker and some shorter.",
+      "steps": [
+        "Stay still and balanced as the ball is released. Keep your trigger small.",
+        "Call 'up' for balls pitching in front of the marker and 'back' for balls behind it.",
+        "Move the way you called: forward and to the pitch of the ball, or back and across.",
+        "Play a defensive shot and hold your finish so the feeder can check your feet.",
+        "Once you're calling it right, stop calling out loud and just move."
+      ],
+      "target": "24 balls × 2 sets",
+      "track": [
+        "Balls where your first movement matched the length",
+        "Back-of-length balls you went forward to, aiming for none"
+      ],
+      "improvesMetricIds": ["footwork"],
+      "equipment": ["A marker or cone", "A partner or bowling machine", "12–24 balls"],
+      "durationMinutes": 15
+    },
+    {
+      "id": "drill_hold_the_finish",
+      "title": "Hold the finish",
+      "focus": "Balance and a still head at contact",
+      "why": "If you can hold your finish, your weight was in the right place at contact, and that's where control comes from.",
+      "setup": "Gentle underarm or throwdown feeds on a good length. A partner stands side-on to watch your head and front knee.",
+      "steps": [
+        "Play a forward defence or a drive.",
+        "Freeze at the end of the shot and count to three.",
+        "Your partner checks that your head is over or just in front of your front knee and that you haven't fallen over to the off side.",
+        "If you wobble, reset and play the same ball again at half pace.",
+        "Mix in back-foot shots in the last set and hold those finishes too."
+      ],
+      "target": "12 balls × 3 sets",
+      "track": [
+        "Finishes held for three seconds without a wobble",
+        "Balls where your head was over your front knee"
+      ],
+      "improvesMetricIds": ["balance", "head_stability"],
+      "equipment": ["A partner", "6–12 balls"],
+      "durationMinutes": 10
+    },
+    {
+      "id": "drill_soft_hands_defence",
+      "title": "Soft-hands defence",
+      "focus": "Defence that doesn't carry to fielders",
+      "why": "Defending with soft hands kills the ball, so thick edges drop short of the slips and the ball is under your control.",
+      "setup": "Throwdowns on a good length at the stumps. Mark a bat's length in front of the crease with chalk or a cone line.",
+      "steps": [
+        "Get your front foot to the line of the ball with your head over it.",
+        "Loosen your bottom hand so it only holds the bat with your thumb and finger.",
+        "Meet the ball under your eyes with a vertical bat and a still face.",
+        "The ball should stop inside the marked line. If it goes past, soften your grip more.",
+        "Last set: alternate forward and back defence from ball to ball."
+      ],
+      "target": "20 balls × 3 sets",
+      "track": [
+        "Balls that stopped inside the line",
+        "Edges or plays-and-misses per set"
+      ],
+      "improvesMetricIds": ["defence", "contact_quality"],
+      "equipment": ["A partner or throwdown stick", "Chalk or cones", "10–20 balls"],
+      "durationMinutes": 12
+    },
+    {
+      "id": "drill_scoring_zones",
+      "title": "Three-zone scoring",
+      "focus": "Scoring all around the ground",
+      "why": "If most of your runs come from one side, bowlers can set a field for it. Using all three zones gives them nowhere to hide.",
+      "setup": "Split the net or outfield into three zones with cones: off side, straight (V from mid-off to mid-on) and leg side. A feeder mixes the line: outside off, straight, and on the pads.",
+      "steps": [
+        "Before the set, pick your weakest zone. Balls into it score double.",
+        "Play each ball to the zone its line suits: off side for wide, straight for straight, leg side for the pads.",
+        "Stay balanced and don't force it. A well-placed push counts as much as a big hit.",
+        "Keep score for each zone.",
+        "Finish with six balls where the feeder calls a zone and you have to hit it."
+      ],
+      "target": "36 balls, 12 per line",
+      "track": [
+        "Balls into each zone",
+        "Points in your weakest zone compared with last time"
+      ],
+      "improvesMetricIds": ["scoring_zones", "attack"],
+      "equipment": ["Six cones", "A partner or bowling machine", "12–24 balls"],
+      "durationMinutes": 15
+    }
+  ]
+}

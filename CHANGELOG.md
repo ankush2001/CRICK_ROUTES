@@ -14,7 +14,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In review: Me tab (PR #4). Next: link video analysis to players, polish (Phase 15).
+- Next: link video analysis to players, polish (Phase 15).
+
+## m11-me-tab · 2026-09-29
+- Me tab: profile with "This is me" roster link, per-skill batting progress across sessions (ball counts, confidence, honest change wording, 13 new tests), recurring focus areas, match career stats, settings with video management. Merged via PR #4.
 
 ## m10-home-live-match · 2026-09-29
 - Home shows a Live match card (score, chase) that resumes scoring in one tap. Merged via PR #3 after CI + simulator check.

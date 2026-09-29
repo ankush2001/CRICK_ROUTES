@@ -9,6 +9,7 @@ The single source of truth between analytics engines and both apps.
 | `schema/analysis-result.schema.json` | `AnalysisResult` — what any engine returns |
 | `schema/zone-config.schema.json` | Length/line threshold config |
 | `config/zones.pace.json`, `config/zones.spin.json` | Default thresholds (pace also used for machines) |
+| `config/patterns.v1.json` | Focus-area / strength rules evaluated client-side |
 | `fixtures/*.json` | Golden sessions. Both apps' tests decode all of them; both mock engines replay them |
 | `tools/generate_fixtures.py` | Seeded generator (stdlib only) — output is byte-identical across runs |
 | `tools/validate.py` | Schema + semantic validation (`pip install -r tools/requirements.txt`) |

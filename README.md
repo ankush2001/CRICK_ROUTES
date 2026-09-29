@@ -26,6 +26,7 @@ per platform (`ios-v0.1`, `android-v0.1`).
 
 - Schema: `contract/schema/analysis-result.schema.json` (`analysisVersion` = `1.0`)
 - Zone thresholds: `contract/config/zones.pace.json`, `contract/config/zones.spin.json`
+- Pattern (focus-area / strength) rules: `contract/config/patterns.v1.json` — shared by both apps
 - Fixtures: `contract/fixtures/*.json` — regenerate with
   `python3 contract/tools/generate_fixtures.py` (deterministic, seeded)
 
@@ -35,7 +36,8 @@ Both platforms' test suites decode every fixture; a contract change that breaks 
 
 ### iOS
 - Xcode 26+ (accept licence: `sudo xcodebuild -license accept`)
-- Domain package tests: `cd ios/Packages/CRCore && swift test`
+- Everything: `make test` (validates the contract, then runs the `CRCore` Swift tests)
+- Build output goes to `$TMPDIR` because iCloud-synced `~/Documents` breaks code signing
 
 ### Android
 - Android Studio (latest stable), JDK 17 — later phase.

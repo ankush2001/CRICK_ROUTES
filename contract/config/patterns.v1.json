@@ -1,0 +1,97 @@
+{
+  "configVersion": "1.0",
+  "id": "patterns-default-v1",
+  "sessionMinimumDeliveries": 12,
+  "rules": [
+    {
+      "id": "offstump_good_length_late_contact",
+      "kind": "FOCUS_AREA",
+      "title": "Timing in the off-stump channel",
+      "scope": { "length": ["GOOD"], "line": ["OFF_STUMP", "OUTSIDE_OFF"] },
+      "signal": { "contactTiming": ["LATE", "MISSED"] },
+      "minSamples": 8,
+      "minRate": 0.35,
+      "minLiftOverBaseline": 0.12,
+      "minConfidence": 0.6,
+      "copy": {
+        "observation": "Across {n} good-length balls you played in the off-stump channel, contact was estimated as late or missed on {hits} ({rate}%), compared with {baseline}% on other balls.",
+        "interpretation": "This suggests the ball in this channel may be reaching you before you are set to play it.",
+        "impact": "Late contact outside off tends to bring edges and plays-and-misses into the game.",
+        "recommendation": "Work on getting your front foot down earlier and letting the ball come under your eyes."
+      },
+      "drillId": "drill_offstump_gate"
+    },
+    {
+      "id": "offstump_good_length_leave_selection",
+      "kind": "FOCUS_AREA",
+      "title": "Leaving outside off",
+      "scope": { "length": ["GOOD", "BACK_OF_LENGTH"], "line": ["OUTSIDE_OFF", "WIDE_OUTSIDE_OFF"] },
+      "signal": { "shotIntent": ["DEFEND", "ATTACK"] },
+      "minSamples": 8,
+      "minRate": 0.70,
+      "minLiftOverBaseline": 0.0,
+      "minConfidence": 0.6,
+      "copy": {
+        "observation": "You played at {hits} of {n} good-length or back-of-length balls outside off stump ({rate}%).",
+        "interpretation": "This points to a tendency to play at balls you could leave.",
+        "impact": "Balls in this channel are where most edges behind come from.",
+        "recommendation": "Practise leave-or-play decisions against balls outside off, and make leaving a deliberate shot."
+      },
+      "drillId": "drill_leave_decision"
+    },
+    {
+      "id": "back_of_length_forward_commitment",
+      "kind": "FOCUS_AREA",
+      "title": "Back-foot response",
+      "scope": { "length": ["BACK_OF_LENGTH"] },
+      "signal": { "initialMovement": ["FORWARD"] },
+      "minSamples": 8,
+      "minRate": 0.40,
+      "minLiftOverBaseline": 0.0,
+      "minConfidence": 0.6,
+      "copy": {
+        "observation": "On {n} back-of-length balls, your first movement was estimated as forward on {hits} ({rate}%).",
+        "interpretation": "This suggests you may be committing forward before reading the length.",
+        "impact": "Being on the front foot to back-of-length balls can leave you cramped and late.",
+        "recommendation": "Train a small, balanced trigger that lets you go back as easily as forward."
+      },
+      "drillId": "drill_back_foot_punch"
+    },
+    {
+      "id": "short_ball_head_stability",
+      "kind": "FOCUS_AREA",
+      "title": "Head position against shorter balls",
+      "scope": { "length": ["SHORT"] },
+      "signal": { "headStabilityBelow": 0.65 },
+      "minSamples": 8,
+      "minRate": 0.45,
+      "minLiftOverBaseline": 0.15,
+      "minConfidence": 0.6,
+      "copy": {
+        "observation": "On {n} short balls, estimated head movement was high on {hits} ({rate}%), compared with {baseline}% on other balls.",
+        "interpretation": "Your head may be moving more when the ball is short.",
+        "impact": "A moving head makes it harder to judge line and bounce.",
+        "recommendation": "Keep your eyes level and head still through the shot against short-pitched balls."
+      },
+      "drillId": "drill_tennis_ball_short"
+    },
+    {
+      "id": "full_ball_driving_strength",
+      "kind": "STRENGTH",
+      "title": "Driving full balls",
+      "scope": { "length": ["FULL"], "intent": ["DEFEND", "ATTACK"] },
+      "signal": { "contactQuality": ["MIDDLED"] },
+      "minSamples": 8,
+      "minRate": 0.65,
+      "minLiftOverBaseline": 0.0,
+      "minConfidence": 0.6,
+      "copy": {
+        "observation": "You middled {hits} of {n} full balls you played ({rate}%).",
+        "interpretation": "Full balls look like a reliable scoring zone for you.",
+        "impact": "Bowlers who miss full give you a scoring chance.",
+        "recommendation": "Keep this sharp, and practise hitting through gaps as well as the ball."
+      },
+      "drillId": "drill_drive_gates"
+    }
+  ]
+}

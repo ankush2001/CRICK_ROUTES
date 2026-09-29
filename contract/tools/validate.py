@@ -79,7 +79,7 @@ def main() -> int:
 
     for path, validator, semantic in (
         *[(p, result_v, semantic_result_errors) for p in sorted((ROOT / "fixtures").glob("*.json"))],
-        *[(p, zone_v, semantic_zone_errors) for p in sorted((ROOT / "config").glob("*.json"))],
+        *[(p, zone_v, semantic_zone_errors) for p in sorted((ROOT / "config").glob("zones.*.json"))],
     ):
         doc = load(path)
         errs = [f"schema: {e.json_path}: {e.message}" for e in validator.iter_errors(doc)]

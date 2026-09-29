@@ -16,6 +16,8 @@
 | 2026-09-29 | Identity: **Crick Routes**, **floodlit-dark** visual direction (§13). |
 | 2026-09-29 | Zones: **use default thresholds** (§7), separate pace/spin configs, versioned `ZoneConfig`. |
 | 2026-09-29 | Toolchain: user installing **Xcode**; Android Studio later. Phase 1 (contract + pure-Swift domain + tests) proceeds with Command Line Tools meanwhile. |
+| 2026-09-29 | Mock engines on both platforms **replay the shared fixtures** (with simulated progress) rather than each owning a generator → guaranteed identical demo data. |
+| 2026-09-29 | Pattern rules live in `contract/config/patterns.v1.json` (data, not code) so iOS/Android share one rulebook. Rules require min samples, a confidence floor, and (where relevant) lift over a baseline; missing data yields "not measurable" with the missing inputs named. |
 > Working name: *Crick Routes* (from the project folder). Replaceable.
 
 ---

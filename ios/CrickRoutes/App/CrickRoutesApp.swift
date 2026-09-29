@@ -38,8 +38,7 @@ struct RootTabView: View {
                 TeamsHomeScreen()
             }
             Tab("Me", systemImage: "person.crop.circle.fill", value: AppTab.me) {
-                ComingSoonScreen(title: "Me", systemImage: "person.crop.circle",
-                                 message: "Your profile, batting progress and settings.")
+                MeScreen()
             }
         }
         .tint(CRColor.accent)

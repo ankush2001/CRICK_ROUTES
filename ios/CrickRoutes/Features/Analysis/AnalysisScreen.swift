@@ -31,7 +31,10 @@ struct SessionAnalysisRoute: View {
                 let r = try await env.sessions.result(for: sessionId)
                 result = r
                 if AnalysisLifecycle.hasViewableResult(r.status) {
-                    model = AnalysisModel(result: r, zones: env.zones, patterns: env.patterns)
+                    let playback: PlaybackController? = env.sessions.videoURL(for: sessionId).map {
+                        AVPlaybackController(url: $0, duration: r.input.durationSeconds)
+                    }
+                    model = AnalysisModel(result: r, zones: env.zones, patterns: env.patterns, playback: playback)
                 }
             } catch { self.error = error }
         }
@@ -119,7 +122,9 @@ struct AnalysisScreen: View {
 
     @ViewBuilder
     private var warnings: some View {
-        let shown = model.result.warnings.filter { $0.code != .simulatedData }
+        // On the user's own footage, say plainly that the analysis isn't about their video.
+        let hasFootage = model.playback is AVPlaybackController
+        let shown = model.result.warnings.filter { $0.code != .simulatedData || hasFootage }
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: CRSpacing.xs) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, w in

@@ -8,15 +8,18 @@ struct VideoStage: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [CRColor.turf, CRColor.background], startPoint: .top, endPoint: .bottom)
-
-            VStack(spacing: 6) {
-                Image(systemName: "video.slash")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(CRColor.textTertiary)
-                Text("No footage — simulated session")
-                    .font(CRFont.caption)
-                    .foregroundStyle(CRColor.textTertiary)
+            if let av = model.playback as? AVPlaybackController {
+                PlayerLayerView(player: av.player)
+            } else {
+                LinearGradient(colors: [CRColor.turf, CRColor.background], startPoint: .top, endPoint: .bottom)
+                VStack(spacing: 6) {
+                    Image(systemName: "video.slash")
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(CRColor.textTertiary)
+                    Text("No footage — example session")
+                        .font(CRFont.caption)
+                        .foregroundStyle(CRColor.textTertiary)
+                }
             }
 
             VStack {

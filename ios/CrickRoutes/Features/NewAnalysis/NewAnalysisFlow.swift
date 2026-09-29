@@ -1,0 +1,199 @@
+import Foundation
+import Observation
+import UIKit
+import CRContract
+import CRDomain
+
+/// Drives: setup → pick/record → preview → upload → analysis → done.
+/// Owns no UI; every step's state lives here so screens stay simple.
+@Observable
+final class NewAnalysisFlow {
+    enum Step: Int, CaseIterable, Comparable {
+        case setup, source, preview, pipeline
+        static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+        var title: String {
+            switch self {
+            case .setup: "Session"
+            case .source: "Video"
+            case .preview: "Check"
+            case .pipeline: "Analyse"
+            }
+        }
+    }
+
+    struct ImportedVideo {
+        var url: URL
+        var metadata: VideoMetadata
+        var report: VideoQualityReport
+        var thumbnail: UIImage?
+    }
+
+    enum UploadState: Equatable {
+        case idle, running(UploadProgress), failed(UploadError), done
+    }
+
+    enum AnalysisState: Equatable {
+        case idle, running(AnalysisProgress), failed(String), finished(AnalysisResult)
+    }
+
+    private(set) var step: Step = .setup
+    var setup = SessionSetup()
+    private(set) var video: ImportedVideo?
+    private(set) var isImporting = false
+    private(set) var importError: String?
+    private(set) var upload: UploadState = .idle
+    private(set) var analysis: AnalysisState = .idle
+    private(set) var sessionId = SessionRecord.newID()
+
+    @ObservationIgnored private let env: AppEnvironment
+    @ObservationIgnored private var work: Task<Void, Never>?
+    @ObservationIgnored private var uploadAttempts = 0
+    @ObservationIgnored private var record: SessionRecord?
+
+    init(env: AppEnvironment) {
+        self.env = env
+    }
+
+    // MARK: Navigation
+
+    func go(to step: Step) {
+        guard step <= self.step || canAdvance(to: step) else { return }
+        self.step = step
+    }
+
+    func back() {
+        guard let previous = Step(rawValue: step.rawValue - 1), !isBusy else { return }
+        step = previous
+    }
+
+    var isBusy: Bool {
+        if case .running = upload { return true }
+        if case .running = analysis { return true }
+        return false
+    }
+
+    private func canAdvance(to step: Step) -> Bool {
+        switch step {
+        case .setup, .source: true
+        case .preview: video != nil
+        case .pipeline: video?.report.canAnalyse == true
+        }
+    }
+
+    // MARK: Setup
+
+    func addBowler(_ bowler: Bowler) { setup.bowlers.append(bowler) }
+    func removeBowler(_ id: String) {
+        guard setup.bowlers.count > 1 else { return }
+        setup.bowlers.removeAll { $0.id == id }
+    }
+
+    // MARK: Video
+
+    /// Takes ownership of a temp file from the picker or camera and inspects it.
+    func importVideo(at url: URL) async {
+        isImporting = true
+        importError = nil
+        defer { isImporting = false }
+        do {
+            let metadata = try await VideoInspector.metadata(for: url)
+            let thumbnail = await VideoInspector.thumbnail(for: url, at: min(2, metadata.durationSeconds / 2))
+            if let old = video?.url, old != url { try? FileManager.default.removeItem(at: old) }
+            video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail)
+            step = .preview
+        } catch {
+            importError = "We couldn't read that video. It may be damaged or in a format we don't support."
+        }
+    }
+
+    func discardVideo() {
+        if let url = video?.url { try? FileManager.default.removeItem(at: url) }
+        video = nil
+        step = .source
+    }
+
+    // MARK: Pipeline
+
+    func startPipeline() {
+        guard let video, video.report.canAnalyse, !isBusy else { return }
+        step = .pipeline
+        work = Task { await runPipeline(video) }
+    }
+
+    func retry() {
+        guard !isBusy, let video else { return }
+        if case .done = upload { analysis = .idle } else { upload = .idle; analysis = .idle }
+        work = Task { await runPipeline(video) }
+    }
+
+    func cancel() {
+        work?.cancel()
+        work = nil
+        if case .running = upload { upload = .idle }
+        if case .running = analysis { analysis = .idle }
+    }
+
+    private func runPipeline(_ video: ImportedVideo) async {
+        do {
+            // 1. Move the file into the private store once, then upload from there.
+            if record == nil {
+                let fileName = try env.store.adoptVideo(at: video.url, sessionId: sessionId)
+                let rec = SessionRecord(id: sessionId, createdAt: .now, setup: setup, video: video.metadata,
+                                        videoFileName: fileName, stage: .uploading, result: nil)
+                try env.store.save(rec)
+                record = rec
+                self.video?.url = env.store.videoURL(for: rec)
+                env.sessionsDidChange()
+            }
+            guard var rec = record else { return }
+            let fileURL = env.store.videoURL(for: rec)
+
+            if upload != .done {
+                uploadAttempts += 1
+                for try await p in env.uploader(attempt: uploadAttempts).upload(fileURL: fileURL, sessionId: sessionId) {
+                    upload = p.phase == .done ? .done : .running(p)
+                }
+            }
+            try Task.checkCancellation()
+
+            // 2. Analyse.
+            rec.stage = .analysing
+            try env.store.save(rec)
+            let engine = env.engine
+            let job = try await engine.submit(videoURL: fileURL, context: setup.context(sessionId: sessionId, video: video.metadata))
+            analysis = .running(AnalysisProgress(status: .queued, fraction: 0))
+            for try await p in engine.progress(of: job) {
+                analysis = .running(p)
+            }
+            let result = try await engine.result(of: job)
+            rec.stage = result.status == .failed ? .failed : .done
+            rec.result = result
+            try env.store.save(rec)
+            record = rec
+            analysis = .finished(result)
+            env.sessionsDidChange()
+        } catch is CancellationError {
+            // User cancelled; states already reset in cancel().
+        } catch let error as UploadError {
+            upload = .failed(error)
+        } catch {
+            if case .done = upload {
+                analysis = .failed("Analysis stopped unexpectedly. Your video is saved — try again.")
+            } else {
+                upload = .failed(.rejected(reason: error.localizedDescription))
+            }
+        }
+    }
+
+    /// Resets for another analysis (keeps the setup, which is usually the same next time).
+    func startOver() {
+        cancel()
+        video = nil
+        upload = .idle
+        analysis = .idle
+        record = nil
+        uploadAttempts = 0
+        sessionId = SessionRecord.newID()
+        step = .source
+    }
+}

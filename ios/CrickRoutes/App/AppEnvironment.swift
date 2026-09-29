@@ -4,18 +4,24 @@ import CRContract
 import CRDomain
 import CREngines
 
-/// Composition root. The only place that knows which concrete engine/repository is used —
-/// swapping `MockAnalyticsEngine` for a real engine happens here and nowhere else.
+/// Composition root. The only place that knows which concrete engine, uploader and
+/// repository are used — swapping `MockAnalyticsEngine` for a real engine happens here.
 @Observable
 final class AppEnvironment {
     let engine: any AnalyticsEngine
     let sessions: any SessionRepository
+    let store: LocalSessionStore
     let zones: ZoneClassifier
     let patterns: PatternEvaluator
+    /// Bumped whenever the user's sessions change so lists reload.
+    private(set) var sessionsVersion = 0
+    var selectedTab: AppTab = AppTab(rawValue: LaunchOptions.tab ?? "") ?? .home
 
-    init(engine: any AnalyticsEngine, sessions: any SessionRepository, zones: ZoneClassifier, patterns: PatternEvaluator) {
+    init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
+         zones: ZoneClassifier, patterns: PatternEvaluator) {
         self.engine = engine
         self.sessions = sessions
+        self.store = store
         self.zones = zones
         self.patterns = patterns
     }
@@ -26,10 +32,24 @@ final class AppEnvironment {
             spin: try BundledContract.decode(ZoneConfig.self, config: "zones.spin"))
         let patterns = PatternEvaluator(
             config: try BundledContract.decode(PatternConfig.self, config: "patterns.v1"), zones: zones)
+        let store = LocalSessionStore()
         return AppEnvironment(
             engine: MockAnalyticsEngine { try BundledContract.fixture($0) },
-            sessions: FixtureSessionRepository(),
+            sessions: CombinedSessionRepository(local: store, demos: FixtureSessionRepository()),
+            store: store,
             zones: zones,
             patterns: patterns)
     }
+
+    /// Uploader for a given attempt. `-simulateUploadFailure` makes the first attempt drop
+    /// part-way so the retry path can be exercised.
+    func uploader(attempt: Int) -> any VideoUploader {
+        SimulatedVideoUploader(failAtFraction: LaunchOptions.simulateUploadFailure && attempt == 1 ? 0.45 : nil)
+    }
+
+    func sessionsDidChange() { sessionsVersion += 1 }
+}
+
+enum AppTab: String, Hashable {
+    case home, sessions, analyse, progress, profile
 }

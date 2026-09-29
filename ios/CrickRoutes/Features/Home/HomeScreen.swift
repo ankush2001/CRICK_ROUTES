@@ -18,7 +18,7 @@ struct HomeScreen: View {
 
                 if let latest { latestCard(latest) }
 
-                Button {} label: {
+                Button { env.selectedTab = .analyse } label: {
                     Label("Start analysis", systemImage: "video.badge.plus")
                 }
                 .buttonStyle(CRPrimaryButtonStyle())
@@ -42,10 +42,9 @@ struct HomeScreen: View {
         .background(CRColor.background)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
-        .task {
+        .task(id: env.sessionsVersion) {
             sessions = (try? await env.sessions.sessions()) ?? []
-            if latest == nil,
-               let s = sessions.first(where: { $0.status == .completed }),
+            if let s = sessions.first(where: { $0.status == .completed }), s.id != latest?.result.sessionId,
                let r = try? await env.sessions.result(for: s.id) {
                 latest = AnalysisModel(result: r, zones: env.zones, patterns: env.patterns)
             }
@@ -117,7 +116,13 @@ struct SessionRow: View {
     }
 
     private var detail: String {
+        (session.isDemo ? "Example · " : "") + statusDetail
+    }
+
+    private var statusDetail: String {
         switch session.status {
+        case .uploaded: "Upload didn't finish"
+        case .processing, .queued: "Analysis didn't finish"
         case .failed: "Analysis failed"
         case .insufficientData: "\(session.deliveryCount) balls · too few to analyse"
         case .lowConfidence: "\(session.deliveryCount) balls · low confidence"
@@ -157,7 +162,7 @@ struct SessionsScreen: View {
         .background(CRColor.background)
         .navigationTitle("Sessions")
         .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
-        .task { sessions = (try? await env.sessions.sessions()) ?? [] }
+        .task(id: env.sessionsVersion) { sessions = (try? await env.sessions.sessions()) ?? [] }
     }
 }
 

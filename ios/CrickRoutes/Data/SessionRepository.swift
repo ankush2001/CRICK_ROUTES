@@ -10,15 +10,20 @@ struct SessionSummary: Identifiable, Hashable {
     let deliveryCount: Int
     let captureProfile: CaptureProfile
     let isSimulated: Bool
+    /// Bundled example session rather than one the user recorded.
+    let isDemo: Bool
 }
 
-/// Where the app gets stored sessions. V1: bundled fixtures. Later: local store + API.
+/// Where the app gets stored sessions. V1: the user's local sessions + bundled demos.
+/// Later: an API-backed implementation with the same shape.
 protocol SessionRepository {
     func sessions() async throws -> [SessionSummary]
     func result(for sessionId: String) async throws -> AnalysisResult
+    /// Local file for the session's footage, when there is one.
+    func videoURL(for sessionId: String) -> URL?
 }
 
-/// Serves the shared contract fixtures as if they were the user's past sessions.
+/// Serves the shared contract fixtures as example sessions.
 final class FixtureSessionRepository: SessionRepository {
     private var cache: [String: AnalysisResult] = [:]
 
@@ -28,7 +33,7 @@ final class FixtureSessionRepository: SessionRepository {
             return SessionSummary(
                 id: r.sessionId, title: Self.title(for: r), date: r.createdAt, status: r.status,
                 deliveryCount: r.deliveries.count, captureProfile: r.input.captureProfile,
-                isSimulated: r.engine.isSimulated)
+                isSimulated: r.engine.isSimulated, isDemo: true)
         }
         .sorted { $0.date > $1.date }
     }
@@ -41,6 +46,8 @@ final class FixtureSessionRepository: SessionRepository {
         }
         throw CocoaError(.fileNoSuchFile)
     }
+
+    func videoURL(for sessionId: String) -> URL? { nil }
 
     private func load(_ scenario: MockAnalyticsEngine.Scenario) throws -> AnalysisResult {
         let r = try AnalysisResult.decode(from: BundledContract.fixture(scenario.rawValue))
@@ -60,5 +67,48 @@ final class FixtureSessionRepository: SessionRepository {
             if types.contains(.spin) { return "Nets · spin" }
             return "Nets · pace"
         }
+    }
+}
+
+/// The user's own sessions first, then the bundled demos.
+final class CombinedSessionRepository: SessionRepository {
+    let local: LocalSessionStore
+    let demos: FixtureSessionRepository
+
+    init(local: LocalSessionStore, demos: FixtureSessionRepository) {
+        self.local = local
+        self.demos = demos
+    }
+
+    func sessions() async throws -> [SessionSummary] {
+        let mine = local.all().map { rec -> SessionSummary in
+            let status: AnalysisStatus = switch rec.stage {
+            case .uploading: .uploaded
+            case .analysing: .processing
+            case .failed: .failed
+            case .done: rec.result?.status ?? .failed
+            }
+            return SessionSummary(
+                id: rec.id,
+                title: rec.result.map(FixtureSessionRepository.title(for:)) ?? "Your video",
+                date: rec.createdAt, status: status, deliveryCount: rec.result?.deliveries.count ?? 0,
+                captureProfile: rec.result?.input.captureProfile ?? .unknown,
+                isSimulated: rec.result?.engine.isSimulated ?? true, isDemo: false)
+        }
+        return mine + (try await demos.sessions())
+    }
+
+    func result(for sessionId: String) async throws -> AnalysisResult {
+        if let rec = local.record(sessionId) {
+            guard let result = rec.result else { throw CocoaError(.fileReadNoSuchFile) }
+            return result
+        }
+        return try await demos.result(for: sessionId)
+    }
+
+    func videoURL(for sessionId: String) -> URL? {
+        guard let rec = local.record(sessionId) else { return nil }
+        let url = local.videoURL(for: rec)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 }

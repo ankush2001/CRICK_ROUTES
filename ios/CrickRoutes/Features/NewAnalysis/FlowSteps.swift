@@ -1,0 +1,385 @@
+import SwiftUI
+import PhotosUI
+import AVKit
+import CRContract
+import CRDomain
+import CRDesign
+
+// MARK: - Step 2: pick or record
+
+struct SourceStep: View {
+    let flow: NewAnalysisFlow
+    @State private var pickerItem: PhotosPickerItem?
+    @State private var recording = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: CRSpacing.l) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Add your batting video").font(CRFont.title).foregroundStyle(CRColor.textPrimary)
+                    Text("A whole net session works best — we'll find each ball.").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                }
+
+                Button { recording = true } label: {
+                    SourceCard(title: "Record with Capture Coach", subtitle: "Framing guides and slow-mo settings for the best analysis.",
+                               symbol: "video.fill", available: CaptureCoachView.isCameraAvailable,
+                               unavailableNote: "No camera on this device")
+                }
+                .buttonStyle(.plain)
+                .disabled(!CaptureCoachView.isCameraAvailable)
+
+                PhotosPicker(selection: $pickerItem, matching: .videos, preferredItemEncoding: .current) {
+                    SourceCard(title: "Choose from library", subtitle: "Pick a video you've already filmed.",
+                               symbol: "photo.on.rectangle", available: true)
+                }
+                .buttonStyle(.plain)
+
+                if flow.isImporting {
+                    HStack(spacing: CRSpacing.s) {
+                        ProgressView().tint(CRColor.accent)
+                        Text("Reading video…").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                    }
+                }
+                if let error = flow.importError {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .font(CRFont.callout).foregroundStyle(CRColor.warning)
+                }
+
+                VStack(alignment: .leading, spacing: CRSpacing.s) {
+                    CRMicroLabel("For the best results")
+                    tip("camera.metering.center.weighted", "Side-on at the batter's end, or straight behind the bowler.")
+                    tip("figure.stand", "Batter head-to-toe and the stumps in frame.")
+                    tip("slowmo", "Slow-mo (120 or 240 fps) gives a precise pitch map.")
+                    tip("iphone.landscape", "Keep the phone still — a tripod or a fence post.")
+                }
+                .crCard()
+            }
+            .padding(CRSpacing.m)
+        }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let movie = try? await item.loadTransferable(type: PickedMovie.self) {
+                    await flow.importVideo(at: movie.url)
+                }
+                pickerItem = nil
+            }
+        }
+        .fullScreenCover(isPresented: $recording) {
+            CaptureCoachView(cameraPosition: flow.setup.cameraPosition) { url in
+                recording = false
+                if let url { Task { await flow.importVideo(at: url) } }
+            }
+        }
+    }
+
+    private func tip(_ symbol: String, _ text: String) -> some View {
+        Label { Text(text).font(CRFont.callout).foregroundStyle(CRColor.textPrimary) } icon: {
+            Image(systemName: symbol).foregroundStyle(CRColor.accent)
+        }
+    }
+}
+
+private struct SourceCard: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
+    let available: Bool
+    var unavailableNote: String?
+
+    var body: some View {
+        HStack(spacing: CRSpacing.m) {
+            Image(systemName: symbol)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(available ? CRColor.onAccent : CRColor.textTertiary)
+                .frame(width: 52, height: 52)
+                .background(available ? CRColor.accent : CRColor.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(CRFont.headline).foregroundStyle(available ? CRColor.textPrimary : CRColor.textTertiary)
+                Text(available ? subtitle : (unavailableNote ?? subtitle)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(CRColor.textTertiary)
+        }
+        .crCard()
+    }
+}
+
+// MARK: - Step 3: preview & quality check
+
+struct PreviewStep: View {
+    let flow: NewAnalysisFlow
+    @State private var player: AVPlayer?
+
+    var body: some View {
+        if let video = flow.video {
+            ScrollView {
+                VStack(alignment: .leading, spacing: CRSpacing.l) {
+                    VideoPlayer(player: player)
+                        .aspectRatio(video.metadata.isPortrait ? 9 / 16 : 16 / 9, contentMode: .fit)
+                        .frame(maxHeight: 420)
+                        .background(Color.black)
+                        .clipShape(RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous))
+                        .overlay {
+                            if player == nil, let thumb = video.thumbnail {
+                                Image(uiImage: thumb).resizable().scaledToFit()
+                                    .clipShape(RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous))
+                            }
+                        }
+
+                    HStack(spacing: CRSpacing.l) {
+                        CRStat(video.metadata.durationText, label: "length", size: 24)
+                        CRStat("\(Int(video.metadata.fps.rounded()))", label: "fps", size: 24)
+                        CRStat(video.metadata.resolutionText, label: "quality", size: 24)
+                        CRStat(video.metadata.sizeText, label: "size", size: 24)
+                    }
+
+                    VStack(alignment: .leading, spacing: CRSpacing.s) {
+                        CRMicroLabel("What this video can tell us")
+                        ForEach(video.report.issues) { issue in
+                            IssueRow(issue: issue)
+                        }
+                    }
+
+                    VStack(spacing: CRSpacing.s) {
+                        if video.report.canAnalyse {
+                            Button { flow.startPipeline() } label: {
+                                Label("Upload and analyse", systemImage: "sparkles")
+                            }
+                            .buttonStyle(CRPrimaryButtonStyle())
+                            Button("Choose a different video") { flow.discardVideo() }
+                                .buttonStyle(CRSecondaryButtonStyle())
+                        } else {
+                            Button { flow.discardVideo() } label: {
+                                Label("Choose a different video", systemImage: "photo.on.rectangle")
+                            }
+                            .buttonStyle(CRPrimaryButtonStyle())
+                        }
+                    }
+                    .padding(.bottom, CRSpacing.xxl)
+                }
+                .padding(CRSpacing.m)
+            }
+            .onAppear { player = AVPlayer(url: video.url) }
+            .onDisappear { player?.pause() }
+        }
+    }
+}
+
+private struct IssueRow: View {
+    let issue: VideoQualityIssue
+
+    var body: some View {
+        HStack(alignment: .top, spacing: CRSpacing.s) {
+            Image(systemName: symbol).foregroundStyle(tint).font(.system(size: 17, weight: .semibold)).frame(width: 24)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(issue.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
+                Text(issue.detail).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .crCard(padding: CRSpacing.s)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var symbol: String {
+        switch issue.severity {
+        case .info: "checkmark.circle.fill"
+        case .warning: "exclamationmark.triangle.fill"
+        case .blocking: "xmark.octagon.fill"
+        }
+    }
+
+    private var tint: Color {
+        switch issue.severity {
+        case .info: CRColor.Contact.middled
+        case .warning: CRColor.warning
+        case .blocking: CRColor.Contact.beaten
+        }
+    }
+}
+
+// MARK: - Step 4: upload + analysis pipeline
+
+struct PipelineStep: View {
+    let flow: NewAnalysisFlow
+    let openSession: (String) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: CRSpacing.l) {
+                header
+                VStack(spacing: 0) {
+                    row(title: uploadTitle, state: uploadRowState, detail: uploadDetail, progress: uploadFraction)
+                    ForEach(AnalysisStage.allCases, id: \.self) { stage in
+                        row(title: stage.message.replacingOccurrences(of: "…", with: ""), state: state(of: stage), detail: nil, progress: nil)
+                    }
+                }
+                .crCard(padding: CRSpacing.s)
+
+                footer
+            }
+            .padding(CRSpacing.m)
+        }
+    }
+
+    // MARK: Header / footer
+
+    @ViewBuilder private var header: some View {
+        switch (flow.upload, flow.analysis) {
+        case (.failed(let error), _):
+            titleBlock("Upload paused", error.message, symbol: "wifi.exclamationmark", tint: CRColor.warning)
+        case (_, .failed(let message)):
+            titleBlock("Analysis stopped", message, symbol: "exclamationmark.triangle.fill", tint: CRColor.warning)
+        case (_, .finished(let result)):
+            finishedHeader(result)
+        default:
+            titleBlock("Analysing your session", "Keep the app open. This usually takes under a minute.", symbol: nil, tint: CRColor.accent)
+        }
+    }
+
+    @ViewBuilder private var footer: some View {
+        switch (flow.upload, flow.analysis) {
+        case (.failed, _), (_, .failed):
+            VStack(spacing: CRSpacing.s) {
+                Button { flow.retry() } label: { Label("Retry", systemImage: "arrow.clockwise") }
+                    .buttonStyle(CRPrimaryButtonStyle())
+                Button("Start over") { flow.startOver() }.buttonStyle(CRSecondaryButtonStyle())
+            }
+        case (_, .finished(let result)):
+            VStack(spacing: CRSpacing.s) {
+                if result.status != .failed {
+                    Button { openSession(result.sessionId) } label: { Label("Open analysis", systemImage: "chart.dots.scatter") }
+                        .buttonStyle(CRPrimaryButtonStyle())
+                }
+                Button("Analyse another video") { flow.startOver() }.buttonStyle(CRSecondaryButtonStyle())
+            }
+        default:
+            Button("Cancel") { flow.cancel(); flow.back() }
+                .buttonStyle(CRSecondaryButtonStyle())
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func finishedHeader(_ r: AnalysisResult) -> some View {
+        let ok = r.status == .completed
+        let failed = r.status == .failed
+        let text: String = switch r.status {
+        case .completed: "\(r.deliveries.count) deliveries found."
+        case .insufficientData: r.warnings.first { $0.code == .insufficientDeliveries }?.message ?? "Not enough deliveries to find patterns."
+        case .lowConfidence: "\(r.deliveries.count) deliveries found, but the video limits how sure we can be."
+        case .partiallyAnalyzed: "\(r.deliveries.count) deliveries found. Some measurements weren't possible."
+        case .failed: [r.failure?.message, r.failure?.recovery].compactMap { $0 }.joined(separator: " ")
+        default: ""
+        }
+        return VStack(alignment: .leading, spacing: CRSpacing.s) {
+            titleBlock(failed ? "Couldn't analyse" : "Analysis ready", text,
+                       symbol: ok ? "checkmark.circle.fill" : (failed ? "xmark.octagon.fill" : "exclamationmark.circle.fill"),
+                       tint: ok ? CRColor.Contact.middled : (failed ? CRColor.Contact.beaten : CRColor.warning))
+            if r.engine.isSimulated {
+                HStack(alignment: .top, spacing: CRSpacing.xs) {
+                    CRSimulatedTag()
+                    Text("Your video is real; the deliveries and insights are simulated for this demo and don't describe your batting yet.")
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+            }
+        }
+    }
+
+    private func titleBlock(_ title: String, _ subtitle: String, symbol: String?, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: CRSpacing.xs) {
+                if let symbol { Image(systemName: symbol).foregroundStyle(tint) }
+                Text(title).font(CRFont.title).foregroundStyle(CRColor.textPrimary)
+            }
+            Text(subtitle).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Rows
+
+    enum RowState { case pending, active, done, failed }
+
+    private func row(title: String, state: RowState, detail: String?, progress: Double?) -> some View {
+        HStack(spacing: CRSpacing.s) {
+            ZStack {
+                switch state {
+                case .pending: Circle().stroke(CRColor.surfaceStroke, lineWidth: 2)
+                case .active:
+                    if let progress {
+                        Circle().stroke(CRColor.surfaceStroke, lineWidth: 3)
+                        Circle().trim(from: 0, to: progress).stroke(CRColor.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    } else {
+                        ProgressView().controlSize(.small).tint(CRColor.accent)
+                    }
+                case .done: Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(CRColor.accent)
+                case .failed: Image(systemName: "exclamationmark.circle.fill").font(.system(size: 22)).foregroundStyle(CRColor.warning)
+                }
+            }
+            .frame(width: 24, height: 24)
+            .animation(CRMotion.select, value: progress)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(CRFont.body)
+                    .foregroundStyle(state == .pending ? CRColor.textTertiary : CRColor.textPrimary)
+                if let detail { Text(detail).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).monospacedDigit() }
+            }
+            Spacer()
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(accessibilityValue(state))
+    }
+
+    private func accessibilityValue(_ s: RowState) -> String {
+        switch s { case .pending: "Waiting"; case .active: "In progress"; case .done: "Done"; case .failed: "Failed" }
+    }
+
+    private var uploadTitle: String { "Uploading video" }
+
+    private var uploadRowState: RowState {
+        switch flow.upload {
+        case .idle: .pending
+        case .running: .active
+        case .failed: .failed
+        case .done: .done
+        }
+    }
+
+    private var uploadFraction: Double? {
+        if case .running(let p) = flow.upload { return p.fraction }
+        return nil
+    }
+
+    private var uploadDetail: String? {
+        switch flow.upload {
+        case .running(let p):
+            switch p.phase {
+            case .preparing: return "Preparing…"
+            case .finalizing: return "Finishing up…"
+            default:
+                let f = ByteCountFormatter()
+                return "\(f.string(fromByteCount: p.bytesSent)) of \(f.string(fromByteCount: p.totalBytes)) · \(Int(p.fraction * 100))%"
+            }
+        case .failed: return "Connection lost"
+        default: return nil
+        }
+    }
+
+    private func state(of stage: AnalysisStage) -> RowState {
+        switch flow.analysis {
+        case .idle: return .pending
+        case .failed: return .failed
+        case .finished(let r):
+            // A failed result stops after detection; later stages never ran.
+            if r.status == .failed { return stage <= .detectingDeliveries ? (stage == .detectingDeliveries ? .failed : .done) : .pending }
+            return .done
+        case .running(let p):
+            guard let current = p.stage else { return .pending }
+            return stage < current ? .done : (stage == current ? .active : .pending)
+        }
+    }
+}

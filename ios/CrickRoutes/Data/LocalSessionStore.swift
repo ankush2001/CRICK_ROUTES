@@ -70,6 +70,13 @@ final class LocalSessionStore {
         try encoder.encode(record).write(to: sessionsDir.appendingPathComponent("\(record.id).json"), options: .atomic)
     }
 
+    /// Replaces the stored analysis for an existing session (e.g. after the user reviewed balls).
+    func saveResult(_ result: AnalysisResult) throws {
+        guard var rec = record(result.sessionId) else { throw CocoaError(.fileNoSuchFile) }
+        rec.result = result
+        try save(rec)
+    }
+
     /// Moves an imported/recorded file into the store and returns its stored name.
     func adoptVideo(at url: URL, sessionId: String) throws -> String {
         let name = "\(sessionId).\(url.pathExtension.isEmpty ? "mov" : url.pathExtension.lowercased())"

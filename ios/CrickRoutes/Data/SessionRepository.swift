@@ -21,11 +21,17 @@ protocol SessionRepository {
     func result(for sessionId: String) async throws -> AnalysisResult
     /// Local file for the session's footage, when there is one.
     func videoURL(for sessionId: String) -> URL?
+    /// Whether `save(_:)` writes to disk. Bundled demos keep edits in memory only.
+    func persistsEdits(for sessionId: String) -> Bool
+    /// Stores a result after the user reviewed or corrected deliveries.
+    func save(_ result: AnalysisResult) async throws
 }
 
 /// Serves the shared contract fixtures as example sessions.
 final class FixtureSessionRepository: SessionRepository {
     private var cache: [String: AnalysisResult] = [:]
+    /// Review edits to demo sessions: kept for this app run only, never written to disk.
+    private var edited: [String: AnalysisResult] = [:]
 
     func sessions() async throws -> [SessionSummary] {
         try MockAnalyticsEngine.Scenario.allCases.map { scenario in
@@ -39,6 +45,7 @@ final class FixtureSessionRepository: SessionRepository {
     }
 
     func result(for sessionId: String) async throws -> AnalysisResult {
+        if let edit = edited[sessionId] { return edit }
         if let cached = cache[sessionId] { return cached }
         for scenario in MockAnalyticsEngine.Scenario.allCases {
             let r = try load(scenario)
@@ -48,6 +55,12 @@ final class FixtureSessionRepository: SessionRepository {
     }
 
     func videoURL(for sessionId: String) -> URL? { nil }
+
+    func persistsEdits(for sessionId: String) -> Bool { false }
+
+    func save(_ result: AnalysisResult) async throws {
+        edited[result.sessionId] = result
+    }
 
     private func load(_ scenario: MockAnalyticsEngine.Scenario) throws -> AnalysisResult {
         let r = try AnalysisResult.decode(from: BundledContract.fixture(scenario.rawValue))
@@ -110,5 +123,17 @@ final class CombinedSessionRepository: SessionRepository {
         guard let rec = local.record(sessionId) else { return nil }
         let url = local.videoURL(for: rec)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    func persistsEdits(for sessionId: String) -> Bool {
+        local.record(sessionId) != nil
+    }
+
+    func save(_ result: AnalysisResult) async throws {
+        if local.record(result.sessionId) != nil {
+            try local.saveResult(result)
+        } else {
+            try await demos.save(result)
+        }
     }
 }

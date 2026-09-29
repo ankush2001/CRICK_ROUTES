@@ -24,6 +24,17 @@ final class AppEnvironment {
     /// value, consumed by `NewAnalysisScreen`).
     var pendingAnalysisBatter: String?
 
+    // MARK: Scoring collaboration (stream J)
+
+    /// The signed-in account's id. Stream I (accounts) owns this: set it on sign-in/out, or
+    /// replace it with a computed property over the auth service. nil = no accounts, and then
+    /// everyone on this phone can score (see `MatchConfig.canScore(accountID:)`).
+    var currentAccountID: String?
+    /// Roster players' mobile numbers, on this phone only (never in match JSON or QR codes).
+    let contacts = PlayerContactStore()
+    /// Matches that are view only on this phone (received snapshots, handed-over matches).
+    let matchAccess = MatchAccessStore()
+
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
          zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore) {
         self.engine = engine

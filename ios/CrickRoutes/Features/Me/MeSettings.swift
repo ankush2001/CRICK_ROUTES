@@ -14,6 +14,19 @@ struct MeSettingsScreen: View {
 
     var body: some View {
         List {
+            Section("Account") {
+                NavigationLink(value: MeRoute.account) {
+                    if let account = env.auth.currentAccount {
+                        HStack(spacing: CRSpacing.s) {
+                            AccountAvatar(account, size: 28)
+                            LabeledContent(account.displayName, value: "Signed in")
+                        }
+                    } else {
+                        LabeledContent("Guest", value: "Sign in or create")
+                    }
+                }
+            }
+
             Section {
                 Picker("New analyses start as", selection: $defaultHand) {
                     Text("Right-handed").tag(BattingHand.right.rawValue)
@@ -35,6 +48,7 @@ struct MeSettingsScreen: View {
             Section("Privacy") {
                 Label("Your videos stay on this phone. Nothing is uploaded yet: the upload step in this build is simulated.", systemImage: "lock.shield")
                 Label("Your profile, sessions and matches are stored only in this app. Deleting the app deletes them.", systemImage: "iphone")
+                Label("Accounts are local to this phone. No email or phone number is needed, and none is sent anywhere.", systemImage: "person.crop.circle.badge.checkmark")
                 Label("Videos are excluded from iCloud backups because they're large.", systemImage: "icloud.slash")
             }
             .font(CRFont.callout)

@@ -10,7 +10,7 @@ private struct ProgressReloadKey: Equatable {
 }
 
 enum MeRoute: Hashable {
-    case settings, videos
+    case settings, videos, account
     case player(PlayerID)
 }
 
@@ -31,6 +31,7 @@ struct MeScreen: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: CRSpacing.l) {
+                        AccountStrip()
                         if let profile = profiles.profile {
                             profileCard(profile)
                         } else {
@@ -71,6 +72,7 @@ struct MeScreen: View {
                 switch route {
                 case .settings: MeSettingsScreen(profileStore: profiles)
                 case .videos: MeVideosScreen()
+                case .account: AccountScreen()
                 case .player(let id): PlayerProfileScreen(playerID: id)
                 }
             }
@@ -87,6 +89,14 @@ struct MeScreen: View {
             .sheet(isPresented: $editing) {
                 MeProfileEditor(store: profiles, players: env.scoring.players)
             }
+        }
+        // Each account has its own profile; a guest uses the original one.
+        .onChange(of: env.currentAccountID) { _, id in
+            if profiles.accountID != id { profiles = MeProfileStore(accountID: id) }
+        }
+        // The account's name follows its profile name.
+        .onChange(of: profiles.profile?.name) { _, name in
+            if let name { AccountActions.syncName(env: env, profileName: name) }
         }
         // Reload when sessions change or the "This is me" link changes (it filters "My sessions").
         .task(id: ProgressReloadKey(sessions: env.sessionsVersion, me: profiles.profile?.linkedPlayerID)) {

@@ -15,6 +15,8 @@ final class AppEnvironment {
     let patterns: PatternEvaluator
     /// Teams, players and scored matches (streams C and D).
     let scoring: ScoringStore
+    /// Accounts on this phone (stream I, docs/SOCIAL.md). V1 is `LocalAuthService`.
+    let auth: any AuthService
     /// Bumped whenever the user's sessions change so lists reload.
     private(set) var sessionsVersion = 0
     var selectedTab: AppTab = AppTab(rawValue: LaunchOptions.tab ?? "") ?? .home
@@ -36,14 +38,20 @@ final class AppEnvironment {
     let matchAccess = MatchAccessStore()
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
-         zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore) {
+         zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore,
+         auth: (any AuthService)? = nil) {
         self.engine = engine
         self.sessions = sessions
         self.store = store
         self.zones = zones
         self.patterns = patterns
         self.scoring = scoring
+        self.auth = auth ?? LocalAuthService()
     }
+
+    /// The signed-in account's id (an `AccountID` raw value), or `nil` for a guest. Stamped on
+    /// new sessions (`SessionRecord.accountID`) and new matches (`MatchConfig.ownerAccountID`).
+    var currentAccountID: String? { auth.currentAccount?.id.rawValue }
 
     static func live() throws -> AppEnvironment {
         let zones = ZoneClassifier(
@@ -58,7 +66,8 @@ final class AppEnvironment {
             store: store,
             zones: zones,
             patterns: patterns,
-            scoring: ScoringStore())
+            scoring: ScoringStore(),
+            auth: LocalAuthService())
     }
 
     /// Uploader for a given attempt. `-simulateUploadFailure` makes the first attempt drop

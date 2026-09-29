@@ -67,15 +67,24 @@ extension BattingHand {
 }
 
 /// Reads and writes the profile as a small JSON file in Application Support.
+///
+/// Each account has its own profile (`Accounts/<id>/profile.json`); a guest uses the original
+/// location (`Me/profile.json`), which is also where profiles made before accounts existed
+/// live. The first account signed into takes that one over (`AccountActions.createAccount`).
 @Observable
 final class MeProfileStore {
     private(set) var profile: MeProfile?
+    /// The account this profile belongs to, `nil` for the guest profile.
+    let accountID: String?
     @ObservationIgnored private let url: URL
 
-    init(root: URL? = nil) {
+    /// - Parameter accountID: defaults to whoever is signed in now.
+    init(root: URL? = nil, accountID: String? = AccountStorage.currentAccountID) {
         let fm = FileManager.default
-        let base = root ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CrickRoutes")
-        let dir = base.appendingPathComponent("Me", isDirectory: true)
+        let base = root ?? AccountStorage.appSupportBase
+        self.accountID = accountID
+        let dir = accountID.map { AccountStorage.directory(for: $0, base: base) }
+            ?? base.appendingPathComponent("Me", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent("profile.json")
         profile = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(MeProfile.self, from: $0) }

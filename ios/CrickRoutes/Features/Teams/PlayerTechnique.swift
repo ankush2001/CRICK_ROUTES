@@ -164,7 +164,7 @@ private struct HighlightRow: View {
             }
             Spacer()
             if case .score(let score) = result.value {
-                Text("\(score)").font(CRFont.number(22, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                Text("\(score)").crNumberFont(22, weight: .bold).foregroundStyle(CRColor.textPrimary)
             }
         }
         .padding(.vertical, 2)

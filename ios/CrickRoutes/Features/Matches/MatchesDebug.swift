@@ -36,7 +36,7 @@ enum MatchesDebug {
             store.save(match)
         }
 
-        let live = store.matchesByDate.first { $0.isLive }
+        let live = store.liveMatch
         if flag("-openNewMatch") { return [.setup] }
         if flag("-openScoring"), let live { return [.scoring(live.id)] }
         if flag("-openScorecard"), let match = live ?? store.matchesByDate.first { return [.scorecard(match.id)] }

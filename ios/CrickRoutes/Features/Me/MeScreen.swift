@@ -122,10 +122,11 @@ struct MeScreen: View {
     }
 
     private func profileCard(_ profile: MeProfile) -> some View {
-        HStack(spacing: CRSpacing.m) {
+        CRAdaptiveStack(spacing: CRSpacing.m) {
             Text(profile.initials)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .foregroundStyle(CRColor.onAccent)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: 56, height: 56)
                 .background(CRColor.accent, in: Circle())
                 .accessibilityHidden(true)
@@ -136,6 +137,7 @@ struct MeScreen: View {
             }
             Spacer(minLength: 0)
             Button("Edit") { editing = true }.buttonStyle(CRSecondaryButtonStyle())
+                .accessibilityLabel("Edit profile")
         }
         .crCard()
     }
@@ -147,7 +149,7 @@ struct MeScreen: View {
             CRSectionHeader("Match stats")
             if let id = profiles.profile?.linkedPlayerID, let player = env.scoring.player(id) {
                 NavigationLink(value: MeRoute.player(id)) {
-                    MeMatchStatsCard(player: player, matches: env.scoring.matches)
+                    MeMatchStatsCard(player: player, batting: env.scoring.batting(player.id), bowling: env.scoring.bowling(player.id))
                 }
                 .buttonStyle(.plain)
             } else {

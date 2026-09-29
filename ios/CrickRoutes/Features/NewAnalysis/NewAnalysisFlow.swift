@@ -137,8 +137,13 @@ final class NewAnalysisFlow {
             video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail)
             step = .preview
         } catch {
-            importError = "We couldn't read that video. It may be damaged or in a format we don't support."
+            importError = "We couldn't read that video. It may be damaged or in a format we don't support. Try another video, or record one with Capture Coach."
         }
+    }
+
+    /// The photo library couldn't hand over the picked video.
+    func reportPickerFailure() {
+        importError = "Photos couldn't hand over that video. If it's stored in iCloud, check you're online so it can download, then pick it again."
     }
 
     func discardVideo() {
@@ -215,7 +220,7 @@ final class NewAnalysisFlow {
             if case .done = upload {
                 analysis = .failed("Analysis stopped unexpectedly. Your video is saved — try again.")
             } else {
-                upload = .failed(.rejected(reason: error.localizedDescription))
+                upload = .failed(.rejected(reason: "Your video couldn't be sent for analysis. It's still saved on this phone. Retry, or start over if it keeps happening."))
             }
         }
     }

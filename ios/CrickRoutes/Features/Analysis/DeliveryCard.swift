@@ -10,18 +10,19 @@ typealias CRContractDelivery = CRContract.Delivery
 struct DeliveryCard: View {
     let model: AnalysisModel
     let delivery: CRContractDelivery
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let category = ContactCategory(delivery)
         let zones = model.zones(of: delivery)
         VStack(alignment: .leading, spacing: CRSpacing.m) {
-            HStack(alignment: .firstTextBaseline) {
+            CRAdaptiveStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Ball \(delivery.index)").font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
                     Text("\(Copy.bowler(model.bowler(of: delivery))) · \(Copy.time(delivery.timing.release ?? delivery.timing.start))")
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Label(category.title, systemImage: category.symbol)
                     .font(CRFont.caption)
                     .foregroundStyle(category.color)
@@ -29,25 +30,20 @@ struct DeliveryCard: View {
                     .background(category.color.opacity(0.14), in: Capsule())
             }
 
-            Grid(alignment: .leading, horizontalSpacing: CRSpacing.m, verticalSpacing: CRSpacing.m) {
-                GridRow {
-                    field("Length", zones.map { Copy.length($0.length) }, zones?.confidence, missing: "Not measured")
-                    field("Line", zones.map { Copy.line($0.line) }, zones?.confidence, missing: "Not measured")
-                }
-                GridRow {
-                    field("Shot", delivery.shot?.type.map { Copy.shot($0.value) }, delivery.shot?.type?.confidence)
-                    field("Contact", contactText, delivery.contact?.timing?.confidence ?? delivery.contact?.quality?.confidence)
-                }
-                GridRow {
-                    field("Footwork", footworkText, delivery.movement?.initial?.confidence)
-                    field("Head", delivery.movement?.headStability.map { Copy.headStability($0.value) },
-                          delivery.movement?.headStability?.confidence)
-                }
-                GridRow {
-                    field("Balance", delivery.movement?.balanceAtContact.map { Copy.balance($0.value) },
-                          delivery.movement?.balanceAtContact?.confidence)
-                    field("Runs", runsText, nil, missing: "Not labelled", userLabelled: delivery.outcome?.runs?.source == .userLabeled)
-                }
+            // Two columns normally; one at accessibility text sizes so nothing is cut short.
+            let columns = typeSize.isAccessibilitySize ? 1 : 2
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CRSpacing.m, alignment: .topLeading), count: columns),
+                      alignment: .leading, spacing: CRSpacing.m) {
+                field("Length", zones.map { Copy.length($0.length) }, zones?.confidence, missing: "Not measured")
+                field("Line", zones.map { Copy.line($0.line) }, zones?.confidence, missing: "Not measured")
+                field("Shot", delivery.shot?.type.map { Copy.shot($0.value) }, delivery.shot?.type?.confidence)
+                field("Contact", contactText, delivery.contact?.timing?.confidence ?? delivery.contact?.quality?.confidence)
+                field("Footwork", footworkText, delivery.movement?.initial?.confidence)
+                field("Head", delivery.movement?.headStability.map { Copy.headStability($0.value) },
+                      delivery.movement?.headStability?.confidence)
+                field("Balance", delivery.movement?.balanceAtContact.map { Copy.balance($0.value) },
+                      delivery.movement?.balanceAtContact?.confidence)
+                field("Runs", runsText, nil, missing: "Not labelled", userLabelled: delivery.outcome?.runs?.source == .userLabeled)
             }
 
             let related = model.insights(containing: delivery)
@@ -92,8 +88,8 @@ struct DeliveryCard: View {
             CRMicroLabel(label)
             Text(value ?? missing)
                 .font(CRFont.headline)
-                .foregroundStyle(value == nil ? CRColor.textTertiary : CRColor.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(value == nil ? CRColor.textSecondary : CRColor.textPrimary)
+                .lineLimit(2).minimumScaleFactor(0.8)
             if let confidence, value != nil {
                 CRConfidencePill(value: confidence)
             } else if userLabelled {

@@ -48,6 +48,12 @@ final class LocalSessionStore {
             .sorted { $0.createdAt > $1.createdAt }
     }
 
+    /// Saved sessions whose file can't be decoded (skipped by `all()`; the files are kept).
+    func unreadableCount() -> Int {
+        let files = ((try? fm.contentsOfDirectory(at: sessionsDir, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "json" }
+        return files.count - files.filter { (try? decoder.decode(SessionRecord.self, from: Data(contentsOf: $0))) != nil }.count
+    }
+
     func record(_ id: String) -> SessionRecord? {
         try? decoder.decode(SessionRecord.self, from: Data(contentsOf: sessionsDir.appendingPathComponent("\(id).json")))
     }

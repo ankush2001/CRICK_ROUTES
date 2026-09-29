@@ -81,7 +81,7 @@ struct MatchSetupScreen: View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
             CRMicroLabel("Teams")
             if env.scoring.teams.count >= 2 {
-                HStack(spacing: CRSpacing.xs) {
+                CRFitRow {
                     CRChip("Quick match", isOn: quick, systemImage: "bolt.fill") { quick = true }
                     CRChip("My teams", isOn: !quick, systemImage: "person.3.fill") { quick = false }
                 }
@@ -113,7 +113,7 @@ struct MatchSetupScreen: View {
     private func formatSection(bowling: DraftSide) -> some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
             CRMicroLabel("Format")
-            HStack(spacing: CRSpacing.xs) {
+            CRFitRow {
                 ForEach(Format.allCases) { f in
                     CRChip(f.rawValue, isOn: format == f) { format = f }
                 }
@@ -151,12 +151,12 @@ struct MatchSetupScreen: View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
             CRMicroLabel("Toss")
             Text("Who won the toss?").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-            HStack(spacing: CRSpacing.xs) {
+            CRFitRow {
                 CRChip(a.team.name, isOn: tossWinnerIsA) { tossWinnerIsA = true }
                 CRChip(b.team.name, isOn: !tossWinnerIsA) { tossWinnerIsA = false }
             }
             Text("They chose to").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-            HStack(spacing: CRSpacing.xs) {
+            CRFitRow {
                 CRChip("Bat", isOn: decision == .bat, systemImage: "figure.cricket") { decision = .bat }
                 CRChip("Bowl", isOn: decision == .bowl, systemImage: "cricket.ball") { decision = .bowl }
             }
@@ -192,7 +192,7 @@ struct MatchSetupScreen: View {
         HStack {
             Text(title).font(CRFont.body).foregroundStyle(CRColor.textPrimary)
             Spacer()
-            if let value { Text(value).font(CRFont.number(17)).foregroundStyle(CRColor.textSecondary) }
+            if let value { Text(value).crNumberFont(17).foregroundStyle(CRColor.textSecondary) }
         }
     }
 

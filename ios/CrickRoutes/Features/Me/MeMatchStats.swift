@@ -5,11 +5,13 @@ import CRDesign
 /// Career headline from `CareerStats` for the roster player linked as "me".
 struct MeMatchStatsCard: View {
     let player: ScoringPlayer
-    let matches: [Match]
+    /// Careers from `ScoringStore` (cached), same numbers as `CareerStats`.
+    let batting: BattingCareer
+    let bowling: BowlingCareer
 
     var body: some View {
-        let bat = CareerStats.batting(player.id, in: matches)
-        let bowl = CareerStats.bowling(player.id, in: matches)
+        let bat = batting
+        let bowl = bowling
         VStack(alignment: .leading, spacing: CRSpacing.s) {
             HStack {
                 CRMicroLabel("Match stats · \(player.name)")

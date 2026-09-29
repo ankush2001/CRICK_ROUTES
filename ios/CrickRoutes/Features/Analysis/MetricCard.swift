@@ -16,22 +16,24 @@ struct MetricCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack {
+            CRAdaptiveStack {
                 CRMicroLabel(metric.category)
-                Spacer()
+                Spacer(minLength: 0)
                 CRConfidencePill(.init(metric.confidence),
                                  detail: "\(metric.confidence.rawValue.capitalized) · \(metric.sampleSize) balls")
             }
 
             switch metric.value {
             case .score(let score):
-                HStack(alignment: .top, spacing: CRSpacing.m) {
+                CRAdaptiveStack(alignment: .top, spacing: CRSpacing.m) {
                     VStack(alignment: .leading, spacing: CRSpacing.xs) {
                         Text(metric.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
                         observation
                     }
                     Spacer(minLength: 0)
                     ScoreRing(score: score, faded: metric.confidence == .low)
+                        .accessibilityLabel("\(metric.title): \(score) out of 100")
                 }
             case .distribution(let buckets):
                 Text(metric.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
@@ -55,7 +57,7 @@ struct MetricCard: View {
                       systemImage: expanded ? "chevron.up" : "function")
                     .font(CRFont.caption)
                     .foregroundStyle(CRColor.textSecondary)
-                    .frame(minHeight: 32)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -89,7 +91,7 @@ struct MetricCard: View {
                     .font(CRFont.caption.weight(.semibold))
                     .foregroundStyle(CRColor.textPrimary)
                     .lineLimit(1)
-                    .padding(.horizontal, 12).frame(minHeight: 40)
+                    .padding(.horizontal, 12).frame(minHeight: 44)
                     .overlay(Capsule().stroke(CRColor.surfaceStroke, lineWidth: 1))
                     .contentShape(Capsule())
             }
@@ -115,9 +117,11 @@ struct ScoreRing: View {
                         style: StrokeStyle(lineWidth: 6, lineCap: .round, dash: faded ? [3, 5] : []))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: -2) {
-                Text("\(score)").font(CRFont.number(22, weight: .bold)).foregroundStyle(CRColor.textPrimary)
-                Text("/100").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                Text("\(score)").crNumberFont(22, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                Text("/100").font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
             }
+            // The ring is a fixed-size graphic; its label stops growing where it would spill out.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
@@ -147,9 +151,9 @@ struct DistributionBar: View {
             HStack(alignment: .top) {
                 ForEach(buckets) { b in
                     VStack(alignment: b.direction == .leg ? .trailing : (b.direction == .off ? .leading : .center), spacing: 1) {
-                        Text("\(b.percent)%").font(CRFont.number(20, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                        Text("\(b.percent)%").crNumberFont(20, weight: .bold).foregroundStyle(CRColor.textPrimary)
                         Text(b.direction.title).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                        Text(detail(b)).font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                        Text(detail(b)).font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
                     }
                     .frame(maxWidth: .infinity,
                            alignment: b.direction == .leg ? .trailing : (b.direction == .off ? .leading : .center))
@@ -184,12 +188,12 @@ struct UnmeasuredMetricCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack {
+            CRAdaptiveStack {
                 CRMicroLabel(category)
-                Spacer()
+                Spacer(minLength: 0)
                 Label(badge, systemImage: symbol)
                     .font(CRFont.caption)
-                    .foregroundStyle(CRColor.textTertiary)
+                    .foregroundStyle(CRColor.textSecondary)
             }
             Text(title).font(CRFont.headline).foregroundStyle(CRColor.textSecondary)
             Text(explanation).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)

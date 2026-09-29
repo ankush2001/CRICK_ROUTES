@@ -45,8 +45,8 @@ struct LeaderboardsView: View {
                     .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
             }
             ForEach(Self.boards) { board in
-                BoardCard(board: board, rows: CareerStats.leaderboard(board.metric, players: players, matches: store.matches, limit: 5),
-                          players: players, matches: store.matches)
+                BoardCard(board: board, rows: store.leaderboard(board.metric, players: players, limit: 5),
+                          players: players)
                     .id(board.metric.rawValue)
             }
             Text("Stats count every saved match, for whichever side the player was in.")
@@ -59,7 +59,6 @@ private struct BoardCard: View {
     let board: LeaderboardsView.Board
     let rows: [(PlayerID, Double)]
     let players: [ScoringPlayer]
-    let matches: [Match]
     @Environment(AppEnvironment.self) private var env
 
     var body: some View {
@@ -93,22 +92,27 @@ private struct BoardCard: View {
         let player = players.first { $0.id == id }
         return HStack(spacing: CRSpacing.s) {
             Text("\(rank + 1)")
-                .font(CRFont.number(15, weight: .bold))
-                .foregroundStyle(rank == 0 ? CRColor.textPrimary : CRColor.textTertiary)
-                .frame(width: 22)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(player?.name ?? id.rawValue).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
-                    .lineLimit(1)
-                Text(sample(id)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                .crNumberFont(15, weight: .bold)
+                .foregroundStyle(rank == 0 ? CRColor.textPrimary : CRColor.textSecondary)
+                .frame(minWidth: 22)
+                .accessibilityLabel("Rank \(rank + 1)")
+            CRAdaptiveStack(spacing: CRSpacing.xxs) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(player?.name ?? id.rawValue).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
+                        .lineLimit(2)
+                    Text(sample(id)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Text(format(value))
+                    .crNumberFont(rank == 0 ? 24 : 18, weight: .bold)
+                    .foregroundStyle(CRColor.textPrimary)
             }
-            Spacer(minLength: CRSpacing.xs)
-            Text(format(value))
-                .font(CRFont.number(rank == 0 ? 24 : 18, weight: .bold))
-                .foregroundStyle(CRColor.textPrimary)
         }
         .padding(.vertical, 8)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens their profile")
     }
 
     private func format(_ v: Double) -> String {
@@ -126,13 +130,13 @@ private struct BoardCard: View {
         let detail: String
         switch board.metric {
         case .runs, .battingAverage:
-            let b = CareerStats.batting(id, in: matches)
+            let b = env.scoring.batting(id)
             detail = StatText.plural(b.innings, "inns", "inns") + (board.metric == .battingAverage ? " · \(StatText.plural(b.dismissals, "out", "outs"))" : "")
         case .strikeRate:
-            let b = CareerStats.batting(id, in: matches)
+            let b = env.scoring.batting(id)
             detail = "\(b.runs) off \(StatText.plural(b.balls, "ball"))"
         case .wickets, .economy:
-            let b = CareerStats.bowling(id, in: matches)
+            let b = env.scoring.bowling(id)
             detail = "\(StatText.overs(b)) overs · \(StatText.plural(b.innings, "inns", "inns"))"
         }
         return teams.isEmpty ? detail : "\(teams) · \(detail)"

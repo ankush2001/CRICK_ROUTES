@@ -115,8 +115,11 @@ enum MatchText {
 
 extension Match {
     /// The match's result, live score line or setup state, for lists.
-    var headline: String {
-        guard let state = try? state() else { return "Couldn't read this match" }
+    var headline: String { headline(try? state()) }
+
+    /// `headline` from an already-replayed state (lists pass the store's cached one).
+    func headline(_ state: MatchState?) -> String {
+        guard let state else { return "Couldn't read this match" }
         if let result = state.result { return result.text(teams: teams) }
         if let inn = state.currentInnings, !inn.isComplete, let need = inn.runsNeeded {
             let name = team(inn.battingTeam)?.name ?? inn.battingTeam.rawValue
@@ -154,7 +157,7 @@ struct BallChip: View {
     var body: some View {
         let label = MatchText.chip(ball)
         Text(label)
-            .font(CRFont.number(label.count > 2 ? 12 : 15, weight: .bold))
+            .crNumberFont(label.count > 2 ? 12 : 15, weight: .bold)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(foreground)
@@ -171,7 +174,7 @@ struct BallChip: View {
     }
 
     private var foreground: Color {
-        if ball.wicket != nil { return .white }
+        if ball.wicket != nil { return CRColor.Contact.onBeaten }
         if ball.isBoundary { return CRColor.onAccent }
         if ball.extra != nil { return CRColor.warning }
         return CRColor.textPrimary
@@ -198,6 +201,7 @@ struct TeamBadge: View {
             Circle().fill(team?.color ?? CRColor.textTertiary).frame(width: 10, height: 10)
             Text(team?.shortName ?? "—").font(CRFont.micro).tracking(0.6).foregroundStyle(CRColor.textSecondary)
         }
+        .fixedSize()
         .accessibilityHidden(true)
     }
 }

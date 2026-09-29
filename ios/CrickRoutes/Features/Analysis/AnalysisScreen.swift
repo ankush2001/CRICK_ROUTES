@@ -17,9 +17,9 @@ struct SessionAnalysisRoute: View {
                 AnalysisScreen(model: model)
             } else if let result, result.status == .failed {
                 FailedAnalysisView(result: result)
-            } else if let error {
-                ContentUnavailableView("Couldn't open session", systemImage: "exclamationmark.triangle",
-                                       description: Text(error.localizedDescription))
+            } else if error != nil {
+                ContentUnavailableView("Couldn't open this session", systemImage: "exclamationmark.triangle",
+                                       description: Text("Its saved analysis couldn't be read. Go back and try again; if it keeps happening, delete the session in Me › Settings › My videos and analyse the video again."))
             } else {
                 ProgressView().tint(CRColor.accent)
             }
@@ -131,13 +131,13 @@ struct AnalysisScreen: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack(spacing: CRSpacing.xs) {
+            CRAdaptiveStack(spacing: CRSpacing.xs) {
                 Text(model.result.createdAt.formatted(.dateTime.weekday(.wide).day().month()))
                     .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                Spacer()
+                Spacer(minLength: 0)
                 if model.result.engine.isSimulated { CRSimulatedTag() }
             }
-            HStack(alignment: .bottom, spacing: CRSpacing.l) {
+            CRAdaptiveStack(alignment: .bottom, spacing: CRSpacing.l) {
                 CRStat("\(model.deliveries.count)", label: "deliveries", size: 34)
                 CRStat("\(model.result.context.bowlers.count)", label: model.result.context.bowlers.count == 1 ? "bowler" : "bowlers", size: 34)
                 VStack(alignment: .leading, spacing: 6) {
@@ -196,7 +196,7 @@ struct AnalysisScreen: View {
                     Button("Clear") { withAnimation(CRMotion.select) { model.clearFilters() } }
                         .font(CRFont.caption.weight(.semibold))
                 }
-                .padding(.horizontal, 12).frame(height: 36)
+                .padding(.horizontal, 12).frame(minHeight: 44)
                 .background(CRColor.accent.opacity(0.12), in: Capsule())
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -222,7 +222,7 @@ struct AnalysisScreen: View {
             }
             Spacer(minLength: 0)
         }
-        .font(.system(size: 12, weight: .medium))
+        .font(CRFont.micro)
         .labelStyle(CompactLabelStyle())
         .overlay(alignment: .bottomTrailing) { EmptyView() }
         .accessibilityHidden(true)
@@ -272,7 +272,7 @@ struct DeliveryList: View {
                 let z = model.zones(of: d)
                 Button { withAnimation(CRMotion.select) { model.select(d.id) } } label: {
                     HStack(spacing: CRSpacing.s) {
-                        Text("\(d.index)").font(CRFont.number(15, weight: .bold)).frame(width: 30, alignment: .leading)
+                        Text("\(d.index)").crNumberFont(15, weight: .bold).frame(width: 30, alignment: .leading)
                             .foregroundStyle(d.id == model.selectedID ? CRColor.accent : CRColor.textPrimary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(d.shot?.type.map { Copy.shot($0.value) } ?? "Unknown shot").font(CRFont.headline)
@@ -297,6 +297,8 @@ struct DeliveryList: View {
 
 struct FailedAnalysisView: View {
     let result: AnalysisResult
+    @Environment(AppEnvironment.self) private var env
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ContentUnavailableView {
@@ -304,7 +306,10 @@ struct FailedAnalysisView: View {
         } description: {
             Text(result.failure?.recovery ?? "Try again with a different video.")
         } actions: {
-            Button("Try another video") {}
+            Button("Try another video") {
+                dismiss()
+                env.selectedTab = .analyse
+            }
                 .buttonStyle(CRPrimaryButtonStyle())
                 .frame(maxWidth: 260)
         }

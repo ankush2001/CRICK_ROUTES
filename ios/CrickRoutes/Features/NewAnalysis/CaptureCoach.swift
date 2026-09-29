@@ -27,7 +27,7 @@ struct CaptureCoachView: View {
             case .configuring:
                 ProgressView().tint(CRColor.accent)
             case .denied:
-                message("Camera access is off", "Turn it on in Settings › Crick Routes to record your session.", showSettings: true)
+                message("Camera access is off", "Turn it on in Settings › Crick Routes to record here, or close this and choose a video from your library.", showSettings: true)
             case .unavailable(let reason):
                 message("Camera unavailable", reason, showSettings: false)
             }
@@ -49,7 +49,7 @@ struct CaptureCoachView: View {
                 Spacer()
                 if camera.status == .recording {
                     Text(Duration.seconds(elapsed).formatted(.time(pattern: .minuteSecond)))
-                        .font(CRFont.number(20, weight: .semibold)).foregroundStyle(.white)
+                        .crNumberFont(20, weight: .semibold).foregroundStyle(.white)
                         .padding(.horizontal, 14).frame(height: 36)
                         .background(CRColor.Contact.beaten, in: Capsule())
                 }

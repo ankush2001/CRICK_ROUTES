@@ -37,7 +37,7 @@ enum MeDebug {
         if args.contains("-seedMeProfile") {
             if scoring.players.isEmpty { scoring.loadExampleData() }
             let linked = scoring.players.max {
-                CareerStats.batting($0.id, in: scoring.matches).runs < CareerStats.batting($1.id, in: scoring.matches).runs
+                scoring.batting($0.id).runs < scoring.batting($1.id).runs
             }
             profiles.save(MeProfile(name: linked?.name ?? "Sam Carter", battingHand: .right, level: .club,
                                     format: .t20, role: .batter, linkedPlayerID: linked?.id))

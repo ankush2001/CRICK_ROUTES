@@ -8,17 +8,18 @@ struct HomeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var sessions: [SessionSummary] = []
     @State private var latest: AnalysisModel?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.l) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(greeting).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-                    Text("Your batting").font(.system(size: 34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                    Text("Your batting").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
                 }
 
-                if let live = env.scoring.matchesByDate.first(where: \.isLive) {
-                    HomeLiveMatchCard(match: live) { env.resumeScoring(live.id) }
+                if let live = env.scoring.liveMatch {
+                    HomeLiveMatchCard(match: live, state: env.scoring.state(of: live)) { env.resumeScoring(live.id) }
                 }
 
                 if let latest { latestCard(latest) }
@@ -39,6 +40,11 @@ struct HomeScreen: View {
 
                 CRSectionHeader("Recent sessions")
                 VStack(spacing: CRSpacing.xs) {
+                    if sessions.isEmpty {
+                        Text("Your analysed sessions will show here.")
+                            .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                            .crCard()
+                    }
                     ForEach(sessions.prefix(4)) { SessionRow(session: $0) }
                 }
             }
@@ -73,7 +79,7 @@ struct HomeScreen: View {
     private func latestCard(_ m: AnalysisModel) -> some View {
         let summary = sessions.first { $0.id == m.result.sessionId }
         return NavigationLink(value: summary.map { SessionRoute(id: $0.id) }) {
-            HStack(alignment: .top, spacing: CRSpacing.m) {
+            CRAdaptiveStack(alignment: .top, spacing: CRSpacing.m) {
                 VStack(alignment: .leading, spacing: CRSpacing.s) {
                     CRMicroLabel("Latest session")
                     Text(FixtureSessionRepository.title(for: m.result)).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
@@ -86,8 +92,9 @@ struct HomeScreen: View {
                     if m.result.engine.isSimulated { CRSimulatedTag() }
                 }
                 PitchMapView(model: m, interactive: false, markerRadius: 3.2)
-                    .frame(width: 128)
+                    .frame(width: 128, height: typeSize.isAccessibilitySize ? 200 : nil)
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .crCard()
         }
@@ -181,28 +188,36 @@ private struct CompactLabelStyle: LabelStyle {
 struct SessionsScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var sessions: [SessionSummary] = []
+    @State private var loaded = false
+    @State private var unreadable = 0
 
     var body: some View {
         ScrollView {
-            VStack(spacing: CRSpacing.xs) {
+            LazyVStack(spacing: CRSpacing.xs) {
+                if unreadable > 0 { UnreadableSessionsBanner(count: unreadable) }
+                if loaded && sessions.isEmpty {
+                    ContentUnavailableView("No sessions yet", systemImage: "video.badge.plus",
+                                           description: Text("Analyse a net session and it will be listed here."))
+                }
                 ForEach(sessions) { SessionRow(session: $0) }
             }
             .padding(CRSpacing.m)
         }
         .background(CRColor.background)
         .navigationTitle("Analysis history")
-        .task(id: env.sessionsVersion) { sessions = (try? await env.sessions.sessions()) ?? [] }
+        .task(id: env.sessionsVersion) {
+            sessions = (try? await env.sessions.sessions()) ?? []
+            unreadable = env.store.unreadableCount()
+            loaded = true
+        }
     }
 }
 
-struct ComingSoonScreen: View {
-    let title: String
-    let systemImage: String
-    let message: String
-
+/// Saved sessions whose files couldn't be read (they're hidden, not deleted).
+struct UnreadableSessionsBanner: View {
+    let count: Int
     var body: some View {
-        ContentUnavailableView(title, systemImage: systemImage, description: Text(message))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(CRColor.background)
+        StatusBanner(title: "\(count) saved \(count == 1 ? "session" : "sessions") couldn't be read",
+                     message: "\(count == 1 ? "It's" : "They're") hidden from your lists. The \(count == 1 ? "file stays" : "files stay") on this phone, so an update may be able to open \(count == 1 ? "it" : "them"). Your other sessions are fine.")
     }
 }

@@ -6,17 +6,20 @@ import CRDesign
 /// and resumes scoring. Styled like the Matches tab's own live card.
 struct HomeLiveMatchCard: View {
     let match: Match
+    let state: MatchState?
     let onResume: () -> Void
 
     var body: some View {
-        let innings = (try? match.state())?.innings.last
+        let innings = state?.innings.last
         Button(action: onResume) {
             VStack(alignment: .leading, spacing: CRSpacing.s) {
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2).fill(CRColor.Contact.beaten).frame(width: 8, height: 8)
-                    CRMicroLabel("Live match", color: CRColor.Contact.beaten)
-                    Text("· \(MatchText.format(match.config))").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
-                    Spacer()
+                CRAdaptiveStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 2).fill(CRColor.Contact.beaten).frame(width: 8, height: 8)
+                        CRMicroLabel("Live match", color: CRColor.Contact.beaten)
+                        Text("· \(MatchText.format(match.config))").font(CRFont.micro).foregroundStyle(CRColor.textSecondary)
+                    }
+                    Spacer(minLength: 0)
                     Text(match.config.date.formatted(.dateTime.day().month()))
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
@@ -26,14 +29,14 @@ struct HomeLiveMatchCard: View {
                         Text(match.team(innings.battingTeam)?.shortName ?? innings.battingTeam.rawValue)
                             .font(CRFont.caption.weight(.semibold)).foregroundStyle(CRColor.textSecondary)
                         Text("\(innings.runs)-\(innings.wickets)")
-                            .font(CRFont.number(34, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                            .crNumberFont(34, weight: .bold).foregroundStyle(CRColor.textPrimary)
                         Text("(\(innings.oversText))")
-                            .font(CRFont.number(17)).foregroundStyle(CRColor.textSecondary)
+                            .crNumberFont(17).foregroundStyle(CRColor.textSecondary)
                     }
                 }
-                HStack {
-                    Text(match.headline).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-                    Spacer()
+                CRAdaptiveStack {
+                    Text(match.headline(state)).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                    Spacer(minLength: 0)
                     Label("Resume scoring", systemImage: "play.fill")
                         .font(CRFont.callout.weight(.semibold))
                         .padding(.horizontal, 14).frame(minHeight: 40)

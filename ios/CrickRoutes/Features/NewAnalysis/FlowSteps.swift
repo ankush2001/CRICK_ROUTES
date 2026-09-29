@@ -61,6 +61,8 @@ struct SourceStep: View {
             Task {
                 if let movie = try? await item.loadTransferable(type: PickedMovie.self) {
                     await flow.importVideo(at: movie.url)
+                } else {
+                    flow.reportPickerFailure()
                 }
                 pickerItem = nil
             }

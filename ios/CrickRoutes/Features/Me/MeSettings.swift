@@ -3,7 +3,7 @@ import CRContract
 import CRDomain
 import CRDesign
 
-/// Settings: analysis defaults, videos and storage, notifications, privacy, about.
+/// Settings: analysis defaults, videos and storage, privacy, about.
 struct MeSettingsScreen: View {
     let profileStore: MeProfileStore
     @Environment(AppEnvironment.self) private var env
@@ -32,14 +32,6 @@ struct MeSettingsScreen: View {
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
             }
 
-            Section {
-                Toggle("Training reminders", isOn: .constant(false)).disabled(true)
-            } header: {
-                Text("Notifications")
-            } footer: {
-                Text("Coming in a later build.")
-            }
-
             Section("Privacy") {
                 Label("Your videos stay on this phone. Nothing is uploaded yet: the upload step in this build is simulated.", systemImage: "lock.shield")
                 Label("Your profile, sessions and matches are stored only in this app. Deleting the app deletes them.", systemImage: "iphone")
@@ -49,9 +41,9 @@ struct MeSettingsScreen: View {
 
             Section("About") {
                 LabeledContent("Version", value: Self.version)
-                HStack {
+                CRAdaptiveStack {
                     Text("Analysis is simulated in this build")
-                    Spacer()
+                    Spacer(minLength: 0)
                     CRSimulatedTag()
                 }
                 Text("Skill scores, pitch maps and insights come from example data, not from your video. A real analysis engine will replace it without changing these screens.")
@@ -94,11 +86,17 @@ struct MeVideosScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var records: [SessionRecord] = []
     @State private var sizes: [String: Int64] = [:]
+    @State private var unreadable = 0
     @State private var pendingDelete: SessionRecord?
     @State private var confirmDeleteAll = false
 
     var body: some View {
         List {
+            if unreadable > 0 {
+                UnreadableSessionsBanner(count: unreadable)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
             if records.isEmpty {
                 ContentUnavailableView("No videos of yours", systemImage: "video.slash",
                                        description: Text("Videos you analyse appear here. The bundled examples use no space you can free."))
@@ -200,6 +198,7 @@ struct MeVideosScreen: View {
 
     private func reload() {
         records = env.store.all()
+        unreadable = env.store.unreadableCount()
         sizes = Dictionary(uniqueKeysWithValues: records.map { ($0.id, env.store.storageBytes(for: $0)) })
     }
 }

@@ -29,10 +29,10 @@ struct TeamDetailScreen: View {
     private func content(_ team: ScoringTeam) -> some View {
         let store = env.scoring
         let squad = store.players(in: team)
-        let record = TeamRecord.of(team.id, in: store.matches)
+        let record = TeamRecord.of(team.id, in: store.matches, state: store.state(of:))
         let matches = store.matchesByDate.filter { $0.config.teamA == team.id || $0.config.teamB == team.id }
-        let runs = Dictionary(CareerStats.leaderboard(.runs, players: squad, matches: store.matches, limit: .max), uniquingKeysWith: { a, _ in a })
-        let wickets = Dictionary(CareerStats.leaderboard(.wickets, players: squad, matches: store.matches, limit: .max), uniquingKeysWith: { a, _ in a })
+        let runs = Dictionary(store.leaderboard(.runs, players: squad, limit: .max), uniquingKeysWith: { a, _ in a })
+        let wickets = Dictionary(store.leaderboard(.wickets, players: squad, limit: .max), uniquingKeysWith: { a, _ in a })
         return ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.m) {
                 header(team, record: record)
@@ -82,7 +82,7 @@ struct TeamDetailScreen: View {
                 Spacer()
             }
             Text(team.name).font(CRFont.title).foregroundStyle(CRColor.textPrimary)
-            HStack(alignment: .top, spacing: CRSpacing.l) {
+            CRAdaptiveStack(alignment: .top, spacing: CRSpacing.l) {
                 CRStat("\(record.played)", label: "Played")
                 CRStat("\(record.won)", label: "Won")
                 CRStat("\(record.lost)", label: "Lost")
@@ -91,9 +91,9 @@ struct TeamDetailScreen: View {
             }
             let results = env.scoring.recentResults(for: team.id)
             if !results.isEmpty {
-                HStack(spacing: CRSpacing.xs) {
+                CRAdaptiveStack(spacing: CRSpacing.xs) {
                     ResultStrip(results: results)
-                    Text("oldest → newest").font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+                    Text("oldest → newest").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
             }
         }
@@ -108,31 +108,36 @@ struct TeamDetailScreen: View {
 
     private func squadRow(_ index: Int, _ player: ScoringPlayer, runs: Int?, wickets: Int?) -> some View {
         HStack(spacing: CRSpacing.s) {
-            Text("\(index + 1)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textTertiary).frame(width: 24)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(player.name).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary).lineLimit(1)
-                Text(player.detailLine).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(1)
-            }
-            Spacer(minLength: CRSpacing.xs)
-            VStack(alignment: .trailing, spacing: 1) {
-                if let runs { Text("\(runs) runs").font(CRFont.number(13, weight: .semibold)).foregroundStyle(CRColor.textPrimary) }
-                if let wickets { Text(StatText.plural(wickets, "wkt")).font(CRFont.number(13)).foregroundStyle(CRColor.textSecondary) }
+            Text("\(index + 1)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textSecondary).frame(minWidth: 24)
+                .accessibilityLabel("Number \(index + 1)")
+            CRAdaptiveStack(spacing: CRSpacing.xxs) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(player.name).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary).lineLimit(2)
+                    Text(player.detailLine).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 1) {
+                    if let runs { Text("\(runs) runs").crNumberFont(13, weight: .semibold).foregroundStyle(CRColor.textPrimary) }
+                    if let wickets { Text(StatText.plural(wickets, "wkt")).crNumberFont(13).foregroundStyle(CRColor.textSecondary) }
+                }
             }
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(CRColor.textTertiary)
         }
         .padding(.vertical, 10)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens their profile")
     }
 
     private func matchRow(_ match: Match) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(match.title).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary).lineLimit(1)
-                Spacer()
+            CRAdaptiveStack {
+                Text(match.title).font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary).lineLimit(2)
+                Spacer(minLength: 0)
                 Text(match.config.date.formatted(.dateTime.day().month())).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
-            Text(match.headline).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+            Text(match.headline(env.scoring.state(of: match))).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
         }
         .crCard(padding: CRSpacing.s)
     }

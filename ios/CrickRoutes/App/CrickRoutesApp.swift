@@ -11,8 +11,11 @@ struct CrickRoutesApp: App {
             case .success(let env):
                 RootTabView().environment(env)
             case .failure(let error):
-                ContentUnavailableView("Couldn't start", systemImage: "exclamationmark.triangle",
-                                       description: Text(String(describing: error)))
+                ContentUnavailableView {
+                    Label("Crick Routes couldn't start", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("Its built-in analysis settings couldn't be loaded. Close the app and open it again; if it keeps happening, install the latest version. Your saved sessions and matches aren't touched.\n\n\(String(describing: error))")
+                }
             }
         }
     }

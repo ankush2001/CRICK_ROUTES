@@ -81,7 +81,7 @@ struct MeProgressSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            HStack(alignment: .firstTextBaseline) {
+            CRAdaptiveStack(alignment: .firstTextBaseline) {
                 CRSectionHeader("Batting progress")
                 if anySimulated { CRSimulatedTag() }
             }
@@ -131,7 +131,7 @@ struct MeProgressSection: View {
             Text("Analyse a net session and your skills will start here. After two sessions with enough clear balls you'll see how they compare.")
                 .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack {
+            CRFitRow {
                 Button("Analyse a video", action: onAnalyse).buttonStyle(CRSecondaryButtonStyle())
                 if !data.examples.isEmpty {
                     Button("See the examples") { scope = .examples }.buttonStyle(CRSecondaryButtonStyle())
@@ -179,27 +179,30 @@ struct SkillTrendCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.xs) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(trend.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Spacer()
-                if let latest = trend.points.last {
-                    Text("\(latest.score)").font(CRFont.number(22, weight: .bold)).foregroundStyle(CRColor.textPrimary)
-                        .accessibilityLabel("Latest \(latest.score)")
+            VStack(alignment: .leading, spacing: CRSpacing.xs) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(trend.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
+                    Spacer()
+                    if let latest = trend.points.last {
+                        Text("\(latest.score)").crNumberFont(22, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                            .accessibilityLabel("latest \(latest.score) out of 100")
+                    }
                 }
+                Text(trend.headline).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(trend.headline).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             if !trend.points.isEmpty { chart }
             Text(trend.detail).font(CRFont.caption).foregroundStyle(detailColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .crCard()
-        .accessibilityElement(children: .combine)
     }
 
     private var detailColor: Color {
         if case .notComparable = trend.verdict { return CRColor.warning }
-        return CRColor.textTertiary
+        return CRColor.textSecondary
     }
 
     private var chart: some View {
@@ -232,16 +235,27 @@ struct SkillTrendCard: View {
                 if let i = value.as(Int.self), trend.points.indices.contains(i) {
                     AxisValueLabel {
                         VStack(spacing: 0) {
-                            Text(label(trend.points[i])).font(.system(size: 10))
-                            Text("n=\(trend.points[i].sampleSize)").font(.system(size: 9, weight: .medium))
-                                .foregroundStyle(CRColor.textTertiary)
+                            Text(label(trend.points[i])).font(CRFont.micro)
+                            Text("n=\(trend.points[i].sampleSize)").font(CRFont.micro)
+                                .foregroundStyle(CRColor.textSecondary)
                         }
                     }
                 }
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 120)
         .padding(.top, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(trend.title) by session")
+        .accessibilityChartDescriptor(SeriesChartDescriptor(
+            title: "\(trend.title) by session",
+            summary: trend.headline,
+            xTitle: "Session", yTitle: "Score out of 100", yRange: 0...100,
+            points: trend.points.map { p in
+                .init(label: p.session.date.formatted(.dateTime.day().month()), value: Double(p.score),
+                      detail: "\(p.sampleSize) balls, \(p.confidence.rawValue.lowercased()) confidence")
+            }))
     }
 
     private func label(_ p: SkillPoint) -> String {
@@ -252,14 +266,18 @@ struct SkillTrendCard: View {
 /// Key for the progress chart markers.
 struct ConfidenceKey: View {
     var body: some View {
-        HStack(spacing: CRSpacing.s) {
-            item(Circle().fill(CRColor.textPrimary), "High")
-            item(Circle().fill(CRColor.textSecondary), "Medium")
-            item(Circle().stroke(CRColor.warning, lineWidth: 1.5), "Low confidence")
-            Text("· size = balls").font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+        VStack(alignment: .leading, spacing: 4) {
+            CRFitRow(spacing: CRSpacing.s) { items }
+            Text("Bigger dot = more balls").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Filled dots are high or medium confidence; hollow dots are low confidence. Bigger dots use more balls.")
+    }
+
+    @ViewBuilder private var items: some View {
+        item(Circle().fill(CRColor.textPrimary), "High")
+        item(Circle().fill(CRColor.textSecondary), "Medium")
+        item(Circle().stroke(CRColor.warning, lineWidth: 1.5), "Low confidence")
     }
 
     private func item(_ shape: some View, _ text: String) -> some View {

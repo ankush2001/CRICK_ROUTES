@@ -11,7 +11,7 @@ struct ScorecardScreen: View {
 
     var body: some View {
         Group {
-            if let match = env.scoring.match(matchID), let state = try? match.state() {
+            if let match = env.scoring.match(matchID), let state = env.scoring.state(of: match) {
                 content(match, state)
             } else {
                 ContentUnavailableView("Scorecard unavailable", systemImage: "list.bullet.rectangle",
@@ -47,7 +47,7 @@ struct ScorecardScreen: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: ScorecardText.text(for: match)) {
+                ShareLink(item: ScorecardText.text(for: match, state: state)) {
                     Label("Share scorecard", systemImage: "square.and.arrow.up")
                 }
                 .tint(CRColor.textPrimary)
@@ -61,7 +61,7 @@ struct ScorecardScreen: View {
             Text(match.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
             Text("\(MatchText.format(match.config)) · \(match.config.playersPerSide)-a-side · \(match.config.date.formatted(date: .abbreviated, time: .omitted))")
                 .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-            Text(match.headline)
+            Text(match.headline(state))
                 .font(CRFont.headline)
                 .foregroundStyle(state.result == nil ? CRColor.textSecondary : CRColor.textPrimary)
                 .padding(.top, 4)
@@ -74,6 +74,10 @@ private struct InningsCard: View {
     let state: MatchState
     let innings: InningsState
     let isLive: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// At accessibility sizes the numeric columns don't fit beside a name, so each line lists
+    /// its figures in words underneath instead ("23 runs · 18 balls · …").
+    private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.m) {
@@ -87,12 +91,17 @@ private struct InningsCard: View {
     }
 
     private var total: some View {
-        HStack(alignment: .firstTextBaseline) {
-            TeamBadge(team: match.team(innings.battingTeam))
-            Text(match.team(innings.battingTeam)?.name ?? "").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-            Spacer()
-            Text(MatchText.score(innings)).font(CRFont.number(28, weight: .bold)).foregroundStyle(CRColor.textPrimary)
-            Text("(\(innings.oversText))").font(CRFont.number(15)).foregroundStyle(CRColor.textSecondary)
+        CRAdaptiveStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .firstTextBaseline) {
+                TeamBadge(team: match.team(innings.battingTeam))
+                Text(match.team(innings.battingTeam)?.name ?? "").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
+            }
+            Spacer(minLength: 0)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(MatchText.score(innings)).crNumberFont(28, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                Text("(\(innings.oversText))").crNumberFont(15).foregroundStyle(CRColor.textSecondary)
+            }
+            .fixedSize()
         }
         .accessibilityElement(children: .combine)
     }
@@ -101,7 +110,7 @@ private struct InningsCard: View {
 
     private var battingTable: some View {
         VStack(spacing: 0) {
-            tableHeader("BATTER", ["R", "B", "4s", "6s", "SR"])
+            if !stacked { tableHeader("BATTER", ["R", "B", "4s", "6s", "SR"]) }
             ForEach(innings.batting, id: \.player) { line in
                 let atCrease = isLive && (line.player == state.striker || line.player == state.nonStriker)
                 VStack(alignment: .leading, spacing: 2) {
@@ -109,13 +118,19 @@ private struct InningsCard: View {
                         Text(match.name(of: line.player) + (atCrease && line.player == state.striker ? " ▸" : ""))
                             .font(CRFont.callout.weight(.semibold))
                             .foregroundStyle(CRColor.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(stacked ? 3 : 1)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        cell("\(line.runs)", bold: true)
-                        cell("\(line.balls)")
-                        cell("\(line.fours)")
-                        cell("\(line.sixes)")
-                        cell(MatchText.strikeRate(line.strikeRate), width: 58)
+                        if !stacked {
+                            cell("\(line.runs)", bold: true)
+                            cell("\(line.balls)")
+                            cell("\(line.fours)")
+                            cell("\(line.sixes)")
+                            cell(MatchText.strikeRate(line.strikeRate), width: 58)
+                        }
+                    }
+                    if stacked {
+                        Text("\(line.runs) runs · \(line.balls) balls · \(line.fours)×4 · \(line.sixes)×6 · SR \(MatchText.strikeRate(line.strikeRate))")
+                            .crNumberFont(15, weight: .semibold).foregroundStyle(CRColor.textPrimary)
                     }
                     Text(atCrease ? "batting" : MatchText.dismissal(line, in: match))
                         .font(CRFont.caption)
@@ -145,18 +160,18 @@ private struct InningsCard: View {
 
     private var extrasAndTotal: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            CRAdaptiveStack {
                 Text("Extras").font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
                 Text("(\(MatchText.extras(innings.extras)))").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 Spacer()
-                Text("\(innings.extras.total)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                Text("\(innings.extras.total)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textPrimary)
             }
-            HStack {
+            CRAdaptiveStack {
                 Text("Total").font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
                 Text("(\(innings.wickets) wkts, \(innings.oversText) ov, RR \(MatchText.rate(innings.runRate)))")
                     .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 Spacer()
-                Text("\(innings.runs)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                Text("\(innings.runs)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textPrimary)
             }
             if let target = innings.target {
                 Text("Target \(target)").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
@@ -172,7 +187,7 @@ private struct InningsCard: View {
                 HStack(spacing: CRSpacing.xs) {
                     ForEach(innings.fallOfWickets, id: \.wicketNumber) { fow in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(fow.runs)-\(fow.wicketNumber)").font(CRFont.number(15, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                            Text("\(fow.runs)-\(fow.wicketNumber)").crNumberFont(15, weight: .bold).foregroundStyle(CRColor.textPrimary)
                             Text(match.name(of: fow.batter)).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(1)
                             Text("\(oversText(legalBalls: fow.ballsIntoInnings, ballsPerOver: innings.ballsPerOver)) ov")
                                 .font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
@@ -193,19 +208,25 @@ private struct InningsCard: View {
 
     private var bowlingTable: some View {
         VStack(spacing: 0) {
-            tableHeader("BOWLER", ["O", "M", "R", "W", "ECON"])
+            if !stacked { tableHeader("BOWLER", ["O", "M", "R", "W", "ECON"]) }
             ForEach(innings.bowling, id: \.player) { line in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {
                         Text(match.name(of: line.player))
                             .font(CRFont.callout.weight(.semibold)).foregroundStyle(CRColor.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(stacked ? 3 : 1)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        cell(line.oversText)
-                        cell("\(line.maidens)")
-                        cell("\(line.runsConceded)")
-                        cell("\(line.wickets)", bold: true)
-                        cell(MatchText.rate(line.economy), width: 58)
+                        if !stacked {
+                            cell(line.oversText)
+                            cell("\(line.maidens)")
+                            cell("\(line.runsConceded)")
+                            cell("\(line.wickets)", bold: true)
+                            cell(MatchText.rate(line.economy), width: 58)
+                        }
+                    }
+                    if stacked {
+                        Text("\(MatchText.figures(line)) · econ \(MatchText.rate(line.economy))")
+                            .crNumberFont(15, weight: .semibold).foregroundStyle(CRColor.textPrimary)
                     }
                     if line.wides + line.noBalls > 0 {
                         Text([line.wides > 0 ? "\(line.wides) wd" : nil, line.noBalls > 0 ? "\(line.noBalls) nb" : nil]
@@ -238,7 +259,7 @@ private struct InningsCard: View {
 
     private func cell(_ text: String, bold: Bool = false, width: CGFloat = 36) -> some View {
         Text(text)
-            .font(CRFont.number(15, weight: bold ? .bold : .regular))
+            .crNumberFont(15, weight: bold ? .bold : .regular)
             .foregroundStyle(bold ? CRColor.textPrimary : CRColor.textSecondary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -263,7 +284,7 @@ struct OverStrip: View {
                             ForEach(0..<over.wickets, id: \.self) { _ in
                                 RoundedRectangle(cornerRadius: 2).fill(CRColor.Contact.beaten).frame(width: 10, height: 10)
                             }
-                            Text("\(over.runs)").font(CRFont.number(13, weight: .bold)).foregroundStyle(CRColor.textPrimary)
+                            Text("\(over.runs)").crNumberFont(13, weight: .bold).foregroundStyle(CRColor.textPrimary)
                             RoundedRectangle(cornerRadius: 4, style: .continuous)
                                 .fill(over.isComplete ? CRColor.textSecondary : CRColor.textTertiary)
                                 .frame(width: 22, height: max(3, 70 * CGFloat(over.runs) / CGFloat(maxRuns)))
@@ -283,11 +304,11 @@ struct OverStrip: View {
 
 /// Plain-text scorecard for sharing (never posted anywhere by the app).
 enum ScorecardText {
-    static func text(for match: Match) -> String {
-        guard let state = try? match.state() else { return match.title }
+    static func text(for match: Match, state: MatchState? = nil) -> String {
+        guard let state = state ?? (try? match.state()) else { return match.title }
         var out: [String] = []
         out.append("\(match.title) · \(MatchText.format(match.config)) · \(match.config.date.formatted(date: .abbreviated, time: .omitted))")
-        out.append(match.headline)
+        out.append(match.headline(state))
         for inn in state.innings {
             let team = match.team(inn.battingTeam)?.name ?? inn.battingTeam.rawValue
             out.append("")

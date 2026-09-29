@@ -50,8 +50,8 @@ struct PitchMapView: View {
                 withAnimation(reduceMotion ? CRMotion.reduced : .easeOut(duration: 0.9)) { dropProgress = 1 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Pitch map")
-            .accessibilityValue(accessibilitySummary)
+            .accessibilityLabel(interactive ? "Pitch map" : "Pitch map, \(model.visibleCount) deliveries")
+            .accessibilityValue(interactive ? accessibilitySummary : "")
             .accessibilityHint(interactive ? "Swipe up or down to move between deliveries." : "")
             .accessibilityAdjustableAction { direction in
                 guard interactive else { return }
@@ -119,8 +119,8 @@ private struct PitchCanvas: View, Animatable {
             ctx.stroke(boundary, with: .color(CRColor.chalk.opacity(0.12)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
             guard labels else { continue }
             let label = Text(Copy.lengthShort(band.zone).uppercased())
-                .font(.system(size: 9.5, weight: .semibold)).tracking(0.5)
-                .foregroundStyle(CRColor.chalk.opacity(0.55))
+                .font(.system(size: 12, weight: .semibold)).tracking(0.3)
+                .foregroundStyle(CRColor.pitchLabel)
             // Anchored to the band's far edge so it never sits on the crease line.
             ctx.draw(label, at: CGPoint(x: strip.minX + 6, y: y1 - 4), anchor: .bottomLeading)
         }
@@ -152,13 +152,13 @@ private struct PitchCanvas: View, Animatable {
         guard labels else { return }
         // Off / leg labels (mirrored for left-handers).
         let offRight = PitchGeometry.offSideScreenSign(hand: model.battingHand, viewpoint: .fromBowler) > 0
-        let sideFont = Font.system(size: 11, weight: .bold)
-        let off = Text("OFF").font(sideFont).tracking(1).foregroundStyle(CRColor.textTertiary)
-        let leg = Text("LEG").font(sideFont).tracking(1).foregroundStyle(CRColor.textTertiary)
+        let sideFont = Font.system(size: 12, weight: .bold)
+        let off = Text("OFF").font(sideFont).tracking(1).foregroundStyle(CRColor.textSecondary)
+        let leg = Text("LEG").font(sideFont).tracking(1).foregroundStyle(CRColor.textSecondary)
         let yLabel = size.height - 13
         ctx.draw(offRight ? leg : off, at: CGPoint(x: 18, y: yLabel), anchor: .leading)
         ctx.draw(offRight ? off : leg, at: CGPoint(x: size.width - 18, y: yLabel), anchor: .trailing)
-        ctx.draw(Text("BATTER").font(.system(size: 9, weight: .semibold)).tracking(1).foregroundStyle(CRColor.textTertiary),
+        ctx.draw(Text("BATTER").font(.system(size: 12, weight: .semibold)).tracking(1).foregroundStyle(CRColor.textSecondary),
                  at: CGPoint(x: size.width / 2, y: 12), anchor: .center)
     }
 

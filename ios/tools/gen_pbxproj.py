@@ -11,7 +11,7 @@ def I(name):
 g = {k: I("cr-" + k) for k in (
     "app_product app_group main_group products frameworks_phase sources_phase resources_phase script_phase "
     "target target_cfgs proj proj_cfgs proj_debug proj_release tgt_debug tgt_release pkg_core pkg_design "
-    "dep_contract dep_domain dep_engines dep_design bf_contract bf_domain bf_engines bf_design").split()}
+    "dep_contract dep_domain dep_engines dep_design dep_scoring bf_contract bf_domain bf_engines bf_design bf_scoring").split()}
 
 script = r'''set -euo pipefail
 # Bundle the shared contract (fixtures + configs) so the mock engine and domain rules can load them.
@@ -76,7 +76,7 @@ tgt = '''				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 '''
-deps = [("contract", "CRContract"), ("domain", "CRDomain"), ("engines", "CREngines"), ("design", "CRDesign")]
+deps = [("contract", "CRContract"), ("domain", "CRDomain"), ("engines", "CREngines"), ("scoring", "CRScoring"), ("design", "CRDesign")]
 
 def lines(fmt):
     return "".join(fmt.format(id_bf=g["bf_" + k], id_dep=g["dep_" + k], n=n) for k, n in deps)

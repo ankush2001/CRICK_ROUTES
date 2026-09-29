@@ -160,8 +160,7 @@ struct SessionsScreen: View {
             .padding(CRSpacing.m)
         }
         .background(CRColor.background)
-        .navigationTitle("Sessions")
-        .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
+        .navigationTitle("Analysis history")
         .task(id: env.sessionsVersion) { sessions = (try? await env.sessions.sessions()) ?? [] }
     }
 }

@@ -28,19 +28,18 @@ struct RootTabView: View {
             Tab("Home", systemImage: "house.fill", value: AppTab.home) {
                 NavigationStack(path: $homePath) { HomeScreen() }
             }
-            Tab("Sessions", systemImage: "rectangle.stack.fill", value: AppTab.sessions) {
-                NavigationStack { SessionsScreen() }
+            Tab("Matches", systemImage: "cricket.ball.fill", value: AppTab.matches) {
+                MatchesHomeScreen()
             }
             Tab("Analyse", systemImage: "plus.viewfinder", value: AppTab.analyse) {
                 NewAnalysisScreen()
             }
-            Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
-                ComingSoonScreen(title: "Progress", systemImage: "chart.line.uptrend.xyaxis",
-                                 message: "Compare sessions over time. Arrives in the progress phase.")
+            Tab("Teams", systemImage: "person.3.fill", value: AppTab.teams) {
+                TeamsHomeScreen()
             }
-            Tab("Profile", systemImage: "person.crop.circle.fill", value: AppTab.profile) {
-                ComingSoonScreen(title: "Profile", systemImage: "person.crop.circle",
-                                 message: "Batting hand, level and settings.")
+            Tab("Me", systemImage: "person.crop.circle.fill", value: AppTab.me) {
+                ComingSoonScreen(title: "Me", systemImage: "person.crop.circle",
+                                 message: "Your profile, batting progress and settings.")
             }
         }
         .tint(CRColor.accent)

@@ -13,17 +13,20 @@ final class AppEnvironment {
     let store: LocalSessionStore
     let zones: ZoneClassifier
     let patterns: PatternEvaluator
+    /// Teams, players and scored matches (streams C and D).
+    let scoring: ScoringStore
     /// Bumped whenever the user's sessions change so lists reload.
     private(set) var sessionsVersion = 0
     var selectedTab: AppTab = AppTab(rawValue: LaunchOptions.tab ?? "") ?? .home
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
-         zones: ZoneClassifier, patterns: PatternEvaluator) {
+         zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore) {
         self.engine = engine
         self.sessions = sessions
         self.store = store
         self.zones = zones
         self.patterns = patterns
+        self.scoring = scoring
     }
 
     static func live() throws -> AppEnvironment {
@@ -38,7 +41,8 @@ final class AppEnvironment {
             sessions: CombinedSessionRepository(local: store, demos: FixtureSessionRepository()),
             store: store,
             zones: zones,
-            patterns: patterns)
+            patterns: patterns,
+            scoring: ScoringStore())
     }
 
     /// Uploader for a given attempt. `-simulateUploadFailure` makes the first attempt drop
@@ -50,6 +54,7 @@ final class AppEnvironment {
     func sessionsDidChange() { sessionsVersion += 1 }
 }
 
+/// Tabs per docs/SCORING.md §8.
 enum AppTab: String, Hashable {
-    case home, sessions, analyse, progress, profile
+    case home, matches, analyse, teams, me
 }

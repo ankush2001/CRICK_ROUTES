@@ -10,6 +10,7 @@
 		FED7270BC3D65D46CEBF900C /* CRContract in Frameworks */ = {isa = PBXBuildFile; productRef = 62346EA6FA0813D8B620EC96 /* CRContract */; };
 		3B0BAD8934135EAA77C99BA2 /* CRDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 2BC496FBF6549D1F85046CE3 /* CRDomain */; };
 		7B3A46064BA398EE40571B3B /* CREngines in Frameworks */ = {isa = PBXBuildFile; productRef = A89DB4DA4C75042B8609E54A /* CREngines */; };
+		A4FBCB9527DCC910DE21E928 /* CRScoring in Frameworks */ = {isa = PBXBuildFile; productRef = 173C773C233A8B1EF08D511F /* CRScoring */; };
 		75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A6105A2CFD4E39E758B86EC2 /* CRDesign */; };
 /* End PBXBuildFile section */
 
@@ -29,6 +30,7 @@
 				FED7270BC3D65D46CEBF900C /* CRContract in Frameworks */,
 				3B0BAD8934135EAA77C99BA2 /* CRDomain in Frameworks */,
 				7B3A46064BA398EE40571B3B /* CREngines in Frameworks */,
+				A4FBCB9527DCC910DE21E928 /* CRScoring in Frameworks */,
 				75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -76,6 +78,7 @@
 				62346EA6FA0813D8B620EC96 /* CRContract */,
 				2BC496FBF6549D1F85046CE3 /* CRDomain */,
 				A89DB4DA4C75042B8609E54A /* CREngines */,
+				173C773C233A8B1EF08D511F /* CRScoring */,
 				A6105A2CFD4E39E758B86EC2 /* CRDesign */,
 			);
 			productName = CrickRoutes;
@@ -318,6 +321,10 @@
 		A89DB4DA4C75042B8609E54A /* CREngines */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CREngines;
+		};
+		173C773C233A8B1EF08D511F /* CRScoring */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CRScoring;
 		};
 		A6105A2CFD4E39E758B86EC2 /* CRDesign */ = {
 			isa = XCSwiftPackageProductDependency;

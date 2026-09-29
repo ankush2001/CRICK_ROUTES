@@ -20,6 +20,13 @@ struct NewAnalysisScreen: View {
             .background(CRColor.background)
             .navigationTitle("New analysis")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { SessionsScreen() } label: {
+                        Label("History", systemImage: "clock.arrow.circlepath")
+                    }
+                }
+            }
             .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
         }
         .task {

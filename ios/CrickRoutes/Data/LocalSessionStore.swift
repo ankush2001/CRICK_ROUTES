@@ -2,31 +2,7 @@ import Foundation
 import CRContract
 import CRDomain
 
-/// What the user told us before analysis. Persisted with the session.
-struct SessionSetup: Codable, Equatable {
-    var mode: SessionMode = .nets
-    var battingHand: BattingHand = SessionSetup.defaultBattingHand
-    var cameraPosition: CameraPosition = .sideOnOff
-    var onTripod = true
-    var bowlers: [Bowler] = [Bowler(id: "bwl_1", type: .pace, arm: .right, angle: .over)]
-
-    func context(sessionId: String, video: VideoMetadata) -> AnalysisContext {
-        AnalysisContext(
-            sessionId: sessionId, mode: mode, battingHand: battingHand,
-            captureProfile: VideoQualityChecker.captureProfile(for: video, onTripod: onTripod),
-            cameraPosition: cameraPosition, bowlers: bowlers, video: video)
-    }
-
-    /// `UserDefaults` key for the batting hand new analyses start with (set in Me › Settings).
-    static let defaultBattingHandKey = "analysis.defaultBattingHand"
-
-    /// Right-handed until the user picks a default in Me › Settings.
-    static var defaultBattingHand: BattingHand {
-        UserDefaults.standard.string(forKey: defaultBattingHandKey)
-            .flatMap(BattingHand.init(rawValue:))
-            .flatMap { $0 == .unknown ? nil : $0 } ?? .right
-    }
-}
+// `SessionSetup` lives in CRDomain so its backward-compatible decoding is tested.
 
 /// A session the user created on this phone.
 struct SessionRecord: Codable, Identifiable {

@@ -115,8 +115,27 @@ public struct SkillTrend: Sendable, Equatable, Identifiable {
     public var unmeasuredSessions: Int
     public var verdict: SkillTrendVerdict
 
+    /// Whose sessions these are, for the wording ("your first" vs "the first").
+    public var perspective: ProgressPerspective = .yours
+
     public var headline: String { ProgressRules.headline(title: title, verdict: verdict) }
-    public var detail: String { ProgressRules.detail(verdict: verdict, unmeasuredSessions: unmeasuredSessions) }
+    public var detail: String {
+        ProgressRules.detail(verdict: verdict, unmeasuredSessions: unmeasuredSessions, perspective: perspective)
+    }
+}
+
+/// Whose batting a trend describes. Bundled examples and another player's sessions aren't the
+/// user's, so their wording must not say "your".
+public enum ProgressPerspective: Sendable, Equatable {
+    /// The user's own sessions: "your first … session".
+    case yours
+    /// Examples or someone else's sessions: "the first … session".
+    case neutral
+
+    /// `.neutral` when every snapshot is a bundled example, else `.yours`.
+    public static func automatic(for snapshots: [ProgressSnapshot]) -> ProgressPerspective {
+        !snapshots.isEmpty && snapshots.allSatisfy(\.session.isExample) ? .neutral : .yours
+    }
 }
 
 /// A focus area that fired in more than one session.
@@ -176,7 +195,9 @@ public enum ProgressRules {
     }
 
     /// The sentence under the headline: whether a change can be claimed, and why not.
-    public static func detail(verdict: SkillTrendVerdict, unmeasuredSessions: Int) -> String {
+    public static func detail(verdict: SkillTrendVerdict, unmeasuredSessions: Int,
+                              perspective: ProgressPerspective = .yours) -> String {
+        let whose = perspective == .yours ? "your" : "the"
         var text: String
         switch verdict {
         case .noData:
@@ -187,10 +208,10 @@ public enum ProgressRules {
             text = "Not enough data to call this a change yet: \(reason)."
         case .comparable(_, _, _, let change, _):
             if change == 0 {
-                text = "Level between your first and latest measured sessions."
+                text = "Level between \(whose) first and latest measured sessions."
             } else {
                 let points = abs(change) == 1 ? "point" : "points"
-                text = "\(change > 0 ? "Up" : "Down") \(abs(change)) \(points) from your first to your latest measured session."
+                text = "\(change > 0 ? "Up" : "Down") \(abs(change)) \(points) from \(whose) first to \(whose) latest measured session."
             }
         }
         if unmeasuredSessions > 0, verdict != .noData {
@@ -205,7 +226,10 @@ public enum ProgressRules {
 
 public enum ProgressBuilder {
     /// One trend per score metric (distributions have no single number to trend), in config order.
-    public static func trends(from snapshots: [ProgressSnapshot], metrics: [MetricDefinition]) -> [SkillTrend] {
+    /// `perspective` defaults to `.automatic(for:)`: neutral wording when every session is an example.
+    public static func trends(from snapshots: [ProgressSnapshot], metrics: [MetricDefinition],
+                              perspective: ProgressPerspective? = nil) -> [SkillTrend] {
+        let perspective = perspective ?? .automatic(for: snapshots)
         let ordered = snapshots.sorted { $0.session.date < $1.session.date }
         return metrics.filter { $0.kind != .directionDistribution && $0.kind != .unknown }.map { def in
             let points: [SkillPoint] = ordered.compactMap { snap in
@@ -215,7 +239,7 @@ public enum ProgressBuilder {
             }
             return SkillTrend(metricId: def.id, title: def.title, points: points,
                               unmeasuredSessions: ordered.count - points.count,
-                              verdict: ProgressRules.verdict(for: points))
+                              verdict: ProgressRules.verdict(for: points), perspective: perspective)
         }
     }
 

@@ -45,6 +45,7 @@ public actor MockAnalyticsEngine: AnalyticsEngine {
         var scenario: Scenario
         var status: AnalysisStatus = .uploaded
         var cancelled = false
+        var submittedAt = Date()
     }
 
     private let loadFixture: @Sendable (String) throws -> Data
@@ -127,6 +128,73 @@ public actor MockAnalyticsEngine: AnalyticsEngine {
     private func loadResult(for job: Job) throws -> AnalysisResult {
         var result = try AnalysisResult.decode(from: loadFixture(job.scenario.rawValue))
         result.sessionId = job.context.sessionId
+        if let video = job.context.video {
+            result = Self.fitted(result, to: video, context: job.context)
+            result.createdAt = job.submittedAt   // a real job is dated when it ran, not by the fixture
+        }
         return result
+    }
+
+    /// Minimum simulated spacing between balls when fitting to a real clip.
+    static let secondsPerBall = 12.0
+    static let sessionMinimumDeliveries = 12
+
+    /// Adapts a fixture to the user's actual clip so timestamps land inside their video:
+    /// keeps as many balls as fit at a realistic pace, re-spaces them across the clip
+    /// (each ball keeps its own run-up/flight/contact timing), and uses the user's bowlers.
+    /// The result is still simulated and says so.
+    static func fitted(_ fixture: AnalysisResult, to video: VideoMetadata, context: AnalysisContext) -> AnalysisResult {
+        var r = fixture
+        r.input.durationSeconds = video.durationSeconds
+        r.input.fps = video.fps
+        r.input.width = video.width
+        r.input.height = video.height
+        r.input.captureProfile = context.captureProfile
+        r.input.cameraPosition = context.cameraPosition
+        r.input.calibration = context.calibration
+        r.context.mode = context.mode
+
+        // Map fixture bowlers onto the user's bowlers, in order.
+        if !context.bowlers.isEmpty {
+            var mapping: [String: String] = [:]
+            for (i, b) in fixture.context.bowlers.enumerated() {
+                mapping[b.id] = context.bowlers[i % context.bowlers.count].id
+            }
+            r.context.bowlers = context.bowlers
+            for i in r.deliveries.indices {
+                r.deliveries[i].bowlerId = r.deliveries[i].bowlerId.flatMap { mapping[$0] }
+            }
+        }
+
+        guard !fixture.deliveries.isEmpty else { return r }
+
+        let margin = min(3.0, video.durationSeconds * 0.05)
+        let usable = max(0, video.durationSeconds - 2 * margin)
+        let count = min(fixture.deliveries.count, max(1, Int(usable / secondsPerBall)))
+        let slot = usable / Double(count)
+
+        r.deliveries = fixture.deliveries.prefix(count).enumerated().map { i, original in
+            var d = original
+            // Re-map bowler (already done above on r.deliveries, redo on the copy).
+            d.bowlerId = r.deliveries[i].bowlerId
+            let shift = (margin + Double(i) * slot) - original.timing.start
+            d.timing.start += shift
+            d.timing.release = d.timing.release.map { $0 + shift }
+            d.timing.bounce = d.timing.bounce.map { $0 + shift }
+            d.timing.contact = d.timing.contact.map { $0 + shift }
+            // Never run past the slot or the end of the clip.
+            d.timing.end = min(original.timing.end + shift, margin + Double(i + 1) * slot, video.durationSeconds)
+            return d
+        }
+        r.overallConfidence = (r.deliveries.map(\.overallConfidence).reduce(0, +) / Double(count) * 1000).rounded() / 1000
+
+        if count < sessionMinimumDeliveries && [.completed, .lowConfidence, .partiallyAnalyzed].contains(r.status) {
+            r.status = .insufficientData
+            r.warnings.append(AnalysisWarning(
+                code: .insufficientDeliveries,
+                message: "Only \(count) deliveries fit in this \(Int(video.durationSeconds))-second clip. Patterns need at least \(sessionMinimumDeliveries) — record a longer session.",
+                affects: []))
+        }
+        return r
     }
 }

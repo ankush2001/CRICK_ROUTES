@@ -69,19 +69,35 @@ public struct SessionContext: Codable, Sendable, Equatable {
     public var bowlers: [Bowler]
 }
 
-public struct Bowler: Codable, Sendable, Equatable, Identifiable {
+public struct Bowler: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var id: String
     public var name: String?
     public var type: BowlerType
     public var arm: BowlingArm?
     public var angle: BowlingAngle?
     public var nominalSpeedKph: Double?
+
+    public init(id: String, name: String? = nil, type: BowlerType, arm: BowlingArm? = nil,
+                angle: BowlingAngle? = nil, nominalSpeedKph: Double? = nil) {
+        self.id = id
+        self.name = name
+        self.type = type
+        self.arm = arm
+        self.angle = angle
+        self.nominalSpeedKph = nominalSpeedKph
+    }
 }
 
 public struct AnalysisWarning: Codable, Sendable, Equatable {
     public var code: WarningCode
     public var message: String
     public var affects: [Capability]?
+
+    public init(code: WarningCode, message: String, affects: [Capability]? = nil) {
+        self.code = code
+        self.message = message
+        self.affects = affects
+    }
 }
 
 public struct AnalysisFailure: Codable, Sendable, Equatable {

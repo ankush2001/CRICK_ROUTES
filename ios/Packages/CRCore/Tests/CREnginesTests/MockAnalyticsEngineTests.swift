@@ -30,11 +30,6 @@ private func collect(_ e: MockAnalyticsEngine, _ job: AnalysisJobID) async throw
     return updates
 }
 
-extension Bowler {
-    init(id: String, type: BowlerType) {
-        self.init(id: id, name: nil, type: type, arm: nil, angle: nil, nominalSpeedKph: nil)
-    }
-}
 
 @Suite("Mock analytics engine")
 struct MockAnalyticsEngineTests {

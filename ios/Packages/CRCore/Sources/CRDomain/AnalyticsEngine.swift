@@ -10,9 +10,12 @@ public struct AnalysisContext: Sendable, Equatable {
     public var cameraPosition: CameraPosition
     public var bowlers: [Bowler]
     public var calibration: Calibration?
+    /// Read from the file before upload; `nil` when unknown (e.g. demo sessions).
+    public var video: VideoMetadata?
 
     public init(sessionId: String, mode: SessionMode, battingHand: BattingHand, captureProfile: CaptureProfile,
-                cameraPosition: CameraPosition, bowlers: [Bowler], calibration: Calibration? = nil) {
+                cameraPosition: CameraPosition, bowlers: [Bowler], calibration: Calibration? = nil,
+                video: VideoMetadata? = nil) {
         self.sessionId = sessionId
         self.mode = mode
         self.battingHand = battingHand
@@ -20,6 +23,7 @@ public struct AnalysisContext: Sendable, Equatable {
         self.cameraPosition = cameraPosition
         self.bowlers = bowlers
         self.calibration = calibration
+        self.video = video
     }
 }
 

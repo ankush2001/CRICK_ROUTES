@@ -1,0 +1,155 @@
+# Testing
+
+Three layers, from fastest to slowest. All of them run in CI (UI tests on pull requests only).
+
+| Layer | Target / folder | Framework | Command | Time on the dev Mac |
+|---|---|---|---|---|
+| Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~25 s (291 tests) |
+| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~45 s incl. build (112 tests) |
+| UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~2.5 min (6 tests) |
+
+`make test-all` runs all three. Pass your own build folder so parallel work doesn't collide and
+nothing lands in iCloud-synced folders: `make test-app BUILD_DIR=$TMPDIR/cr-<you>`.
+
+## Running tests
+
+- **Simulator.** App and UI tests run on "iPhone 17 Pro" (override with `SIM="…"`). It's shared:
+  take the lock before installing or launching on it, and release it afterwards:
+  `until mkdir /tmp/crickroutes-sim.lock 2>/dev/null; do sleep 5; done` … `rmdir /tmp/crickroutes-sim.lock`.
+  Your own data on the simulator is safe either way (see the sandbox below).
+- **One test or suite.** Use xcodebuild's `-only-testing`, with the same flags as the Makefile:
+  ```
+  cd ios && xcodebuild test -project CrickRoutes.xcodeproj -scheme CrickRoutes \
+    -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath $TMPDIR/cr-me/dd \
+    -parallel-testing-enabled NO -collect-test-diagnostics never \
+    -only-testing:CrickRoutesTests/ScoringStoreTests
+  ```
+  UI tests: `-only-testing:CrickRoutesUITests/ScoringSheetsUITests/testScoringPadSheetsOpenAfterOnboarding`.
+  After a build, `test-without-building` with the same arguments skips compiling.
+- **Results.** `-quiet` hides passing tests. The result bundle is in `<BUILD_DIR>/dd/Logs/Test/*.xcresult`:
+  `xcrun xcresulttool get test-results summary --path <xcresult>` lists failures;
+  `xcrun xcresulttool export attachments --path <xcresult> --output-path <dir>` gets the UI tests'
+  screen recordings and UI hierarchies.
+- **Why these flags.** Parallel testing is off because it clones the simulator (GBs each).
+  `-collect-test-diagnostics never` stops xcodebuild gathering a simulator sysdiagnose after a
+  failure, which stalled a failing run for 10 minutes.
+- **CI** (`.github/workflows/ci.yml`) builds once for testing, runs the app unit tests on every run
+  and the UI tests on pull requests.
+
+## The test sandbox (`-uiTesting`)
+
+UI tests and the app hosting the unit tests run on the same simulator as the developer's own
+data. `Data/DataLocation.swift` is the one place every store's *default* location comes from, and
+it has two modes:
+
+| | Normal launch (unchanged) | Test sandbox |
+|---|---|---|
+| Files | `Application Support/CrickRoutes` (`Scoring`, `Sessions`, `Videos`, `Sharing`, `Private`, `Accounts`, `Me`) | `tmp/CrickRoutesSandbox/launch-<uuid>`, the same subfolders |
+| Settings | `UserDefaults.standard` | suite `app.crickroutes.ios.sandbox` |
+| Account identity (Keychain) | service `app.crickroutes.ios.auth` | service `app.crickroutes.ios.auth.sandbox` |
+
+- **When:** DEBUG builds launched with `-uiTesting` (every UI test passes it), or launched by Xcode
+  to host `CrickRoutesTests`. Release builds never sandbox.
+- **Fresh every launch:** the previous sandbox folders, the settings suite and the sandbox Keychain
+  item are emptied at launch, so each launch starts like a first launch (onboarding shows).
+- **How the app follows it:** stores keep their `root:` initializers and default to
+  `DataLocation.folder`; `@AppStorage` reads `DataLocation.defaults` through `.defaultAppStorage`
+  at the app root; direct settings reads and writes go through `DataLocation.defaults`;
+  `KeychainIdentityVault` defaults to `DataLocation.keychainService`. `CRDomain` never reads settings
+  itself: `SessionSetup.defaultBattingHand(stored:)` takes the stored value from the app.
+- **What can remain on the simulator:** the last launch's sandbox folder in the app's `tmp/`, two
+  empty settings files (`app.crickroutes.ios.sandbox.plist`, `app.crickroutes.ios.unittests.plist`)
+  and, after a UI test that created an account, one Keychain item under the sandbox service. Each is
+  emptied by the next test launch. None of it is read by a normal launch.
+
+When you add a store or a setting, give it a default derived from `DataLocation` (and a `root:` or
+`defaults:` parameter for tests), never `FileManager.urls(for: .applicationSupportDirectory…)` or
+`UserDefaults.standard` directly.
+
+## Writing unit tests (`CrickRoutesTests`)
+
+Swift Testing, hosted in the app: `@testable import CrickRoutes` reaches app code, `Bundle.main` is
+the app (so `BundledContract` works), package modules import directly, and the default isolation is
+the main actor. Helpers are in `CrickRoutesTests/Support/TestSandbox.swift`:
+
+```swift
+@Test func somethingIsSaved() throws {
+    try withSandbox { sb in                      // a temp folder, removed afterwards
+        let store = sb.scoringStore()            // stores rooted in the sandbox
+        store.save(try TestMatch.started())
+        #expect(sb.scoringStore().matches.count == 1)   // "relaunch": a new store, same folder
+    }
+}
+```
+
+- `sb.environment(...)` builds a whole `AppEnvironment` in the sandbox (simulated engine with fast
+  stages, in-memory Keychain). Pass stores in to share them with the test.
+- `sb.defaults` is a throwaway settings suite; `sb.vault` (`MemoryVault`) stands in for the Keychain
+  (`failSaves` simulates a refusing Keychain). To test `KeychainIdentityVault` itself, give it a
+  unique service and clear it afterwards (see `AccountTests`).
+- App code that builds its own stores (`MeProfileStore()` in `AccountActions` and
+  `NewAnalysisFlow`) reads the global defaults: wrap those calls in `sb.withGlobals { … }`. It's
+  synchronous on purpose (no other test can run in between); never `await` inside it.
+- `TestMatch.make/started/finished` build small matches; `FakePlayback` drives `AnalysisModel`
+  by hand; `TestVideo.make` writes a real movie with AVFoundation; `Contract` loads bundled fixtures.
+- Async tests use `withSandbox { sb in … } async` and `waitUntil { … }` instead of sleeps.
+
+Covered today: `DataLocation` and the sandbox; `ScoringStore` (round trip, damaged files, the stats
+cache, example data); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
+roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
+(step guards and a full run through the simulated uploader and engine); Teams logic; accounts
+(`LocalAuthService`, `AccountActions`, `MeProfileStore`); sharing imports and phone numbers.
+
+## Writing UI tests (`CrickRoutesUITests`)
+
+Subclass `SandboxedUITestCase` and mark tests `@MainActor`:
+
+```swift
+final class MyUITests: SandboxedUITestCase {
+    @MainActor
+    func testSomething() throws {
+        let app = launch(["-tab", "teams"])      // adds -uiTesting; continues as a guest
+        app.buttons["teams.loadExamples"].tap()
+        XCTAssertTrue(app.element(labelContaining: "Riverside Rangers").waitForExistence(timeout: 15))
+    }
+}
+```
+
+- `launch(_:atOnboarding:)` always starts from a fresh sandbox; pass `atOnboarding: true` to stay
+  on onboarding. Debug flags come from `App/LaunchOptions.swift` and each feature's `*Debug.swift`
+  (`MatchesDebug`, `CollabDebug`, `TeamsDebug`, `MeDebug`, `AccountDebug`).
+- Query by accessibility identifier where a label would be brittle, and add one in the view if it's
+  missing (`.accessibilityIdentifier("area.thing")`, keeping user-facing labels unchanged). Existing
+  ones: `onboarding.*`, `scoring.key.<0-6|wide|noBall|bye|legBye|out|undo>`, `scoring.score`,
+  `scoringSheet.cancel`, `fieldMap`, `fieldMap.save|skip`, `bowlerPicker.row`, `matches.newMatch`,
+  `matchSetup.quick|start`, `analysis.pitchMap`, `skills.review`, `reviewDeck.done`,
+  `teams.loadExamples`, `teams.player.<id>`, `profile.batting.*`, `me.settings`,
+  `settings.myVideos`. Sheets are found by their navigation title (`app.navigationBars["Wide"]`).
+- Cards and rows often combine their texts into one element: use `app.element(labelContaining:)`.
+- Wait with `waitForExistence`, `waitForNonExistence` and `wait(for: \.isEnabled, toEqual: true,
+  timeout:)`, never sleeps. Each launch costs about 10 s, so extend an existing journey before
+  adding a test, and keep the suite under about 4 minutes (CI pays macOS minutes for it).
+
+Covered today: the scoring pad's sheets after onboarding (below); onboarding to a profile on Me;
+a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
+example teams, a player's batting stats and the leaderboards; Me › Settings › My videos.
+
+### The sheet regression test
+
+`ScoringSheetsUITests` guards against the bug where a root onboarding wrapper stopped every sheet on
+the scoring pad from opening. It launches into a pushed scoring pad while onboarding shows, with the
+over just finished (`-demoPrompt newBowler`), so the pad needs a sheet the moment it appears; then
+Wide, Four (with the field map) and OUT must each open their sheet. With the old `fullScreenCover`
+wrapper put back (from before commit `63259ae`), it failed in 3 runs out of 3: onboarding and the
+bowler sheet were both lost and the pad sat on "Next bowler". Without the launch-time prompt the old
+wrapper failed only occasionally, which is why the test includes it.
+
+## Known gaps
+
+- Not covered by UI tests: importing or recording a video (the flow is unit-tested with a
+  generated movie), QR share and scan, the contact picker and invites, switching and deleting
+  accounts, Review Deck decisions, drills, Dynamic Type and VoiceOver paths.
+- Unit tests don't cover SwiftUI views themselves (layout, `@AppStorage` bindings), the AVPlayer
+  playback controller, the camera, or `CaptureCoach`.
+- The Me tab's first load evaluates every example session on the main actor (about 8 s in a
+  Debug build), so the Me UI test waits for the app to go idle.

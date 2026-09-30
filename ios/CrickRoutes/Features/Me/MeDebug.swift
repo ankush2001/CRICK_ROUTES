@@ -11,6 +11,7 @@ import CRScoring
 ///   loading the example teams first if the roster is empty.
 /// - `-editMeProfile`: opens the profile sheet.
 /// - `-openMeSettings`: opens Settings. `-openMeVideos`: opens Settings › My videos.
+///   `-openAccount`: opens Account (see `AccountDebug` for the account flags).
 /// - `-meScope mine|examples`: picks which sessions the progress section uses.
 /// - `-meScrollTo progress|match`: scrolls to a section.
 enum MeDebug {
@@ -45,6 +46,7 @@ enum MeDebug {
         var launch = Launch()
         if args.contains("-openMeSettings") { launch.path = [.settings] }
         if args.contains("-openMeVideos") { launch.path = [.settings, .videos] }
+        if args.contains("-openAccount") { launch.path = [.account] }
         launch.editProfile = args.contains("-editMeProfile")
         launch.scope = value("-meScope").flatMap { raw in
             switch raw.lowercased() {

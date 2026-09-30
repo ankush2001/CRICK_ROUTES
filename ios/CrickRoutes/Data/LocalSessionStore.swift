@@ -15,6 +15,9 @@ struct SessionRecord: Codable, Identifiable {
     var videoFileName: String
     var stage: Stage
     var result: AnalysisResult?
+    /// The account that created the session (an `AccountID` raw value), `nil` for a guest or
+    /// a session saved before accounts existed. Optional, so older files decode unchanged.
+    var accountID: String? = nil
 
     static func newID() -> String {
         "ses_\(Int(Date().timeIntervalSince1970))_\(String(UInt16.random(in: .min ... .max), radix: 16))"

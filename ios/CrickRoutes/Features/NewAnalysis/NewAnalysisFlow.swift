@@ -179,7 +179,8 @@ final class NewAnalysisFlow {
             if record == nil {
                 let fileName = try env.store.adoptVideo(at: video.url, sessionId: sessionId)
                 let rec = SessionRecord(id: sessionId, createdAt: .now, setup: setup, video: video.metadata,
-                                        videoFileName: fileName, stage: .uploading, result: nil)
+                                        videoFileName: fileName, stage: .uploading, result: nil,
+                                        accountID: env.currentAccountID)
                 try env.store.save(rec)
                 record = rec
                 self.video?.url = env.store.videoURL(for: rec)

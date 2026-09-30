@@ -12,7 +12,8 @@ struct DataLocationTests {
     @Test func normalLaunchesUseTheRealPlacesUnchanged() {
         let real = DataLocation.Place.real
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        #expect(real.folder.standardizedFileURL == appSupport.appendingPathComponent("CrickRoutes").standardizedFileURL)
+        // Compare paths: the URL only gains a trailing "/" once the folder exists.
+        #expect(real.folder.standardizedFileURL.path == appSupport.appendingPathComponent("CrickRoutes").standardizedFileURL.path)
         #expect(real.defaultsSuite == nil)
         #expect(real.keychainService == "app.crickroutes.ios.auth")
     }

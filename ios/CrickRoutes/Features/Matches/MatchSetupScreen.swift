@@ -346,7 +346,9 @@ struct MatchSetupScreen: View {
         }
         let config = MatchConfig(id: ScoringStore.newID("match"), teamA: a.team.id, teamB: b.team.id,
                                  oversPerInnings: overs, playersPerSide: playersPerSide,
-                                 maxOversPerBowler: bowlerLimit(bowlers: bowling.players.count), date: .now)
+                                 maxOversPerBowler: bowlerLimit(bowlers: bowling.players.count), date: .now,
+                                 // Roles: the creator owns and scores it (nil without accounts: anyone here can score).
+                                 ownerAccountID: env.currentAccountID, scorerAccountIDs: env.currentAccountID.map { [$0] })
         let events: [MatchEvent] = [
             .toss(winner: tossWinnerIsA ? a.team.id : b.team.id, decision: decision),
             .startInnings(batting: batting.team.id, striker: s, nonStriker: ns, bowler: bw),

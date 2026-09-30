@@ -14,6 +14,8 @@ struct MatchesHomeScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var path: [MatchRoute] = []
     @State private var pendingDelete: Match?
+    /// Scan QR sheet (with a code already read, for debug launches).
+    @State private var scan: ScanRequest?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -35,7 +37,23 @@ struct MatchesHomeScreen: View {
         .task {
             #if DEBUG
             if let route = MatchesDebug.prepare(store: env.scoring) { path = route }
+            if let launch = CollabDebug.prepareMatches(env: env) {
+                if let route = launch.path { path = route }
+                if let code = launch.scanCode { scan = ScanRequest(code: code) }
+            }
             #endif
+        }
+        .sheet(item: $scan) { request in
+            ScanShareCodeSheet(onImported: open, initialCode: request.code)
+        }
+    }
+
+    /// After a scan: snapshots open their scorecard, handovers the scoring screen, teams go to Teams.
+    private func open(_ outcome: ShareImportOutcome) {
+        switch outcome {
+        case .snapshot(let id): path = [.scorecard(id)]
+        case .scoring(let id): path = [.scoring(id)]
+        case .team: env.selectedTab = .teams
         }
     }
 
@@ -45,7 +63,13 @@ struct MatchesHomeScreen: View {
         let recent = rows.filter { !$0.isLive }
         return ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.l) {
-                Text("Matches").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Matches").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                    Spacer()
+                    Button { scan = ScanRequest() } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
+                        .buttonStyle(CRSecondaryButtonStyle())
+                        .accessibilityHint("Open a match someone shared, or take over scoring")
+                }
                 env.scoring.issueBanner
 
                 if rows.isEmpty {
@@ -110,6 +134,8 @@ struct MatchRow: Identifiable {
 
 private struct LiveMatchCard: View {
     let row: MatchRow
+    @Environment(AppEnvironment.self) private var env
+    private var canScore: Bool { env.canScore(row.match) }
 
     var body: some View {
         let match = row.match
@@ -129,7 +155,7 @@ private struct LiveMatchCard: View {
                 Text(match.headline(row.state)).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 HStack {
                     Spacer()
-                    Label("Resume scoring", systemImage: "play.fill")
+                    Label(canScore ? "Resume scoring" : "View only", systemImage: canScore ? "play.fill" : "eye")
                         .font(CRFont.callout.weight(.semibold))
                         .padding(.horizontal, 14).frame(minHeight: 40)
                         .foregroundStyle(CRColor.accent)
@@ -139,7 +165,7 @@ private struct LiveMatchCard: View {
             .crCard()
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Resume scoring")
+        .accessibilityHint(canScore ? "Resume scoring" : "View only: open the live score")
     }
 }
 

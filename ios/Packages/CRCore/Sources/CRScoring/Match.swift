@@ -42,6 +42,11 @@ public struct Match: Codable, Sendable, Identifiable {
         if !events.isEmpty { events.removeLast() }
     }
 
+    /// Swaps one event for another that replays identically (used for shot placements).
+    mutating func replaceEvent(at index: Int, with event: MatchEvent) {
+        events[index] = event
+    }
+
     public func team(_ id: TeamID) -> ScoringTeam? { teams.first { $0.id == id } }
     public func player(_ id: PlayerID) -> ScoringPlayer? { players.first { $0.id == id } }
     /// The player's name, or the raw ID when the player is not in `players`.

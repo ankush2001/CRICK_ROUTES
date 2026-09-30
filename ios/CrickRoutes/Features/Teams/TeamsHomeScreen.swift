@@ -17,12 +17,20 @@ struct TeamsHomeScreen: View {
     @State private var sheet: TeamsSheet?
     @State private var search = ""
     @State private var confirmRemoveExamples = false
+    /// Scan QR sheet (with a code already read, for debug launches).
+    @State private var scan: ScanRequest?
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollViewReader { proxy in ScrollView {
                 VStack(alignment: .leading, spacing: CRSpacing.l) {
-                    Text("Teams").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Teams").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                        Spacer()
+                        Button { scan = ScanRequest() } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
+                            .buttonStyle(CRSecondaryButtonStyle())
+                            .accessibilityHint("Add a team someone shared with a QR code")
+                    }
                     env.scoring.issueBanner
                     if isEmpty {
                         emptyState
@@ -66,7 +74,7 @@ struct TeamsHomeScreen: View {
             case .newTeam: TeamEditorScreen(teamID: nil, store: env.scoring)
             case .editTeam(let id): TeamEditorScreen(teamID: id, store: env.scoring)
             case .newPlayer: PlayerEditorScreen(playerID: nil, store: env.scoring)
-            case .editPlayer(let id): PlayerEditorScreen(playerID: id, store: env.scoring)
+            case .editPlayer(let id): PlayerEditorScreen(playerID: id, store: env.scoring, contacts: env.contacts, accountID: env.currentAccountID)
             }
         }
         .confirmationDialog("Remove the example data?", isPresented: $confirmRemoveExamples, titleVisibility: .visible) {
@@ -81,7 +89,22 @@ struct TeamsHomeScreen: View {
                 path = NavigationPath(debug.path)
                 sheet = debug.sheet
             }
+            if let code = CollabDebug.prepareTeams(env: env) { scan = ScanRequest(code: code) }
             #endif
+        }
+        .sheet(item: $scan) { request in
+            ScanShareCodeSheet(onImported: open, initialCode: request.code)
+        }
+    }
+
+    /// After a scan: a team opens here; matches open in the Matches tab.
+    private func open(_ outcome: ShareImportOutcome) {
+        switch outcome {
+        case .team(let id):
+            segment = .teams
+            path.append(TeamsRoute.team(id))
+        case .snapshot(let id): env.pendingMatchRoute = .scorecard(id); env.selectedTab = .matches
+        case .scoring(let id): env.resumeScoring(id)
         }
     }
 

@@ -59,6 +59,13 @@ final class ScoringSession {
 
     func ball(_ ball: BallEvent) { record(.ball(ball)) }
 
+    /// Adds (or clears) where the ball at `eventIndex` went. Never changes the score.
+    func setShot(_ shot: ShotPlacement?, forEventAt eventIndex: Int) {
+        guard match.setShot(shot, forEventAt: eventIndex) else { return }
+        refresh()
+        store.save(match)
+    }
+
     /// Undo stops at the match setup (toss and the first innings' openers).
     var canUndo: Bool { match.events.count > setupEventCount }
 

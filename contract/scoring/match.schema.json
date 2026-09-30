@@ -33,7 +33,12 @@
         "wideRuns": { "type": "integer", "minimum": 0, "default": 1 },
         "noBallRuns": { "type": "integer", "minimum": 0, "default": 1 },
         "date": { "type": "string", "format": "date-time", "description": "ISO 8601, e.g. 2026-09-29T10:00:00Z (fractional seconds allowed)." },
-        "venue": { "type": ["string", "null"] }
+        "venue": { "type": ["string", "null"] },
+        "ownerAccountID": { "type": ["string", "null"], "description": "v0.2, optional. The account that created the match. Omitted when unknown." },
+        "scorerAccountIDs": {
+          "type": ["array", "null"], "items": { "type": "string" },
+          "description": "v0.2, optional. Accounts allowed to record balls; absent, null or empty = anyone holding the match. Not enforced across phones in V1."
+        }
       }
     },
 
@@ -126,7 +131,23 @@
         "extra": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtraKind" }], "default": null },
         "extraRuns": { "$ref": "#/$defs/Runs", "default": 0, "description": "Runs run on byes/leg byes, or extra runs on a wide/no-ball beyond the automatic penalty." },
         "isBoundary": { "type": "boolean", "default": false, "description": "batRuns 4 or 6 reached the rope." },
-        "wicket": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/Wicket" }], "default": null }
+        "wicket": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/Wicket" }], "default": null },
+        "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ShotPlacement" }], "description": "v0.2, optional. Where the ball went. Encoders omit it when absent, so older logs re-encode unchanged." }
+      }
+    },
+
+    "ShotPlacement": {
+      "description": "Batter frame: angleDeg 0 = straight past the bowler, positive = off side, negative = leg side, 180 = straight behind the keeper. The same values for left- and right-handers; only drawings are mirrored.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["angleDeg", "distance"],
+      "properties": {
+        "angleDeg": { "type": "integer", "minimum": -179, "maximum": 180 },
+        "distance": { "enum": ["inner", "outer", "boundary"], "description": "Inside the 30-yard circle, beyond it, or reaching the rope." },
+        "type": {
+          "enum": ["drive", "cut", "pull", "hook", "flick", "glance", "sweep", "reverseSweep", "loft", "defence", "edge", "other", null],
+          "description": "The stroke. Decoders read unknown values as \"other\" (an annotation must never stop a match loading)."
+        }
       }
     },
 

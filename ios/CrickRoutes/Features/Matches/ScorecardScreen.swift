@@ -8,6 +8,7 @@ struct ScorecardScreen: View {
     let matchID: String
     @Environment(AppEnvironment.self) private var env
     @State private var selected = 0
+    @State private var showQR = false
 
     var body: some View {
         Group {
@@ -40,12 +41,17 @@ struct ScorecardScreen: View {
                         .pickerStyle(.segmented)
                     }
                     let i = min(selected, state.innings.count - 1)
-                    InningsCard(match: match, state: state, innings: state.innings[i], isLive: i == state.innings.count - 1 && state.result == nil)
+                    InningsCard(match: match, state: state, innings: state.innings[i], isLive: i == state.innings.count - 1 && state.result == nil,
+                                shots: match.placedShots().filter { $0.innings == i })
                 }
             }
             .padding(CRSpacing.m)
         }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showQR = true } label: { Label("Share as QR code (view only)", systemImage: "qrcode") }
+                    .tint(CRColor.textPrimary)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: ScorecardText.text(for: match, state: state)) {
                     Label("Share scorecard", systemImage: "square.and.arrow.up")
@@ -53,6 +59,7 @@ struct ScorecardScreen: View {
                 .tint(CRColor.textPrimary)
             }
         }
+        .sheet(isPresented: $showQR) { MatchShareSheet(match: match, kind: .match) }
         .onAppear { selected = max(0, state.innings.count - 1) }
     }
 
@@ -74,6 +81,8 @@ private struct InningsCard: View {
     let state: MatchState
     let innings: InningsState
     let isLive: Bool
+    /// This innings' placed shots (wagon wheel), if any were recorded.
+    var shots: [PlacedShot] = []
     @Environment(\.dynamicTypeSize) private var typeSize
     /// At accessibility sizes the numeric columns don't fit beside a name, so each line lists
     /// its figures in words underneath instead ("23 runs · 18 balls · …").
@@ -83,6 +92,7 @@ private struct InningsCard: View {
         VStack(alignment: .leading, spacing: CRSpacing.m) {
             total
             battingTable
+            if !shots.isEmpty { InningsWagonWheel(match: match, innings: innings, shots: shots) }
             extrasAndTotal
             if !innings.fallOfWickets.isEmpty { fallOfWickets }
             bowlingTable

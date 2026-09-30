@@ -24,7 +24,7 @@ struct PlayerProfileScreen: View {
         .navigationTitle(env.scoring.player(playerID)?.name ?? "Player")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) {
-            PlayerEditorScreen(playerID: playerID, store: env.scoring, onDelete: { dismiss() })
+            PlayerEditorScreen(playerID: playerID, store: env.scoring, contacts: env.contacts, accountID: env.currentAccountID, onDelete: { dismiss() })
         }
     }
 
@@ -40,6 +40,7 @@ struct PlayerProfileScreen: View {
                 BattingBlock(c: batting)
                 if innings.count > 0 { FormStrip(innings: Array(innings.suffix(5).reversed())) }
                 if innings.count >= 3 { RunsTrend(innings: innings, average: batting.average).id("trend") }
+                if batting.innings > 0 { careerWagonWheel(player, matches: matches).id("zones") }
                 BowlingBlock(c: bowling, role: player.role, style: player.bowlingStyle).id("bowling")
                 PlayerTechniqueSection(player: player).id("technique")
                 if !lines.isEmpty { matchesList(Array(lines.reversed())).id("matches") }
@@ -60,6 +61,12 @@ struct PlayerProfileScreen: View {
                 Button("Edit") { editing = true }.tint(CRColor.textPrimary)
             }
         }
+    }
+
+    /// Career scoring zones: every placed shot they faced, across all stored matches.
+    private func careerWagonWheel(_ player: ScoringPlayer, matches: [Match]) -> some View {
+        let perMatch = matches.map { $0.placedShots().filter { $0.batter == player.id } }
+        return CareerWagonWheel(player: player, shots: perMatch.flatMap { $0 }, matchesWithShots: perMatch.filter { !$0.isEmpty }.count)
     }
 
     private func header(_ player: ScoringPlayer) -> some View {

@@ -63,13 +63,18 @@ public struct BallEvent: Codable, Sendable, Hashable {
     /// `batRuns` 4 or 6 reached the rope.
     public var isBoundary: Bool
     public var wicket: Wicket?
+    /// Where the ball went (optional annotation; never changes the score). Omitted from the
+    /// JSON when nil, so logs without placements encode exactly as before.
+    public var shot: ShotPlacement?
 
-    public init(batRuns: Int = 0, extra: ExtraKind? = nil, extraRuns: Int = 0, isBoundary: Bool = false, wicket: Wicket? = nil) {
+    public init(batRuns: Int = 0, extra: ExtraKind? = nil, extraRuns: Int = 0, isBoundary: Bool = false, wicket: Wicket? = nil,
+                shot: ShotPlacement? = nil) {
         self.batRuns = batRuns
         self.extra = extra
         self.extraRuns = extraRuns
         self.isBoundary = isBoundary
         self.wicket = wicket
+        self.shot = shot
     }
 
     /// Not a wide and not a no-ball (law 1).
@@ -100,9 +105,10 @@ public struct BallEvent: Codable, Sendable, Hashable {
         BallEvent(wicket: Wicket(kind: kind, batter: batter, fielder: fielder))
     }
 
-    // MARK: Codable — every key written; decoding accepts omitted keys with defaults.
+    // MARK: Codable — every key written (except `shot`, only when present); decoding accepts
+    // omitted keys with defaults.
 
-    private enum CodingKeys: String, CodingKey { case batRuns, extra, extraRuns, isBoundary, wicket }
+    private enum CodingKeys: String, CodingKey { case batRuns, extra, extraRuns, isBoundary, wicket, shot }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -111,6 +117,7 @@ public struct BallEvent: Codable, Sendable, Hashable {
         extraRuns = try c.decodeIfPresent(Int.self, forKey: .extraRuns) ?? 0
         isBoundary = try c.decodeIfPresent(Bool.self, forKey: .isBoundary) ?? false
         wicket = try c.decodeIfPresent(Wicket.self, forKey: .wicket)
+        shot = try c.decodeIfPresent(ShotPlacement.self, forKey: .shot)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -125,6 +132,7 @@ public struct BallEvent: Codable, Sendable, Hashable {
         try c.encode(extraRuns, forKey: key(.extraRuns))
         try c.encode(isBoundary, forKey: key(.isBoundary))
         try c.encode(wicket, forKey: key(.wicket))
+        try c.encodeIfPresent(shot, forKey: key(.shot))
     }
 }
 

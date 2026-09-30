@@ -7,16 +7,25 @@ struct ScoringScreen: View {
     let matchID: String
     @Environment(AppEnvironment.self) private var env
     @State private var session: ScoringSession?
+    /// A share QR (view-only snapshot or scorer handover) being shown.
+    @State private var share: ShareKind?
 
     var body: some View {
         Group {
             if let session {
-                VStack(spacing: 0) {
-                    if let error = env.scoring.saveError {
-                        StatusBanner(title: "Couldn't save", message: error) { env.scoring.dismissSaveError() }
-                            .padding([.horizontal, .top], CRSpacing.m)
+                if env.canScore(session.match) {
+                    VStack(spacing: 0) {
+                        if let error = env.scoring.saveError {
+                            StatusBanner(title: "Couldn't save", message: error) { env.scoring.dismissSaveError() }
+                                .padding([.horizontal, .top], CRSpacing.m)
+                        }
+                        ScoringPad(session: session) { share = $0 }
                     }
-                    ScoringPad(session: session)
+                    .toolbar {
+                        ToolbarItem(placement: .principal) { ScoringRoleTitle(title: session.match.title, canScore: true) }
+                    }
+                } else {
+                    ViewOnlyScoringView(session: session) { share = $0 }
                 }
             } else {
                 ContentUnavailableView("Match not found", systemImage: "questionmark.circle",
@@ -30,6 +39,15 @@ struct ScoringScreen: View {
                 session = ScoringSession(match: match, store: env.scoring)
             }
         }
+        .sheet(item: $share) { kind in
+            if let session { MatchShareSheet(match: session.match, kind: kind) }
+        }
+        .task {
+            #if DEBUG
+            try? await Task.sleep(for: .milliseconds(400))
+            if share == nil { share = CollabDebug.matchShareKind }
+            #endif
+        }
     }
 }
 
@@ -40,17 +58,22 @@ enum PadAction: Equatable {
     case otherRuns
     case changeBowler
     case retiredHurt
+    /// Where the ball just recorded went (the field map).
+    case shot(ShotRequest)
 }
 
 /// The one-thumb scoring pad (docs/SCORING.md §5): glass header, big keys, Undo always visible.
 struct ScoringPad: View {
     let session: ScoringSession
+    /// Shows a share QR for this match (the screen presents it).
+    var onShare: (ShareKind) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var action: PadAction?
     @State private var flash = 0.0
     @State private var callout: String?
     @State private var confirmEndInnings = false
+    @AppStorage(ShotPromptMode.storageKey) private var shotMode: ShotPromptMode = .always
 
     var body: some View {
         let state = session.state
@@ -74,7 +97,7 @@ struct ScoringPad: View {
         .toolbar { toolbar }
         .sheet(isPresented: sheetShown) {
             ScoringSheetHost(session: session, action: $action)
-                .presentationDetents([.medium, .large])
+                .presentationDetents(isShotAction ? [.large] : [.medium, .large])
                 .presentationDragIndicator(.visible)
                 .interactiveDismissDisabled(promptNeedsSheet)
         }
@@ -93,11 +116,23 @@ struct ScoringPad: View {
             }
         }
         .onChange(of: session.moment) { _, moment in celebrate(moment) }
+        .task {
+            #if DEBUG
+            if let request = CollabDebug.fieldMapRequest(session) {
+                try? await Task.sleep(for: .milliseconds(400))
+                action = .shot(request)
+            }
+            #endif
+        }
         .task(id: session.message) {
             guard session.message != nil else { return }
             try? await Task.sleep(for: .seconds(3.5))
             session.message = nil
         }
+    }
+
+    private var isShotAction: Bool {
+        if case .shot = action { true } else { false }
     }
 
     private var promptNeedsSheet: Bool {
@@ -152,6 +187,15 @@ struct ScoringPad: View {
                 Button { session.record(.swapStrike) } label: { Label("Swap strike", systemImage: "arrow.left.arrow.right") }
                 Button { action = .changeBowler } label: { Label("Change bowler", systemImage: "arrow.triangle.2.circlepath") }
                 Button { action = .retiredHurt } label: { Label("Retired hurt", systemImage: "cross.case") }
+                Divider()
+                Picker(selection: $shotMode) {
+                    ForEach(ShotPromptMode.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    Label("Ask where the ball went", systemImage: "scope")
+                }
+                .pickerStyle(.menu)
+                Button { onShare(.match) } label: { Label("Share match (view only)", systemImage: "qrcode") }
+                Button { onShare(.handover) } label: { Label("Hand over scoring", systemImage: "arrow.left.arrow.right.circle") }
                 Divider()
                 Button(role: .destructive) { confirmEndInnings = true } label: { Label("End innings", systemImage: "flag.checkered") }
             } label: {
@@ -382,6 +426,7 @@ struct MatchPulse: View {
 struct Keypad: View {
     let session: ScoringSession
     @Binding var action: PadAction?
+    @AppStorage(ShotPromptMode.storageKey) private var shotMode: ShotPromptMode = .always
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: CRSpacing.xs), count: 4)
 
@@ -424,7 +469,12 @@ struct Keypad: View {
 
     private func runKey(_ runs: Int, caption: String? = nil) -> some View {
         Button {
-            session.ball(runs == 4 ? .four : runs == 6 ? .six : .runs(runs))
+            let ball: BallEvent = runs == 4 ? .four : runs == 6 ? .six : .runs(runs)
+            let striker = session.state.striker
+            // The ball is recorded first, so the field map never slows the pad down.
+            if session.record(.ball(ball)), let striker, shotMode.asks(runs: runs, boundary: ball.isBoundary) {
+                action = .shot(ShotRequest(eventIndex: session.match.events.count - 1, batter: striker, runs: runs, boundary: ball.isBoundary))
+            }
         } label: {
             keyLabel("\(runs)", caption: caption, fg: CRColor.textPrimary, size: 30, weight: .bold)
         }

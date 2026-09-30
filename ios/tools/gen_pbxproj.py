@@ -62,7 +62,7 @@ tgt = '''				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Crick Routes";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Record your batting so Crick Routes can analyse each delivery. Video stays private to you.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Record your batting so Crick Routes can analyse each delivery, and scan Crick Routes QR codes to add teams and matches. Video stays private to you.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

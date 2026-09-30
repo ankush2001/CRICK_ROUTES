@@ -21,6 +21,11 @@ struct PlayerEditorScreen: View {
         }
     }
 
+    init(playerID: PlayerID?, store: ScoringStore, contacts: PlayerContactStore, accountID: String?, onDelete: @escaping () -> Void = {}) {
+        self.init(playerID: playerID, store: store, onDelete: onDelete)
+        if let playerID { _phone = State(initialValue: contacts.phone(for: playerID, accountID: accountID) ?? "") }
+    }
+
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -29,6 +34,10 @@ struct PlayerEditorScreen: View {
     @State private var bowling: BowlingStyle?
     @State private var memberOf: Set<TeamID> = []
     @State private var confirmDelete = false
+    /// Mobile number, stored on this phone only (`PlayerContactStore`).
+    @State private var phone = ""
+    @State private var pickingContact = false
+    @State private var inviting: InviteTarget?
     @FocusState private var nameFocused: Bool
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -63,6 +72,31 @@ struct PlayerEditorScreen: View {
                     }
                 }
                 .tint(CRColor.textSecondary)
+                .listRowBackground(CRColor.surface)
+
+                Section {
+                    TextField("Mobile number", text: $phone)
+                        .keyboardType(.phonePad)
+                        .textContentType(.telephoneNumber)
+                    Button { pickingContact = true } label: {
+                        Label("Choose from Contacts", systemImage: "person.crop.circle")
+                    }
+                    .background(ContactPickerPresenter(isPresented: $pickingContact) { picked in
+                        phone = picked.phone
+                        if trimmedName.isEmpty { name = picked.name }
+                    })
+                    Button {
+                        inviting = InviteTarget(id: playerID?.rawValue ?? "new", name: trimmedName.ifEmpty("your teammate"),
+                                                phone: PhoneNumber.isPlausible(phone) ? PhoneNumber.clean(phone) : nil,
+                                                team: env.scoring.teams.first { memberOf.contains($0.id) }?.name)
+                    } label: {
+                        Label("Invite \(trimmedName.ifEmpty("them")) to Crick Routes", systemImage: "paperplane")
+                    }
+                } header: {
+                    Text("Mobile")
+                } footer: {
+                    Text("Optional, for inviting them. It stays on this phone: never in match files, scorecards or QR codes.")
+                }
                 .listRowBackground(CRColor.surface)
 
                 if !env.scoring.teams.isEmpty {
@@ -114,6 +148,7 @@ struct PlayerEditorScreen: View {
         }
         .tint(CRColor.accent)
         .onAppear(perform: load)
+        .sheet(item: $inviting) { InviteSheet(target: $0) }
     }
 
     private func load() {
@@ -123,6 +158,7 @@ struct PlayerEditorScreen: View {
     private func save() {
         let id = playerID ?? PlayerID(ScoringStore.newID("p"))
         env.scoring.save(ScoringPlayer(id: id, name: trimmedName, role: role, battingHand: hand, bowlingStyle: bowling))
+        env.contacts.setPhone(phone, for: id, accountID: env.currentAccountID)
         for var team in env.scoring.teams {
             let isMember = team.playerIDs.contains(id)
             if memberOf.contains(team.id) && !isMember {
@@ -139,6 +175,7 @@ struct PlayerEditorScreen: View {
     private func delete() {
         guard let playerID else { return }
         env.scoring.deletePlayer(playerID)
+        env.contacts.remove(playerID)
         dismiss()
         onDelete()
     }

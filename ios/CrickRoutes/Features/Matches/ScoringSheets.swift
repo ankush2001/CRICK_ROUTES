@@ -14,7 +14,7 @@ struct ScoringSheetHost: View {
             content
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    if session.state.prompt == nil {
+                    if session.state.prompt == nil && !isShot {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Cancel") { action = nil }
                         }
@@ -24,8 +24,23 @@ struct ScoringSheetHost: View {
         }
     }
 
+    private var isShot: Bool {
+        if case .shot = action { true } else { false }
+    }
+
     @ViewBuilder
     private var content: some View {
+        // Where the ball went comes first, even when the ball ended the over or took a
+        // wicket: skipping or saving it hands straight over to the prompt.
+        if case let .shot(request) = action {
+            ShotPlacementSheet(session: session, request: request) { action = nil }
+        } else {
+            promptOrAction
+        }
+    }
+
+    @ViewBuilder
+    private var promptOrAction: some View {
         switch session.state.prompt {
         case .newBatter:
             NewBatterPicker(session: session) { action = nil }
@@ -38,7 +53,7 @@ struct ScoringSheetHost: View {
             case .otherRuns: OtherRunsPicker(session: session) { action = nil }
             case .changeBowler: BowlerPicker(session: session, endOfOver: false) { action = nil }
             case .retiredHurt: RetiredHurtPicker(session: session) { action = nil }
-            case nil: Color.clear
+            case .shot, nil: Color.clear
             }
         default:
             Color.clear.onAppear { action = nil }

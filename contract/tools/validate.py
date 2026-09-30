@@ -48,9 +48,34 @@ def semantic_result_errors(doc: dict) -> list[str]:
             errs.append(f"{tag}: ends after video duration")
         if "pitch" in d.get("ball", {}) and "PITCH_LOCATION" not in caps:
             errs.append(f"{tag}: pitch present but engine lacks PITCH_LOCATION")
+        if "speedKph" in d.get("ball", {}) and "BALL_SPEED" not in caps:
+            errs.append(f"{tag}: speedKph present but engine lacks BALL_SPEED")
+        if d.get("movement") and "POSE" not in caps:
+            errs.append(f"{tag}: movement present but engine lacks POSE")
+        if "frontFootStrideLegLengths" in d.get("movement", {}) and doc["analysisVersion"] == "1.0":
+            errs.append(f"{tag}: frontFootStrideLegLengths needs analysisVersion 1.1")
+        if not doc["engine"]["isSimulated"]:
+            simulated = [path for path, src in sources(d) if src == "SIMULATED"]
+            if simulated:
+                errs.append(f"{tag}: non-simulated engine has SIMULATED values: {', '.join(simulated)}")
     if doc["engine"]["isSimulated"] and not any(w["code"] == "SIMULATED_DATA" for w in doc["warnings"]):
         errs.append("simulated engine must emit SIMULATED_DATA warning")
+    if not doc["engine"]["isSimulated"] and any(w["code"] == "SIMULATED_DATA" for w in doc["warnings"]):
+        errs.append("non-simulated engine must not emit SIMULATED_DATA warning")
+    for m in doc.get("metrics", []):
+        unknown = set(m["evidenceDeliveryIds"]) - ids
+        if unknown:
+            errs.append(f"metric {m['id']}: unknown evidence deliveries {sorted(unknown)}")
     return errs
+
+
+def sources(node, path=""):
+    """Yields (path, source) for every measured value inside a delivery."""
+    if isinstance(node, dict):
+        if "source" in node and "confidence" in node:
+            yield path, node["source"]
+        for k, v in node.items():
+            yield from sources(v, f"{path}.{k}" if path else k)
 
 
 def semantic_zone_errors(cfg: dict) -> list[str]:

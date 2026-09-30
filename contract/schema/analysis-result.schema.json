@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://crickroutes.app/schema/analysis-result/1.0",
+  "$id": "https://crickroutes.app/schema/analysis-result/1.1",
   "title": "AnalysisResult",
   "description": "Engine-independent output of analysing one batting video. Produced by any AnalyticsEngine (mock, on-device, cloud); consumed unchanged by iOS and Android. Zones, metrics scores, weakness patterns and recommendations are derived client-side from these facts.",
   "type": "object",
   "additionalProperties": false,
   "required": ["analysisVersion", "engine", "sessionId", "createdAt", "status", "input", "context", "overallConfidence", "deliveries", "warnings"],
   "properties": {
-    "analysisVersion": { "const": "1.0", "description": "Contract version. Minor bumps add optional fields only; major bumps require a migration." },
+    "analysisVersion": { "enum": ["1.0", "1.1"], "description": "Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths." },
     "engine": { "$ref": "#/$defs/Engine" },
     "sessionId": { "$ref": "#/$defs/Id" },
     "createdAt": { "type": "string", "format": "date-time" },
@@ -216,7 +216,8 @@
               "required": ["value", "confidence", "source"],
               "properties": { "value": { "enum": ["FORWARD", "BACK", "ACROSS", "NONE"] }, "confidence": { "$ref": "#/$defs/Confidence" }, "source": { "$ref": "#/$defs/Source" } }
             },
-            "frontFootStrideM": { "$ref": "#/$defs/MeasuredNumber" },
+            "frontFootStrideM": { "$ref": "#/$defs/MeasuredNumber", "description": "Front-foot stride in metres. Needs a pitch calibration to convert image distances to metres." },
+            "frontFootStrideLegLengths": { "$ref": "#/$defs/MeasuredNumber", "description": "Since 1.1. Front-foot stride as a multiple of the batter's own leg length (hip to ankle). Needs no calibration." },
             "headStability": { "$ref": "#/$defs/MeasuredUnit", "description": "0 = large head displacement, 1 = still head from release to contact." },
             "headOverBall": { "$ref": "#/$defs/MeasuredBool" },
             "balanceAtContact": { "$ref": "#/$defs/MeasuredUnit" }

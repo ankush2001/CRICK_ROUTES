@@ -1,4 +1,8 @@
-# Analysis contract v1.0
+# Analysis contract v1.1
+
+**1.1** (additive, 2026-09-30, stream N): `movement.frontFootStrideLegLengths`, the front-foot
+stride in the batter's own leg lengths, which a pose-only engine can measure without a pitch
+calibration. 1.0 results stay valid and decode unchanged; engines on this contract write `"1.1"`.
 
 The single source of truth between analytics engines and both apps.
 
@@ -10,7 +14,7 @@ The single source of truth between analytics engines and both apps.
 | `schema/zone-config.schema.json` | Length/line threshold config |
 | `config/zones.pace.json`, `config/zones.spin.json` | Default thresholds (pace also used for machines) |
 | `config/patterns.v1.json` | Focus-area / strength rules evaluated client-side |
-| `fixtures/*.json` | Golden sessions. Both apps' tests decode all of them; both mock engines replay them |
+| `fixtures/*.json` | Golden sessions. Both apps' tests decode all of them; both mock engines replay the simulated ones |
 | `tools/generate_fixtures.py` | Seeded generator (stdlib only) — output is byte-identical across runs |
 | `tools/validate.py` | Schema + semantic validation (`pip install -r tools/requirements.txt`) |
 
@@ -39,6 +43,7 @@ The single source of truth between analytics engines and both apps.
 | `session-broadcast-partial` | Match clips, no pitch mapping → `PARTIALLY_ANALYZED` |
 | `session-insufficient-data` | 4 balls → `INSUFFICIENT_DATA` |
 | `session-failed-unsupported` | No batter found → `FAILED` with recovery text |
+| `session-ondevice-pose` | **Real engine output (1.1):** the on-device pose engine run on a synthetic pose sequence. 14 balls, `POSE` + `DELIVERY_SEGMENTATION` only, no ball data, `ESTIMATED` sources, `PARTIALLY_ANALYZED`. Written by `CREnginesTests` (`CR_WRITE_POSE_FIXTURE=1`), not by `generate_fixtures.py`; a test fails if the engine's output drifts from it |
 
 The simulated batter has deliberate tendencies (plays at/late on good length in the off-stump
 channel; commits forward to back-of-length) so weakness rules have real signal to find.

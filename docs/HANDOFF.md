@@ -1,6 +1,6 @@
 # Handoff: start here in a new chat / new machine
 
-Read this first, then **[NEXT.md](NEXT.md) (what to do next, and the user's latest decisions)**, [PLAN.md](PLAN.md) (decisions log), [TEAM.md](TEAM.md) (workflow),
+Read this first, then **[COMPANY.md](COMPANY.md) (the named agent team and the three owners)**, **[NEXT.md](NEXT.md) (what to do next, and the user's latest decisions)**, [PLAN.md](PLAN.md) (decisions log), [TEAM.md](TEAM.md) (workflow),
 [SCORING.md](SCORING.md) (scoring spec), [DESIGN.md](DESIGN.md) and [PROGRESS.md](PROGRESS.md).
 State as of **2026-09-30**.
 

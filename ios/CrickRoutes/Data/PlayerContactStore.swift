@@ -48,6 +48,22 @@ final class PlayerContactStore {
         persist()
     }
 
+    /// Removes every number `accountID` added, when that account is deleted. Only that account
+    /// could see them, so otherwise they'd stay on the phone with nobody able to see or remove them.
+    func removeAll(addedBy accountID: String) {
+        let kept = entries.filter { $0.value.addedByAccountID != accountID }
+        guard kept.count != entries.count else { return }
+        entries = kept
+        persist()
+    }
+
+    /// Removes every number on this phone (every player is being deleted).
+    func removeAll() {
+        guard !entries.isEmpty else { return }
+        entries = [:]
+        persist()
+    }
+
     private func persist() {
         do {
             let data = try JSONEncoder().encode(entries)

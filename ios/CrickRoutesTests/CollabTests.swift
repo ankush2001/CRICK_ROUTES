@@ -184,6 +184,19 @@ struct PlayerContactStoreTests {
         }
     }
 
+    @Test func anAccountsNumbersCanBeRemovedTogether() {
+        withSandbox { sb in
+            let contacts = sb.contacts()
+            contacts.setPhone("+447700900001", for: "p_1", accountID: "acc_a")
+            contacts.setPhone("+447700900002", for: "p_2", accountID: "acc_b")
+            contacts.setPhone("+447700900003", for: "p_3", accountID: nil)
+            contacts.removeAll(addedBy: "acc_a")
+            #expect(sb.contacts().entries.keys.sorted() == ["p_2", "p_3"])
+            contacts.removeAll()
+            #expect(sb.contacts().entries.isEmpty)
+        }
+    }
+
     @Test(arguments: [
         ("+44 7700 900123", "+447700900123", true),
         ("(0161) 496-0000", "01614960000", true),

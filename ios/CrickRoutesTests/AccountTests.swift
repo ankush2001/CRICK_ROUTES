@@ -277,6 +277,9 @@ struct AccountActionsTests {
             #expect(!sb.exists("Accounts/\(sam.id.rawValue)"))
             #expect(sb.exists("Accounts/\(ria.id.rawValue)/profile.json"))
             #expect(env.sessionsVersion == version + 1)
+            // Ria's numbers are hers; Sam's leave with his account.
+            #expect(env.contacts.phone(for: "h1", accountID: ria.id.rawValue) == "+447700900456")
+            #expect(env.contacts.entries["p_1"] == nil)
         }
     }
 
@@ -293,6 +296,9 @@ struct AccountActionsTests {
             #expect(env.store.all().isEmpty)
             #expect(env.scoring.players.isEmpty && env.scoring.teams.isEmpty && env.scoring.matches.isEmpty)
             #expect(sb.profiles(accountID: nil).profile == nil)
+            // Phone numbers go with the players they belong to.
+            #expect(env.contacts.entries.isEmpty)
+            #expect(sb.contacts().entries.isEmpty)
             // Nothing comes back after a relaunch.
             #expect(sb.scoringStore().matches.isEmpty)
             #expect(sb.auth().accounts.isEmpty)

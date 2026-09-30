@@ -180,6 +180,7 @@ struct ScoringPad: View {
                 Label("Scorecard", systemImage: "list.bullet.rectangle")
             }
             .tint(CRColor.textPrimary)
+            .accessibilityIdentifier("scoring.scorecard")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
@@ -270,6 +271,7 @@ struct ScoreHeader: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(session.teamName(inn.battingTeam)) \(inn.runs) for \(inn.wickets), \(inn.oversText) overs")
+            .accessibilityIdentifier("scoring.score")
             Spacer(minLength: 0)
             if let callout {
                 Text(callout)
@@ -447,6 +449,7 @@ struct Keypad: View {
             }
             .buttonStyle(KeyStyle(fill: CRColor.Contact.beaten, stroke: .clear))
             .accessibilityLabel("Wicket")
+            .accessibilityIdentifier("scoring.key.out")
             .accessibilityHint("Choose how the batter was out")
             .accessibilityShowsLargeContentViewer()
             Button { session.undo() } label: {
@@ -460,6 +463,7 @@ struct Keypad: View {
             .buttonStyle(KeyStyle(fill: .clear, stroke: CRColor.textTertiary))
             .disabled(!session.canUndo)
             .accessibilityLabel("Undo last ball")
+            .accessibilityIdentifier("scoring.key.undo")
             .accessibilityShowsLargeContentViewer()
         }
         // The keys are already big (78 pt, 30 pt numerals). Past XXXL they'd stop fitting four
@@ -480,6 +484,7 @@ struct Keypad: View {
         }
         .buttonStyle(KeyStyle(fill: CRColor.surface, stroke: runs >= 4 ? CRColor.Contact.middled.opacity(0.6) : CRColor.surfaceStroke))
         .accessibilityLabel(runs == 0 ? "Dot ball" : runs == 4 ? "Four" : runs == 6 ? "Six" : "\(runs) \(runs == 1 ? "run" : "runs")")
+        .accessibilityIdentifier("scoring.key.\(runs)")
         .accessibilityHint("Records the ball")
         .accessibilityShowsLargeContentViewer()
     }
@@ -490,6 +495,7 @@ struct Keypad: View {
         }
         .buttonStyle(KeyStyle(fill: CRColor.warning.opacity(0.1), stroke: CRColor.warning.opacity(0.35)))
         .accessibilityLabel(caption.capitalized)
+        .accessibilityIdentifier("scoring.key.\(kind.rawValue)")
         .accessibilityHint("Choose the runs with it")
         .accessibilityShowsLargeContentViewer()
     }

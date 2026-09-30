@@ -128,6 +128,7 @@ struct TeamsHomeScreen: View {
                 .padding(.top, CRSpacing.xs)
             Button { env.scoring.loadExampleData() } label: { Label("Load example teams", systemImage: "sparkles") }
                 .buttonStyle(CRSecondaryButtonStyle())
+                .accessibilityIdentifier("teams.loadExamples")
                 .frame(maxWidth: .infinity)
             Text("Two example sides and three finished matches, clearly marked, so you can explore profiles and leaderboards. Remove them any time.")
                 .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
@@ -207,6 +208,7 @@ struct TeamsHomeScreen: View {
                                   runs: runs[player.id].map { Int($0) }, wickets: wickets[player.id].map { Int($0) })
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("teams.player.\(player.id.rawValue)")
                 }
             }
         }

@@ -66,6 +66,7 @@ struct MeScreen: View {
                     }
                     .tint(CRColor.textPrimary)
                     .accessibilityLabel("Settings")
+                    .accessibilityIdentifier("me.settings")
                 }
             }
             .navigationDestination(for: MeRoute.self) { route in

@@ -58,6 +58,7 @@ struct ReviewDeck: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }.font(CRFont.headline)
+                        .accessibilityIdentifier("reviewDeck.done")
                 }
             }
         }

@@ -17,6 +17,7 @@ struct ScoringSheetHost: View {
                     if session.state.prompt == nil && !isShot {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Cancel") { action = nil }
+                                .accessibilityIdentifier("scoringSheet.cancel")
                         }
                     }
                 }
@@ -497,6 +498,7 @@ struct BowlerPicker: View {
         .buttonStyle(.plain)
         .disabled(reason != nil)
         .accessibilityHint(reason ?? "")
+        .accessibilityIdentifier("bowlerPicker.row")
     }
 
     private func overSummary(_ over: OverSummary) -> some View {

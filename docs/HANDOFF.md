@@ -1,8 +1,8 @@
 # Handoff: start here in a new chat / new machine
 
-Read this first, then [PLAN.md](PLAN.md) (decisions log), [TEAM.md](TEAM.md) (workflow),
+Read this first, then **[NEXT.md](NEXT.md) (what to do next, and the user's latest decisions)**, [PLAN.md](PLAN.md) (decisions log), [TEAM.md](TEAM.md) (workflow),
 [SCORING.md](SCORING.md) (scoring spec), [DESIGN.md](DESIGN.md) and [PROGRESS.md](PROGRESS.md).
-State as of **2026-09-29**.
+State as of **2026-09-30**.
 
 ## What Crick Routes is
 A native iOS (SwiftUI) cricket app with an Android (Kotlin/Compose) version planned. It has two halves that will meet in one player profile:
@@ -22,7 +22,8 @@ A native iOS (SwiftUI) cricket app with an Android (Kotlin/Compose) version plan
 | `contract/` | Analysis contract (schema, zone/pattern/metric/drill configs, fixtures) and `contract/scoring/` (match JSON schema plus 11 golden matches). Shared with Android. |
 | `ios/Packages/CRCore` | Pure Swift (Foundation only): `CRContract`, `CRDomain`, `CREngines`, `CRScoring`, with tests |
 | `ios/Packages/CRDesign` | Design tokens and SwiftUI components |
-| `ios/CrickRoutes/` | App: `App/` (tabs, `AppEnvironment` composition root), `Data/`, `Features/{Home,Analysis,NewAnalysis,Matches,Teams}` |
+| `ios/CrickRoutes/` | App: `App/` (tabs, `AppEnvironment` composition root), `Data/` (stores, auth), `Features/{Home,Analysis,NewAnalysis,Matches,Teams,Me,Account,Collab}` |
+| `ios/CrickRoutesTests/`, `ios/CrickRoutesUITests/` | App unit tests (hosted, Swift Testing) and UI tests (XCTest); `make test-app` / `make test-ui` |
 | `ios/tools/` | `gen_pbxproj.py` (regenerates the Xcode project; files are auto-included via synchronized folders), `make_test_clips.sh` |
 | `.github/workflows/ci.yml` | CI on every PR and push to main: contract validation, `swift test`, and an app build on macOS |
 
@@ -37,7 +38,7 @@ The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge 
 **What still needs the Mac:** the iOS simulator (`make run-ios`) and installing on the iPhone (`make run-device`, free Apple ID team `DWUYVNLF2K`, device `00008150-001C1D543638C01C`; apps expire after 7 days). Installing on a phone without the Mac needs **TestFlight**, which requires a paid Apple Developer account.
 
 ## Commands (`make help`)
-`make test` · `make build-ios` · `make run-ios` (iPhone 17 Pro simulator) · `make run-device` · `make clips` · `make changes`
+`make test` · `make test-app` · `make test-ui` · `make test-all` · `make build-ios` · `make run-ios` (iPhone 17 Pro simulator) · `make run-device` · `make clips` · `make changes`
 
 ## Environment notes (the developer Mac)
 - The repo lives at `~/Developer/CRICK_ROUTES`. **Never** put it in iCloud-synced `~/Documents`: code signing breaks, and git worktrees and clones hang.
@@ -45,12 +46,13 @@ The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge 
 - One simulator only: "iPhone 17 Pro" on iOS 27 (C7E7F7DA-8CA1-492C-B363-7D977CACEC3D). The iOS 17.5 and 18.3 runtimes were removed.
 - Xcode 27 has no Simulator.app; it's DeviceHub.app inside Xcode.
 
-## Next up (in order)
-1. **An app test target:** logic in `Features/*` (for example `TeamsLogic`, `ExampleData`, `ScoringSession`) has no automated tests; sheet presentation broke once without any test noticing.
-2. **Device checks** on the user's iPhone: Capture Coach recording, the live QR camera scanner, SMS invites.
-3. **Backend and sync** (see [SOCIAL.md](SOCIAL.md)): cloud accounts, phone OTP, live match following, roles enforced across phones.
-4. **Real CV engine:** on-device pose first, replacing `MockAnalyticsEngine` behind the same contract.
-5. **Android app** (install Android Studio first) · **Sign in with Apple** (paid developer account).
+## Next up
+See **[NEXT.md](NEXT.md)**:
+- finish and merge the app-tests PR (stream K);
+- **L** market analysis;
+- **M** Firebase backend with Google and phone sign-in, sync and live following;
+- **N** real on-device pose analysis, then trained models and AI coaching (with data-licence guardrails);
+- **O** continuous UX, uniqueness and improvement work.
 
 ## House rules
 - Honest analytics: show sample sizes and confidence, say "not measurable" rather than guess, and never give a single overall score. Simulated data is always labelled.

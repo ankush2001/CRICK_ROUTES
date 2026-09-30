@@ -327,24 +327,35 @@ extension View {
     func accountOnboarding() -> some View { modifier(AccountOnboardingHost()) }
 }
 
+/// Shows onboarding *instead of* the app, not over it. A root-level `fullScreenCover` could get
+/// stuck "presented" when the app launched straight into a pushed screen, and then UIKit refused
+/// every other sheet in the app (the scoring pad's extras, wicket and field-map sheets).
 private struct AccountOnboardingHost: ViewModifier {
     @Environment(AppEnvironment.self) private var env
-    @State private var presenting = false
-    @State private var decided = false
+    @State private var phase: Phase = .deciding
+
+    private enum Phase { case deciding, onboarding, app }
 
     func body(content: Content) -> some View {
-        content
-            .fullScreenCover(isPresented: $presenting) {
-                OnboardingFlow(mode: .firstLaunch, startAt: Self.debugStep) { presenting = false }
+        // A plain branch (no ZStack / transitions): wrapping the tab view in an animated container
+        // left UIKit unable to present sheets from pushed screens.
+        Group {
+            switch phase {
+            case .deciding:
+                CRColor.background.ignoresSafeArea()
+            case .onboarding:
+                OnboardingFlow(mode: .firstLaunch, startAt: Self.debugStep) { phase = .app }
+            case .app:
+                content
             }
-            .onAppear {
-                guard !decided else { return }
-                decided = true
-                #if DEBUG
-                if AccountDebug.forceOnboarding { presenting = true; return }
-                #endif
-                presenting = env.auth.state == .signedOut
-            }
+        }
+        .onAppear {
+            guard phase == .deciding else { return }
+            #if DEBUG
+            if AccountDebug.forceOnboarding { phase = .onboarding; return }
+            #endif
+            phase = env.auth.state == .signedOut ? .onboarding : .app
+        }
     }
 
     private static var debugStep: OnboardingFlow.Step? {

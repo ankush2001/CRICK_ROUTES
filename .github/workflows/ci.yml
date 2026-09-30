@@ -66,11 +66,11 @@ jobs:
         run: |
           xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
-            -only-testing:CrickRoutesTests -parallel-testing-enabled NO
+            -only-testing:CrickRoutesTests -parallel-testing-enabled NO -collect-test-diagnostics never
       - name: UI tests (CrickRoutesUITests, pull requests only)
         if: github.event_name == 'pull_request'
         working-directory: ios
         run: |
           xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
-            -only-testing:CrickRoutesUITests -parallel-testing-enabled NO
+            -only-testing:CrickRoutesUITests -parallel-testing-enabled NO -collect-test-diagnostics never

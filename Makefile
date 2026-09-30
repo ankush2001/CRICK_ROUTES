@@ -25,8 +25,10 @@ test-ios:            ## Run all Swift package tests
 test: validate test-ios  ## Everything: contract validation + Swift tests
 
 # App-level tests run on the simulator. Parallel testing is off: it clones the simulator (GBs each).
+# No diagnostics on failure: collecting a simulator sysdiagnose can stall a failing run for 10 minutes.
 XCTEST = cd ios && rm -rf $(BUILD_DIR)/dd/Logs/Test && xcodebuild test -project CrickRoutes.xcodeproj -scheme CrickRoutes \
-	  -destination 'platform=iOS Simulator,name=$(SIM)' -derivedDataPath $(BUILD_DIR)/dd -parallel-testing-enabled NO -quiet
+	  -destination 'platform=iOS Simulator,name=$(SIM)' -derivedDataPath $(BUILD_DIR)/dd -parallel-testing-enabled NO \
+	  -collect-test-diagnostics never -quiet
 
 test-app:            ## App unit tests (CrickRoutesTests, hosted in the app) on the simulator
 	$(XCTEST) -only-testing:CrickRoutesTests

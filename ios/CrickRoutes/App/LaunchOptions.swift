@@ -3,7 +3,16 @@ import Foundation
 /// Debug-only launch arguments for deterministic screenshots and UI tests, e.g.
 /// `-openSession ses_nets_pace_01 -scrollTo insights -playEvidence 0`
 /// `-tab analyse -importVideo /path/clip.mp4 -autoRun`
+///
+/// Every UI test also passes `-uiTesting` (see `uiTesting`). Each feature has more flags in its
+/// `*Debug.swift` (`MatchesDebug`, `CollabDebug`, `TeamsDebug`, `MeDebug`, `AccountDebug`).
 enum LaunchOptions {
+    /// `-uiTesting`: this launch keeps **everything** in a fresh test sandbox instead of the
+    /// user's data: files in a new temporary folder, settings in a separate `UserDefaults`
+    /// suite, and the account identity under a separate Keychain service, all emptied at launch.
+    /// So it starts like a first launch (onboarding shows), and nothing it does outlives it.
+    /// The app gets the same sandbox while it hosts the unit tests. See `DataLocation`.
+    static var uiTesting: Bool { flag("-uiTesting") }
     static var openSession: String? { value(for: "-openSession") }
     /// "card" | "skills" | "insights" | "map"
     static var scrollTo: String? { value(for: "-scrollTo") }

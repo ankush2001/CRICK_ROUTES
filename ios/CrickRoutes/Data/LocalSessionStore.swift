@@ -33,7 +33,7 @@ final class LocalSessionStore {
     private let fm = FileManager.default
 
     init(root: URL? = nil) {
-        let base = root ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CrickRoutes")
+        let base = root ?? DataLocation.folder
         self.root = base
         for dir in [sessionsDir, videosDir] {
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)

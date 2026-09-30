@@ -21,8 +21,7 @@ final class PlayerContactStore {
     @ObservationIgnored private let url: URL
 
     init(root: URL? = nil) {
-        let dir = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CrickRoutes/Private", isDirectory: true)
+        let dir = root ?? DataLocation.folder.appendingPathComponent("Private", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent("player-contacts.json")
         if let data = try? Data(contentsOf: url), let decoded = try? JSONDecoder().decode([String: Entry].self, from: data) {

@@ -28,8 +28,7 @@ final class MatchAccessStore {
     @ObservationIgnored private let url: URL
 
     init(root: URL? = nil) {
-        let dir = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CrickRoutes/Sharing", isDirectory: true)
+        let dir = root ?? DataLocation.folder.appendingPathComponent("Sharing", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent("match-access.json")
         let decoder = JSONDecoder()

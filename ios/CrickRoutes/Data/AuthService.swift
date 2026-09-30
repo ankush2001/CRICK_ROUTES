@@ -48,11 +48,9 @@ extension AuthService {
 /// Where account files live, and the signed-in id for code that builds stores without the
 /// environment (e.g. `MeProfileStore()` in the new-analysis flow).
 enum AccountStorage {
-    /// `Application Support/CrickRoutes`, shared with the session and profile stores.
-    static var appSupportBase: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CrickRoutes", isDirectory: true)
-    }
+    /// `Application Support/CrickRoutes` (a test launch's sandbox folder instead, see
+    /// `DataLocation`), shared with the session and profile stores.
+    static var appSupportBase: URL { DataLocation.folder }
 
     static func accountsDirectory(base: URL = appSupportBase) -> URL {
         base.appendingPathComponent("Accounts", isDirectory: true)

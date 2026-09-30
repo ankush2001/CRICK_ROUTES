@@ -23,8 +23,7 @@ final class ScoringStore {
     @ObservationIgnored private let fm = FileManager.default
 
     init(root: URL? = nil) {
-        let base = root ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CrickRoutes/Scoring", isDirectory: true)
+        let base = root ?? DataLocation.folder.appendingPathComponent("Scoring", isDirectory: true)
         dir = base
         try? fm.createDirectory(at: base.appendingPathComponent("Matches"), withIntermediateDirectories: true)
         load()

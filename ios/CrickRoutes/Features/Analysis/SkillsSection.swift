@@ -84,6 +84,7 @@ struct SkillsSection: View {
             .buttonStyle(.plain)
             .crCard(padding: CRSpacing.s)
             .accessibilityHint("Opens a deck of balls to confirm or correct")
+            .accessibilityIdentifier("skills.review")
         }
     }
 }

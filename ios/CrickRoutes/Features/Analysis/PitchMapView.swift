@@ -53,6 +53,7 @@ struct PitchMapView: View {
             .accessibilityLabel(interactive ? "Pitch map" : "Pitch map, \(model.visibleCount) deliveries")
             .accessibilityValue(interactive ? accessibilitySummary : "")
             .accessibilityHint(interactive ? "Swipe up or down to move between deliveries." : "")
+            .accessibilityIdentifier(interactive ? "analysis.pitchMap" : "pitchMapPreview")
             .accessibilityAdjustableAction { direction in
                 guard interactive else { return }
                 model.step(direction == .increment ? 1 : -1)

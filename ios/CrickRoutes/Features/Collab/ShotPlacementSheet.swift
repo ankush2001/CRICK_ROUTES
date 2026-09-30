@@ -71,6 +71,7 @@ struct ShotPlacementSheet: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Skip", action: done)
                     .tint(CRColor.textPrimary)
+                    .accessibilityIdentifier("fieldMap.skip")
                     .accessibilityHint("Keeps the ball without a placement")
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -78,6 +79,7 @@ struct ShotPlacementSheet: View {
                     .fontWeight(.semibold)
                     .tint(CRColor.accent)
                     .disabled(placement == nil)
+                    .accessibilityIdentifier("fieldMap.save")
             }
         }
         .onAppear {
@@ -126,6 +128,7 @@ struct ShotPlacementSheet: View {
             .accessibilityLabel("Field map")
             .accessibilityValue(placement.map { "\($0.region.title), \($0.distance.title)" } ?? "Nothing placed")
             .accessibilityHint("Turn on the region list to place the ball with VoiceOver")
+            .accessibilityIdentifier("fieldMap")
             FieldSidesLabel(hand: hand)
         }
     }

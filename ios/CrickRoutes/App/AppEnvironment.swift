@@ -31,13 +31,13 @@ final class AppEnvironment {
     // `currentAccountID` (below, from stream I's auth service) drives match roles: nil = guest,
     // and then everyone on this phone can score (see `MatchConfig.canScore(accountID:)`).
     /// Roster players' mobile numbers, on this phone only (never in match JSON or QR codes).
-    let contacts = PlayerContactStore()
+    let contacts: PlayerContactStore
     /// Matches that are view only on this phone (received snapshots, handed-over matches).
-    let matchAccess = MatchAccessStore()
+    let matchAccess: MatchAccessStore
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
          zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore,
-         auth: (any AuthService)? = nil) {
+         auth: (any AuthService)? = nil, contacts: PlayerContactStore? = nil, matchAccess: MatchAccessStore? = nil) {
         self.engine = engine
         self.sessions = sessions
         self.store = store
@@ -45,6 +45,8 @@ final class AppEnvironment {
         self.patterns = patterns
         self.scoring = scoring
         self.auth = auth ?? LocalAuthService()
+        self.contacts = contacts ?? PlayerContactStore()
+        self.matchAccess = matchAccess ?? MatchAccessStore()
     }
 
     /// The signed-in account's id (an `AccountID` raw value), or `nil` for a guest. Stamped on

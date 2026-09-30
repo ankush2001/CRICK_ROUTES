@@ -77,12 +77,16 @@ final class MeProfileStore {
     /// The account this profile belongs to, `nil` for the guest profile.
     let accountID: String?
     @ObservationIgnored private let url: URL
+    @ObservationIgnored private let defaults: UserDefaults
 
-    /// - Parameter accountID: defaults to whoever is signed in now.
-    init(root: URL? = nil, accountID: String? = AccountStorage.currentAccountID) {
+    /// - Parameters:
+    ///   - accountID: defaults to whoever is signed in now.
+    ///   - defaults: the app's settings, where the first profile sets the default batting hand.
+    init(root: URL? = nil, accountID: String? = AccountStorage.currentAccountID, defaults: UserDefaults = DataLocation.defaults) {
         let fm = FileManager.default
         let base = root ?? AccountStorage.appSupportBase
         self.accountID = accountID
+        self.defaults = defaults
         let dir = accountID.map { AccountStorage.directory(for: $0, base: base) }
             ?? base.appendingPathComponent("Me", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -97,8 +101,8 @@ final class MeProfileStore {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try? encoder.encode(profile).write(to: url, options: .atomic)
         // The first profile also sets the batting hand new analyses start with, unless one was picked already.
-        if isFirst, UserDefaults.standard.string(forKey: SessionSetup.defaultBattingHandKey) == nil, profile.battingHand != .unknown {
-            UserDefaults.standard.set(profile.battingHand.rawValue, forKey: SessionSetup.defaultBattingHandKey)
+        if isFirst, defaults.string(forKey: SessionSetup.defaultBattingHandKey) == nil, profile.battingHand != .unknown {
+            defaults.set(profile.battingHand.rawValue, forKey: SessionSetup.defaultBattingHandKey)
         }
     }
 

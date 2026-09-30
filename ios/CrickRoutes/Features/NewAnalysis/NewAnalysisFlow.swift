@@ -38,7 +38,7 @@ final class NewAnalysisFlow {
     }
 
     private(set) var step: Step = .setup
-    var setup = SessionSetup()
+    var setup = SessionSetup(battingHand: SessionSetup.savedDefaultBattingHand())
     private(set) var video: ImportedVideo?
     private(set) var isImporting = false
     private(set) var importError: String?
@@ -236,5 +236,13 @@ final class NewAnalysisFlow {
         uploadAttempts = 0
         sessionId = SessionRecord.newID()
         step = .source
+    }
+}
+
+extension SessionSetup {
+    /// The batting hand new analyses start with: the one picked in Me › Settings (stored in the
+    /// app's settings), right-handed until one is picked.
+    static func savedDefaultBattingHand(in defaults: UserDefaults = DataLocation.defaults) -> BattingHand {
+        defaultBattingHand(stored: defaults.string(forKey: defaultBattingHandKey))
     }
 }

@@ -42,6 +42,7 @@ struct MeSettingsScreen: View {
                 NavigationLink(value: MeRoute.videos) {
                     LabeledContent("My videos", value: "\(videoCount)")
                 }
+                .accessibilityIdentifier("settings.myVideos")
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
             }
 

@@ -21,8 +21,7 @@ final class PlayerContactStore {
     @ObservationIgnored private let url: URL
 
     init(root: URL? = nil) {
-        let dir = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CrickRoutes/Private", isDirectory: true)
+        let dir = root ?? DataLocation.folder.appendingPathComponent("Private", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent("player-contacts.json")
         if let data = try? Data(contentsOf: url), let decoded = try? JSONDecoder().decode([String: Entry].self, from: data) {
@@ -46,6 +45,22 @@ final class PlayerContactStore {
     /// Call when a player is deleted.
     func remove(_ player: PlayerID) {
         guard entries.removeValue(forKey: player.rawValue) != nil else { return }
+        persist()
+    }
+
+    /// Removes every number `accountID` added, when that account is deleted. Only that account
+    /// could see them, so otherwise they'd stay on the phone with nobody able to see or remove them.
+    func removeAll(addedBy accountID: String) {
+        let kept = entries.filter { $0.value.addedByAccountID != accountID }
+        guard kept.count != entries.count else { return }
+        entries = kept
+        persist()
+    }
+
+    /// Removes every number on this phone (every player is being deleted).
+    func removeAll() {
+        guard !entries.isEmpty else { return }
+        entries = [:]
         persist()
     }
 

@@ -58,8 +58,9 @@ enum AccountActions {
     }
 
     /// "Delete account and data". With nobody else on this phone that's everything: sessions,
-    /// videos, teams, players, matches and profiles. Otherwise only this account's sessions go,
-    /// because teams and matches are shared with the others.
+    /// videos, teams, players (and their phone numbers), matches and profiles. Otherwise this
+    /// account's sessions and the phone numbers it added go, because teams and matches are shared
+    /// with the others (and only the account that added a number can see it).
     static func deleteAccountAndData(env: AppEnvironment, id: AccountID) throws {
         let plan = deletionPlan(env: env, id: id)
         if plan.deletesEverything {
@@ -67,9 +68,11 @@ enum AccountActions {
             for match in env.scoring.matches.map(\.id) { env.scoring.deleteMatch(match) }
             for team in env.scoring.teams.map(\.id) { env.scoring.deleteTeam(team) }
             for player in env.scoring.players.map(\.id) { env.scoring.deletePlayer(player) }
+            env.contacts.removeAll()
             MeProfileStore(accountID: nil).reset()
         } else {
             plan.sessionIDs.forEach(env.store.delete)
+            env.contacts.removeAll(addedBy: id.rawValue)
         }
         try env.auth.deleteAccount(id)
         env.sessionsDidChange()

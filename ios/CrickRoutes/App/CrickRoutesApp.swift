@@ -10,6 +10,8 @@ struct CrickRoutesApp: App {
             switch environment {
             case .success(let env):
                 RootTabView().accountOnboarding().environment(env)
+                    // `@AppStorage` reads the app's settings (a separate suite in the test sandbox).
+                    .defaultAppStorage(DataLocation.defaults)
             case .failure(let error):
                 ContentUnavailableView {
                     Label("Crick Routes couldn't start", systemImage: "exclamationmark.triangle")

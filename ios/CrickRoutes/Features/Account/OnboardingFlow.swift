@@ -121,8 +121,10 @@ struct OnboardingFlow: View {
                         Text("Create your profile")
                     }
                     .buttonStyle(CRPrimaryButtonStyle())
+                    .accessibilityIdentifier("onboarding.createProfile")
                     Button("Continue as a guest") { skipAsGuest() }
                         .buttonStyle(CRSecondaryButtonStyle())
+                        .accessibilityIdentifier("onboarding.guest")
                     Text("As a guest everything works. You can create a profile later in Me.")
                         .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
                         .multilineTextAlignment(.center)
@@ -163,6 +165,7 @@ struct OnboardingFlow: View {
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .focused($nameFocused)
+                    .accessibilityIdentifier("onboarding.name")
             } header: {
                 Text(mode == .newAccount ? "Add someone to this phone" : "Create your profile")
             } footer: {
@@ -199,6 +202,7 @@ struct OnboardingFlow: View {
         .safeAreaInset(edge: .bottom) {
             Button("Create profile") { create() }
                 .buttonStyle(CRPrimaryButtonStyle())
+                .accessibilityIdentifier("onboarding.create")
                 .disabled(trimmedName.isEmpty)
                 .padding(CRSpacing.m)
                 .background(CRColor.background)

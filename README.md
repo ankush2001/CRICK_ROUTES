@@ -39,6 +39,7 @@ Both platforms' test suites decode every fixture; a contract change that breaks 
 ### iOS
 - Xcode 26+ (accept licence: `sudo xcodebuild -license accept`)
 - Everything: `make test` (validates the contract, then runs the `CRCore` Swift tests)
+- App unit and UI tests on the simulator: `make test-app`, `make test-ui` (see [docs/TESTING.md](docs/TESTING.md))
 - See it running: `make run-ios` (on the "iPhone 17 Pro" simulator; override with `SIM="…"`); `make help` lists all commands
 - Keep the repo outside iCloud-synced folders (e.g. `~/Developer`): iCloud breaks code signing and git's object reads
 

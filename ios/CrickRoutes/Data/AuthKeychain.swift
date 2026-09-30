@@ -12,8 +12,11 @@ protocol IdentityVault {
 /// The identity in the Keychain: one generic-password item holding `AccountIdentity` as JSON.
 /// Device-only (`…ThisDeviceOnly`): a local account isn't meant to follow a backup to another
 /// phone. Uses the app's default access group, so it needs no entitlement.
+///
+/// The service is `app.crickroutes.ios.auth`; test launches use a separate one
+/// (`DataLocation.keychainService`), so they never read or replace the user's item.
 struct KeychainIdentityVault: IdentityVault {
-    var service = "app.crickroutes.ios.auth"
+    var service = DataLocation.keychainService
     var key = "identity"
 
     struct KeychainError: Error, CustomStringConvertible {

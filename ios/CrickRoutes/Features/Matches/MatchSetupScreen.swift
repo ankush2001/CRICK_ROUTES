@@ -57,6 +57,7 @@ struct MatchSetupScreen: View {
         .safeAreaInset(edge: .bottom) {
             Button { start(a, b) } label: { Label("Start scoring", systemImage: "play.fill") }
                 .buttonStyle(CRPrimaryButtonStyle())
+                .accessibilityIdentifier("matchSetup.start")
                 .disabled(!canStart(a, b))
                 .opacity(canStart(a, b) ? 1 : 0.5)
                 .padding(.horizontal, CRSpacing.m).padding(.vertical, CRSpacing.s)
@@ -83,6 +84,7 @@ struct MatchSetupScreen: View {
             if env.scoring.teams.count >= 2 {
                 CRFitRow {
                     CRChip("Quick match", isOn: quick, systemImage: "bolt.fill") { quick = true }
+                        .accessibilityIdentifier("matchSetup.quick")
                     CRChip("My teams", isOn: !quick, systemImage: "person.3.fill") { quick = false }
                 }
             }

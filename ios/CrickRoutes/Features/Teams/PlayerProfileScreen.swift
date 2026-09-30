@@ -123,10 +123,13 @@ private struct BattingBlock: View {
             } else {
                 CRAdaptiveStack(alignment: .top) {
                     CRStat("\(c.runs)", label: "Runs", size: 34)
+                        .accessibilityIdentifier("profile.batting.runs")
                     Spacer()
                     CRStat(StatText.average(c.average), label: c.average == nil ? "Avg · no dismissals" : "Average", size: 34)
+                        .accessibilityIdentifier("profile.batting.average")
                     Spacer()
                     CRStat(StatText.strikeRate(c.strikeRate), label: "Strike rate", size: 34)
+                        .accessibilityIdentifier("profile.batting.strikeRate")
                 }
                 Divider().overlay(CRColor.surfaceStroke)
                 StatGrid(items: [

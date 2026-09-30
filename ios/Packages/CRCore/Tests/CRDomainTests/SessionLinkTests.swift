@@ -43,6 +43,16 @@ struct SessionSetupCodingTests {
         }
     }
 
+    @Test func defaultBattingHandComesFromTheStoredSetting() {
+        #expect(SessionSetup.defaultBattingHand(stored: nil) == .right)
+        #expect(SessionSetup.defaultBattingHand(stored: "LEFT") == .left)
+        #expect(SessionSetup.defaultBattingHand(stored: "RIGHT") == .right)
+        // "Unknown" or unreadable values fall back rather than start an analysis unset.
+        #expect(SessionSetup.defaultBattingHand(stored: "UNKNOWN") == .right)
+        #expect(SessionSetup.defaultBattingHand(stored: "sideways") == .right)
+        #expect(SessionSetup().battingHand == .right)
+    }
+
     @Test func missingFieldsFallBackInsteadOfFailing() throws {
         let setup = try JSONDecoder().decode(SessionSetup.self, from: Data("{}".utf8))
         #expect(setup.mode == .nets)

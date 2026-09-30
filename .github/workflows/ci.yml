@@ -1,11 +1,14 @@
 # Runs on every pull request and every push to main, so heavy builds happen on GitHub's
 # machines instead of the developer Mac. A PR is merged only when this is green.
+# Doc-only changes skip CI to save macOS minutes (private repo: ~200 macOS minutes/month).
 name: CI
 
 on:
   pull_request:
+    paths-ignore: ["**/*.md", "docs/**", "design/**"]
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "design/**"]
   workflow_dispatch:
 
 concurrency:
@@ -30,9 +33,9 @@ jobs:
         run: python3 contract/tools/validate.py
 
   ios:
-    name: iOS (package tests + app build)
+    name: iOS (packages, app build, app tests)
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Use the newest Xcode on the runner
@@ -43,10 +46,31 @@ jobs:
       - name: Swift package tests (CRCore)
         working-directory: ios/Packages/CRCore
         run: swift test
-      - name: Build app for the simulator
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in devices if "iOS" in k), reverse=True)
+          print(next(d["udid"] for k in ios for d in devices[k] if d["name"].startswith("iPhone")))')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices | grep "$UDID"
+      - name: Build app and test bundles
         working-directory: ios
         run: |
-          xcodebuild -project CrickRoutes.xcodeproj -scheme CrickRoutes \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO build -quiet
+          xcodebuild build-for-testing -project CrickRoutes.xcodeproj -scheme CrickRoutes \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" -quiet
+      - name: App unit tests (CrickRoutesTests)
+        working-directory: ios
+        run: |
+          xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:CrickRoutesTests -parallel-testing-enabled NO -collect-test-diagnostics never
+      - name: UI tests (CrickRoutesUITests, pull requests only)
+        if: github.event_name == 'pull_request'
+        working-directory: ios
+        run: |
+          xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:CrickRoutesUITests -parallel-testing-enabled NO -collect-test-diagnostics never

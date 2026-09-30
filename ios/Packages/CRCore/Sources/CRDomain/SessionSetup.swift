@@ -8,7 +8,7 @@ import CRContract
 /// back to a default, so adding a field never breaks JSON that was written without it.
 public struct SessionSetup: Codable, Equatable, Sendable {
     public var mode: SessionMode = .nets
-    public var battingHand: BattingHand = SessionSetup.defaultBattingHand
+    public var battingHand: BattingHand = .right
     public var cameraPosition: CameraPosition = .sideOnOff
     public var onTripod = true
     public var bowlers: [Bowler] = [SessionSetup.defaultBowler]
@@ -16,7 +16,8 @@ public struct SessionSetup: Codable, Equatable, Sendable {
     /// Added after the first release: sessions saved before it decode as `nil`.
     public var batterID: String?
 
-    public init(mode: SessionMode = .nets, battingHand: BattingHand = SessionSetup.defaultBattingHand,
+    /// - Parameter battingHand: the app passes the user's default (`defaultBattingHand(stored:)`).
+    public init(mode: SessionMode = .nets, battingHand: BattingHand = .right,
                 cameraPosition: CameraPosition = .sideOnOff, onTripod: Bool = true,
                 bowlers: [Bowler] = [SessionSetup.defaultBowler], batterID: String? = nil) {
         self.mode = mode
@@ -52,13 +53,14 @@ public struct SessionSetup: Codable, Equatable, Sendable {
             cameraPosition: cameraPosition, bowlers: bowlers, video: video)
     }
 
-    /// `UserDefaults` key for the batting hand new analyses start with (set in Me › Settings).
+    /// Settings key for the batting hand new analyses start with (set in Me › Settings). The app
+    /// owns its settings and passes the stored value in; this package never reads them itself.
     public static let defaultBattingHandKey = "analysis.defaultBattingHand"
 
-    /// Right-handed until the user picks a default in Me › Settings.
-    public static var defaultBattingHand: BattingHand {
-        UserDefaults.standard.string(forKey: defaultBattingHandKey)
-            .flatMap(BattingHand.init(rawValue:))
+    /// The batting hand new analyses start with, from the stored setting's raw value (`nil` when
+    /// nothing is stored). Right-handed until the user picks a default in Me › Settings.
+    public static func defaultBattingHand(stored raw: String?) -> BattingHand {
+        raw.flatMap(BattingHand.init(rawValue:))
             .flatMap { $0 == .unknown ? nil : $0 } ?? .right
     }
 }

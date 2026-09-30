@@ -78,6 +78,7 @@ struct MatchesHomeScreen: View {
                     ForEach(live) { row in LiveMatchCard(row: row) }
                     Button { path.append(.setup) } label: { Label("New match", systemImage: "plus") }
                         .buttonStyle(CRPrimaryButtonStyle())
+                        .accessibilityIdentifier("matches.newMatch")
                     if !recent.isEmpty {
                         LazyVStack(alignment: .leading, spacing: CRSpacing.xs) {
                             CRSectionHeader("Recent", trailing: "\(recent.count) \(recent.count == 1 ? "match" : "matches")")
@@ -118,6 +119,7 @@ struct MatchesHomeScreen: View {
                 .font(CRFont.body).foregroundStyle(CRColor.textSecondary)
             Button { path.append(.setup) } label: { Label("New match", systemImage: "plus") }
                 .buttonStyle(CRPrimaryButtonStyle())
+                .accessibilityIdentifier("matches.newMatch")
                 .padding(.top, CRSpacing.xs)
         }
         .crCard(padding: CRSpacing.l)

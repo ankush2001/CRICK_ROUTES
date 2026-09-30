@@ -58,7 +58,7 @@ enum CollabDebug {
 
     private static func prepareCommon(env: AppEnvironment) {
         if let mode = value("-shotMode").flatMap(ShotPromptMode.init(rawValue:)) {
-            UserDefaults.standard.set(mode.rawValue, forKey: ShotPromptMode.storageKey)
+            DataLocation.defaults.set(mode.rawValue, forKey: ShotPromptMode.storageKey)
         }
         if flag("-demoShots") { addDemoShots(env.scoring) }
         if flag("-demoLeftHander"), var live = env.scoring.liveMatch, let striker = try? live.state().striker,

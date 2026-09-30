@@ -12,7 +12,9 @@ A native iOS (SwiftUI) cricket app with an Android (Kotlin/Compose) version plan
 ## Built so far (git tags)
 `m0-plan` → `m1-contract` → `m2-domain-core` → `m3-design-system` → `m4-ios-foundation` →
 `m5-video-workflow` → `m6-scoring-engine` → `m7-batting-analytics` → `m8-match-scoring` (PR #1) →
-`m9-teams-stats` (PR #2). 189 Swift tests plus contract validation. Details are in [CHANGELOG.md](../CHANGELOG.md).
+`m9-teams-stats` (PR #2) → `m10-home-live-match` (PR #3) → `m11-me-tab` (PR #4) →
+`m12-video-player-link` (PR #5) → `m13-polish` (PR #6) → `m14-accounts` (PR #7) →
+`m15-scoring-collab` (PR #8). 290 Swift tests plus contract validation. Details are in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Repo map
 | Path | What |
@@ -44,12 +46,11 @@ The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge 
 - Xcode 27 has no Simulator.app; it's DeviceHub.app inside Xcode.
 
 ## Next up (in order)
-1. **Live-match card on Home:** resume the live match in one tap. It needs `AppEnvironment` to route to the Matches tab and `MatchRoute.scoring(id)`.
-2. **Me tab (Phase 14):** profile, batting progress across video sessions, and settings (including deleting videos and sessions).
-3. **Link video analysis to players:** the "Technique" card on the player profile.
-4. **Polish (Phase 15):** accessibility, light mode, empty/error states, a stats cache in `ScoringStore`.
-5. **An app test target:** logic in `Features/*` (for example `TeamsLogic`, `ExampleData`) currently has no automated tests.
-6. Sign in with Apple (paid account) · Android app (install Android Studio) · a real CV engine (on-device pose first) · backend and sync.
+1. **An app test target:** logic in `Features/*` (for example `TeamsLogic`, `ExampleData`, `ScoringSession`) has no automated tests; sheet presentation broke once without any test noticing.
+2. **Device checks** on the user's iPhone: Capture Coach recording, the live QR camera scanner, SMS invites.
+3. **Backend and sync** (see [SOCIAL.md](SOCIAL.md)): cloud accounts, phone OTP, live match following, roles enforced across phones.
+4. **Real CV engine:** on-device pose first, replacing `MockAnalyticsEngine` behind the same contract.
+5. **Android app** (install Android Studio first) · **Sign in with Apple** (paid developer account).
 
 ## House rules
 - Honest analytics: show sample sizes and confidence, say "not measurable" rather than guess, and never give a single overall score. Simulated data is always labelled.

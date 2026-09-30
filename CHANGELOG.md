@@ -14,7 +14,15 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- In progress: **I** accounts, **J** scoring collaboration & shot map ([docs/SOCIAL.md](docs/SOCIAL.md)).
+- Next: app test target, Android, real on-device pose engine, backend and sync (see [docs/HANDOFF.md](docs/HANDOFF.md)).
+
+## m15-scoring-collab · 2026-09-30
+- Shot placement: after a run key, a tap-the-field map (9 regions, LHB mirrored) records angle, distance and stroke; Skip in one tap; Ask: Always / Boundaries / Never. Wagon wheels on scorecards and career scoring zones on player profiles.
+- Match roles (owner / scorers, "You're scoring" vs view only), QR share and scan for teams, matches (view only) and scorer handover; add players' mobile numbers from Contacts (kept on this phone only) and send invites yourself. Contract v0.2 additive (`BallEvent.shot`, roles). Merged via PR #8.
+- Integration fix: onboarding is shown instead of the app, not over it; the earlier wrapper stopped every sheet in the app from opening.
+
+## m14-accounts · 2026-09-30
+- Local accounts: first-launch onboarding (skippable guest mode), sign in / out, account switcher for shared phones, delete account and data (confirmed twice), Me profile migration, sessions stamped with the account. Sign in with Apple stubbed until a paid developer account. Merged via PR #7.
 
 ## m13-polish · 2026-09-30
 - Dynamic Type everywhere (was fixed-size), VoiceOver labels/adjustable ball strip/chart descriptors, 44pt targets, Reduce Motion, contrast fixes, light-mode pass, friendly empty/error states incl. unreadable files, StatsCache (leaderboards ~120 → 4 replays). Merged via PR #6.

@@ -40,3 +40,7 @@ __pycache__/
 
 # --- Tool output ---
 graphify-out/
+
+# --- Claude Code local worktrees ---
+.claude/worktrees/
+.claude/settings.local.json

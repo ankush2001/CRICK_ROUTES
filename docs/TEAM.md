@@ -1,6 +1,6 @@
 # Team board
 
-Work is split into **workstreams**. Each one has an owner, a branch and a set of directories it
+Who's who (named agents, three owners, teams) is in [COMPANY.md](COMPANY.md). Work is split into **workstreams**. Each one has an owner, a branch and a set of directories it
 owns. Agents (or people) work in parallel in separate git worktrees. The integrator (Claude, in
 the main session) reviews each branch, merges it to `main` and updates [CHANGELOG.md](../CHANGELOG.md).
 
@@ -16,6 +16,11 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 | G | Link video analysis to players (Technique on profiles) | agent `video-link` | `feature/video-player-link` | `Features/NewAnalysis/`, `Features/Teams/PlayerProfile*`, `Data/LocalSessionStore.swift` | A, D, F | 🟢 merged (m12, PR #5) |
 | I | Accounts: login/logout, onboarding, profile ([SOCIAL.md](SOCIAL.md)) | agent `accounts` | `feature/accounts` | `Features/Account/`, `Data/Auth*` | H | 🟢 merged (m14, PR #7) |
 | J | Scoring collab: shot map, QR share/scan, roles, mobile invites ([SOCIAL.md](SOCIAL.md)) | agent `scoring-collab` | `feature/scoring-collab` | `Features/Matches/`, `Features/Teams/` (share/scan), `CRScoring` (additive) | H | 🟢 merged (m15, PR #8) |
+| K | App tests: unit + UI test targets, `docs/TESTING.md` | Quinn (Quality) | `feature/app-tests` | `ios/CrickRoutesTests/`, `ios/CrickRoutesUITests/` | — | 🟡 in progress |
+| L | Market analysis ([MARKET.md](MARKET.md)) | Kabir (Growth) | `feature/market-analysis` | `docs/MARKET.md` | — | 🟢 merged (PR #9) |
+| M | Firebase backend, sign-in, sync, live following | Zara, Leo (Platform) | `feature/firebase` | `Data/Auth*`, `Data/Sync*`, `firebase/` | founder's Firebase setup | ⚪ waiting on `GoogleService-Info.plist` |
+| N | Real batting analysis: pose engine, data, models, AI coach | Ravi, Nia, Kenji, Sam (Vision Lab) | `feature/pose-engine` | `CREngines/Pose*`, `ml/`, `docs/ML.md` | K merged | ⚪ starts after K |
+| O | Improvements, new features, UI and accessibility | Mei, Theo, Ivy, Jai (Design Studio) | one `feature/<idea>` per PR | per idea | L | ⚪ from the backlog |
 | E | Android foundation (Kotlin/Compose) | later | `feature/android-foundation` | `android/` | contract | ⚪ not started |
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged

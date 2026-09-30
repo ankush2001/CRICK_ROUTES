@@ -20,7 +20,7 @@ the main session) reviews each branch, merges it to `main` and updates [CHANGELO
 | L | Market analysis ([MARKET.md](MARKET.md)) | Kabir (Growth) | `feature/market-analysis` | `docs/MARKET.md` | — | 🟢 merged (PR #9) |
 | M | Firebase backend, sign-in, sync, live following | Zara, Leo (Platform) | `feature/firebase` | `Data/Auth*`, `Data/Sync*`, `firebase/` | founder's Firebase setup | ⚪ waiting on `GoogleService-Info.plist` |
 | N | Real batting analysis: pose engine, data, models, AI coach | Ravi, Nia, Kenji, Sam (Vision Lab) | `feature/pose-engine` | `CREngines/Pose*`, `ml/`, `docs/ML.md` | K merged | ⚪ starts after K |
-| O | Improvements, new features, UI and accessibility | Mei, Theo, Ivy, Jai (Design Studio) | one `feature/<idea>` per PR | per idea | L | ⚪ from the backlog |
+| O | Improvements, new features, UI and accessibility: **[Cycle 1 plan](IDEAS.md#cycle-1-plan)** (#10 badge → #4 edit any ball → #5 never lose a match → #14 share cards → #19 "Why I got out" → #13 promise) | Mei, Theo, Ivy, Jai (Design Studio) with Omar, Priya, Lena | one `feature/<idea>` per PR | per idea | L | 🟡 Cycle 1 planned; awaiting founder sign-off |
 | E | Android foundation (Kotlin/Compose) | later | `feature/android-foundation` | `android/` | contract | ⚪ not started |
 
 Status key: ⚪ not started · 🟡 in progress · 🔵 in review · 🟢 merged

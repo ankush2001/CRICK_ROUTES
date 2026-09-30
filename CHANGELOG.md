@@ -16,6 +16,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
 - Next: market analysis, Firebase backend, on-device pose engine, improvements (see [docs/NEXT.md](docs/NEXT.md)).
 
+## m17-pose-engine-badge · 2026-09-30
+- Pose engine phase 1 (stream N, Ravi): on-device Apple Vision body pose measures delivery segmentation, first movement, stride (leg lengths), head stability and balance, each with its own confidence (capped at 0.8 until the evaluation set exists). Pitch map, speed and line and length stay "not measurable". Opt-in under Me → Settings → Analysis engine → On-device (beta); Simulated stays the default. New `CRPoseVision` target, contract 1.1 (additive), [docs/ML.md](docs/ML.md). Merged via PR #14.
+- Confidence badge (Cycle 1 #10, Mei): `ConfidenceBadge` ("Medium · 18 balls") on every measured number, with a "What does this mean?" sheet, a "Not measurable" style and VoiceOver text. Merged via PR #13.
+
 ## m16-app-tests · 2026-09-30
 - App test targets: 112 hosted unit tests (stores, scoring session and roles, analysis model, new-analysis flow incl. a full generated-video run, teams logic, accounts, sharing) and 6 UI tests incl. a regression test for the sheet-presentation bug. `-uiTesting` sandbox keeps files, settings and Keychain apart from real data. Fix: deleting an account left players' phone numbers behind. `make test-app` / `test-ui` / `test-all`; CI runs unit tests always, UI tests on PRs. See docs/TESTING.md. Merged via PR #12.
 

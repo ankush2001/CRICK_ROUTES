@@ -14,7 +14,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 ## Unreleased
 - Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- Next: app test target, Android, real on-device pose engine, backend and sync (see [docs/HANDOFF.md](docs/HANDOFF.md)).
+- Next: market analysis, Firebase backend, on-device pose engine, improvements (see [docs/NEXT.md](docs/NEXT.md)).
+
+## m16-app-tests · 2026-09-30
+- App test targets: 112 hosted unit tests (stores, scoring session and roles, analysis model, new-analysis flow incl. a full generated-video run, teams logic, accounts, sharing) and 6 UI tests incl. a regression test for the sheet-presentation bug. `-uiTesting` sandbox keeps files, settings and Keychain apart from real data. Fix: deleting an account left players' phone numbers behind. `make test-app` / `test-ui` / `test-all`; CI runs unit tests always, UI tests on PRs. See docs/TESTING.md. Merged via PR #12.
 
 ## m15-scoring-collab · 2026-09-30
 - Shot placement: after a run key, a tap-the-field map (9 regions, LHB mirrored) records angle, distance and stroke; Skip in one tap; Ask: Always / Boundaries / Never. Wagon wheels on scorecards and career scoring zones on player profiles.

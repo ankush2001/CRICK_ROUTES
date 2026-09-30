@@ -7,6 +7,7 @@ owns what see [TEAM.md](TEAM.md).
 
 | When | What happened | Tests | App relaunched |
 |---|---|---|---|
+| 2026-09-30 17:05 | App tests merged (PR #12): 112 unit + 6 UI tests, sandbox, account-deletion fix. Next streams planned in docs/NEXT.md. | 403 ✅ CI ✅ | yes |
 | 2026-09-30 06:30 | Accounts (PR #7) and scoring collaboration + shot map (PR #8) merged after CI; a sheet-presentation bug from onboarding found and fixed during integration. Installed on the iPhone. | 290 ✅ CI ✅ | yes |
 | 2026-09-29 20:45 | Live-match card merged (PR #3). Me tab (stream F) built, checked on simulator, PR #4 open. | 202 ✅ CI ✅ | yes |
 | 2026-09-29 16:00 | Stream D (teams & stats) merged via PR #2 (CI green + local check). Hourly check-ins stopped at the user's request. | 189 ✅ CI ✅ | yes |

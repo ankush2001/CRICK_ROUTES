@@ -8,13 +8,8 @@ The user's direction on 2026-09-30:
 
 Read [HANDOFF.md](HANDOFF.md) first. Same workflow: an agent per stream in its own git worktree → PR → CI green → merge by hand → tag → `make run-device` for the user's iPhone.
 
-## 0. In flight when this was written
-- **Stream K: app tests.** It's on branch `feature/app-tests` (worktree `~/Developer/crick-routes-worktrees/app-tests`).
-  - Contents: a `-uiTesting` storage sandbox, unit tests in `CrickRoutesTests`, UI tests in `CrickRoutesUITests`, including the sheet-presentation regression test.
-  - The agent was told to write `docs/TESTING.md`, push the branch and **open a PR** when done.
-  - Next chat, step one:
-    - Check `gh pr list`, review the PR, confirm CI is green, merge it, and tag `m16-app-tests`.
-    - If there's no PR yet, check the worktree's `git log` and finish or re-launch the stream from there.
+## 0. Done
+- **Stream K, app tests:** merged as `m16-app-tests` (PR #12). Every new stream must add unit and/or UI tests; see [TESTING.md](TESTING.md).
 
 ## 1. Stream L: market analysis (research only, no app code) — start first
 - **Goal:** decide what to build next based on real needs, not guesses.
@@ -115,9 +110,8 @@ Also fix the known small gaps:
 - chart x-axes use even spacing, not true dates.
 
 ## Suggested order and parallelism
-1. Merge K.
-2. **L** (research) in parallel with **M**'s setup, since the user creates the Firebase project meanwhile.
-3. **M** and **N** in parallel: different folders, sharing the one simulator via the lock in [SOCIAL.md](SOCIAL.md).
-4. **O** continuously, from L's backlog.
+1. **L** (research) in parallel with **M**'s setup, since the user creates the Firebase project meanwhile.
+2. **M** and **N** in parallel: different folders, sharing the one simulator via the lock in [SOCIAL.md](SOCIAL.md).
+3. **O** continuously, from L's backlog.
 
 At most two agents use the simulator at a time. Keep an eye on disk space (about 16 GB free; each stream's `$TMPDIR/cr-*` build folder is deleted when it merges).

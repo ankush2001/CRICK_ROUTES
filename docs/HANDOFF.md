@@ -49,7 +49,7 @@ The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge 
 ## Next up
 See **[NEXT.md](NEXT.md)**:
 - finish and merge the app-tests PR (stream K);
-- **L** market analysis;
+- **L** market analysis: done, see **[MARKET.md](MARKET.md)** (personas, competitors, prioritised backlog for stream O);
 - **M** Firebase backend with Google and phone sign-in, sync and live following;
 - **N** real on-device pose analysis, then trained models and AI coaching (with data-licence guardrails);
 - **O** continuous UX, uniqueness and improvement work.

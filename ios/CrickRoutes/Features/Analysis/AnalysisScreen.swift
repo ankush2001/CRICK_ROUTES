@@ -140,9 +140,9 @@ struct AnalysisScreen: View {
             CRAdaptiveStack(alignment: .bottom, spacing: CRSpacing.l) {
                 CRStat("\(model.deliveries.count)", label: "deliveries", size: 34)
                 CRStat("\(model.result.context.bowlers.count)", label: model.result.context.bowlers.count == 1 ? "bowler" : "bowlers", size: 34)
-                VStack(alignment: .leading, spacing: 6) {
-                    CRConfidencePill(value: model.result.overallConfidence)
-                    Text("overall confidence").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    ConfidenceBadge(session: model.result)
+                    Text("confidence for this session").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -239,6 +239,7 @@ struct AnalysisScreen: View {
             } else {
                 ForEach(model.insights) { insight in
                     InsightCard(insight: insight, drill: model.catalog?.drill(insight.drillId),
+                                simulated: model.result.engine.isSimulated,
                                 onWatch: { withAnimation(CRMotion.select) { model.playEvidence(insight) } },
                                 onDrill: { shownDrill = $0 })
                 }

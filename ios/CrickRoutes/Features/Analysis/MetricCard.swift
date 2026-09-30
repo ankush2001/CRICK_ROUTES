@@ -7,6 +7,8 @@ import CRDesign
 struct MetricCard: View {
     let metric: SkillMetricResult
     let drill: Drill?
+    /// Made by the simulated engine: the badge and a "Simulated" tag say so.
+    var simulated = false
     var initiallyExpanded = false
     let onWatch: () -> Void
     let onDrill: (Drill) -> Void
@@ -19,8 +21,10 @@ struct MetricCard: View {
             CRAdaptiveStack {
                 CRMicroLabel(metric.category)
                 Spacer(minLength: 0)
-                CRConfidencePill(.init(metric.confidence),
-                                 detail: "\(metric.confidence.rawValue.capitalized) · \(metric.sampleSize) balls")
+                CRFitRow(spacing: CRSpacing.xxs) {
+                    ConfidenceBadge(metric: metric, simulated: simulated)
+                    if simulated { CRSimulatedTag() }
+                }
             }
 
             switch metric.value {
@@ -185,17 +189,21 @@ struct UnmeasuredMetricCard: View {
     let category: String
     let outcome: SkillMetricOutcome
     let config: MetricsConfig
+    var simulated = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
             CRAdaptiveStack {
                 CRMicroLabel(category)
                 Spacer(minLength: 0)
-                Label(badge, systemImage: symbol)
-                    .font(CRFont.caption)
-                    .foregroundStyle(CRColor.textSecondary)
+                // Too few balls is still "not measurable" for this session: no number either way.
+                ConfidenceBadge.notMeasurable(simulated: simulated)
             }
             Text(title).font(CRFont.headline).foregroundStyle(CRColor.textSecondary)
+            if case .insufficientSample = outcome {
+                Label("Not enough balls", systemImage: "hourglass")
+                    .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            }
             Text(explanation).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !hints.isEmpty {
@@ -215,7 +223,7 @@ struct UnmeasuredMetricCard: View {
         .background(CRColor.surface.opacity(0.45), in: RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous)
             .strokeBorder(CRColor.surfaceStroke, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     private var missing: Set<AnalysisRequirement> {
@@ -228,16 +236,6 @@ struct UnmeasuredMetricCard: View {
     /// Stable order so the text doesn't reshuffle between renders.
     private var orderedMissing: [AnalysisRequirement] {
         AnalysisRequirement.allCases.filter(missing.contains)
-    }
-
-    private var badge: String {
-        if case .notMeasurable = outcome { return "Not measurable" }
-        return "Not enough balls"
-    }
-
-    private var symbol: String {
-        if case .notMeasurable = outcome { return "eye.slash" }
-        return "hourglass"
     }
 
     private var explanation: String {

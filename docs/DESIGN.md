@@ -11,7 +11,7 @@ surface on screen, so the eye goes to the data.
 | Principle | In practice |
 |---|---|
 | **The ball is the hero** | Volt marks only the selected/current delivery or the primary action. Nothing else is volt. |
-| **Honesty is visible** | Low-confidence data is hollow and faded; every stat shows its *n*; simulated data carries a blue "Simulated" tag. |
+| **Honesty is visible** | **No measured number without a confidence badge.** Low-confidence data is hollow and faded; every stat shows its *n*; simulated data carries a blue "Simulated" tag. |
 | **Colour is never alone** | Contact result = colour **and** shape. Works in greyscale and for colour-blind users. |
 | **Glass floats, content sits** | Glass (Liquid Glass on iOS 26+, material blur on 18–25) only on floating layers: player controls, filter bar, sheets, tab bar. Cards are solid. |
 | **Big numbers, few of them** | One large rounded numeral per block, supported by a caption. No wall of stats. |
@@ -39,6 +39,37 @@ Insights — focus areas & strengths → "Watch the N balls" (Evidence Reel)
 
 One `AnalysisState` (current ball, filter, evidence set) drives video, strip, map and card, so
 they can't drift apart.
+
+## Confidence badge (`ConfidenceBadge`, CRDesign)
+
+**Rule: no measured number without a badge.** Anything the analysis engine measured (a skill
+score, a spread, an insight, a progress score, one field on a ball card, a whole session) sits
+next to a `ConfidenceBadge`. Counts the scorer enters (runs, wickets, averages in Matches and
+Teams) are records, not measurements, and don't get one.
+
+| Reading | Shows | VoiceOver |
+|---|---|---|
+| Built from many balls | `▮▮▯ Medium · 18 balls` | "Medium confidence, based on 18 balls" |
+| One measurement on one ball | `▮▮▮ High` (no count) | "High confidence" |
+| Not measurable | dashed outline, `eye.slash`, **Not measurable**, never a number | "Not measurable" |
+| Simulated (any of the above) | adds the blue wand; the card keeps its `CRSimulatedTag` next to the badge | adds ". Simulated" |
+
+- **Levels are never invented by the UI.** Aggregates use `CRDomain.ConfidenceLevel`, which the
+  domain derives from sample size and mean confidence (high: ≥20 balls and ≥0.8; medium: ≥10
+  balls and ≥0.65; else low). A single 0–1 value uses the token thresholds in
+  `design/tokens.json` → `encoding.confidence` (high ≥ 0.8, low < 0.6), mirrored as
+  `CRConfidence`. Whatever engine fills the contract, the badge only needs a level (or a 0–1
+  value) and a sample size.
+- **Colour is never alone:** the bars (1–3) and the word carry the level; low is also tinted
+  warning; not measurable is dashed.
+- **Tap for "What does this mean?"** A 44 pt target opens a short sheet: what the level means,
+  how many balls, what "not measurable" means, and "Simulated" first when it is. Inside another
+  button or link (Home's latest-session card) pass `explains: false`.
+- **Large text:** the text wraps inside the chip; the sheet opens full height at accessibility sizes.
+- **Words live in `ConfidenceBadgeText`** so they're unit-tested; app glue (from skills, insights,
+  progress points, sessions, single measurements) is in `Features/Shared/ConfidenceBadge+Domain.swift`.
+- UI tests find badges by identifier `confidenceBadge.<high|medium|low|notMeasurable>`.
+- `CRConfidencePill` is deprecated; don't use it.
 
 ## Platform notes
 

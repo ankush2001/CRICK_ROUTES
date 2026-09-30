@@ -23,19 +23,22 @@ struct DeliveryCard: View {
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
                 Spacer(minLength: 0)
-                Label(category.title, systemImage: category.symbol)
-                    .font(CRFont.caption)
-                    .foregroundStyle(category.color)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(category.color.opacity(0.14), in: Capsule())
+                CRFitRow(spacing: CRSpacing.xxs) {
+                    Label(category.title, systemImage: category.symbol)
+                        .font(CRFont.caption)
+                        .foregroundStyle(category.color)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(category.color.opacity(0.14), in: Capsule())
+                    if simulated { CRSimulatedTag() }
+                }
             }
 
             // Two columns normally; one at accessibility text sizes so nothing is cut short.
             let columns = typeSize.isAccessibilitySize ? 1 : 2
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CRSpacing.m, alignment: .topLeading), count: columns),
                       alignment: .leading, spacing: CRSpacing.m) {
-                field("Length", zones.map { Copy.length($0.length) }, zones?.confidence, missing: "Not measured")
-                field("Line", zones.map { Copy.line($0.line) }, zones?.confidence, missing: "Not measured")
+                field("Length", zones.map { Copy.length($0.length) }, zones?.confidence)
+                field("Line", zones.map { Copy.line($0.line) }, zones?.confidence)
                 field("Shot", delivery.shot?.type.map { Copy.shot($0.value) }, delivery.shot?.type?.confidence)
                 field("Contact", contactText, delivery.contact?.timing?.confidence ?? delivery.contact?.quality?.confidence)
                 field("Footwork", footworkText, delivery.movement?.initial?.confidence)
@@ -43,7 +46,7 @@ struct DeliveryCard: View {
                       delivery.movement?.headStability?.confidence)
                 field("Balance", delivery.movement?.balanceAtContact.map { Copy.balance($0.value) },
                       delivery.movement?.balanceAtContact?.confidence)
-                field("Runs", runsText, nil, missing: "Not labelled", userLabelled: delivery.outcome?.runs?.source == .userLabeled)
+                field("Runs", runsText, nil, measured: false, userLabelled: delivery.outcome?.runs?.source == .userLabeled)
             }
 
             let related = model.insights(containing: delivery)
@@ -82,18 +85,26 @@ struct DeliveryCard: View {
         return runs.value == 0 ? "Dot" : "\(runs.value)"
     }
 
-    private func field(_ label: String, _ value: String?, _ confidence: Double?, missing: String = "Not measured",
+    private var simulated: Bool { model.result.engine.isSimulated }
+
+    /// A measured field shows its value and badge, or only a "Not measurable" badge (no guess).
+    /// Runs aren't measured: the user labels them.
+    private func field(_ label: String, _ value: String?, _ confidence: Double?, measured: Bool = true,
                        userLabelled: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             CRMicroLabel(label)
-            Text(value ?? missing)
-                .font(CRFont.headline)
-                .foregroundStyle(value == nil ? CRColor.textSecondary : CRColor.textPrimary)
-                .lineLimit(2).minimumScaleFactor(0.8)
-            if let confidence, value != nil {
-                CRConfidencePill(value: confidence)
-            } else if userLabelled {
+            if let value {
+                Text(value)
+                    .font(CRFont.headline)
+                    .foregroundStyle(CRColor.textPrimary)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+            } else if !measured {
+                Text("Not labelled").font(CRFont.headline).foregroundStyle(CRColor.textSecondary)
+            }
+            if userLabelled {
                 Label("You labelled", systemImage: "hand.tap").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            } else if measured {
+                ConfidenceBadge(measurement: value == nil ? nil : (confidence ?? 0), simulated: simulated)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

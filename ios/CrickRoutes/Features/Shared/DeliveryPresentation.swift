@@ -182,13 +182,3 @@ enum Copy {
         return String(format: "%02d:%04.1f", m, rest)
     }
 }
-
-extension CRConfidencePill.Level {
-    init(_ level: ConfidenceLevel) {
-        switch level {
-        case .high: self = .high
-        case .medium: self = .medium
-        case .low: self = .low
-        }
-    }
-}

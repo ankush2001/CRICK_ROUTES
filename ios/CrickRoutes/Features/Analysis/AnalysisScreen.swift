@@ -136,6 +136,7 @@ struct AnalysisScreen: View {
                     .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 Spacer(minLength: 0)
                 if model.result.engine.isSimulated { CRSimulatedTag() }
+                if AnalysisEngineChoice.isOnDevice(model.result.engine) { OnDeviceBetaTag() }
             }
             CRAdaptiveStack(alignment: .bottom, spacing: CRSpacing.l) {
                 CRStat("\(model.deliveries.count)", label: "deliveries", size: 34)

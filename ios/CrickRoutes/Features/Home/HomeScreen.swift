@@ -90,6 +90,7 @@ struct HomeScreen: View {
                     Text(insightSummary(m))
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                     if m.result.engine.isSimulated { CRSimulatedTag() }
+                    if AnalysisEngineChoice.isOnDevice(m.result.engine) { OnDeviceBetaTag() }
                 }
                 PitchMapView(model: m, interactive: false, markerRadius: 3.2)
                     .frame(width: 128, height: typeSize.isAccessibilitySize ? 200 : nil)

@@ -3,6 +3,7 @@ import Observation
 import CRContract
 import CRDomain
 import CREngines
+import CRPoseVision
 
 /// Composition root. The only place that knows which concrete engine, uploader and
 /// repository are used — swapping `MockAnalyticsEngine` for a real engine happens here.
@@ -61,7 +62,11 @@ final class AppEnvironment {
             config: try BundledContract.decode(PatternConfig.self, config: "patterns.v1"), zones: zones)
         let store = LocalSessionStore()
         return AppEnvironment(
-            engine: MockAnalyticsEngine { try BundledContract.fixture($0) },
+            // Me › Settings picks the engine per analysis; simulated unless the user chose on-device.
+            engine: SelectableAnalyticsEngine(
+                simulated: MockAnalyticsEngine { try BundledContract.fixture($0) },
+                onDevice: PoseAnalyticsEngine(source: VisionPoseSource()),
+                useOnDevice: { await MainActor.run { AnalysisEngineChoice.current() == .onDevice } }),
             sessions: CombinedSessionRepository(local: store, demos: FixtureSessionRepository()),
             store: store,
             zones: zones,

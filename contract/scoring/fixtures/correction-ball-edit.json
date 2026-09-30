@@ -1,0 +1,196 @@
+{
+  "description": "v0.3 ball corrections. Recorded (4-a-side, 2 overs): asha 1, ben 0, ben 4 (boundary), ben 1, asha 0, asha 2 ends the over (8/0; ben on strike); finn; ben 0. Corrections: [10] the four was a six; [11] asha's single was 2 (odd to even: the batters stay at their recorded ends, so ben still faced the next ball); [12] the dot at [3] was faced by asha, not ben; [13] ball [9] was bowled by gus (that ball only). Now asha 2+0+0+2 = 4 off 4, ben 6+1+0 = 7 off 3 (one six), total 11 after 1.1; eli 1.0-0-11-0 (no maiden), gus 0.1-0-0-0 and bowls the first ball of over 2, finn back on for the rest of it. Then a correction making [3] a wide is rejected (over 1 would change length), and undo removes [13]: ball [9] is finn's again.",
+  "match": {
+    "config": {
+      "id": "golden-correction-ball",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 2,
+      "ballsPerOver": 6,
+      "playersPerSide": 4,
+      "maxOversPerBowler": null,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-09-29T10:00:00Z",
+      "venue": "Riverside Oval"
+    },
+    "teams": [
+      {
+        "id": "strikers",
+        "name": "Strikers",
+        "shortName": "STR",
+        "colorHex": "#F97316",
+        "playerIDs": [
+          "asha",
+          "ben",
+          "chen",
+          "dev"
+        ]
+      },
+      {
+        "id": "titans",
+        "name": "Titans",
+        "shortName": "TIT",
+        "colorHex": "#2563EB",
+        "playerIDs": [
+          "eli",
+          "finn",
+          "gus",
+          "hal"
+        ]
+      }
+    ],
+    "players": [
+      {
+        "id": "asha",
+        "name": "Asha"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      },
+      {
+        "id": "chen",
+        "name": "Chen"
+      },
+      {
+        "id": "dev",
+        "name": "Dev"
+      },
+      {
+        "id": "eli",
+        "name": "Eli"
+      },
+      {
+        "id": "finn",
+        "name": "Finn"
+      },
+      {
+        "id": "gus",
+        "name": "Gus"
+      },
+      {
+        "id": "hal",
+        "name": "Hal"
+      }
+    ],
+    "events": [
+      {"type":"toss","winner":"strikers","decision":"bat"},
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"eli"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"finn"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"correction","edit":"ball","target":4,"ball":{"batRuns":6,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},"striker":null,"bowler":null,"newBatter":null,"by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"},
+      {"type":"correction","edit":"ball","target":2,"ball":{"batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},"striker":null,"bowler":null,"newBatter":null,"by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"},
+      {"type":"correction","edit":"ball","target":3,"ball":{"batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},"striker":"asha","bowler":null,"newBatter":null,"by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"},
+      {"type":"correction","edit":"ball","target":9,"ball":{"batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},"striker":null,"bowler":"gus","newBatter":null,"by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"}
+    ]
+  },
+  "then": [
+    {
+      "op": "record",
+      "event": {
+        "type": "correction",
+        "edit": "ball",
+        "target": 3,
+        "ball": {
+          "batRuns": 0,
+          "extra": "wide",
+          "extraRuns": 0,
+          "isBoundary": false,
+          "wicket": null
+        },
+        "striker": "asha",
+        "bowler": null,
+        "newBatter": null,
+        "by": "acc-scorer",
+        "byName": "Sam Scorer",
+        "at": "2026-09-29T11:00:00Z"
+      },
+      "expectError": "invalidCorrection.overLengthChanged"
+    },
+    {
+      "op": "undo"
+    }
+  ],
+  "expected": {
+    "prompt": null,
+    "striker": "ben",
+    "nonStriker": "asha",
+    "bowler": "finn",
+    "innings": [
+      {
+        "runs": 11,
+        "wickets": 0,
+        "legalBalls": 7,
+        "oversText": "1.1",
+        "isComplete": false,
+        "battingOrder": [
+          "asha",
+          "ben"
+        ],
+        "bowlingOrder": [
+          "eli",
+          "finn"
+        ],
+        "batting": [
+          {
+            "player": "asha",
+            "runs": 4,
+            "balls": 4,
+            "fours": 0,
+            "sixes": 0,
+            "out": false
+          },
+          {
+            "player": "ben",
+            "runs": 7,
+            "balls": 3,
+            "fours": 0,
+            "sixes": 1,
+            "out": false
+          }
+        ],
+        "bowling": [
+          {
+            "player": "eli",
+            "legalBalls": 6,
+            "maidens": 0,
+            "runs": 11,
+            "wickets": 0
+          },
+          {
+            "player": "finn",
+            "legalBalls": 1,
+            "maidens": 0,
+            "runs": 0,
+            "wickets": 0
+          }
+        ],
+        "overs": [
+          {
+            "number": 1,
+            "bowler": "eli",
+            "runs": 11,
+            "wickets": 0,
+            "isComplete": true,
+            "legalBalls": 6
+          },
+          {
+            "number": 2,
+            "bowler": "finn",
+            "runs": 0,
+            "wickets": 0,
+            "isComplete": false,
+            "legalBalls": 1
+          }
+        ]
+      }
+    ]
+  }
+}

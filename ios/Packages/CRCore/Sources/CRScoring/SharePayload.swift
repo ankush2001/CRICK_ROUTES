@@ -195,6 +195,7 @@ public enum ShareCode {
 /// - `B<runs>` a ball, then optionally `x<w|n|b|l><extraRuns>` (wide, no-ball, bye, leg bye),
 ///   `!` (boundary), `W<kind><batter>[,<fielder>]` and `@<angle>,<i|o|b>[,<type>]` (shot)
 /// - `N3` new batter, `O9` new bowler, `R3` retired hurt, `X` swap strike, `E` end innings
+/// - `C<base64url(JSON)>` a correction (v0.3): its JSON fields as in the match file
 struct CompactMatch: Codable {
     var config: MatchConfig
     var teams: [ScoringTeam]
@@ -248,6 +249,9 @@ struct CompactMatch: Codable {
             case let .retiredHurt(p): tokens.append("R\(ref(p))")
             case .swapStrike: tokens.append("X")
             case .endInnings: tokens.append("E")
+            case let .correction(correction):
+                let json = try JSONEncoder().encode(correction)
+                tokens.append("C" + ShareCode.base64URL(json))
             }
         }
         self.ids = ids
@@ -325,6 +329,10 @@ struct CompactMatch: Codable {
         case "X", "E":
             guard s.isAtEnd else { throw ShareCodeError.malformed }
             return head == "X" ? .swapStrike : .endInnings
+        case "C":
+            guard let data = ShareCode.fromBase64URL(String(token.dropFirst())),
+                  let correction = try? JSONDecoder().decode(Correction.self, from: data) else { throw ShareCodeError.malformed }
+            return .correction(correction)
         default:
             throw ShareCodeError.malformed
         }

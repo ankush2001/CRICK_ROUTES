@@ -137,7 +137,9 @@ struct GoldenFixtureTests {
         // docs/SCORING.md §7
         let required = ["limited-overs-innings-pair", "wides-and-no-balls", "byes-and-leg-byes", "run-out-non-striker",
                         "caught-strike-change", "maiden-overs", "all-out", "target-reached-mid-over", "tie",
-                        "consecutive-overs-blocked", "undo"]
+                        "consecutive-overs-blocked", "undo",
+                        // v0.3 corrections (idea #4)
+                        "correction-ball-edit", "correction-dismissal", "correction-over-bowler-and-swap"]
         #expect(Set(required).isSubset(of: fixtureNames()), "missing: \(Set(required).subtracting(fixtureNames()))")
     }
 

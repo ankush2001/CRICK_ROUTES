@@ -1,0 +1,193 @@
+{
+  "description": "v0.3 whole-over and player corrections. Recorded (3 overs): eli bowls a maiden to asha; finn's over: ben 1 then five dots to asha; eli again: ben 4. Correction [16] says gus bowled over 2 (finn never bowled). Correction [17] swaps asha for zed, a player who wasn't in the squad ('Batter 1 was really Zed'): every ball asha faced is zed's, and zed replaces asha in the squad. Now 5/0 after 2.1: zed 0 off 11, ben 5 off 2; eli 1.1-1-4-0, gus 1.0-0-1-0. Then giving gus over 3 as well is rejected: two overs in a row.",
+  "match": {
+    "config": {
+      "id": "golden-correction-overs",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 3,
+      "ballsPerOver": 6,
+      "playersPerSide": 4,
+      "maxOversPerBowler": null,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-09-29T10:00:00Z",
+      "venue": "Riverside Oval"
+    },
+    "teams": [
+      {
+        "id": "strikers",
+        "name": "Strikers",
+        "shortName": "STR",
+        "colorHex": "#F97316",
+        "playerIDs": [
+          "asha",
+          "ben",
+          "chen",
+          "dev"
+        ]
+      },
+      {
+        "id": "titans",
+        "name": "Titans",
+        "shortName": "TIT",
+        "colorHex": "#2563EB",
+        "playerIDs": [
+          "eli",
+          "finn",
+          "gus",
+          "hal"
+        ]
+      }
+    ],
+    "players": [
+      {
+        "id": "asha",
+        "name": "Asha"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      },
+      {
+        "id": "chen",
+        "name": "Chen"
+      },
+      {
+        "id": "dev",
+        "name": "Dev"
+      },
+      {
+        "id": "eli",
+        "name": "Eli"
+      },
+      {
+        "id": "finn",
+        "name": "Finn"
+      },
+      {
+        "id": "gus",
+        "name": "Gus"
+      },
+      {
+        "id": "hal",
+        "name": "Hal"
+      },
+      {
+        "id": "zed",
+        "name": "Zed"
+      }
+    ],
+    "events": [
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"eli"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"finn"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"eli"},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"correction","edit":"overBowler","innings":1,"overs":[2],"bowler":"gus","by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"},
+      {"type":"correction","edit":"swapPlayers","player":"asha","with":"zed","by":null,"byName":null,"at":"2026-09-29T11:00:00Z"}
+    ]
+  },
+  "then": [
+    {
+      "op": "record",
+      "event": {
+        "type": "correction",
+        "edit": "overBowler",
+        "innings": 1,
+        "overs": [
+          3
+        ],
+        "bowler": "gus",
+        "by": "acc-scorer",
+        "byName": "Sam Scorer",
+        "at": "2026-09-29T11:00:00Z"
+      },
+      "expectError": "invalidCorrection.consecutiveOvers"
+    }
+  ],
+  "expected": {
+    "prompt": null,
+    "striker": "ben",
+    "nonStriker": "zed",
+    "bowler": "eli",
+    "yetToBat": [
+      "chen",
+      "dev"
+    ],
+    "innings": [
+      {
+        "runs": 5,
+        "wickets": 0,
+        "legalBalls": 13,
+        "oversText": "2.1",
+        "battingOrder": [
+          "zed",
+          "ben"
+        ],
+        "bowlingOrder": [
+          "eli",
+          "gus"
+        ],
+        "batting": [
+          {
+            "player": "zed",
+            "runs": 0,
+            "balls": 11
+          },
+          {
+            "player": "ben",
+            "runs": 5,
+            "balls": 2,
+            "fours": 1
+          }
+        ],
+        "bowling": [
+          {
+            "player": "eli",
+            "legalBalls": 7,
+            "maidens": 1,
+            "runs": 4
+          },
+          {
+            "player": "gus",
+            "legalBalls": 6,
+            "maidens": 0,
+            "runs": 1
+          }
+        ],
+        "overs": [
+          {
+            "number": 1,
+            "bowler": "eli",
+            "runs": 0,
+            "isComplete": true
+          },
+          {
+            "number": 2,
+            "bowler": "gus",
+            "runs": 1,
+            "isComplete": true
+          },
+          {
+            "number": 3,
+            "bowler": "eli",
+            "runs": 4,
+            "isComplete": false
+          }
+        ]
+      }
+    ]
+  }
+}

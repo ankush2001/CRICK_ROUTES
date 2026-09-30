@@ -7,6 +7,8 @@ struct InsightCard: View {
     let insight: PatternInsight
     /// The drill behind "Try this". `nil` hides the drill button.
     var drill: Drill? = nil
+    /// Made by the simulated engine: the badge and a "Simulated" tag say so.
+    var simulated = false
     let onWatch: () -> Void
     var onDrill: (Drill) -> Void = { _ in }
     @State private var expanded = false
@@ -20,7 +22,10 @@ struct InsightCard: View {
             CRAdaptiveStack {
                 CRMicroLabel(isFocus ? "Focus area" : "Strength", color: tint)
                 Spacer(minLength: 0)
-                CRConfidencePill(.init(insight.confidence), detail: "\(insight.confidence.rawValue.capitalized) · \(insight.stats.sampleSize) balls")
+                CRFitRow(spacing: CRSpacing.xxs) {
+                    ConfidenceBadge(insight: insight, simulated: simulated)
+                    if simulated { CRSimulatedTag() }
+                }
             }
             Text(insight.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
             Text(insight.observation).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)

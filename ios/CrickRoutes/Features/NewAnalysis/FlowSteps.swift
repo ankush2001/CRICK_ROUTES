@@ -278,6 +278,9 @@ struct PipelineStep: View {
             titleBlock(failed ? "Couldn't analyse" : "Analysis ready", text,
                        symbol: ok ? "checkmark.circle.fill" : (failed ? "xmark.octagon.fill" : "exclamationmark.circle.fill"),
                        tint: ok ? CRColor.Contact.middled : (failed ? CRColor.Contact.beaten : CRColor.warning))
+            if !failed {
+                ConfidenceBadge(session: r)
+            }
             if r.engine.isSimulated {
                 HStack(alignment: .top, spacing: CRSpacing.xs) {
                     CRSimulatedTag()

@@ -89,8 +89,12 @@ struct HomeScreen: View {
                     CRStat("\(m.deliveries.count)", label: "deliveries analysed", size: 40)
                     Text(insightSummary(m))
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                    if m.result.engine.isSimulated { CRSimulatedTag() }
-                    if AnalysisEngineChoice.isOnDevice(m.result.engine) { OnDeviceBetaTag() }
+                    // Inside a link, so the badge doesn't open its own explanation here.
+                    CRFitRow(spacing: CRSpacing.xxs) {
+                        ConfidenceBadge(session: m.result, explains: false)
+                        if m.result.engine.isSimulated { CRSimulatedTag() }
+                        if AnalysisEngineChoice.isOnDevice(m.result.engine) { OnDeviceBetaTag() }
+                    }
                 }
                 PitchMapView(model: m, interactive: false, markerRadius: 3.2)
                     .frame(width: 128, height: typeSize.isAccessibilitySize ? 200 : nil)

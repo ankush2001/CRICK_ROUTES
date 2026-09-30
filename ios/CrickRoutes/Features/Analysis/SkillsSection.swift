@@ -41,6 +41,7 @@ struct SkillsSection: View {
             MetricCard(
                 metric: metric,
                 drill: metric.drillIds.lazy.compactMap(catalog.drill).first,
+                simulated: model.result.engine.isSimulated,
                 initiallyExpanded: LaunchOptions.expandMetric == metric.metricId,
                 onWatch: {
                     withAnimation(CRMotion.select) {
@@ -50,7 +51,8 @@ struct SkillsSection: View {
                 onDrill: onDrill)
         case .notMeasurable(let id, _), .insufficientSample(let id, _, _, _):
             if let def = catalog.config.definition(id) {
-                UnmeasuredMetricCard(title: def.title, category: def.category, outcome: outcome, config: catalog.config)
+                UnmeasuredMetricCard(title: def.title, category: def.category, outcome: outcome, config: catalog.config,
+                                     simulated: model.result.engine.isSimulated)
             }
         case .insufficientSession:
             EmptyView()

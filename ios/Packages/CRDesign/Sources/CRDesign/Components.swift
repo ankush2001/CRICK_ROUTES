@@ -67,6 +67,9 @@ public struct CRSimulatedTag: View {
 
 // MARK: - Confidence
 
+/// Superseded by `ConfidenceBadge`, which also carries the sample size, a "not measurable"
+/// style and a "What does this mean?" explanation. Kept only so parallel branches still build.
+@available(*, deprecated, message: "Use ConfidenceBadge: no measured number without a badge (docs/DESIGN.md)")
 public struct CRConfidencePill: View {
     public enum Level: String { case high = "High", medium = "Medium", low = "Low" }
     let level: Level

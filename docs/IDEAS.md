@@ -20,7 +20,7 @@ Persona codes (P1–P6) and complaint codes (C1–C11) come from [MARKET.md](MAR
 | 10 | Confidence badge on every measured number | Design Studio (Mei) | P2, P4 | Bare numbers look more precise than they are (C10) | 3 | 1 | 15 | **Yes** (gap G2) | ✅ approved · **Cycle 1** |
 | 11 | Outdoor scoring mode: big buttons, high contrast, one hand | Design Studio (Mei) | P5 | Scoring in sun, with a ball in the other hand | 3 | 2 | 12 | Part | ✅ approved · low priority · Cycle 2+ |
 | 12 | Small-gaps sweep (NEXT.md §4 list) | Design Studio (Ivy) | P1–P4 | Cramped Review Deck at big text, VoiceOver, dense QR, etc. | 2 | 2 | 8 | No (hygiene) | ✅ approved · Cycle 2 |
-| 13 | No-ads promise and free personal stats forever | Growth (Kabir, Lena) | P1, P2, P3 | Ads and paywalled own stats (C1), the top complaint | 5 | 1 | 25 | Part (Gully Crix says "no ads") | ✅ approved · **Cycle 1** · founder yes (pricing rule) |
+| 13 | No-ads promise and free personal stats forever | Growth (Kabir, Lena) | P1, P2, P3 | Ads and paywalled own stats (C1), the top complaint | 5 | 1 | 25 | Part (Gully Crix says "no ads") | ✅ approved · **Cycle 1** · founder said yes 2026-09-30 (store copy not published) |
 | 14 | Share cards (scorecard, innings, best knock) | Growth (Kabir) → Priya | P1, P6 | Sharing a good innings to WhatsApp; growth loop | 4 | 1 | 20 | No | ✅ approved · **Cycle 1** |
 | 15 | Public player pages for search engines | Growth (Kabir) | P1, P6 | Discovery and installs | 3 | 3 | 9 | No | ❌ rejected (Maya veto: privacy) |
 | 16 | Scoring replay fuzz tests (random event sequences) | Quality (Quinn) | P5 | Edits must never corrupt a match | — | — | — | — | ➡️ merged into #4 |

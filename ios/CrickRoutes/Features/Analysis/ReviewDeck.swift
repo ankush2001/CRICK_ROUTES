@@ -95,7 +95,11 @@ struct ReviewDeck: View {
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
                 Spacer()
-                CRConfidencePill(value: confidence)
+                CRFitRow(spacing: CRSpacing.xxs) {
+                    // The least sure of this ball's shot, contact and overall reading.
+                    ConfidenceBadge(value: confidence, simulated: model.result.engine.isSimulated)
+                    if model.result.engine.isSimulated { CRSimulatedTag() }
+                }
             }
             if !fixing {
                 Text(confidence < ReviewQueue.lowConfidence
@@ -152,21 +156,30 @@ struct ReviewDeck: View {
         }
     }
 
-    private func fact<V>(_ label: String, _ text: String?, _ m: Measured<V>?, missing: String = "Not measured") -> some View {
+    private static let notMeasured = "Not measured"
+
+    private func fact<V>(_ label: String, _ text: String?, _ m: Measured<V>?, missing: String = ReviewDeck.notMeasured) -> some View {
         fact(label, text, m?.confidence, userLabelled: m?.source == .userLabeled, missing: missing)
     }
 
     private func fact(_ label: String, _ text: String?, _ confidence: Double?, userLabelled: Bool = false,
-                      missing: String = "Not measured") -> some View {
+                      missing: String = ReviewDeck.notMeasured) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             CRMicroLabel(label)
-            Text(text ?? missing).font(CRFont.headline)
-                .foregroundStyle(text == nil ? CRColor.textTertiary : CRColor.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            if let text {
+                Text(text).font(CRFont.headline)
+                    .foregroundStyle(CRColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            } else if missing != Self.notMeasured {
+                Text(missing).font(CRFont.headline).foregroundStyle(CRColor.textTertiary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
             if userLabelled {
                 Label("You labelled", systemImage: "hand.tap").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-            } else if let confidence, text != nil {
-                CRConfidencePill(value: confidence)
+            } else if text != nil || missing == Self.notMeasured {
+                // A measured fact carries its badge; one we couldn't measure says so, with no number.
+                ConfidenceBadge(measurement: text == nil ? nil : (confidence ?? 0),
+                                simulated: model.result.engine.isSimulated)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

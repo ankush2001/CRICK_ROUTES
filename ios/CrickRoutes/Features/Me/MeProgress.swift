@@ -193,6 +193,15 @@ struct SkillTrendCard: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+            // The latest number's own badge; a skill never measured shows "Not measurable".
+            CRFitRow(spacing: CRSpacing.xxs) {
+                if let latest = trend.points.last {
+                    ConfidenceBadge(point: latest)
+                    if latest.session.isSimulated { CRSimulatedTag() }
+                } else {
+                    ConfidenceBadge.notMeasurable()
+                }
+            }
             if !trend.points.isEmpty { chart }
             Text(trend.detail).font(CRFont.caption).foregroundStyle(detailColor)
                 .fixedSize(horizontal: false, vertical: true)

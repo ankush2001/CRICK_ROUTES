@@ -101,7 +101,7 @@ struct PlayerTechniqueSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(spacing: CRSpacing.xs) {
-                    ForEach(data.latestHighlights) { HighlightRow(result: $0) }
+                    ForEach(data.latestHighlights) { HighlightRow(result: $0, simulated: data.latestIsSimulated) }
                 }
                 Text("Top measured skills in that session, out of 100. Each uses only that session's balls.")
                     .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
@@ -153,21 +153,24 @@ struct PlayerTechniqueSection: View {
 /// One skill: name, score, and the sample and confidence behind it.
 private struct HighlightRow: View {
     let result: SkillMetricResult
+    let simulated: Bool
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(result.title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Text("\(result.sampleSize) \(result.sampleSize == 1 ? "ball" : "balls") · \(result.confidence.rawValue.lowercased()) confidence")
-                    .font(CRFont.caption)
-                    .foregroundStyle(result.confidence == .low ? CRColor.warning : CRColor.textSecondary)
+                    .accessibilitySortPriority(3)
+                ConfidenceBadge(metric: result, simulated: simulated)
+                    .accessibilitySortPriority(1)
             }
             Spacer()
             if case .score(let score) = result.value {
                 Text("\(score)").crNumberFont(22, weight: .bold).foregroundStyle(CRColor.textPrimary)
+                    .accessibilityLabel("\(score) out of 100")
+                    .accessibilitySortPriority(2)
             }
         }
         .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }

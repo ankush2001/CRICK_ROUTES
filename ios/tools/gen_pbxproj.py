@@ -1,17 +1,34 @@
-"""Regenerates ios/CrickRoutes.xcodeproj/project.pbxproj (deterministic IDs).
+"""Regenerates ios/CrickRoutes.xcodeproj (project.pbxproj + the shared CrickRoutes scheme).
 
-Sources live in a synchronized folder, so adding Swift files never needs this.
-Run it only when build settings, packages or phases change:  python3 ios/tools/gen_pbxproj.py
+Deterministic IDs, so re-running produces no diff unless settings change. Sources live in
+synchronized folders (CrickRoutes/, CrickRoutesTests/, CrickRoutesUITests/), so adding Swift
+files never needs this. Run it only when targets, build settings, packages or phases change:
+
+    python3 ios/tools/gen_pbxproj.py
+
+Targets
+- CrickRoutes          the app
+- CrickRoutesTests     unit tests hosted in the app (Swift Testing, `@testable import CrickRoutes`)
+- CrickRoutesUITests   UI tests driving the real app (XCTest / XCUIApplication)
+
+Package products are linked into the app only. Test code can still `import CRScoring` etc.:
+the modules are in the build products and the symbols resolve against the host app
+(BUNDLE_LOADER), which avoids a second static copy of every package inside the test bundle.
 """
 import hashlib, os
 
 def I(name):
     return hashlib.md5(name.encode()).hexdigest()[:24].upper()
 
+# App target IDs keep their original names so regenerating never churns the existing project.
 g = {k: I("cr-" + k) for k in (
     "app_product app_group main_group products frameworks_phase sources_phase resources_phase script_phase "
     "target target_cfgs proj proj_cfgs proj_debug proj_release tgt_debug tgt_release pkg_core pkg_design "
-    "dep_contract dep_domain dep_engines dep_design dep_scoring bf_contract bf_domain bf_engines bf_design bf_scoring").split()}
+    "dep_contract dep_domain dep_engines dep_design dep_scoring bf_contract bf_domain bf_engines bf_design bf_scoring "
+    # Test targets
+    "ut_product ut_group ut_target ut_cfgs ut_debug ut_release ut_sources ut_frameworks ut_resources ut_dep ut_proxy "
+    "ui_product ui_group ui_target ui_cfgs ui_debug ui_release ui_sources ui_frameworks ui_resources ui_dep ui_proxy"
+).split()}
 
 script = r'''set -euo pipefail
 # Bundle the shared contract (fixtures + configs) so the mock engine and domain rules can load them.
@@ -76,10 +93,133 @@ tgt = '''				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 '''
+# Unit tests run inside the app process, so they can reach app code with @testable import.
+ut = '''				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CrickRoutes.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CrickRoutes";
+'''
+# UI tests run in a separate runner process that drives the app.
+ui = '''				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = CrickRoutes;
+'''
 deps = [("contract", "CRContract"), ("domain", "CRDomain"), ("engines", "CREngines"), ("scoring", "CRScoring"), ("design", "CRDesign")]
 
 def lines(fmt):
     return "".join(fmt.format(id_bf=g["bf_" + k], id_dep=g["dep_" + k], n=n) for k, n in deps)
+
+# (id prefix, name, product type, build settings) for the two test targets.
+tests = [
+    ("ut", "CrickRoutesTests", "com.apple.product-type.bundle.unit-test", ut),
+    ("ui", "CrickRoutesUITests", "com.apple.product-type.bundle.ui-testing", ui),
+]
+NL = chr(10)
+
+def each(fmt):
+    """Formats `fmt` once per test target. Placeholders: {n} name, {<part>} that target's IDs,
+    {app} the app target, {proj} the project object."""
+    return "".join(fmt.format(n=n, app=g["target"], proj=g["proj"],
+                              **{k: g[p + "_" + k] for k in ("product", "group", "target", "cfgs", "debug", "release",
+                                                              "sources", "frameworks", "resources", "dep", "proxy")})
+                   for p, n, _, _ in tests)
+
+def empty_phase(isa, key, label):
+    return "".join(f'''		{g[p + "_" + key]} /* {label} */ = {{
+			isa = {isa};
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
+''' for p, _, _, _ in tests)
+
+test_targets = "".join(f'''		{g[p + "_target"]} /* {n} */ = {{
+			isa = PBXNativeTarget;
+			buildConfigurationList = {g[p + "_cfgs"]} /* Build configuration list for PBXNativeTarget "{n}" */;
+			buildPhases = (
+				{g[p + "_sources"]} /* Sources */,
+				{g[p + "_frameworks"]} /* Frameworks */,
+				{g[p + "_resources"]} /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				{g[p + "_dep"]} /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				{g[p + "_group"]} /* {n} */,
+			);
+			name = {n};
+			packageProductDependencies = (
+			);
+			productName = {n};
+			productReference = {g[p + "_product"]} /* {n}.xctest */;
+			productType = "{ptype}";
+		}};
+''' for p, n, ptype, _ in tests)
+
+test_configs = "".join(f'''		{g[p + "_debug"]} /* Debug */ = {{
+			isa = XCBuildConfiguration;
+			buildSettings = {{
+{settings}			}};
+			name = Debug;
+		}};
+		{g[p + "_release"]} /* Release */ = {{
+			isa = XCBuildConfiguration;
+			buildSettings = {{
+{settings}			}};
+			name = Release;
+		}};
+''' for p, n, _, settings in tests)
+
+test_config_lists = "".join(f'''		{g[p + "_cfgs"]} /* Build configuration list for PBXNativeTarget "{n}" */ = {{
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				{g[p + "_debug"]} /* Debug */,
+				{g[p + "_release"]} /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		}};
+''' for p, n, _, _ in tests)
+
+proxies = "".join(f'''		{g[p + "_proxy"]} /* PBXContainerItemProxy */ = {{
+			isa = PBXContainerItemProxy;
+			containerPortal = {g["proj"]} /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = {g["target"]};
+			remoteInfo = CrickRoutes;
+		}};
+''' for p, _, _, _ in tests)
+
+target_deps = "".join(f'''		{g[p + "_dep"]} /* PBXTargetDependency */ = {{
+			isa = PBXTargetDependency;
+			target = {g["target"]} /* CrickRoutes */;
+			targetProxy = {g[p + "_proxy"]} /* PBXContainerItemProxy */;
+		}};
+''' for p, _, _, _ in tests)
+
+target_attrs = "".join(f'''					{g[p + "_target"]} = {{
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = {g["target"]};
+					}};
+''' for p, _, _, _ in tests)
 
 out = f'''// !$*UTF8*$!
 {{
@@ -90,32 +230,35 @@ out = f'''// !$*UTF8*$!
 	objects = {{
 
 /* Begin PBXBuildFile section */
-{lines("		{id_bf} /* {n} in Frameworks */ = {{isa = PBXBuildFile; productRef = {id_dep} /* {n} */; }};\n")}/* End PBXBuildFile section */
+{lines("		{id_bf} /* {n} in Frameworks */ = {{isa = PBXBuildFile; productRef = {id_dep} /* {n} */; }};" + NL)}/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+{proxies}/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		{g["app_product"]} /* CrickRoutes.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CrickRoutes.app; sourceTree = BUILT_PRODUCTS_DIR; }};
-/* End PBXFileReference section */
+{each("		{product} /* {n}.xctest */ = {{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = {n}.xctest; sourceTree = BUILT_PRODUCTS_DIR; }};" + NL)}/* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		{g["app_group"]} /* CrickRoutes */ = {{isa = PBXFileSystemSynchronizedRootGroup; path = CrickRoutes; sourceTree = "<group>"; }};
-/* End PBXFileSystemSynchronizedRootGroup section */
+{each("		{group} /* {n} */ = {{isa = PBXFileSystemSynchronizedRootGroup; path = {n}; sourceTree = \"<group>\"; }};" + NL)}/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		{g["frameworks_phase"]} /* Frameworks */ = {{
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-{lines("				{id_bf} /* {n} in Frameworks */,\n")}			);
+{lines("				{id_bf} /* {n} in Frameworks */," + NL)}			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
-/* End PBXFrameworksBuildPhase section */
+{empty_phase("PBXFrameworksBuildPhase", "frameworks", "Frameworks")}/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		{g["main_group"]} = {{
 			isa = PBXGroup;
 			children = (
 				{g["app_group"]} /* CrickRoutes */,
-				{g["products"]} /* Products */,
+{each("				{group} /* {n} */," + NL)}				{g["products"]} /* Products */,
 			);
 			sourceTree = "<group>";
 		}};
@@ -123,7 +266,7 @@ out = f'''// !$*UTF8*$!
 			isa = PBXGroup;
 			children = (
 				{g["app_product"]} /* CrickRoutes.app */,
-			);
+{each("				{product} /* {n}.xctest */," + NL)}			);
 			name = Products;
 			sourceTree = "<group>";
 		}};
@@ -148,12 +291,12 @@ out = f'''// !$*UTF8*$!
 			);
 			name = CrickRoutes;
 			packageProductDependencies = (
-{lines("				{id_dep} /* {n} */,\n")}			);
+{lines("				{id_dep} /* {n} */," + NL)}			);
 			productName = CrickRoutes;
 			productReference = {g["app_product"]} /* CrickRoutes.app */;
 			productType = "com.apple.product-type.application";
 		}};
-/* End PBXNativeTarget section */
+{test_targets}/* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
 		{g["proj"]} /* Project object */ = {{
@@ -166,7 +309,7 @@ out = f'''// !$*UTF8*$!
 					{g["target"]} = {{
 						CreatedOnToolsVersion = 27.0;
 					}};
-				}};
+{target_attrs}				}};
 			}};
 			buildConfigurationList = {g["proj_cfgs"]} /* Build configuration list for PBXProject "CrickRoutes" */;
 			developmentRegion = en;
@@ -187,7 +330,7 @@ out = f'''// !$*UTF8*$!
 			projectRoot = "";
 			targets = (
 				{g["target"]} /* CrickRoutes */,
-			);
+{each("				{target} /* {n} */," + NL)}			);
 		}};
 /* End PBXProject section */
 
@@ -199,7 +342,7 @@ out = f'''// !$*UTF8*$!
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
-/* End PBXResourcesBuildPhase section */
+{empty_phase("PBXResourcesBuildPhase", "resources", "Resources")}/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
 		{g["script_phase"]} /* Bundle contract */ = {{
@@ -231,7 +374,10 @@ out = f'''// !$*UTF8*$!
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
-/* End PBXSourcesBuildPhase section */
+{empty_phase("PBXSourcesBuildPhase", "sources", "Sources")}/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+{target_deps}/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		{g["proj_debug"]} /* Debug */ = {{
@@ -258,7 +404,7 @@ out = f'''// !$*UTF8*$!
 {tgt}			}};
 			name = Release;
 		}};
-/* End XCBuildConfiguration section */
+{test_configs}/* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
 		{g["proj_cfgs"]} /* Build configuration list for PBXProject "CrickRoutes" */ = {{
@@ -279,7 +425,7 @@ out = f'''// !$*UTF8*$!
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		}};
-/* End XCConfigurationList section */
+{test_config_lists}/* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
 		{g["pkg_core"]} /* XCLocalSwiftPackageReference "Packages/CRCore" */ = {{
@@ -293,12 +439,90 @@ out = f'''// !$*UTF8*$!
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-{lines("		{id_dep} /* {n} */ = {{" + chr(10) + "			isa = XCSwiftPackageProductDependency;" + chr(10) + "			productName = {n};" + chr(10) + "		}};" + chr(10))}/* End XCSwiftPackageProductDependency section */
+{lines("		{id_dep} /* {n} */ = {{" + NL + "			isa = XCSwiftPackageProductDependency;" + NL + "			productName = {n};" + NL + "		}};" + NL)}/* End XCSwiftPackageProductDependency section */
 	}};
 	rootObject = {g["proj"]} /* Project object */;
 }}
 '''
-p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "CrickRoutes.xcodeproj")
-os.makedirs(p, exist_ok=True)
-open(p + "/project.pbxproj", "w").write(out)
-print("ok", len(out))
+
+def ref(target, product, name, indent):
+    pad = " " * indent
+    return (f'{pad}<BuildableReference\n'
+            f'{pad}   BuildableIdentifier = "primary"\n'
+            f'{pad}   BlueprintIdentifier = "{target}"\n'
+            f'{pad}   BuildableName = "{product}"\n'
+            f'{pad}   BlueprintName = "{name}"\n'
+            f'{pad}   ReferencedContainer = "container:CrickRoutes.xcodeproj">\n'
+            f'{pad}</BuildableReference>\n')
+
+# parallelizable = NO: parallel testing clones the simulator (several GB each), and the dev Mac's disk is tight.
+testables = "".join(
+    '         <TestableReference\n            skipped = "NO"\n            parallelizable = "NO">\n'
+    + ref(g[p + "_target"], n + ".xctest", n, 12)
+    + '         </TestableReference>\n' for p, n, _, _ in tests)
+
+scheme = f'''<?xml version="1.0" encoding="UTF-8"?>
+<Scheme
+   LastUpgradeVersion = "2700"
+   version = "1.7">
+   <BuildAction
+      parallelizeBuildables = "YES"
+      buildImplicitDependencies = "YES">
+      <BuildActionEntries>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+{ref(g["target"], "CrickRoutes.app", "CrickRoutes", 12)}         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      shouldAutocreateTestPlan = "YES">
+      <Testables>
+{testables}      </Testables>
+   </TestAction>
+   <LaunchAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      launchStyle = "0"
+      useCustomWorkingDirectory = "NO"
+      ignoresPersistentStateOnLaunch = "NO"
+      debugDocumentVersioning = "YES"
+      debugServiceExtension = "internal"
+      allowLocationSimulation = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+{ref(g["target"], "CrickRoutes.app", "CrickRoutes", 9)}      </BuildableProductRunnable>
+   </LaunchAction>
+   <ProfileAction
+      buildConfiguration = "Release"
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      savedToolIdentifier = ""
+      useCustomWorkingDirectory = "NO"
+      debugDocumentVersioning = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+{ref(g["target"], "CrickRoutes.app", "CrickRoutes", 9)}      </BuildableProductRunnable>
+   </ProfileAction>
+   <AnalyzeAction
+      buildConfiguration = "Debug">
+   </AnalyzeAction>
+   <ArchiveAction
+      buildConfiguration = "Release"
+      revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>
+'''
+
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "CrickRoutes.xcodeproj")
+os.makedirs(os.path.join(root, "xcshareddata", "xcschemes"), exist_ok=True)
+open(os.path.join(root, "project.pbxproj"), "w").write(out)
+open(os.path.join(root, "xcshareddata", "xcschemes", "CrickRoutes.xcscheme"), "w").write(scheme)
+print("ok", len(out), "bytes pbxproj + shared scheme")

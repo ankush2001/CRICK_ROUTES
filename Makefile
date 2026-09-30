@@ -5,7 +5,7 @@ PY_ENV    ?= $(TMPDIR)crick-routes-venv
 SIM       ?= iPhone 17 Pro
 APP_ID    := app.crickroutes.ios
 
-.PHONY: help fixtures validate test-ios test build-ios run-ios clips changes
+.PHONY: help fixtures validate test-ios test test-app test-ui test-all build-ios run-ios run-device clips changes
 
 help:                ## Show available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ —/'
@@ -23,6 +23,18 @@ test-ios:            ## Run all Swift package tests
 	cd ios/Packages/CRCore && swift test --scratch-path $(BUILD_DIR)/crcore
 
 test: validate test-ios  ## Everything: contract validation + Swift tests
+
+# App-level tests run on the simulator. Parallel testing is off: it clones the simulator (GBs each).
+XCTEST = cd ios && rm -rf $(BUILD_DIR)/dd/Logs/Test && xcodebuild test -project CrickRoutes.xcodeproj -scheme CrickRoutes \
+	  -destination 'platform=iOS Simulator,name=$(SIM)' -derivedDataPath $(BUILD_DIR)/dd -parallel-testing-enabled NO -quiet
+
+test-app:            ## App unit tests (CrickRoutesTests, hosted in the app) on the simulator
+	$(XCTEST) -only-testing:CrickRoutesTests
+
+test-ui:             ## UI tests (CrickRoutesUITests, drive the real app) on the simulator
+	$(XCTEST) -only-testing:CrickRoutesUITests
+
+test-all: test test-app test-ui  ## Everything: contract, packages, app unit tests, UI tests
 
 build-ios:           ## Build the iOS app for the simulator
 	cd ios && xcodebuild -project CrickRoutes.xcodeproj -scheme CrickRoutes \

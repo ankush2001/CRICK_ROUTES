@@ -14,12 +14,33 @@
 		75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A6105A2CFD4E39E758B86EC2 /* CRDesign */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7BC25049D0DCDECB81317B21 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97F7A78029C4D0A7E5E6A734 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 88A4CBE322C9788E5B6B3BEF;
+			remoteInfo = CrickRoutes;
+		};
+		58816823703F5B0340FB9DDB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97F7A78029C4D0A7E5E6A734 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 88A4CBE322C9788E5B6B3BEF;
+			remoteInfo = CrickRoutes;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		3A293A6451DF9883B3606D67 /* CrickRoutes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CrickRoutes.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D81B1E6934631C64AC9F52C8 /* CrickRoutesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CrickRoutesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		78FB6BC51122033288EBBA85 /* CrickRoutesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CrickRoutesUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		322D358247C33B35E2886C10 /* CrickRoutes */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CrickRoutes; sourceTree = "<group>"; };
+		539167AB21B6C089314F63A6 /* CrickRoutesTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CrickRoutesTests; sourceTree = "<group>"; };
+		31F2C68DD761C7D20AE34D64 /* CrickRoutesUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CrickRoutesUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -35,6 +56,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		ACC3E9866628C9CA3225B520 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5622F4EEB4772AB17833468C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -42,6 +77,8 @@
 			isa = PBXGroup;
 			children = (
 				322D358247C33B35E2886C10 /* CrickRoutes */,
+				539167AB21B6C089314F63A6 /* CrickRoutesTests */,
+				31F2C68DD761C7D20AE34D64 /* CrickRoutesUITests */,
 				CFA6147BDB835E31CB2A27E3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -50,6 +87,8 @@
 			isa = PBXGroup;
 			children = (
 				3A293A6451DF9883B3606D67 /* CrickRoutes.app */,
+				D81B1E6934631C64AC9F52C8 /* CrickRoutesTests.xctest */,
+				78FB6BC51122033288EBBA85 /* CrickRoutesUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -85,6 +124,52 @@
 			productReference = 3A293A6451DF9883B3606D67 /* CrickRoutes.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A2C5047F0E4DCE7275E3CDB6 /* CrickRoutesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 82F91B7C25B11058B90C0514 /* Build configuration list for PBXNativeTarget "CrickRoutesTests" */;
+			buildPhases = (
+				FB00E522E5DE3D10AF0DF440 /* Sources */,
+				ACC3E9866628C9CA3225B520 /* Frameworks */,
+				02089E3B7B8B9FB6DA196E07 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5C055436F9D18AE679ADE94C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				539167AB21B6C089314F63A6 /* CrickRoutesTests */,
+			);
+			name = CrickRoutesTests;
+			packageProductDependencies = (
+			);
+			productName = CrickRoutesTests;
+			productReference = D81B1E6934631C64AC9F52C8 /* CrickRoutesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		789EDFC6AB8DFE4E19FAA2EF /* CrickRoutesUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A3DA995377CB6F0C38E93A2C /* Build configuration list for PBXNativeTarget "CrickRoutesUITests" */;
+			buildPhases = (
+				E490413F0697135C7C3B5DE2 /* Sources */,
+				5622F4EEB4772AB17833468C /* Frameworks */,
+				07F3D19C7CC813613B9EA009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				063B6333A2D6CFA36A184F59 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				31F2C68DD761C7D20AE34D64 /* CrickRoutesUITests */,
+			);
+			name = CrickRoutesUITests;
+			packageProductDependencies = (
+			);
+			productName = CrickRoutesUITests;
+			productReference = 78FB6BC51122033288EBBA85 /* CrickRoutesUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -97,6 +182,14 @@
 				TargetAttributes = {
 					88A4CBE322C9788E5B6B3BEF = {
 						CreatedOnToolsVersion = 27.0;
+					};
+					A2C5047F0E4DCE7275E3CDB6 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 88A4CBE322C9788E5B6B3BEF;
+					};
+					789EDFC6AB8DFE4E19FAA2EF = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 88A4CBE322C9788E5B6B3BEF;
 					};
 				};
 			};
@@ -119,12 +212,28 @@
 			projectRoot = "";
 			targets = (
 				88A4CBE322C9788E5B6B3BEF /* CrickRoutes */,
+				A2C5047F0E4DCE7275E3CDB6 /* CrickRoutesTests */,
+				789EDFC6AB8DFE4E19FAA2EF /* CrickRoutesUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		27C5FC8858F6C6EB77EF7103 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		02089E3B7B8B9FB6DA196E07 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07F3D19C7CC813613B9EA009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -163,7 +272,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FB00E522E5DE3D10AF0DF440 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E490413F0697135C7C3B5DE2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5C055436F9D18AE679ADE94C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 88A4CBE322C9788E5B6B3BEF /* CrickRoutes */;
+			targetProxy = 7BC25049D0DCDECB81317B21 /* PBXContainerItemProxy */;
+		};
+		063B6333A2D6CFA36A184F59 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 88A4CBE322C9788E5B6B3BEF /* CrickRoutes */;
+			targetProxy = 58816823703F5B0340FB9DDB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A4B242185C59F1B3CB2FAD30 /* Debug */ = {
@@ -275,6 +411,74 @@
 			};
 			name = Release;
 		};
+		863F1CC4F3EC788F0526F32E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CrickRoutes.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CrickRoutes";
+			};
+			name = Debug;
+		};
+		75235CFB6A1FDA8580EFAC0B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CrickRoutes.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CrickRoutes";
+			};
+			name = Release;
+		};
+		C27A21BFA7FF9F3A947DD025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = CrickRoutes;
+			};
+			name = Debug;
+		};
+		23DC02B4B866A74C63A48F48 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = CrickRoutes;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -292,6 +496,24 @@
 			buildConfigurations = (
 				2C0D3502FDF759A0576DF076 /* Debug */,
 				F970048D6D1DF3BD85440495 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		82F91B7C25B11058B90C0514 /* Build configuration list for PBXNativeTarget "CrickRoutesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				863F1CC4F3EC788F0526F32E /* Debug */,
+				75235CFB6A1FDA8580EFAC0B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A3DA995377CB6F0C38E93A2C /* Build configuration list for PBXNativeTarget "CrickRoutesUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C27A21BFA7FF9F3A947DD025 /* Debug */,
+				23DC02B4B866A74C63A48F48 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

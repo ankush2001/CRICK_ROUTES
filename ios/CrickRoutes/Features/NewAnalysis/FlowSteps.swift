@@ -287,6 +287,14 @@ struct PipelineStep: View {
                     Text("Your video is real; the deliveries and insights are simulated for this demo and don't describe your batting yet.")
                         .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                 }
+            } else if AnalysisEngineChoice.isOnDevice(r.engine) {
+                HStack(alignment: .top, spacing: CRSpacing.xs) {
+                    OnDeviceBetaTag()
+                    Text(failed
+                         ? "Nothing was measured, and nothing was made up."
+                         : "Measured from your body movement on this phone. The ball isn't tracked yet, and accuracy hasn't been checked against labelled clips.")
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
             }
         }
     }

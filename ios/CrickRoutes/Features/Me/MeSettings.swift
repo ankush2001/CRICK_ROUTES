@@ -8,6 +8,7 @@ struct MeSettingsScreen: View {
     let profileStore: MeProfileStore
     @Environment(AppEnvironment.self) private var env
     @AppStorage(SessionSetup.defaultBattingHandKey) private var defaultHand: String = BattingHand.right.rawValue
+    @AppStorage(AnalysisEngineChoice.key) private var engineChoice: String = AnalysisEngineChoice.default.rawValue
     @State private var totalBytes: Int64 = 0
     @State private var videoCount = 0
     @State private var confirmReset = false
@@ -38,6 +39,17 @@ struct MeSettingsScreen: View {
                 Text("The batting hand already picked when you set up a new analysis. You can still change it per session.")
             }
 
+            Section {
+                Picker("Analysis engine", selection: $engineChoice) {
+                    ForEach(AnalysisEngineChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .accessibilityIdentifier("settings.engine")
+            } footer: {
+                Text(engineChoice == AnalysisEngineChoice.onDevice.rawValue
+                     ? "New analyses track your body on this phone: first movement, stride, head stability and balance, each with how sure it is. The ball isn't tracked yet, so the pitch map, line and length and speed say \"not measurable\". Accuracy hasn't been checked against labelled clips yet."
+                     : "New analyses use example data, not your video. Choose On-device (beta) to measure your own movement.")
+            }
+
             Section("Videos and storage") {
                 NavigationLink(value: MeRoute.videos) {
                     LabeledContent("My videos", value: "\(videoCount)")
@@ -57,11 +69,11 @@ struct MeSettingsScreen: View {
             Section("About") {
                 LabeledContent("Version", value: Self.version)
                 CRAdaptiveStack {
-                    Text("Analysis is simulated in this build")
+                    Text("Analysis is simulated unless you choose On-device (beta)")
                     Spacer(minLength: 0)
                     CRSimulatedTag()
                 }
-                Text("Skill scores, pitch maps and insights come from example data, not from your video. A real analysis engine will replace it without changing these screens.")
+                Text("Example sessions, and analyses made with the simulated engine, come from example data, not from your video. On-device (beta) analyses are measured from your video on this phone.")
                     .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             }
 

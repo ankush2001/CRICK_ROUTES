@@ -23,6 +23,8 @@ public struct PitchPoint: Codable, Sendable, Equatable, Hashable {
 }
 
 /// Root of the engine-independent analysis contract (`analysisVersion` 1.x).
+///
+/// 1.0: the original contract. 1.1 (additive): `movement.frontFootStrideLegLengths`.
 public struct AnalysisResult: Codable, Sendable, Equatable {
     public var analysisVersion: String
     public var engine: EngineInfo
@@ -36,6 +38,23 @@ public struct AnalysisResult: Codable, Sendable, Equatable {
     public var metrics: [EngineMetric]?
     public var warnings: [AnalysisWarning]
     public var failure: AnalysisFailure?
+
+    public init(analysisVersion: String, engine: EngineInfo, sessionId: String, createdAt: Date, status: AnalysisStatus,
+                input: VideoInput, context: SessionContext, overallConfidence: Double, deliveries: [Delivery],
+                metrics: [EngineMetric]? = nil, warnings: [AnalysisWarning], failure: AnalysisFailure? = nil) {
+        self.analysisVersion = analysisVersion
+        self.engine = engine
+        self.sessionId = sessionId
+        self.createdAt = createdAt
+        self.status = status
+        self.input = input
+        self.context = context
+        self.overallConfidence = overallConfidence
+        self.deliveries = deliveries
+        self.metrics = metrics
+        self.warnings = warnings
+        self.failure = failure
+    }
 }
 
 public struct EngineInfo: Codable, Sendable, Equatable {
@@ -43,6 +62,13 @@ public struct EngineInfo: Codable, Sendable, Equatable {
     public var version: String
     public var isSimulated: Bool
     public var capabilities: [Capability]
+
+    public init(id: String, version: String, isSimulated: Bool, capabilities: [Capability]) {
+        self.id = id
+        self.version = version
+        self.isSimulated = isSimulated
+        self.capabilities = capabilities
+    }
 }
 
 public struct VideoInput: Codable, Sendable, Equatable {
@@ -54,6 +80,18 @@ public struct VideoInput: Codable, Sendable, Equatable {
     public var durationSeconds: Double
     public var battingHand: BattingHand
     public var calibration: Calibration?
+
+    public init(captureProfile: CaptureProfile, cameraPosition: CameraPosition, fps: Double, width: Int, height: Int,
+                durationSeconds: Double, battingHand: BattingHand, calibration: Calibration? = nil) {
+        self.captureProfile = captureProfile
+        self.cameraPosition = cameraPosition
+        self.fps = fps
+        self.width = width
+        self.height = height
+        self.durationSeconds = durationSeconds
+        self.battingHand = battingHand
+        self.calibration = calibration
+    }
 }
 
 public struct Calibration: Codable, Sendable, Equatable {
@@ -67,6 +105,11 @@ public struct Calibration: Codable, Sendable, Equatable {
 public struct SessionContext: Codable, Sendable, Equatable {
     public var mode: SessionMode
     public var bowlers: [Bowler]
+
+    public init(mode: SessionMode, bowlers: [Bowler]) {
+        self.mode = mode
+        self.bowlers = bowlers
+    }
 }
 
 public struct Bowler: Codable, Sendable, Equatable, Hashable, Identifiable {
@@ -104,6 +147,12 @@ public struct AnalysisFailure: Codable, Sendable, Equatable {
     public var code: FailureCode
     public var message: String
     public var recovery: String
+
+    public init(code: FailureCode, message: String, recovery: String) {
+        self.code = code
+        self.message = message
+        self.recovery = recovery
+    }
 }
 
 public struct EngineMetric: Codable, Sendable, Equatable {
@@ -113,6 +162,16 @@ public struct EngineMetric: Codable, Sendable, Equatable {
     public var sampleSize: Int
     public var confidence: Double
     public var evidenceDeliveryIds: [String]
+
+    public init(id: String, value: Double, unit: String? = nil, sampleSize: Int, confidence: Double,
+                evidenceDeliveryIds: [String]) {
+        self.id = id
+        self.value = value
+        self.unit = unit
+        self.sampleSize = sampleSize
+        self.confidence = confidence
+        self.evidenceDeliveryIds = evidenceDeliveryIds
+    }
 }
 
 // MARK: - Delivery
@@ -130,12 +189,36 @@ public struct Delivery: Codable, Sendable, Equatable, Identifiable {
     public var overallConfidence: Double
     public var reviewState: ReviewState
 
+    public init(id: String, index: Int, bowlerId: String? = nil, timing: Timing, ball: Ball? = nil,
+                movement: Movement? = nil, contact: Contact? = nil, shot: Shot? = nil, outcome: Outcome? = nil,
+                overallConfidence: Double, reviewState: ReviewState = .unreviewed) {
+        self.id = id
+        self.index = index
+        self.bowlerId = bowlerId
+        self.timing = timing
+        self.ball = ball
+        self.movement = movement
+        self.contact = contact
+        self.shot = shot
+        self.outcome = outcome
+        self.overallConfidence = overallConfidence
+        self.reviewState = reviewState
+    }
+
     public struct Timing: Codable, Sendable, Equatable {
         public var start: Double
         public var release: Double?
         public var bounce: Double?
         public var contact: Double?
         public var end: Double
+
+        public init(start: Double, release: Double? = nil, bounce: Double? = nil, contact: Double? = nil, end: Double) {
+            self.start = start
+            self.release = release
+            self.bounce = bounce
+            self.contact = contact
+            self.end = end
+        }
     }
 
     public struct Ball: Codable, Sendable, Equatable {
@@ -146,9 +229,29 @@ public struct Delivery: Codable, Sendable, Equatable, Identifiable {
     public struct Movement: Codable, Sendable, Equatable {
         public var initial: Measured<InitialMovement>?
         public var frontFootStrideM: Measured<Double>?
+        /// Contract 1.1: front-foot stride as a multiple of the batter's own leg length (hip to
+        /// ankle). Needs no calibration, so a pose-only engine can report it.
+        public var frontFootStrideLegLengths: Measured<Double>?
         public var headStability: Measured<Double>?
         public var headOverBall: Measured<Bool>?
         public var balanceAtContact: Measured<Double>?
+
+        public init(initial: Measured<InitialMovement>? = nil, frontFootStrideM: Measured<Double>? = nil,
+                    frontFootStrideLegLengths: Measured<Double>? = nil, headStability: Measured<Double>? = nil,
+                    headOverBall: Measured<Bool>? = nil, balanceAtContact: Measured<Double>? = nil) {
+            self.initial = initial
+            self.frontFootStrideM = frontFootStrideM
+            self.frontFootStrideLegLengths = frontFootStrideLegLengths
+            self.headStability = headStability
+            self.headOverBall = headOverBall
+            self.balanceAtContact = balanceAtContact
+        }
+
+        /// True when nothing was measured (an engine then omits `movement`).
+        public var isEmpty: Bool {
+            initial == nil && frontFootStrideM == nil && frontFootStrideLegLengths == nil
+                && headStability == nil && headOverBall == nil && balanceAtContact == nil
+        }
     }
 
     public struct Contact: Codable, Sendable, Equatable {
@@ -177,6 +280,8 @@ public enum ContractError: Error, Equatable, Sendable {
 
 extension AnalysisResult {
     public static let supportedMajorVersion = 1
+    /// The newest version this build writes. Older 1.x results still decode unchanged.
+    public static let currentVersion = "1.1"
 
     public static func decode(from data: Data) throws -> AnalysisResult {
         let result = try makeDecoder().decode(AnalysisResult.self, from: data)

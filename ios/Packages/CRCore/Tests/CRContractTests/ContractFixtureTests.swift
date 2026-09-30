@@ -27,15 +27,22 @@ func loadFixture(_ name: String) throws -> AnalysisResult {
 @Suite("Contract fixtures")
 struct ContractFixtureTests {
     @Test func fixturesExist() throws {
-        #expect(try fixtureURLs().count >= 7)
+        #expect(try fixtureURLs().count >= 8)
     }
 
     @Test(arguments: try fixtureURLs())
     func everyFixtureDecodes(url: URL) throws {
         let result = try AnalysisResult.decode(from: Data(contentsOf: url))
-        #expect(result.analysisVersion == "1.0")
-        #expect(result.engine.isSimulated)
-        #expect(result.warnings.contains { $0.code == .simulatedData })
+        #expect(["1.0", "1.1"].contains(result.analysisVersion))
+        // Simulated results always say so; real ones never contain a simulated value.
+        #expect(result.engine.isSimulated == result.warnings.contains { $0.code == .simulatedData })
+        if !result.engine.isSimulated {
+            #expect(result.deliveries.allSatisfy { d in
+                [d.movement?.initial?.source, d.movement?.headStability?.source, d.movement?.balanceAtContact?.source,
+                 d.movement?.frontFootStrideM?.source, d.movement?.frontFootStrideLegLengths?.source,
+                 d.ball?.pitch?.source, d.ball?.speedKph?.source].allSatisfy { $0 != .simulated }
+            })
+        }
         #expect(result.deliveries.allSatisfy { $0.reviewState != .unknown })
     }
 
@@ -55,6 +62,23 @@ struct ContractFixtureTests {
         let first = try #require(r.deliveries.first)
         #expect(first.ball?.pitch?.source == .simulated)
         #expect(r.bowler(for: first) != nil)
+    }
+
+    @Test func onDevicePoseSessionShape() throws {
+        // Written by the pose engine itself (CREnginesTests/PoseGoldenFixtureTests).
+        let r = try loadFixture("session-ondevice-pose")
+        #expect(r.analysisVersion == "1.1")
+        #expect(r.engine.id == "ondevice-pose")
+        #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation])
+        #expect(r.deliveries.allSatisfy { $0.ball == nil && $0.shot == nil && $0.contact == nil })
+        #expect(r.deliveries.contains { $0.movement?.frontFootStrideLegLengths != nil })
+        #expect(r.warnings.contains { $0.code == .ballNotDetected })
+    }
+
+    @Test func version10ResultsStillDecodeWithoutTheNewField() throws {
+        let r = try loadFixture("session-nets-pace-rhb")
+        #expect(r.analysisVersion == "1.0")
+        #expect(r.deliveries.allSatisfy { $0.movement?.frontFootStrideLegLengths == nil })
     }
 
     @Test func failedSessionCarriesRecovery() throws {

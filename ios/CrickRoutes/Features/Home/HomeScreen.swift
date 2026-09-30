@@ -93,6 +93,7 @@ struct HomeScreen: View {
                     CRFitRow(spacing: CRSpacing.xxs) {
                         ConfidenceBadge(session: m.result, explains: false)
                         if m.result.engine.isSimulated { CRSimulatedTag() }
+                        if AnalysisEngineChoice.isOnDevice(m.result.engine) { OnDeviceBetaTag() }
                     }
                 }
                 PitchMapView(model: m, interactive: false, markerRadius: 3.2)

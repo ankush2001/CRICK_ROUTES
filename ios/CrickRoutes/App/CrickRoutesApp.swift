@@ -12,6 +12,8 @@ struct CrickRoutesApp: App {
                 RootTabView().accountOnboarding().environment(env)
                     // `@AppStorage` reads the app's settings (a separate suite in the test sandbox).
                     .defaultAppStorage(DataLocation.defaults)
+                    // Google sign-in and reCAPTCHA redirects (no-op while cloud sign-in is off).
+                    .onOpenURL { CloudSetup.handleOpenURL($0) }
             case .failure(let error):
                 ContentUnavailableView {
                     Label("Crick Routes couldn't start", systemImage: "exclamationmark.triangle")

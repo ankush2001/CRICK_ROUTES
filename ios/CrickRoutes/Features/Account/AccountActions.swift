@@ -77,4 +77,38 @@ enum AccountActions {
         try env.auth.deleteAccount(id)
         env.sessionsDidChange()
     }
+
+    // MARK: Cloud sign-in (stream M)
+
+    /// Links a cloud sign-in to the accounts on this phone (see `CloudLinkPlan`): the signed-in
+    /// local account keeps everything and gets linked; a guest gets a new account, which takes
+    /// over the existing Me profile the first time, like any first account.
+    @discardableResult
+    static func connectCloud(env: AppEnvironment, cloud: FirebaseAuthService, user: CloudUser) throws -> CloudLinkPlan {
+        try cloud.connect(user) { name in
+            var profile = startingProfile(env: env).profile
+            profile.name = name
+            return try createAccount(env: env, profile: profile)
+        }
+    }
+
+    /// What "Delete account and data" removes in the cloud, in words for the confirmation.
+    /// `nil` when cloud sign-in is off in this build.
+    static func cloudDeletionSummary(env: AppEnvironment, id: AccountID) -> String? {
+        guard let cloud = env.auth as? FirebaseAuthService else { return nil }
+        guard let link = cloud.link(for: id) else {
+            return "In the cloud: nothing. This account isn't signed in with Google."
+        }
+        let who = link.label.map { " (\($0))" } ?? ""
+        return "In the cloud: your \(link.provider.label) sign-in\(who) and your Crick Routes cloud profile. Nothing else has been uploaded yet."
+    }
+
+    /// "Delete account and data" everywhere: the cloud side first (so a failure there, like
+    /// Firebase asking for a fresh sign-in, leaves everything as it was), then this phone.
+    static func deleteAccountEverywhere(env: AppEnvironment, id: AccountID) async throws {
+        if let cloud = env.auth as? FirebaseAuthService {
+            try await cloud.deleteCloudAccount(for: id)
+        }
+        try deleteAccountAndData(env: env, id: id)
+    }
 }

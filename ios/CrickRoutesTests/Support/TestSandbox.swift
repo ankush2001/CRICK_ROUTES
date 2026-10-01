@@ -51,7 +51,7 @@ final class TestSandbox {
 
     /// The app's composition root with every store in this sandbox and the simulated engine
     /// (fast stages). Pass stores to share them with the test.
-    func environment(scoring: ScoringStore? = nil, store: LocalSessionStore? = nil, auth: LocalAuthService? = nil,
+    func environment(scoring: ScoringStore? = nil, store: LocalSessionStore? = nil, auth: (any AuthService)? = nil,
                      stageDelay: Duration = .milliseconds(5)) throws -> AppEnvironment {
         let store = store ?? sessionStore()
         return AppEnvironment(

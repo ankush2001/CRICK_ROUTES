@@ -18,6 +18,9 @@ final class ScoringSession {
     private(set) var moment: Moment?
 
     @ObservationIgnored private let store: ScoringStore
+    /// The store revision this session's copy matches (`ScoringStore.revision(of:)`), so a ball
+    /// only re-reads the store when someone else saved the match. -1 = compare on first use.
+    @ObservationIgnored private var seenRevision = -1
 
     struct Moment: Equatable {
         enum Kind: Equatable { case dot, runs, four, six, wicket, extra, other }
@@ -42,18 +45,20 @@ final class ScoringSession {
     /// Records `event`; on a `ScoringError` shows a kind message and returns `false`.
     @discardableResult
     func record(_ event: MatchEvent) -> Bool {
-        reloadIfChanged()
-        do {
-            try match.record(event)
-        } catch let error as ScoringError {
-            message = describe(error)
-            return false
-        } catch {
-            message = "That couldn't be recorded."
+        var rejection: String?
+        let saved = commit { m in
+            do {
+                try m.record(event)
+                return true
+            } catch let error as ScoringError {
+                rejection = describe(error)
+            } catch {
+                rejection = "That couldn't be recorded."
+            }
             return false
         }
-        refresh()
-        store.save(match)
+        if let rejection { message = rejection }
+        guard saved else { return false }
         if case let .ball(ball) = event { moment = Moment(id: match.events.count, kind: Self.kind(of: ball)) }
         return true
     }
@@ -62,18 +67,39 @@ final class ScoringSession {
 
     /// Adds (or clears) where the ball at `eventIndex` went. Never changes the score.
     func setShot(_ shot: ShotPlacement?, forEventAt eventIndex: Int) {
-        reloadIfChanged()
-        guard match.setShot(shot, forEventAt: eventIndex) else { return }
-        refresh()
-        store.save(match)
+        commit { $0.setShot(shot, forEventAt: eventIndex) }
     }
 
     /// Picks up changes saved elsewhere while this screen was away (an edit from the scorecard
-    /// or the ball-by-ball list), so the next ball never saves over them.
+    /// or the ball-by-ball list), so the next ball never saves over them. Cheap when nothing
+    /// changed: it compares the store's revision, not the events.
     func reloadIfChanged() {
+        let revision = store.revision(of: match.id)
+        guard revision != seenRevision else { return }
+        seenRevision = revision
         guard let stored = store.match(match.id), stored.events != match.events || stored.players != match.players else { return }
         match = stored
         refresh()
+    }
+
+    /// Applies `change` to the latest stored match and saves it only if nobody else saved the
+    /// match in between (the scorecard's edit sheet, an import). If someone did, it starts again
+    /// from their version, so neither write is lost. Returns whether a change was saved.
+    @discardableResult
+    private func commit(_ change: (inout Match) -> Bool) -> Bool {
+        for _ in 0..<3 {
+            reloadIfChanged()
+            var next = match
+            guard change(&next) else { return false }
+            if let revision = store.save(next, ifRevision: seenRevision) {
+                match = next
+                seenRevision = revision
+                refresh()
+                return true
+            }
+        }
+        message = "This match was just changed somewhere else. Check the score, then try again."
+        return false
     }
 
     /// Whether Undo would revert an edit rather than remove a ball.
@@ -86,15 +112,17 @@ final class ScoringSession {
     var canUndo: Bool { match.events.count > setupEventCount }
 
     func undo() {
-        reloadIfChanged()
-        guard canUndo else { return }
-        match.undo()
-        refresh()
-        store.save(match)
-        moment = Moment(id: -match.events.count - 1, kind: .other)
+        let undone = commit { m in
+            guard m.events.count > Self.setupEventCount(m) else { return false }
+            m.undo()
+            return true
+        }
+        if undone { moment = Moment(id: -match.events.count - 1, kind: .other) }
     }
 
-    private var setupEventCount: Int {
+    private var setupEventCount: Int { Self.setupEventCount(match) }
+
+    private static func setupEventCount(_ match: Match) -> Int {
         guard let i = match.events.firstIndex(where: { if case .startInnings = $0 { true } else { false } }) else { return 0 }
         return i + 1
     }

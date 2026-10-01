@@ -58,6 +58,19 @@ struct MeSettingsScreen: View {
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
             }
 
+            Section {
+                NavigationLink {
+                    MeBackupsScreen()
+                } label: {
+                    Label("Backups", systemImage: "externaldrive")
+                }
+                .accessibilityIdentifier("settings.backups")
+            } header: {
+                Text("Teams and matches")
+            } footer: {
+                Text("Automatic backups of your teams, players and matches, kept on this phone only.")
+            }
+
             Section("Privacy") {
                 Label("Your videos stay on this phone. Nothing is uploaded yet: the upload step in this build is simulated.", systemImage: "lock.shield")
                 Label("Your profile, sessions and matches are stored only in this app. Deleting the app deletes them.", systemImage: "iphone")

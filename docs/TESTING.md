@@ -94,7 +94,7 @@ the main actor. Helpers are in `CrickRoutesTests/Support/TestSandbox.swift`:
   by hand; `TestVideo.make` writes a real movie with AVFoundation; `Contract` loads bundled fixtures.
 - Async tests use `withSandbox { sb in … } async` and `waitUntil { … }` instead of sleeps.
 
-Covered today: `DataLocation` and the sandbox; `ScoringStore` (round trip, damaged files, the stats
+Covered today: `DataLocation` and the sandbox; editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
 cache, example data); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
 roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
 (step guards and a full run through the simulated uploader and engine); Teams logic; accounts
@@ -130,7 +130,7 @@ final class MyUITests: SandboxedUITestCase {
   timeout:)`, never sleeps. Each launch costs about 10 s, so extend an existing journey before
   adding a test, and keep the suite under about 4 minutes (CI pays macOS minutes for it).
 
-Covered today: the scoring pad's sheets after onboarding (below); onboarding to a profile on Me;
+Covered today: the scoring pad's sheets after onboarding (below); editing a past ball from the scorecard's ball-by-ball list, then the scorecard total and the change log (`EditPastBallUITests`); onboarding to a profile on Me;
 a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
 example teams, a player's batting stats and the leaderboards; Me › Settings › My videos.
 
@@ -143,6 +143,16 @@ Wide, Four (with the field map) and OUT must each open their sheet. With the old
 wrapper put back (from before commit `63259ae`), it failed in 3 runs out of 3: onboarding and the
 bowler sheet were both lost and the pad sat on "Next bowler". Without the launch-time prompt the old
 wrapper failed only occasionally, which is why the test includes it.
+
+## Replay fuzz test (#16)
+
+`CRScoringTests/ReplayFuzzTests` plays seeded random matches (balls, extras, wickets, undos and
+random corrections, some illegal) and after every step checks that a full replay equals the live
+state, every scorecard total adds up, and a rejected event changes nothing; every 25 steps it
+also checks a JSON round trip, re-recording from scratch, the ball log and career stats; at the
+end a share code. 100 matches (about 9,000 steps) run in 4 parallel shards, about 4 s locally.
+A failure names its seed and step. Soak it with `CR_FUZZ_MATCHES=2000` (and replay one run with
+`CR_FUZZ_SEED=<n>`).
 
 ## Known gaps
 

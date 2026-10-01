@@ -34,6 +34,7 @@ MatchEvent[] ──reduce──▶ MatchState (innings, batters, bowlers, needs-
 - `Match` = `MatchConfig` + `[MatchEvent]`. **State is never stored**; it is computed by replaying the events.
 - `record(_:)` validates an event against the current state and throws `ScoringError` if it's illegal (for example, a delivery while a new batter is still needed).
 - `undo()` removes the last event. It is always safe, because state is recomputed.
+- **Editing a past ball** (contract v0.3, Cycle 1 #4): a `.correction` event is appended that references the ball, overs or players it fixes. Nothing recorded is rewritten; replay applies corrections first, so every scorecard and stat follows, and the change log is rebuilt from them. A correction that would make the match illegal is rejected with a plain reason. Rules: [contract/scoring/README.md](../contract/scoring/README.md#v03-additions).
 - Pure Swift in a new `CRScoring` target in `ios/Packages/CRCore` (no UIKit or SwiftUI). Android will port the same reducer and run the same golden fixtures (§7).
 
 ## 3. Swift API (module `CRScoring`) — the contract between workstreams

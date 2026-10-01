@@ -132,6 +132,7 @@ struct OnboardingFlow: View {
                 }
                 .frame(maxWidth: .infinity)
 
+                CloudSignInRow { onFinish() }
                 AppleSignInUnavailableRow()
             }
             .padding(CRSpacing.m)

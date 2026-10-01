@@ -72,7 +72,8 @@ final class AppEnvironment {
             zones: zones,
             patterns: patterns,
             scoring: ScoringStore(),
-            auth: LocalAuthService())
+            // Local-only unless GoogleService-Info.plist is in the app (stream M, CloudSetup).
+            auth: CloudSetup.makeAuthService())
     }
 
     /// Uploader for a given attempt. `-simulateUploadFailure` makes the first attempt drop

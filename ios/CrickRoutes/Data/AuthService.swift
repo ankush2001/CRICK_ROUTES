@@ -4,7 +4,8 @@ import CRDomain
 /// Accounts on this phone (docs/SOCIAL.md, stream I). The state machine and its rules live in
 /// `CRDomain.AccountBook`; implementations add storage and, later, a real identity provider.
 ///
-/// V1 ships `LocalAuthService` (local accounts, no server). `AppleAuthService` is a stub behind
+/// V1 ships `LocalAuthService` (local accounts, no server). With `GoogleService-Info.plist` in
+/// the app, `FirebaseAuthService` wraps it and adds Google sign-in (stream M, see `CloudSetup`). `AppleAuthService` is a stub behind
 /// the same protocol: Sign in with Apple needs a paid Apple Developer account, which the free
 /// team this app is built with doesn't have.
 @MainActor
@@ -19,6 +20,8 @@ protocol AuthService: AnyObject {
     var accounts: [Account] { get }
     /// The account the pre-accounts Me profile moved into, if it has.
     var legacyProfileOwner: AccountID? { get }
+    /// A save that failed, in words the user can act on. `nil` when all is well.
+    var storageIssue: String? { get }
 
     /// The current state, then every change.
     func stateChanges() -> AsyncStream<AuthState>
@@ -76,6 +79,7 @@ final class AppleAuthService: AuthService {
     var currentAccount: Account? { nil }
     var accounts: [Account] { [] }
     var legacyProfileOwner: AccountID? { nil }
+    var storageIssue: String? { nil }
 
     func stateChanges() -> AsyncStream<AuthState> {
         AsyncStream { $0.yield(.signedOut); $0.finish() }

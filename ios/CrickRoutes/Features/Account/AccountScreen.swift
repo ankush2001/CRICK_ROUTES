@@ -27,15 +27,20 @@ struct AccountScreen: View {
             header
             peopleSection
             Section {
+                CloudSignInRow(inList: true)
                 AppleSignInUnavailableRow(inList: true)
+            } header: {
+                Text("Cloud sign-in")
             } footer: {
-                Text("Accounts in this build are local to this phone: nothing is sent to a server, and there's no password. Signing in across devices needs a server, which comes later.")
+                Text(env.auth is FirebaseAuthService
+                     ? "Accounts live on this phone. Signing in with Google links yours to the cloud so it can sync across devices later; your videos and matches aren't uploaded yet."
+                     : "Accounts in this build are local to this phone: nothing is sent to a server, and there's no password. Signing in across devices needs a server, which comes later.")
             }
             if let account = env.auth.currentAccount {
                 signOutSection(account)
                 deleteSection(account)
             }
-            if let issue = (env.auth as? LocalAuthService)?.storageIssue ?? errorText {
+            if let issue = env.auth.storageIssue ?? errorText {
                 Section { Label(issue, systemImage: "exclamationmark.triangle").foregroundStyle(CRColor.warning) }
             }
         }
@@ -50,7 +55,7 @@ struct AccountScreen: View {
         .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign out") { env.auth.signOut() }
         } message: {
-            Text(Self.signOutExplanation)
+            Text(signOutText)
         }
         .confirmationDialog(firstDeleteTitle, isPresented: Binding(
             get: { if case .first = deleteStep { true } else { false } },
@@ -65,7 +70,9 @@ struct AccountScreen: View {
                 }
             }
         } message: {
-            if case .first(_, let plan) = deleteStep { Text(Self.deletionSummary(plan)) }
+            if case .first(let account, let plan) = deleteStep {
+                Text(Self.deletionSummary(plan, cloud: AccountActions.cloudDeletionSummary(env: env, id: account.id)))
+            }
         }
         .alert("Delete for good?", isPresented: Binding(
             get: { if case .second = deleteStep { true } else { false } },
@@ -76,7 +83,7 @@ struct AccountScreen: View {
             }
         } message: {
             if case .second(let account, _) = deleteStep {
-                Text("\(account.displayName)'s account and the data listed before will be removed from this phone. This can't be undone.")
+                Text("\(account.displayName)'s account and the data listed before will be removed from this phone\(AccountActions.cloudDeletionSummary(env: env, id: account.id) == nil ? "" : " and the cloud"). This can't be undone.")
             }
         }
         #if DEBUG
@@ -164,8 +171,13 @@ struct AccountScreen: View {
         Section {
             Button("Sign out") { confirmSignOut = true }
         } footer: {
-            Text(Self.signOutExplanation)
+            Text(signOutText)
         }
+    }
+
+    private var signOutText: String {
+        guard let cloud = env.auth as? FirebaseAuthService, cloud.isCloudConnected else { return Self.signOutExplanation }
+        return Self.signOutExplanation + " You'll also be signed out of Google in Crick Routes."
     }
 
     private func deleteSection(_ account: Account) -> some View {
@@ -191,6 +203,13 @@ struct AccountScreen: View {
         return ""
     }
 
+    /// "On this phone: …", then, when cloud sign-in is on, what goes from the cloud.
+    static func deletionSummary(_ plan: AccountDeletionPlan, cloud: String?) -> String {
+        let phone = deletionSummary(plan)
+        guard let cloud else { return phone }
+        return "On this phone: \(phone)\n\n\(cloud)"
+    }
+
     static func deletionSummary(_ plan: AccountDeletionPlan) -> String {
         let videos = plan.sessionIDs.count
         let videoText = "\(videos) saved \(videos == 1 ? "video and its analysis" : "videos and their analyses")"
@@ -204,10 +223,14 @@ struct AccountScreen: View {
 
     private func delete(_ account: Account) {
         deleteStep = nil
-        do {
-            try AccountActions.deleteAccountAndData(env: env, id: account.id)
-        } catch {
-            errorText = "The account couldn't be deleted. Try again."
+        Task {
+            do {
+                try await AccountActions.deleteAccountEverywhere(env: env, id: account.id)
+            } catch let error as CloudAuthError {
+                errorText = error.errorDescription
+            } catch {
+                errorText = "The account couldn't be deleted. Try again."
+            }
         }
     }
 }

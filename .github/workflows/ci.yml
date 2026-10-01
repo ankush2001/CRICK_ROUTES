@@ -32,6 +32,35 @@ jobs:
       - name: Validate
         run: python3 contract/tools/validate.py
 
+  firestore-rules:
+    # Linux minutes are cheaper than macOS ones, so the rules tests run here (Node + Java for
+    # the Firestore emulator). A `demo-` project: nothing touches a real Firebase project.
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache the Firestore emulator
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
+      - run: npm ci --no-audit --no-fund
+      - name: Rules tests
+        run: npm test
+
   ios:
     name: iOS (packages, app build, app tests)
     runs-on: macos-latest
@@ -43,6 +72,11 @@ jobs:
           XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
+      - name: Cache Swift packages (Firebase, Google sign-in)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/spm
+          key: spm-${{ runner.os }}-${{ hashFiles('ios/CrickRoutes.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
       - name: Swift package tests (CRCore)
         working-directory: ios/Packages/CRCore
         run: swift test
@@ -60,12 +94,14 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild build-for-testing -project CrickRoutes.xcodeproj -scheme CrickRoutes \
-            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" -quiet
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -quiet
       - name: App unit tests (CrickRoutesTests)
         working-directory: ios
         run: |
           xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -only-testing:CrickRoutesTests -parallel-testing-enabled NO -collect-test-diagnostics never
       - name: UI tests (CrickRoutesUITests, pull requests only)
         if: github.event_name == 'pull_request'
@@ -73,4 +109,5 @@ jobs:
         run: |
           xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -only-testing:CrickRoutesUITests -parallel-testing-enabled NO -collect-test-diagnostics never

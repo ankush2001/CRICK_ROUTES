@@ -52,6 +52,9 @@ it has two modes:
   to host `CrickRoutesTests`. Release builds never sandbox.
 - **Fresh every launch:** the previous sandbox folders, the settings suite and the sandbox Keychain
   item are emptied at launch, so each launch starts like a first launch (onboarding shows).
+- **Except a relaunch:** `-reuseSandbox` (with `-uiTesting`) keeps the previous test launch's folder,
+  settings and Keychain item instead, so a test can kill the app and launch it again on the same
+  data (`RelaunchUITests`, #17).
 - **How the app follows it:** stores keep their `root:` initializers and default to
   `DataLocation.folder`; `@AppStorage` reads `DataLocation.defaults` through `.defaultAppStorage`
   at the app root; direct settings reads and writes go through `DataLocation.defaults`;
@@ -95,7 +98,10 @@ the main actor. Helpers are in `CrickRoutesTests/Support/TestSandbox.swift`:
 - Async tests use `withSandbox { sb in … } async` and `waitUntil { … }` instead of sleeps.
 
 Covered today: `DataLocation` and the sandbox; editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
-cache, example data); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
+cache, example data); never losing a match (`NeverLoseAMatchTests`: journal recovery from a torn
+line, a missing, truncated or older match file; saves serialised across threads and between the pad
+and the edit sheet; a crash fuzz that kills the store at random points; backup rotation and restore;
+the CSV and PDF export); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
 roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
 (step guards and a full run through the simulated uploader and engine); Teams logic; accounts
 (`LocalAuthService`, `AccountActions`, `MeProfileStore`); sharing imports and phone numbers.
@@ -131,7 +137,8 @@ final class MyUITests: SandboxedUITestCase {
   adding a test, and keep the suite under about 4 minutes (CI pays macOS minutes for it).
 
 Covered today: the scoring pad's sheets after onboarding (below); editing a past ball from the scorecard's ball-by-ball list, then the scorecard total and the change log (`EditPastBallUITests`); onboarding to a profile on Me;
-a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
+killing the app mid-over after an edit and relaunching, with the score, over and edit intact
+(`RelaunchUITests`, #17); a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
 example teams, a player's batting stats and the leaderboards; Me › Settings › My videos.
 
 ### The sheet regression test

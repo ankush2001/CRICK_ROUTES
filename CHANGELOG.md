@@ -16,6 +16,9 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
 - Next: market analysis, Firebase backend, on-device pose engine, improvements (see [docs/NEXT.md](docs/NEXT.md)).
 
+## m19-firebase-foundation · 2026-10-01
+- Firebase foundation (stream M, Zara): Firebase is optional. Without `GoogleService-Info.plist` the app runs local-only, as before. With it, "Continue with Google" signs in and links the local account and data; delete account removes cloud data too; phone sign-in is built but off until the founder approves. Firestore rules (`firebase/`): nothing public by default, append-only match events for owner and scorers only, private phone numbers, juniors shown by initials. 40 rules tests on an Ubuntu emulator job. firebase-ios-sdk 12.19.2 and GoogleSignIn 10.0.0, with no analytics or ad code linked. Setup steps are in [docs/FIREBASE.md](docs/FIREBASE.md). Merged via PR #16.
+
 ## m18-edit-past-ball · 2026-10-01
 - Edit any past ball (Cycle 1 #4, Omar): corrections are appended as events, never rewriting history. Fix a ball's runs, extras, batter or bowler; change the bowler for overs; change, remove or add a dismissal; swap players after the match. Invalid edits are refused with a plain message. Change log and "Edited" marks are visible to everyone in the match; only the owner and scorers can edit. Scoring contract v0.3 (additive). Fuzz tests run about 9,000 random steps per run and found and fixed 2 bugs. Merged via PR #15.
 - Founder rules: runs edits keep the batters at the ends they were recorded at, and edits may change a finished result (previewed and logged).

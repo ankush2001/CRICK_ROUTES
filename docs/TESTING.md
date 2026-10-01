@@ -5,8 +5,8 @@ Three layers, from fastest to slowest. All of them run in CI (UI tests on pull r
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
 | Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~25 s (291 tests) |
-| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~45 s incl. build (219 tests) |
-| UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~2.5 min (6 tests) |
+| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~50 s incl. build (about 235 tests) |
+| UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~7 min (13 tests, 2 screenshot-only skipped) |
 
 Firestore rules and the live follow page's logic: `cd firebase && npm ci && npm test` (Node 22+,
 Java 21+; 63 tests; CI's Ubuntu job, see firebase/README.md).
@@ -104,7 +104,10 @@ Covered today: `DataLocation` and the sandbox; editing past balls (`MatchEditing
 cache, example data); never losing a match (`NeverLoseAMatchTests`: journal recovery from a torn
 line, a missing, truncated or older match file; saves serialised across threads and between the pad
 and the edit sheet; a crash fuzz that kills the store at random points; backup rotation and restore;
-the CSV and PDF export); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
+the CSV and PDF export); share cards (`ShareCardTests`, #14: match and innings totals against the
+scorecard, players by initials, the Edited and Example data marks, best-knock selection and its
+tie-break, a bowled-out XI fitting a story, the dark card theme in light mode, exact pixel sizes);
+`LocalSessionStore` and the session repository; `ScoringSession` and scoring
 roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
 (step guards and a full run through the simulated uploader and engine); cloud sync and live
 following against an in-memory Firestore (`SyncTests`: sync off without the plist and in test
@@ -149,7 +152,14 @@ killing the app mid-over after an edit and relaunching, with the score, over and
 (`RelaunchUITests`, #17); a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
 example teams, a player's batting stats and the leaderboards; Me › Settings › My videos; with
 `-fakeCloud` (an in-memory cloud), turning on a live link from the scoring pad and following it
-from Matches › Follow (`LiveFollowUITests`).
+from Matches › Follow (`LiveFollowUITests`);
+a finished example match's scorecard › Export › Share card, picking a card and the Story size (`ShareCardUITests`, #14).
+
+**Share card images for a PR.** `ShareCardTests.writeSnapshots` writes every card type as a JPG when
+run with `TEST_RUNNER_CR_SHARE_CARD_SNAPSHOTS=<folder>`, and
+`ShareCardUITests.testShareCardPreviewAtLargestTextSize` attaches screenshots of the preview at the
+largest text size when run with `TEST_RUNNER_CR_UI_SCREENSHOTS=1` (export them with `xcresulttool`).
+Both are skipped otherwise, so CI doesn't pay for them.
 
 ### The sheet regression test
 

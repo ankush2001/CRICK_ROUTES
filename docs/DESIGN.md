@@ -71,6 +71,26 @@ Teams) are records, not measurements, and don't get one.
 - UI tests find badges by identifier `confidenceBadge.<high|medium|low|notMeasurable>`.
 - `CRConfidencePill` is deprecated; don't use it.
 
+## Share cards (Cycle 1 #14)
+
+Images of a match, one innings or a player's best knock, shared from the scorecard's Export menu
+("Share card (image)") and a player profile ("Share best knock"). Code: `Features/Matches/ScorecardShare*`.
+
+- **One theme: floodlit dark, always.** The card ignores the phone's appearance so it looks the same
+  to everyone in the chat and keeps its contrast on WhatsApp's light and dark backgrounds. Colours are
+  `CRColor` resolved in dark mode; no volt (nothing on a card is "selected"). The preview sheet
+  around it follows light and dark mode as usual.
+- **Sizes:** square 1080 × 1080 (WhatsApp, feed posts) and story 1080 × 1920 (Instagram Stories).
+  Laid out at 360 pt wide and rendered at 3x with `ImageRenderer`; stories keep about 55 pt clear at
+  the top and bottom for Instagram's own controls.
+- **Fixed sizes in the image, Dynamic Type around it.** Card fonts are fixed points; the preview's
+  controls wrap at large text and list "What's on the card" as text (also read by VoiceOver).
+- **Content:** names only, and **players appear by initials** ("AM"): the app records no age and no
+  parent consent yet, so nobody can be shown to be 18 or over (DECISIONS #7, #9). No venue, no scorer
+  names, no contact details, no link. Edited matches carry an amber **Edited** mark; example and demo
+  matches a blue **Example data** mark. Footer: "Scored with Crick Routes", plain text.
+- Runs and wickets are scored records, so they take no confidence badge.
+
 ## Platform notes
 
 - **iOS:** SwiftUI, SF Pro Rounded numerals, native `TabView`, `.glassEffect` gated to iOS 26.

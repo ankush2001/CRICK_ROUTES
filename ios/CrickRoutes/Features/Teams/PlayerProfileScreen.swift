@@ -10,6 +10,8 @@ struct PlayerProfileScreen: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
+    /// Best-knock share card (Cycle 1 #14).
+    @State private var sharingKnock: BestKnock?
 
     var body: some View {
         Group {
@@ -57,9 +59,19 @@ struct PlayerProfileScreen: View {
         }
         }
         .toolbar {
+            if let knock = BestKnock.best(for: player.id, in: matches, state: env.scoring.state(of:)) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { sharingKnock = knock } label: { Label("Share best knock", systemImage: "square.and.arrow.up") }
+                        .tint(CRColor.textPrimary)
+                        .accessibilityIdentifier("profile.shareBestKnock")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit") { editing = true }.tint(CRColor.textPrimary)
             }
+        }
+        .sheet(item: $sharingKnock) { knock in
+            ShareCardSheet(bestKnock: knock, player: player.id, matches: matches)
         }
     }
 

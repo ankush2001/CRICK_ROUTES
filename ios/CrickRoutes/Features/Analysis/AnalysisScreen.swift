@@ -10,6 +10,8 @@ struct SessionAnalysisRoute: View {
     @State private var model: AnalysisModel?
     @State private var result: AnalysisResult?
     @State private var error: Error?
+    @State private var photoJob = PhotoSaveJob()
+    @State private var exporting: SessionExport.Input?
 
     var body: some View {
         Group {
@@ -26,6 +28,18 @@ struct SessionAnalysisRoute: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(CRColor.background)
+        .toolbar {
+            // Keep your videos: Save to Photos and Export session (Features/KeepVideos).
+            if let current = model?.result ?? result {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SessionKeepMenu(hasVideo: env.sessions.videoURL(for: sessionId) != nil,
+                                    onSaveToPhotos: { photoJob.start(videoURL: env.sessions.videoURL(for: sessionId)) },
+                                    onExport: { exporting = SessionExport.Input(result: model?.result ?? current, env: env) })
+                }
+            }
+        }
+        .sheet(item: $exporting) { ExportSessionSheet(input: $0) }
+        .photoSaveFeedback(photoJob)
         .task(id: sessionId) {
             do {
                 let r = try await env.sessions.result(for: sessionId)

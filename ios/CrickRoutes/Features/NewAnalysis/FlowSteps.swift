@@ -70,7 +70,7 @@ struct SourceStep: View {
         .fullScreenCover(isPresented: $recording) {
             CaptureCoachView(cameraPosition: flow.setup.cameraPosition) { url in
                 recording = false
-                if let url { Task { await flow.importVideo(at: url) } }
+                if let url { Task { await flow.importVideo(at: url, origin: .recorded) } }
             }
         }
     }
@@ -219,6 +219,7 @@ struct PipelineStep: View {
                 }
                 .crCard(padding: CRSpacing.s)
 
+                photosCopyNote
                 footer
             }
             .padding(CRSpacing.m)
@@ -226,6 +227,23 @@ struct PipelineStep: View {
     }
 
     // MARK: Header / footer
+
+    /// "Also save new recordings to Photos" (Me › Settings): what happened to the Photos copy.
+    @ViewBuilder private var photosCopyNote: some View {
+        switch flow.photosCopy {
+        case .none: EmptyView()
+        case .saving:
+            Label("Saving a copy to Photos…", systemImage: "photo.on.rectangle")
+                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+        case .saved:
+            Label("A copy is also in Photos.", systemImage: "checkmark.circle")
+                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                .accessibilityIdentifier("pipeline.photosSaved")
+        case .failed(let error):
+            Label("\(error.title): the copy in Photos wasn't made. Your video is safe in the app, and you can save it later from the analysis menu.", systemImage: "exclamationmark.triangle")
+                .font(CRFont.caption).foregroundStyle(CRColor.warning)
+        }
+    }
 
     @ViewBuilder private var header: some View {
         switch (flow.upload, flow.analysis) {

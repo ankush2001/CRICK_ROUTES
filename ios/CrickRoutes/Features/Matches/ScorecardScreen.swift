@@ -58,6 +58,9 @@ struct ScorecardScreen: View {
                     .tint(CRColor.textPrimary)
             }
             ToolbarItem(placement: .topBarTrailing) {
+                MatchExportMenu(match: match)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: ScorecardText.text(for: match, state: state)) {
                     Label("Share scorecard", systemImage: "square.and.arrow.up")
                 }

@@ -16,6 +16,10 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
 - Next: market analysis, Firebase backend, on-device pose engine, improvements (see [docs/NEXT.md](docs/NEXT.md)).
 
+## m18-edit-past-ball · 2026-10-01
+- Edit any past ball (Cycle 1 #4, Omar): corrections are appended as events, never rewriting history. Fix a ball's runs, extras, batter or bowler; change the bowler for overs; change, remove or add a dismissal; swap players after the match. Invalid edits are refused with a plain message. Change log and "Edited" marks are visible to everyone in the match; only the owner and scorers can edit. Scoring contract v0.3 (additive). Fuzz tests run about 9,000 random steps per run and found and fixed 2 bugs. Merged via PR #15.
+- Founder rules: runs edits keep the batters at the ends they were recorded at, and edits may change a finished result (previewed and logged).
+
 ## m17-pose-engine-badge · 2026-09-30
 - Pose engine phase 1 (stream N, Ravi): on-device Apple Vision body pose measures delivery segmentation, first movement, stride (leg lengths), head stability and balance, each with its own confidence (capped at 0.8 until the evaluation set exists). Pitch map, speed and line and length stay "not measurable". Opt-in under Me → Settings → Analysis engine → On-device (beta); Simulated stays the default. New `CRPoseVision` target, contract 1.1 (additive), [docs/ML.md](docs/ML.md). Merged via PR #14.
 - Confidence badge (Cycle 1 #10, Mei): `ConfidenceBadge` ("Medium · 18 balls") on every measured number, with a "What does this mean?" sheet, a "Not measurable" style and VoiceOver text. Merged via PR #13.

@@ -20,9 +20,10 @@ final class KeepVideosUITests: SandboxedUITestCase {
         XCTAssertTrue(app.element(labelContaining: "Your video").exists, "the app's copy is still listed")
 
         app.navigationBars["My videos"].buttons.element(boundBy: 0).tap()
-        let place = app.element("settings.videosWhere")
-        XCTAssertTrue(place.waitForExistence(timeout: 5))
-        XCTAssertTrue(place.label.contains("not in iCloud backup"), place.label)
+        XCTAssertTrue(app.element("settings.videosWhere").waitForExistence(timeout: 5))
+        // The row is an icon plus text; on some runtimes the identifier lands on the icon, so look
+        // for the wording itself.
+        XCTAssertTrue(app.element(labelContaining: "not in iCloud backup").exists, "where videos live")
         let toggle = app.switches["settings.autoSavePhotos"]
         toggle.scrollIntoView(in: app.collectionViews.firstMatch)
         XCTAssertTrue(toggle.exists, "Also save new recordings to Photos")

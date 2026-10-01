@@ -89,6 +89,8 @@ struct Fuzzer {
     var live: Reducer
     var step = 0
     var newPlayers = 0
+    /// Called with the match after every step (the journal fuzz saves it, like the app does).
+    var onStep: ((Match) throws -> Void)?
 
     init(seed: UInt64) {
         self.seed = seed
@@ -116,6 +118,7 @@ struct Fuzzer {
                 try play(&tally)
             }
             try checkTotals()
+            try onStep?(match)
             if step % 25 == 0 { try checkReplays() }
         }
         try checkReplays()

@@ -11,6 +11,12 @@ Targets
 - CrickRoutesTests     unit tests hosted in the app (Swift Testing, `@testable import CrickRoutes`)
 - CrickRoutesUITests   UI tests driving the real app (XCTest / XCUIApplication)
 
+Packages
+- Local:  Packages/CRCore, Packages/CRDesign
+- Remote: `remote_packages` below, each pinned to an exact version (XCRemoteSwiftPackageReference).
+  To bump one, change its version, re-run this script, then resolve once
+  (`xcodebuild -resolvePackageDependencies`) so Package.resolved matches, and commit both.
+
 Package products are linked into the app only. Test code can still `import CRScoring` etc.:
 the modules are in the build products and the symbols resolve against the host app
 (BUNDLE_LOADER), which avoids a second static copy of every package inside the test bundle.
@@ -25,11 +31,28 @@ g = {k: I("cr-" + k) for k in (
     "app_product app_group main_group products frameworks_phase sources_phase resources_phase script_phase "
     "target target_cfgs proj proj_cfgs proj_debug proj_release tgt_debug tgt_release pkg_core pkg_design "
     "dep_contract dep_domain dep_engines dep_design dep_scoring bf_contract bf_domain bf_engines bf_design bf_scoring "
-    "dep_pose bf_pose "
+    "dep_pose bf_pose script_gsi "
     # Test targets
     "ut_product ut_group ut_target ut_cfgs ut_debug ut_release ut_sources ut_frameworks ut_resources ut_dep ut_proxy "
     "ui_product ui_group ui_target ui_cfgs ui_debug ui_release ui_sources ui_frameworks ui_resources ui_dep ui_proxy"
 ).split()}
+
+# Remote Swift packages, pinned to exact versions: (key, repository URL, version, products).
+# Firebase is optional at runtime: without GoogleService-Info.plist the app never calls it
+# (see Data/AuthCloudSetup.swift and docs/FIREBASE.md).
+remote_packages = [
+    ("firebase", "https://github.com/firebase/firebase-ios-sdk", "12.19.2",
+     ["FirebaseCore", "FirebaseAuth", "FirebaseFirestore"]),
+    ("googlesignin", "https://github.com/google/GoogleSignIn-iOS", "10.0.0", ["GoogleSignIn"]),
+]
+for key, url, _, products in remote_packages:
+    g["pkg_" + key] = I("cr-pkg_" + key)
+    for prod in products:
+        g["dep_" + prod] = I("cr-dep_" + prod)
+        g["bf_" + prod] = I("cr-bf_" + prod)
+
+def repo_name(url):
+    return url.rstrip("/").split("/")[-1]
 
 script = r'''set -euo pipefail
 # Bundle the shared contract (fixtures + configs) so the mock engine and domain rules can load them.
@@ -39,7 +62,47 @@ mkdir -p "$DEST/fixtures" "$DEST/config"
 cp -X "${SRCROOT}/../contract/fixtures/"*.json "$DEST/fixtures/"
 cp -X "${SRCROOT}/../contract/config/"*.json "$DEST/config/"
 '''
-esc = script.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+# Google sign-in (and phone sign-in's reCAPTCHA fallback) return to the app through URL types
+# built from GoogleService-Info.plist. When that file is missing (CI, fresh clones) this does
+# nothing, and the app runs local-only. It edits the processed Info.plist, so it runs after it.
+gsi_script = r'''set -euo pipefail
+GSI="${SRCROOT}/CrickRoutes/GoogleService-Info.plist"
+PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+if [ ! -f "$GSI" ]; then
+  echo "note: No GoogleService-Info.plist, so cloud sign-in is off in this build (docs/FIREBASE.md)."
+  exit 0
+fi
+/usr/bin/python3 - "$GSI" "$PLIST" <<'PY'
+import plistlib, sys
+gsi_path, info_path = sys.argv[1], sys.argv[2]
+with open(gsi_path, "rb") as f:
+    gsi = plistlib.load(f)
+with open(info_path, "rb") as f:
+    raw = f.read()
+info = plistlib.loads(raw)
+fmt = plistlib.FMT_BINARY if raw.startswith(b"bplist") else plistlib.FMT_XML
+schemes = []
+if gsi.get("REVERSED_CLIENT_ID"):
+    schemes.append(("app.crickroutes.ios.google", gsi["REVERSED_CLIENT_ID"]))
+else:
+    print("warning: GoogleService-Info.plist has no REVERSED_CLIENT_ID. Enable Google sign-in in the Firebase console, then download the file again.")
+if gsi.get("GOOGLE_APP_ID"):
+    schemes.append(("app.crickroutes.ios.firebase-auth", "app-" + gsi["GOOGLE_APP_ID"].replace(":", "-")))
+ours = {name for name, _ in schemes}
+types = [t for t in info.get("CFBundleURLTypes", []) if t.get("CFBundleURLName") not in ours]
+types += [{"CFBundleURLName": n, "CFBundleURLSchemes": [u], "CFBundleTypeRole": "Editor"} for n, u in schemes]
+info["CFBundleURLTypes"] = types
+with open(info_path, "wb") as f:
+    plistlib.dump(info, f, fmt=fmt)
+print("note: Cloud sign-in URL types added:", ", ".join(u for _, u in schemes))
+PY
+'''
+
+def shell_escape(text):
+    return text.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+
+esc = shell_escape(script)
+gsi_esc = shell_escape(gsi_script)
 
 common_proj = '''				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -87,6 +150,7 @@ tgt = '''				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
 				MARKETING_VERSION = 0.1;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC", );
 				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -122,9 +186,22 @@ ui = '''				CODE_SIGN_STYLE = Automatic;
 '''
 deps = [("contract", "CRContract"), ("domain", "CRDomain"), ("engines", "CREngines"), ("scoring", "CRScoring"), ("design", "CRDesign"),
         ("pose", "CRPoseVision")]
+deps += [(prod, prod) for _, _, _, products in remote_packages for prod in products]
 
 def lines(fmt):
     return "".join(fmt.format(id_bf=g["bf_" + k], id_dep=g["dep_" + k], n=n) for k, n in deps)
+
+# The package each remote product comes from (local products need no `package` line).
+product_package = {prod: (g["pkg_" + key], repo_name(url))
+                   for key, url, _, products in remote_packages for prod in products}
+
+def product_dependency(k, n):
+    pkg = ""
+    if k in product_package:
+        pid, repo = product_package[k]
+        pkg = f'			package = {pid} /* XCRemoteSwiftPackageReference "{repo}" */;' + NL
+    return (f"		{g['dep_' + k]} /* {n} */ = {{" + NL + "			isa = XCSwiftPackageProductDependency;" + NL
+            + pkg + f"			productName = {n};" + NL + "		};" + NL)
 
 # (id prefix, name, product type, build settings) for the two test targets.
 tests = [
@@ -223,6 +300,18 @@ target_attrs = "".join(f'''					{g[p + "_target"]} = {{
 					}};
 ''' for p, _, _, _ in tests)
 
+remote_refs = "".join(f'				{g["pkg_" + key]} /* XCRemoteSwiftPackageReference "{repo_name(url)}" */,' + NL
+                      for key, url, _, _ in remote_packages)
+remote_sections = "".join(f'''		{g["pkg_" + key]} /* XCRemoteSwiftPackageReference "{repo_name(url)}" */ = {{
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "{url}";
+			requirement = {{
+				kind = exactVersion;
+				version = {version};
+			}};
+		}};
+''' for key, url, version, _ in remote_packages)
+
 out = f'''// !$*UTF8*$!
 {{
 	archiveVersion = 1;
@@ -283,6 +372,7 @@ out = f'''// !$*UTF8*$!
 				{g["frameworks_phase"]} /* Frameworks */,
 				{g["resources_phase"]} /* Resources */,
 				{g["script_phase"]} /* Bundle contract */,
+				{g["script_gsi"]} /* Cloud sign-in URL types */,
 			);
 			buildRules = (
 			);
@@ -325,7 +415,7 @@ out = f'''// !$*UTF8*$!
 			packageReferences = (
 				{g["pkg_core"]} /* XCLocalSwiftPackageReference "Packages/CRCore" */,
 				{g["pkg_design"]} /* XCLocalSwiftPackageReference "Packages/CRDesign" */,
-			);
+{remote_refs}			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = {g["products"]} /* Products */;
 			projectDirPath = "";
@@ -365,6 +455,26 @@ out = f'''// !$*UTF8*$!
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "{esc}";
+		}};
+		{g["script_gsi"]} /* Cloud sign-in URL types */ = {{
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Cloud sign-in URL types";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "{gsi_esc}";
 		}};
 /* End PBXShellScriptBuildPhase section */
 
@@ -440,8 +550,11 @@ out = f'''// !$*UTF8*$!
 		}};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+{remote_sections}/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
-{lines("		{id_dep} /* {n} */ = {{" + NL + "			isa = XCSwiftPackageProductDependency;" + NL + "			productName = {n};" + NL + "		}};" + NL)}/* End XCSwiftPackageProductDependency section */
+{"".join(product_dependency(k, n) for k, n in deps)}/* End XCSwiftPackageProductDependency section */
 	}};
 	rootObject = {g["proj"]} /* Project object */;
 }}

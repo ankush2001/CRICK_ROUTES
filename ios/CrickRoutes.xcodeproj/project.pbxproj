@@ -13,6 +13,10 @@
 		A4FBCB9527DCC910DE21E928 /* CRScoring in Frameworks */ = {isa = PBXBuildFile; productRef = 173C773C233A8B1EF08D511F /* CRScoring */; };
 		75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A6105A2CFD4E39E758B86EC2 /* CRDesign */; };
 		1FA8EECC06EEEAD75EBE4089 /* CRPoseVision in Frameworks */ = {isa = PBXBuildFile; productRef = 5B3CAFCFC346D30C47431166 /* CRPoseVision */; };
+		EE34FA6B1270703ADD9AC0D1 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 736B527DFDDF140962D289A7 /* FirebaseCore */; };
+		25A5392A17CDC25D4569E93B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = CA619F9D83F0906A64C95170 /* FirebaseAuth */; };
+		B549266A47E06C1BF737549C /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 49E32C8016604737A058B52A /* FirebaseFirestore */; };
+		9CCE4FFC5056B1F3594172D6 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = AC9C35882189F886B78B4797 /* GoogleSignIn */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +59,10 @@
 				A4FBCB9527DCC910DE21E928 /* CRScoring in Frameworks */,
 				75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */,
 				1FA8EECC06EEEAD75EBE4089 /* CRPoseVision in Frameworks */,
+				EE34FA6B1270703ADD9AC0D1 /* FirebaseCore in Frameworks */,
+				25A5392A17CDC25D4569E93B /* FirebaseAuth in Frameworks */,
+				B549266A47E06C1BF737549C /* FirebaseFirestore in Frameworks */,
+				9CCE4FFC5056B1F3594172D6 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -106,6 +114,7 @@
 				EB630694A2388E4E7FCAE709 /* Frameworks */,
 				27C5FC8858F6C6EB77EF7103 /* Resources */,
 				F5F5E9D11A8C54B4CCCAF368 /* Bundle contract */,
+				56B6BE077EF99185852B65DF /* Cloud sign-in URL types */,
 			);
 			buildRules = (
 			);
@@ -122,6 +131,10 @@
 				173C773C233A8B1EF08D511F /* CRScoring */,
 				A6105A2CFD4E39E758B86EC2 /* CRDesign */,
 				5B3CAFCFC346D30C47431166 /* CRPoseVision */,
+				736B527DFDDF140962D289A7 /* FirebaseCore */,
+				CA619F9D83F0906A64C95170 /* FirebaseAuth */,
+				49E32C8016604737A058B52A /* FirebaseFirestore */,
+				AC9C35882189F886B78B4797 /* GoogleSignIn */,
 			);
 			productName = CrickRoutes;
 			productReference = 3A293A6451DF9883B3606D67 /* CrickRoutes.app */;
@@ -208,6 +221,8 @@
 			packageReferences = (
 				3F809F2ED8C973DFEA49B6E4 /* XCLocalSwiftPackageReference "Packages/CRCore" */,
 				32D248F2FBC719CC0F33FBD2 /* XCLocalSwiftPackageReference "Packages/CRDesign" */,
+				1992FE7AC5E3873F3565E112 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				B445CA8B41DA9A0FD91C2EB0 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CFA6147BDB835E31CB2A27E3 /* Products */;
@@ -264,6 +279,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -euo pipefail\n# Bundle the shared contract (fixtures + configs) so the mock engine and domain rules can load them.\n# -X strips extended attributes (iCloud-synced sources otherwise break codesigning).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Contract\"\nmkdir -p \"$DEST/fixtures\" \"$DEST/config\"\ncp -X \"${SRCROOT}/../contract/fixtures/\"*.json \"$DEST/fixtures/\"\ncp -X \"${SRCROOT}/../contract/config/\"*.json \"$DEST/config/\"\n";
+		};
+		56B6BE077EF99185852B65DF /* Cloud sign-in URL types */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Cloud sign-in URL types";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\nGSI=\"${SRCROOT}/CrickRoutes/GoogleService-Info.plist\"\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nif [ ! -f \"$GSI\" ]; then\n  echo \"note: No GoogleService-Info.plist, so cloud sign-in is off in this build (docs/FIREBASE.md).\"\n  exit 0\nfi\n/usr/bin/python3 - \"$GSI\" \"$PLIST\" <<'PY'\nimport plistlib, sys\ngsi_path, info_path = sys.argv[1], sys.argv[2]\nwith open(gsi_path, \"rb\") as f:\n    gsi = plistlib.load(f)\nwith open(info_path, \"rb\") as f:\n    raw = f.read()\ninfo = plistlib.loads(raw)\nfmt = plistlib.FMT_BINARY if raw.startswith(b\"bplist\") else plistlib.FMT_XML\nschemes = []\nif gsi.get(\"REVERSED_CLIENT_ID\"):\n    schemes.append((\"app.crickroutes.ios.google\", gsi[\"REVERSED_CLIENT_ID\"]))\nelse:\n    print(\"warning: GoogleService-Info.plist has no REVERSED_CLIENT_ID. Enable Google sign-in in the Firebase console, then download the file again.\")\nif gsi.get(\"GOOGLE_APP_ID\"):\n    schemes.append((\"app.crickroutes.ios.firebase-auth\", \"app-\" + gsi[\"GOOGLE_APP_ID\"].replace(\":\", \"-\")))\nours = {name for name, _ in schemes}\ntypes = [t for t in info.get(\"CFBundleURLTypes\", []) if t.get(\"CFBundleURLName\") not in ours]\ntypes += [{\"CFBundleURLName\": n, \"CFBundleURLSchemes\": [u], \"CFBundleTypeRole\": \"Editor\"} for n, u in schemes]\ninfo[\"CFBundleURLTypes\"] = types\nwith open(info_path, \"wb\") as f:\n    plistlib.dump(info, f, fmt=fmt)\nprint(\"note: Cloud sign-in URL types added:\", \", \".join(u for _, u in schemes))\nPY\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -378,6 +413,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
 				MARKETING_VERSION = 0.1;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC", );
 				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -405,6 +441,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
 				MARKETING_VERSION = 0.1;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC", );
 				PRODUCT_BUNDLE_IDENTIFIER = app.crickroutes.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -534,6 +571,25 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		1992FE7AC5E3873F3565E112 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 12.19.2;
+			};
+		};
+		B445CA8B41DA9A0FD91C2EB0 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = exactVersion;
+				version = 10.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		62346EA6FA0813D8B620EC96 /* CRContract */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -558,6 +614,26 @@
 		5B3CAFCFC346D30C47431166 /* CRPoseVision */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CRPoseVision;
+		};
+		736B527DFDDF140962D289A7 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1992FE7AC5E3873F3565E112 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		CA619F9D83F0906A64C95170 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1992FE7AC5E3873F3565E112 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		49E32C8016604737A058B52A /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1992FE7AC5E3873F3565E112 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		AC9C35882189F886B78B4797 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B445CA8B41DA9A0FD91C2EB0 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

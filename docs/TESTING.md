@@ -5,8 +5,8 @@ Three layers, from fastest to slowest. All of them run in CI (UI tests on pull r
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
 | Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~25 s (291 tests) |
-| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~45 s incl. build (112 tests) |
-| UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~2.5 min (6 tests) |
+| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~45 s incl. build (201 tests) |
+| UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~6 min (12 tests, 2 screenshot-only skipped) |
 
 `make test-all` runs all three. Pass your own build folder so parallel work doesn't collide and
 nothing lands in iCloud-synced folders: `make test-app BUILD_DIR=$TMPDIR/cr-<you>`.
@@ -101,7 +101,10 @@ Covered today: `DataLocation` and the sandbox; editing past balls (`MatchEditing
 cache, example data); never losing a match (`NeverLoseAMatchTests`: journal recovery from a torn
 line, a missing, truncated or older match file; saves serialised across threads and between the pad
 and the edit sheet; a crash fuzz that kills the store at random points; backup rotation and restore;
-the CSV and PDF export); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
+the CSV and PDF export); share cards (`ShareCardTests`, #14: match and innings totals against the
+scorecard, players by initials, the Edited and Example data marks, best-knock selection and its
+tie-break, a bowled-out XI fitting a story, the dark card theme in light mode, exact pixel sizes);
+`LocalSessionStore` and the session repository; `ScoringSession` and scoring
 roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
 (step guards and a full run through the simulated uploader and engine); Teams logic; accounts
 (`LocalAuthService`, `AccountActions`, `MeProfileStore`); sharing imports and phone numbers.
@@ -139,7 +142,14 @@ final class MyUITests: SandboxedUITestCase {
 Covered today: the scoring pad's sheets after onboarding (below); editing a past ball from the scorecard's ball-by-ball list, then the scorecard total and the change log (`EditPastBallUITests`); onboarding to a profile on Me;
 killing the app mid-over after an edit and relaunching, with the score, over and edit intact
 (`RelaunchUITests`, #17); a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
-example teams, a player's batting stats and the leaderboards; Me › Settings › My videos.
+example teams, a player's batting stats and the leaderboards; Me › Settings › My videos; a finished
+example match's scorecard › Export › Share card, picking a card and the Story size (`ShareCardUITests`, #14).
+
+**Share card images for a PR.** `ShareCardTests.writeSnapshots` writes every card type as a JPG when
+run with `TEST_RUNNER_CR_SHARE_CARD_SNAPSHOTS=<folder>`, and
+`ShareCardUITests.testShareCardPreviewAtLargestTextSize` attaches screenshots of the preview at the
+largest text size when run with `TEST_RUNNER_CR_UI_SCREENSHOTS=1` (export them with `xcresulttool`).
+Both are skipped otherwise, so CI doesn't pay for them.
 
 ### The sheet regression test
 

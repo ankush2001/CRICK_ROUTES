@@ -13,6 +13,9 @@ enum LaunchOptions {
     /// So it starts like a first launch (onboarding shows), and nothing it does outlives it.
     /// The app gets the same sandbox while it hosts the unit tests. See `DataLocation`.
     static var uiTesting: Bool { flag("-uiTesting") }
+    /// `-reuseSandbox` (with `-uiTesting`): keep the previous test launch's sandbox instead of
+    /// emptying it, for the relaunch test (#17) that kills the app mid-over and launches it again.
+    static var reuseSandbox: Bool { flag("-reuseSandbox") }
     static var openSession: String? { value(for: "-openSession") }
     /// "card" | "skills" | "insights" | "map"
     static var scrollTo: String? { value(for: "-scrollTo") }

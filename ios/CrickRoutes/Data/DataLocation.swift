@@ -89,10 +89,16 @@ enum DataLocation {
     }
 
     /// Empties the sandbox (earlier launches' folders, the settings suite and the Keychain item)
-    /// and makes this launch's folder.
+    /// and makes this launch's folder. With `-reuseSandbox` (the relaunch UI test, #17) it keeps
+    /// the previous test launch's folder, settings and Keychain item instead, so a relaunch sees
+    /// what the killed launch saved.
     private static func prepareSandbox() -> Place {
-        let place = Place.sandbox(launchID: "launch-\(UUID().uuidString)")
         let fm = FileManager.default
+        if LaunchOptions.reuseSandbox, let previous = previousSandbox() {
+            NSLog("[sandbox] Reusing the previous test launch's data in %@", previous.folder.path)
+            return previous
+        }
+        let place = Place.sandbox(launchID: "launch-\(UUID().uuidString)")
         try? fm.removeItem(at: Place.sandboxParent)
         try? fm.createDirectory(at: place.folder, withIntermediateDirectories: true)
         if let suite = place.defaultsSuite {
@@ -102,6 +108,19 @@ enum DataLocation {
         NSLog("[sandbox] Test launch: data in %@, settings suite %@, Keychain service %@",
               place.folder.path, place.defaultsSuite ?? "standard", place.keychainService)
         return place
+    }
+
+    /// The newest earlier test launch's places (each fresh launch removes the others, so there's
+    /// at most one), or nil if there's none.
+    private static func previousSandbox() -> Place? {
+        let fm = FileManager.default
+        let folders = (try? fm.contentsOfDirectory(at: Place.sandboxParent, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        let newest = folders.filter { $0.lastPathComponent.hasPrefix("launch-") }.max { a, b in
+            let da = (try? a.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            let db = (try? b.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            return da < db
+        }
+        return newest.map { Place.sandbox(launchID: $0.lastPathComponent) }
     }
 
     private static var testFolder: URL?

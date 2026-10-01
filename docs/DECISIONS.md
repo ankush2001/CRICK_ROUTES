@@ -5,6 +5,9 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 
 | Date | Decision | Aria | Dev | Maya | Founder | Notes |
 |---|---|---|---|---|---|---|
+| 2026-10-01 | Live-follow link: scorers as well as the owner may turn it on or off (still at most 7 days) | — | — | — | ✅ | PR #19 rules as built by Leo |
+| 2026-10-01 | Deleting synced data: event documents are cleaned up by a free admin script the founder runs (option a), not a Blaze Cloud Function | — | — | — | ✅ | See docs/FIREBASE.md, "Deleting synced data" |
+| 2026-10-01 | Share cards show every player by initials until junior-safe mode (#9) records ages and consent (option a); PDF/CSV exports to follow the same rule | — | — | — | ✅ | PR #20; follow-up: same rule for text/PDF/CSV exports |
 | 2026-10-01 | On-device (beta) is the default engine for the user's own videos on a real iPhone; simulated stays for the simulator and tests | — | — | — | ✅ | The simulated engine showed 23 example balls for a 6-ball net video (ses_1790779986_fb09), which misled the founder |
 | 2026-09-30 | **Cycle 1 plan**: lane A = Quinn finishes K, then Ravi's pose phase 1. Lane B in order: #10 badge (Mei) → #4 edit any ball (Omar) → #5 never lose a match (Omar) → #14 share cards + export (Priya) → #19 "Why I got out" (Theo) → #13 promise screen (Mei, Lena). Firebase (Zara, Leo) takes lane B's next slot when the plist arrives. | ✅ Trust wins first, then our unique hook | ✅ Max 2 agents, one simulator lock; each item is 1 PR with tests | ✅ Badge lands before real pose numbers | ✅ | Details in IDEAS.md → Cycle 1. Founder approved the plan and started Ravi and Mei; #13 still needs its own yes |
 | 2026-09-30 | Idea #1: evaluation set + "How accurate is this?" card | ✅ Answers accuracy doubts (C10) | ✅ Local `make eval`; clips stay out of git | ✅ Show "based on N labelled clips"; below the bar = not measurable | ✅ | Cycle 2. Founder yes (2026-09-30): use the founder's own net clips; labelled, kept outside git |

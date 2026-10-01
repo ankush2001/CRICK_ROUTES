@@ -5,8 +5,11 @@ Three layers, from fastest to slowest. All of them run in CI (UI tests on pull r
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
 | Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~25 s (291 tests) |
-| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~45 s incl. build (112 tests) |
+| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~45 s incl. build (219 tests) |
 | UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~2.5 min (6 tests) |
+
+Firestore rules and the live follow page's logic: `cd firebase && npm ci && npm test` (Node 22+,
+Java 21+; 63 tests; CI's Ubuntu job, see firebase/README.md).
 
 `make test-all` runs all three. Pass your own build folder so parallel work doesn't collide and
 nothing lands in iCloud-synced folders: `make test-app BUILD_DIR=$TMPDIR/cr-<you>`.
@@ -103,7 +106,12 @@ line, a missing, truncated or older match file; saves serialised across threads 
 and the edit sheet; a crash fuzz that kills the store at random points; backup rotation and restore;
 the CSV and PDF export); `LocalSessionStore` and the session repository; `ScoringSession` and scoring
 roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
-(step guards and a full run through the simulated uploader and engine); Teams logic; accounts
+(step guards and a full run through the simulated uploader and engine); cloud sync and live
+following against an in-memory Firestore (`SyncTests`: sync off without the plist and in test
+launches, the outbox surviving offline and a relaunch, a lost answer retried without duplicates, a
+`lastSeq` conflict reported instead of merged and both ways of settling it, account id mapping,
+juniors' initials and what each cloud document may hold, pulling onto a new phone and as a scorer,
+live links and the follow feed, account deletion); Teams logic; accounts
 (`LocalAuthService`, `AccountActions`, `MeProfileStore`); sharing imports and phone numbers.
 
 ## Writing UI tests (`CrickRoutesUITests`)
@@ -139,7 +147,9 @@ final class MyUITests: SandboxedUITestCase {
 Covered today: the scoring pad's sheets after onboarding (below); editing a past ball from the scorecard's ball-by-ball list, then the scorecard total and the change log (`EditPastBallUITests`); onboarding to a profile on Me;
 killing the app mid-over after an edit and relaunching, with the score, over and edit intact
 (`RelaunchUITests`, #17); a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
-example teams, a player's batting stats and the leaderboards; Me › Settings › My videos.
+example teams, a player's batting stats and the leaderboards; Me › Settings › My videos; with
+`-fakeCloud` (an in-memory cloud), turning on a live link from the scoring pad and following it
+from Matches › Follow (`LiveFollowUITests`).
 
 ### The sheet regression test
 

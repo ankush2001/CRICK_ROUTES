@@ -6,8 +6,9 @@ Stream M (Platform: Zara, Leo). The founder's console setup is in [docs/FIREBASE
 |---|---|
 | `firestore.rules` | Security rules. Anything not named here is denied. |
 | `firestore.indexes.json` | Composite indexes for "my matches" queries. |
-| `firebase.json` | Points the CLI and the emulator at the two files above. |
-| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`). |
+| `firebase.json` | Points the CLI and the emulator at the files above, and Hosting at `hosting/` (with its security headers). |
+| `hosting/` | The live follow web page (decision #7): `index.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
+| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), plus `web.test.js` for `follow-core.js` (plain Node). |
 
 ## Running the tests
 
@@ -27,28 +28,34 @@ cached in `~/.cache/firebase/emulators` (about 60 MB).
 
 Account ids in Firestore are **Firebase Auth uids**. The app keeps its local `acc_…` ids; a
 cloud sign-in links the local account to a uid (`Accounts/cloud-links.json` on the phone), and
-sync (Leo) writes uids into `ownerAccountID` / `scorerAccountIDs`.
+sync writes uids into `ownerAccountID` / `scorerAccountIDs` (docs/FIREBASE.md "Sync").
 
 ```
 users/{uid}                      owner only. displayName, initials, localAccountID, isJunior, createdAt, updatedAt
-users/{uid}/private/{doc}        owner only. The only place a phone number may go (e.g. private/contact)
-teams/{teamId}                   owner + memberAccountIDs read; owner writes. No contact details
-players/{playerId}               owner only. displayName, initials, isJunior (required). No phone numbers
-matches/{matchId}                owner + scorers; anyone with the id while the follow link is live
+users/{uid}/private/{doc}        owner only. The only place a phone number may go (sync: private/contact { phone })
+teams/{uid}_{localId}            owner + memberAccountIDs read; owner writes. name, shortName, colorHex, playerIDs, localID. No contact details
+players/{uid}_{localId}          owner only. displayName, initials, isJunior (required), localID, role, battingHand. No phone numbers
+matches/{matchId}                owner + scorers; anyone with the id while the follow link is live. Id: 20 random characters
 matches/{matchId}/events/{seq}   append-only ball-by-ball log (see below)
 matches/{matchId}/lineup/{pid}   what a follow link shows for each player: publicName, isJunior, nameConsent, teamID
 ```
 
 ### Match documents
 Allowed fields: `ownerAccountID`, `scorerAccountIDs`, `lastSeq`, `follow`, `title`, `status`,
-`config`, `teamNames`, `schemaVersion`, `createdAt`, `updatedAt`. The match document is readable
-through a follow link, so it never holds player names or contact details (`config` is the
-contract's `MatchConfig`, which has none). **Adding a field is a deliberate rules change** with
-a test, reviewed by Maya.
+`config`, `teamNames`, `teams`, `summary`, `schemaVersion`, `createdAt`, `updatedAt`. The match
+document is readable through a follow link, so it never holds player names or contact details
+(`config` is the contract's `MatchConfig` without its account ids, which has none). **Adding a
+field is a deliberate rules change** with a test, reviewed by Maya.
 
+- `teams`: the squads, at most 4: `{ id, name, shortName, colorHex, playerIDs }`. Player *ids*.
+- `summary`: the live score for the web page, worked out by CRScoring on the scorer's phone and
+  written with every event: `v, seq, status, result, oversPerInnings, ballsPerOver, innings,
+  striker, nonStriker, bowler, thisOver` (nothing else), player ids only, at most 4 innings, and
+  `summary.seq` must equal `lastSeq`, so it never describes a stale count.
 - Created by its owner with `lastSeq == 0` and the follow link off.
 - The owner edits details, the scorer list and the follow link. `ownerAccountID` can't change.
-- Scorers can change nothing except the `lastSeq` bump that goes with an event.
+- Scorers can change only (a) the `lastSeq` bump (with `summary`) that goes with an event, and
+  (b) the follow link on its own (`follow`, `updatedAt`), within the same 7-day limit.
 
 ### Events: append-only
 - Document id = the sequence number as a string (`"1"`, `"2"`, …).
@@ -60,6 +67,9 @@ a test, reviewed by Maya.
   before and is `seq` after. No gaps, no duplicates, no two phones writing the same number.
 - **No updates or deletes**, for anyone. A correction is a new event (CRScoring's correction
   events work as they are, since any `type` is accepted).
+- Sync's types: a `MatchEvent` type (`ball`, `correction`, …) appends it; `undo` removes the last
+  event; `reset` (payload `{ events: [...] }`) replaces the list. Replaying in `seq` order gives
+  the phone's events. Correction payloads carry the corrector's initials, not their name.
 
 ```js
 const batch = writeBatch(db);
@@ -70,8 +80,8 @@ await batch.commit();   // a conflicting writer gets permission-denied: re-read 
 ```
 
 ### Follow links (decision #7) and juniors (decisions #7, #9)
-- `follow: { enabled, expiresAt }`. Off by default; only the owner turns it on, for **at most
-  7 days**. While live, anyone (signed in or not) can **get** that match, its events and its
+- `follow: { enabled, expiresAt }`. Off by default; the owner or a scorer turns it on, for **at
+  most 7 days** (the app offers 3 h, 24 h by default, 3 days or 7 days). While live, anyone (signed in or not) can **get** that match, its events and its
   line-up by id. Nobody can **list** or search matches they aren't a member of, so the link
   stays unlisted.
 - Line-up names: a junior's `publicName` must be initials (`^[A-Z][A-Z. ]{0,5}$`), always. An
@@ -81,12 +91,13 @@ await batch.commit();   // a conflicting writer gets permission-denied: re-read 
 ## Deleting data
 - The app's "Delete account and data" deletes `users/{uid}/private/*`, `users/{uid}` and the
   Firebase Auth user (rules allow the owner to do this).
-- Teams, players and matches aren't synced yet. Once they are, the owner can delete their team,
-  player and match documents, but **events can't be deleted through the rules** (append-only).
-  Erasing a deleted account's events needs admin access: a Cloud Function (Blaze plan) or an
-  admin script run by the founder (`firebase firestore:delete --recursive matches/<id>`). That's
-  a decision for the board before sync ships.
+- With sync, it first deletes the matches the user owns (line-up, then the match document), their
+  teams and players (`SyncCloudCleanup`). **Events can't be deleted through the rules**
+  (append-only); once their match is gone nobody can read them. Erasing them needs admin access:
+  an admin script run by the founder (`firebase firestore:delete --recursive matches/<id>`) or a
+  Cloud Function (Blaze plan). That's a decision for the board (docs/FIREBASE.md "Deleting
+  synced data").
 
 ## Deploying
-`firebase deploy --only firestore:rules` (and `--only firestore:indexes`) from this folder, after
-`firebase use <project-id>`. See docs/FIREBASE.md.
+`npx firebase-tools deploy --only hosting,firestore:rules,firestore:indexes` from this folder,
+after `npx firebase-tools use <project-id>`. The founder deploys; see docs/FIREBASE.md.

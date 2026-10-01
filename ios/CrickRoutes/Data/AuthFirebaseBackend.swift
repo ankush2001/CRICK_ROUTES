@@ -69,11 +69,13 @@ final class FirebaseCloudBackend: CloudAuthBackend {
         try auth.signOut()
     }
 
-    /// Deletes `users/{uid}/private/*` and `users/{uid}` (the rules let only the owner do it),
-    /// then the Firebase user. Matches and their events are kept by the rules (append-only);
-    /// see firebase/README.md "Deleting data".
+    /// Deletes the user's synced matches (with their line-ups), teams and players, then
+    /// `users/{uid}/private/*` and `users/{uid}` (the rules let only the owner do it), then the
+    /// Firebase user. Event documents are kept by the rules (append-only); once their match is
+    /// gone nobody can read them. See firebase/README.md "Deleting data".
     func deleteCurrentUser() async throws {
         guard let user = auth.currentUser else { throw CloudAuthError.needsRecentSignIn }
+        try await SyncCloudCleanup.deleteOwnedData(uid: user.uid, remote: FirestoreSyncRemote())
         let userDoc = Firestore.firestore().collection("users").document(user.uid)
         let privateDocs = try await userDoc.collection("private").getDocuments()
         for doc in privateDocs.documents { try await doc.reference.delete() }

@@ -153,9 +153,28 @@ service cloud.firestore {
 
     // Fields a match document may have. It's readable through a follow link, so it never holds
     // player names or contact details: names are in the `lineup` subcollection, checked per player.
+    // `teams` holds the squads (team ids, names, colours and player *ids*); `summary` is the
+    // live score the web follow page shows (see validSummary).
     function matchFields() {
       return ['ownerAccountID', 'scorerAccountIDs', 'lastSeq', 'follow', 'title', 'status',
-              'config', 'teamNames', 'schemaVersion', 'createdAt', 'updatedAt'];
+              'config', 'teamNames', 'teams', 'summary', 'schemaVersion', 'createdAt', 'updatedAt'];
+    }
+
+    // The score worked out by CRScoring on the scorer's phone, written with every event so the web
+    // page needs no copy of the scoring rules. Player ids only (names come from `lineup`), a fixed
+    // set of keys, and it always describes the events up to `lastSeq`, never a stale count.
+    function summaryFields() {
+      return ['v', 'seq', 'status', 'result', 'oversPerInnings', 'ballsPerOver', 'innings',
+              'striker', 'nonStriker', 'bowler', 'thisOver'];
+    }
+
+    function validSummary(data) {
+      return !('summary' in data)
+        || (data.summary is map
+            && data.summary.keys().hasOnly(summaryFields())
+            && data.summary.seq == data.lastSeq
+            && data.summary.get('innings', []) is list
+            && data.summary.get('innings', []).size() <= 4);
     }
 
     function validMatchShape(data) {
@@ -163,14 +182,17 @@ service cloud.firestore {
         && data.ownerAccountID is string
         && data.get('scorerAccountIDs', []) is list
         && data.get('scorerAccountIDs', []).size() <= 20
+        && data.get('teams', []) is list
+        && data.get('teams', []).size() <= 4
         && data.lastSeq is int
-        && validFollow(data);
+        && validFollow(data)
+        && validSummary(data);
     }
 
-    // The only change a scorer (or the owner) makes while scoring: lastSeq + 1, written in the
-    // same batch as event `lastSeq + 1` (see the events rule).
+    // The only change a scorer (or the owner) makes while scoring: lastSeq + 1 (and the live
+    // summary), written in the same batch as event `lastSeq + 1` (see the events rule).
     function isAppendBump(matchId) {
-      return incoming().diff(existing()).affectedKeys().hasOnly(['lastSeq', 'updatedAt'])
+      return incoming().diff(existing()).affectedKeys().hasOnly(['lastSeq', 'updatedAt', 'summary'])
         && incoming().lastSeq == existing().lastSeq + 1
         && existsAfter(/databases/$(database)/documents/matches/$(matchId)/events/$(string(incoming().lastSeq)));
     }
@@ -189,12 +211,14 @@ service cloud.firestore {
         && incoming().get('follow', {}).get('enabled', false) == false;
 
       // The owner edits details, scorers and the follow link; ownership and lastSeq only move
-      // as described. Scorers may only bump lastSeq alongside a new event.
+      // as described. Scorers may bump lastSeq alongside a new event, and turn the follow link
+      // on or off (the founder's brief: "the owner or a scorer"); nothing else.
       allow update: if signedIn() && validMatchShape(incoming()) && (
           (isOwner(existing())
             && incoming().ownerAccountID == existing().ownerAccountID
             && (incoming().lastSeq == existing().lastSeq || isAppendBump(matchId)))
           || (isScorer(existing()) && isAppendBump(matchId))
+          || (isScorer(existing()) && incoming().diff(existing()).affectedKeys().hasOnly(['follow', 'updatedAt']))
         );
 
       // Deleting a match document doesn't delete its events (append-only); see README "Deleting data".

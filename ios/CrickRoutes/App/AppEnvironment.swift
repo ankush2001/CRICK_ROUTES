@@ -35,10 +35,13 @@ final class AppEnvironment {
     let contacts: PlayerContactStore
     /// Matches that are view only on this phone (received snapshots, handed-over matches).
     let matchAccess: MatchAccessStore
+    /// Cloud sync and live following (stream M). `NoSyncService` unless cloud sign-in is on.
+    let sync: any SyncService
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
          zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore,
-         auth: (any AuthService)? = nil, contacts: PlayerContactStore? = nil, matchAccess: MatchAccessStore? = nil) {
+         auth: (any AuthService)? = nil, contacts: PlayerContactStore? = nil, matchAccess: MatchAccessStore? = nil,
+         sync: (any SyncService)? = nil) {
         self.engine = engine
         self.sessions = sessions
         self.store = store
@@ -48,6 +51,7 @@ final class AppEnvironment {
         self.auth = auth ?? LocalAuthService()
         self.contacts = contacts ?? PlayerContactStore()
         self.matchAccess = matchAccess ?? MatchAccessStore()
+        self.sync = sync ?? NoSyncService()
     }
 
     /// The signed-in account's id (an `AccountID` raw value), or `nil` for a guest. Stamped on
@@ -61,6 +65,10 @@ final class AppEnvironment {
         let patterns = PatternEvaluator(
             config: try BundledContract.decode(PatternConfig.self, config: "patterns.v1"), zones: zones)
         let store = LocalSessionStore()
+        let scoring = ScoringStore()
+        // Local-only unless GoogleService-Info.plist is in the app (stream M, CloudSetup).
+        let auth = CloudSetup.makeAuthService()
+        let matchAccess = MatchAccessStore()
         return AppEnvironment(
             // Me › Settings picks the engine per analysis; simulated unless the user chose on-device.
             engine: SelectableAnalyticsEngine(
@@ -71,9 +79,10 @@ final class AppEnvironment {
             store: store,
             zones: zones,
             patterns: patterns,
-            scoring: ScoringStore(),
-            // Local-only unless GoogleService-Info.plist is in the app (stream M, CloudSetup).
-            auth: CloudSetup.makeAuthService())
+            scoring: scoring,
+            auth: auth,
+            matchAccess: matchAccess,
+            sync: SyncSetup.makeSyncService(auth: auth, scoring: scoring, matchAccess: matchAccess))
     }
 
     /// Uploader for a given attempt. `-simulateUploadFailure` makes the first attempt drop

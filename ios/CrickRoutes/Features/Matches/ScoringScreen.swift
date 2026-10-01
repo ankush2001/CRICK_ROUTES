@@ -9,6 +9,8 @@ struct ScoringScreen: View {
     @State private var session: ScoringSession?
     /// A share QR (view-only snapshot or scorer handover) being shown.
     @State private var share: ShareKind?
+    /// The live follow link sheet (stream M).
+    @State private var liveLink = false
 
     var body: some View {
         Group {
@@ -19,8 +21,9 @@ struct ScoringScreen: View {
                             StatusBanner(title: "Couldn't save", message: error) { env.scoring.dismissSaveError() }
                                 .padding([.horizontal, .top], CRSpacing.m)
                         }
-                        ScoringPad(session: session) { share = $0 }
+                        ScoringPad(session: session, onShare: { share = $0 }, onLiveLink: { liveLink = true })
                     }
+                    .sheet(isPresented: $liveLink) { LiveLinkSheet(matchID: session.match.id, title: session.match.title) }
                     .toolbar {
                         ToolbarItem(placement: .principal) { ScoringRoleTitle(title: session.match.title, canScore: true) }
                     }
@@ -70,6 +73,8 @@ struct ScoringPad: View {
     let session: ScoringSession
     /// Shows a share QR for this match (the screen presents it).
     var onShare: (ShareKind) -> Void = { _ in }
+    /// Opens the live follow link sheet (the screen presents it).
+    var onLiveLink: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var action: PadAction?
@@ -200,6 +205,7 @@ struct ScoringPad: View {
                 .pickerStyle(.menu)
                 Button { onShare(.match) } label: { Label("Share match (view only)", systemImage: "qrcode") }
                 Button { onShare(.handover) } label: { Label("Hand over scoring", systemImage: "arrow.left.arrow.right.circle") }
+                Button { onLiveLink() } label: { Label("Share live link", systemImage: "dot.radiowaves.left.and.right") }
                 Divider()
                 Button(role: .destructive) { confirmEndInnings = true } label: { Label("End innings", systemImage: "flag.checkered") }
             } label: {

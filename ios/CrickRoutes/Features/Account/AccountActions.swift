@@ -101,14 +101,15 @@ enum AccountActions {
             return "In the cloud: nothing. This account isn't signed in with Google."
         }
         let who = link.label.map { " (\($0))" } ?? ""
-        return "In the cloud: your \(link.provider.label) sign-in\(who) and your Crick Routes cloud profile. Nothing else has been uploaded yet."
+        return "In the cloud: your \(link.provider.label) sign-in\(who), your Crick Routes cloud profile, and the teams, players and matches you synced (live links stop working). Ball-by-ball records can't be erased from the app: they become unreadable, and are erased by an admin clean-up."
     }
 
     /// "Delete account and data" everywhere: the cloud side first (so a failure there, like
     /// Firebase asking for a fresh sign-in, leaves everything as it was), then this phone.
     static func deleteAccountEverywhere(env: AppEnvironment, id: AccountID) async throws {
         if let cloud = env.auth as? FirebaseAuthService {
-            try await cloud.deleteCloudAccount(for: id)
+            // Sync pauses meanwhile, so nothing is uploaded again behind the deletion.
+            try await env.sync.whileDeletingAccount { try await cloud.deleteCloudAccount(for: id) }
         }
         try deleteAccountAndData(env: env, id: id)
     }

@@ -6,7 +6,8 @@ import CREngines
 import CRPoseVision
 @testable import CrickRoutes
 
-/// Me › Settings › Analysis engine (stream N): simulated by default, on-device only when chosen.
+/// Me › Settings › Analysis engine (stream N): on-device by default on a real iPhone; simulated on
+/// the simulator and in test launches, unless chosen.
 @Suite("Analysis engine choice")
 struct EngineChoiceTests {
     @Test func simulatedUntilTheUserChoosesOnDevice() {
@@ -17,6 +18,13 @@ struct EngineChoiceTests {
             sb.defaults.set("something-newer", forKey: AnalysisEngineChoice.key)
             #expect(AnalysisEngineChoice.current(in: sb.defaults) == .simulated)
         }
+    }
+
+    @Test func realIPhonesDefaultToOnDevice() {
+        #expect(AnalysisEngineChoice.defaultChoice(isTestLaunch: false, isSimulator: false) == .onDevice)
+        #expect(AnalysisEngineChoice.defaultChoice(isTestLaunch: false, isSimulator: true) == .simulated)
+        #expect(AnalysisEngineChoice.defaultChoice(isTestLaunch: true, isSimulator: false) == .simulated)
+        #expect(AnalysisEngineChoice.defaultChoice(isTestLaunch: true, isSimulator: true) == .simulated)
     }
 
     @Test func onlyThePoseEngineIsLabelledOnDevice() {

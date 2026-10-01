@@ -3,8 +3,10 @@
 Owner: Vision Lab (Ravi: engine; Nia: data, evaluation set and this register). State as of **2026-09-30**, pose engine phase 1 (stream N).
 
 **Short version:** the on-device engine measures the batter's body movement, not the ball. It has
-not yet been checked against labelled clips, so it is off by default ("On-device (beta)" in
-Me › Settings), and no confidence it reports goes above 0.8 until the evaluation set says otherwise.
+not yet been checked against labelled clips, so it is labelled "On-device (beta)" and no confidence it
+reports goes above 0.8 until the evaluation set says otherwise. Since 2026-10-01 it is the default for
+your own videos on a real iPhone (founder decision: the simulated engine ignored the video and showed
+example deliveries, which misled). The simulator and test launches still default to the simulated engine.
 
 ## 1. What's measured, and how
 
@@ -116,4 +118,4 @@ Goal: before any accuracy claim, know how often each metric agrees with a person
    - each against confidence bands, to check that high confidence really means more agreement.
    CI never runs it (idea #18 was rejected: real clips stay off GitHub).
 4. **Report here** per metric: "agreed with a person on N of M labelled deliveries", with the date and engine version.
-5. **Then:** tune `PoseThresholds`; raise the confidence cap only for metrics that clear the bar (proposed: 85% agreement on at least 40 deliveries); metrics below the bar stay "not measurable" in the app; the in-app "How accurate is this?" sheet shows these numbers; the owners' board decides whether "On-device (beta)" becomes the default.
+5. **Then:** tune `PoseThresholds`; raise the confidence cap only for metrics that clear the bar (proposed: 85% agreement on at least 40 deliveries); metrics below the bar stay "not measurable" in the app; the in-app "How accurate is this?" sheet shows these numbers; the owners' board decides when the "beta" label can go.

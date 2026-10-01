@@ -68,6 +68,7 @@ enum AccountActions {
             for match in env.scoring.matches.map(\.id) { env.scoring.deleteMatch(match) }
             for team in env.scoring.teams.map(\.id) { env.scoring.deleteTeam(team) }
             for player in env.scoring.players.map(\.id) { env.scoring.deletePlayer(player) }
+            env.scoring.deleteAllBackups()
             env.contacts.removeAll()
             MeProfileStore(accountID: nil).reset()
         } else {

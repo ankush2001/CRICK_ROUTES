@@ -24,7 +24,12 @@
               "op": { "const": "record" },
               "event": { "$ref": "https://crickroutes.app/schema/scoring/match/0.1#/$defs/MatchEvent" },
               "expectError": {
-                "enum": ["notExpected", "unknownPlayer", "playerAlreadyOut", "bowlerCannotBowlConsecutiveOvers", "bowlerOverLimit", "invalidBall", "matchOver"],
+                "enum": ["notExpected", "unknownPlayer", "playerAlreadyOut", "bowlerCannotBowlConsecutiveOvers", "bowlerOverLimit", "invalidBall", "matchOver",
+                         "invalidCorrection.notABall", "invalidCorrection.retirement", "invalidCorrection.noChange", "invalidCorrection.invalidBall",
+                         "invalidCorrection.playerNotBatting", "invalidCorrection.newBatterNeeded", "invalidCorrection.playerAlreadyOut",
+                         "invalidCorrection.unknownPlayer", "invalidCorrection.consecutiveOvers", "invalidCorrection.overLimit",
+                         "invalidCorrection.overLengthChanged", "invalidCorrection.inningsWouldEnd", "invalidCorrection.inningsWouldNotEnd",
+                         "invalidCorrection.overNotBowled", "invalidCorrection.swapAcrossTeams", "invalidCorrection.laterEventInvalid"],
                 "description": "record() must throw this error and leave the events unchanged."
               }
             }

@@ -164,7 +164,7 @@ public enum CareerStats {
     static func batting(_ player: PlayerID, in matches: [Replayed]) -> BattingCareer {
         var c = BattingCareer()
         for r in matches {
-            let squads = r.match.teams.filter { $0.id == r.match.config.teamA || $0.id == r.match.config.teamB }
+            let squads = r.match.currentTeams.filter { $0.id == r.match.config.teamA || $0.id == r.match.config.teamB }
             if squads.contains(where: { $0.playerIDs.contains(player) }) { c.matches += 1 }
             for innings in r.state.innings {
                 guard let line = innings.batter(player) else { continue }

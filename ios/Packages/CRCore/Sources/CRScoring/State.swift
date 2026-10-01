@@ -275,6 +275,9 @@ public enum ScoringError: Error, Equatable, Sendable {
     /// e.g. caught off a wide, negative runs.
     case invalidBall(String)
     case matchOver
+    /// A correction (v0.3) that can't be applied: the reason says why, in words a scorer
+    /// understands (`CorrectionRejection.message`).
+    case invalidCorrection(CorrectionRejection)
 
     /// Stable name used by the golden fixtures (`"expectError"`).
     public var code: String {
@@ -286,6 +289,7 @@ public enum ScoringError: Error, Equatable, Sendable {
         case .bowlerOverLimit: "bowlerOverLimit"
         case .invalidBall: "invalidBall"
         case .matchOver: "matchOver"
+        case let .invalidCorrection(reason): "invalidCorrection.\(reason.code)"
         }
     }
 }

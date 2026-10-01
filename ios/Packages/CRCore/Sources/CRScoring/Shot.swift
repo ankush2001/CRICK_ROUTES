@@ -199,29 +199,39 @@ extension Match {
     /// Sets (or clears) the placement of the ball at `eventIndex`. A placement never changes
     /// the score, so no replay is needed. Returns `false` (and changes nothing) unless that
     /// event is a delivery the striker could have hit: not a wide and not a retirement.
+    ///
+    /// On a corrected ball the placement is stored on the latest correction of it (the ball
+    /// as it stands), since that is the ball replay uses.
     @discardableResult
     public mutating func setShot(_ shot: ShotPlacement?, forEventAt eventIndex: Int) -> Bool {
-        guard events.indices.contains(eventIndex), case var .ball(ball) = events[eventIndex],
-              ball.extra != .wide, !ball.isRetirement else { return false }
+        guard events.indices.contains(eventIndex), case let .ball(recorded) = events[eventIndex],
+              !recorded.isRetirement else { return false }
+        if let c = events.indices.last(where: { i in
+            if case let .correction(c) = events[i], c.edit.target == eventIndex { return true }
+            return false
+        }), case var .correction(correction) = events[c], case .ball(let target, var ball, let striker, let bowler, let newBatter) = correction.edit {
+            guard ball.extra != .wide else { return false }
+            ball.shot = shot
+            correction.edit = .ball(target: target, ball: ball, striker: striker, bowler: bowler, newBatter: newBatter)
+            replaceEvent(at: c, with: .correction(correction))
+            return true
+        }
+        guard recorded.extra != .wide else { return false }
+        var ball = recorded
         ball.shot = shot
         replaceEvent(at: eventIndex, with: .ball(ball))
         return true
     }
 
-    /// Every ball with a placement, with the striker who faced it. Replay stops quietly at the
-    /// first illegal event (like `CareerStats`, which skips matches that don't replay).
+    /// Every ball with a placement (after corrections), with the striker who faced it. Replay
+    /// stops quietly at the first illegal event (like `CareerStats`, which skips matches that
+    /// don't replay).
     public func placedShots() -> [PlacedShot] {
-        var reducer = Reducer(match: self)
-        var out: [PlacedShot] = []
-        for event in events {
-            if case let .ball(ball) = event, let shot = ball.shot, let i = reducer.innings.indices.last,
-               let striker = reducer.innings[i].striker {
-                out.append(PlacedShot(matchID: id, innings: i, batter: striker, bowler: reducer.innings[i].bowler,
-                                      runs: ball.batRuns, isBoundary: ball.isBoundary, shot: shot))
-            }
-            do { try reducer.apply(event) } catch { break }
+        deliveries().compactMap { d in
+            guard let shot = d.ball.shot, !d.ball.isRetirement else { return nil }
+            return PlacedShot(matchID: id, innings: d.innings, batter: d.striker, bowler: d.bowler,
+                              runs: d.ball.batRuns, isBoundary: d.ball.isBoundary, shot: shot)
         }
-        return out
     }
 }
 

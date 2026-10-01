@@ -9,6 +9,8 @@ struct ScorecardScreen: View {
     @Environment(AppEnvironment.self) private var env
     @State private var selected = 0
     @State private var showQR = false
+    /// An edit sheet (Cycle 1 #4) opened from a batting or bowling line.
+    @State private var request: EditRequest?
 
     var body: some View {
         Group {
@@ -41,8 +43,11 @@ struct ScorecardScreen: View {
                         .pickerStyle(.segmented)
                     }
                     let i = min(selected, state.innings.count - 1)
+                    let deliveries = match.deliveries().filter { $0.innings == i }
                     InningsCard(match: match, state: state, innings: state.innings[i], isLive: i == state.innings.count - 1 && state.result == nil,
-                                shots: match.placedShots().filter { $0.innings == i })
+                                shots: match.placedShots().filter { $0.innings == i }, inningsIndex: i, deliveries: deliveries,
+                                canEdit: env.canEdit(match)) { request = $0 }
+                    editLinks(match)
                 }
             }
             .padding(CRSpacing.m)
@@ -60,6 +65,7 @@ struct ScorecardScreen: View {
             }
         }
         .sheet(isPresented: $showQR) { MatchShareSheet(match: match, kind: .match) }
+        .matchEditSheets(matchID: matchID, request: $request)
         .onAppear { selected = max(0, state.innings.count - 1) }
     }
 
@@ -72,6 +78,32 @@ struct ScorecardScreen: View {
                 .font(CRFont.headline)
                 .foregroundStyle(state.result == nil ? CRColor.textSecondary : CRColor.textPrimary)
                 .padding(.top, 4)
+            let edits = match.corrections.count
+            if edits > 0 {
+                NavigationLink(value: MatchRoute.changeLog(match.id)) {
+                    Label("Edited after scoring (\(edits) \(edits == 1 ? "change" : "changes")) · See the change log", systemImage: "pencil")
+                        .font(CRFont.caption)
+                }
+                .tint(CRColor.textSecondary)
+                .padding(.top, 2)
+                .accessibilityIdentifier("scorecard.editedNote")
+            }
+        }
+    }
+
+    /// Ball by ball (with Edit) and the change log.
+    private func editLinks(_ match: Match) -> some View {
+        CRAdaptiveStack(spacing: CRSpacing.xs) {
+            NavigationLink(value: MatchRoute.ballByBall(match.id)) {
+                Label(env.canEdit(match) ? "Ball by ball · Edit" : "Ball by ball", systemImage: "list.number")
+            }
+            .buttonStyle(CRSecondaryButtonStyle())
+            .accessibilityIdentifier("scorecard.ballByBall")
+            NavigationLink(value: MatchRoute.changeLog(match.id)) {
+                Label("Change log", systemImage: "clock.arrow.circlepath")
+            }
+            .buttonStyle(CRSecondaryButtonStyle())
+            .accessibilityIdentifier("scorecard.changeLog")
         }
     }
 }
@@ -83,6 +115,12 @@ private struct InningsCard: View {
     let isLive: Bool
     /// This innings' placed shots (wagon wheel), if any were recorded.
     var shots: [PlacedShot] = []
+    /// 0-based, for edit requests.
+    var inningsIndex = 0
+    /// This innings' balls after corrections (to find a dismissal's ball, and edited overs).
+    var deliveries: [Delivery] = []
+    var canEdit = false
+    var onEdit: (EditRequest) -> Void = { _ in }
     @Environment(\.dynamicTypeSize) private var typeSize
     /// At accessibility sizes the numeric columns don't fit beside a name, so each line lists
     /// its figures in words underneath instead ("23 runs · 18 balls · …").
@@ -96,7 +134,9 @@ private struct InningsCard: View {
             extrasAndTotal
             if !innings.fallOfWickets.isEmpty { fallOfWickets }
             bowlingTable
-            if !innings.overs.isEmpty { OverStrip(overs: innings.overs, match: match) }
+            if !innings.overs.isEmpty {
+                OverStrip(overs: innings.overs, match: match, editedOvers: Set(deliveries.filter(\.isEdited).map(\.over)))
+            }
         }
     }
 
@@ -114,6 +154,7 @@ private struct InningsCard: View {
             .fixedSize()
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("scorecard.total")
     }
 
     // MARK: Batting
@@ -150,6 +191,7 @@ private struct InningsCard: View {
                 .padding(.vertical, CRSpacing.xs)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(match.name(of: line.player)), \(atCrease ? "batting" : MatchText.dismissal(line, in: match)), \(line.runs) runs off \(line.balls) balls, \(line.fours) fours, \(line.sixes) sixes")
+                .modifier(EditActions(actions: battingEdits(line)))
                 Divider().overlay(CRColor.surfaceStroke)
             }
             let yet = yetToBat
@@ -247,10 +289,26 @@ private struct InningsCard: View {
                 .padding(.vertical, CRSpacing.xs)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(match.name(of: line.player)), \(line.oversText) overs, \(line.maidens) maidens, \(line.runsConceded) runs, \(line.wickets) wickets")
+                .modifier(EditActions(actions: line.legalBalls + line.wides + line.noBalls > 0 ? [
+                    ("Change bowler for \(match.name(of: line.player))'s overs", "arrow.triangle.2.circlepath",
+                     EditRequest.overs(innings: inningsIndex + 1, bowler: line.player, over: nil)),
+                    ("Swap player", "person.2", EditRequest.swap(line.player)),
+                ].filter { _ in canEdit }.map { EditAction(title: $0.0, icon: $0.1, request: $0.2, run: onEdit) } : []))
                 Divider().overlay(CRColor.surfaceStroke)
             }
         }
         .crCard(padding: CRSpacing.s)
+    }
+
+    /// Edit the dismissal (the ball it happened on) or swap the player.
+    private func battingEdits(_ line: BatterLine) -> [EditAction] {
+        guard canEdit else { return [] }
+        var out: [EditAction] = []
+        if line.isOut, let d = deliveries.last(where: { $0.ball.wicket?.batter == line.player && !$0.ball.isRetirement }) {
+            out.append(EditAction(title: "Edit dismissal", icon: "pencil", request: .ball(d.eventIndex), run: onEdit))
+        }
+        out.append(EditAction(title: "Swap player", icon: "person.2", request: .swap(line.player), run: onEdit))
+        return out
     }
 
     // MARK: Table bits
@@ -282,6 +340,8 @@ private struct InningsCard: View {
 struct OverStrip: View {
     let overs: [OverSummary]
     let match: Match
+    /// Over numbers a correction changed, marked with a pencil.
+    var editedOvers: Set<Int> = []
 
     var body: some View {
         let maxRuns = max(6, overs.map(\.runs).max() ?? 0)
@@ -299,10 +359,12 @@ struct OverStrip: View {
                                 .fill(over.isComplete ? CRColor.textSecondary : CRColor.textTertiary)
                                 .frame(width: 22, height: max(3, 70 * CGFloat(over.runs) / CGFloat(maxRuns)))
                             Text("\(over.number)").font(CRFont.micro).foregroundStyle(CRColor.textTertiary)
+                            Image(systemName: "pencil").font(.system(size: 9, weight: .bold)).foregroundStyle(CRColor.textSecondary)
+                                .opacity(editedOvers.contains(over.number) ? 1 : 0)
                         }
                         .frame(minWidth: 28)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Over \(over.number) by \(match.name(of: over.bowler)): \(over.runs) runs, \(over.wickets) wickets\(over.isComplete ? "" : ", in progress")")
+                        .accessibilityLabel("Over \(over.number) by \(match.name(of: over.bowler)): \(over.runs) runs, \(over.wickets) wickets\(over.isComplete ? "" : ", in progress")\(editedOvers.contains(over.number) ? ", edited" : "")")
                     }
                 }
                 .frame(minHeight: 120, alignment: .bottom)
@@ -341,5 +403,36 @@ enum ScorecardText {
         out.append("")
         out.append("Scored with Crick Routes")
         return out.joined(separator: "\n")
+    }
+}
+
+/// One edit a scorecard line offers (context menu and a VoiceOver action).
+struct EditAction {
+    let title: String
+    let icon: String
+    let request: EditRequest
+    let run: (EditRequest) -> Void
+}
+
+/// Long-press menu plus VoiceOver custom actions for a scorecard line's edits.
+private struct EditActions: ViewModifier {
+    let actions: [EditAction]
+
+    func body(content: Content) -> some View {
+        if actions.isEmpty {
+            content
+        } else {
+            content
+                .contextMenu {
+                    ForEach(actions, id: \.title) { a in
+                        Button { a.run(a.request) } label: { Label(a.title, systemImage: a.icon) }
+                    }
+                }
+                .accessibilityActions {
+                    ForEach(actions, id: \.title) { a in
+                        Button(a.title) { a.run(a.request) }
+                    }
+                }
+        }
     }
 }

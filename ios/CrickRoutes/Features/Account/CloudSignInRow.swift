@@ -57,7 +57,7 @@ struct CloudSignInRow: View {
                         if let label = link.label {
                             Text(label).font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                         }
-                        Text("Your data still lives on this phone. Syncing across devices comes next.")
+                        Text("Your teams, players and matches are backed up to the cloud and stay on this phone too. Videos are never uploaded.")
                             .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -89,8 +89,8 @@ struct CloudSignInRow: View {
                         .accessibilityIdentifier("cloud.phone")
                 }
                 Text(cloud.currentAccount == nil
-                     ? "Signing in creates your account on this phone and links it to Google. Your videos and matches stay on this phone."
-                     : "Links \(cloud.currentAccount?.displayName ?? "this account") to Google. Nothing on this phone is moved or deleted.")
+                     ? "Signing in creates your account on this phone and links it to Google, then backs up your teams, players and matches. Videos stay on this phone."
+                     : "Links \(cloud.currentAccount?.displayName ?? "this account") to Google and backs up its teams, players and matches. Nothing on this phone is moved or deleted.")
                     .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }

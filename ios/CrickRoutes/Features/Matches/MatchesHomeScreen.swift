@@ -20,6 +20,8 @@ struct MatchesHomeScreen: View {
     @State private var pendingDelete: Match?
     /// Scan QR sheet (with a code already read, for debug launches).
     @State private var scan: ScanRequest?
+    /// Live matches followed through a link (stream M).
+    @State private var following = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -52,6 +54,7 @@ struct MatchesHomeScreen: View {
         .sheet(item: $scan) { request in
             ScanShareCodeSheet(onImported: open, initialCode: request.code)
         }
+        .sheet(isPresented: $following) { FollowingScreen() }
     }
 
     /// After a scan: snapshots open their scorecard, handovers the scoring screen, teams go to Teams.
@@ -72,6 +75,10 @@ struct MatchesHomeScreen: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Matches").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
                     Spacer()
+                    Button { following = true } label: { Label("Follow", systemImage: "dot.radiowaves.left.and.right") }
+                        .buttonStyle(CRSecondaryButtonStyle())
+                        .accessibilityHint("Watch a match live from a link someone shared")
+                        .accessibilityIdentifier("matches.follow")
                     Button { scan = ScanRequest() } label: { Label("Scan QR", systemImage: "qrcode.viewfinder") }
                         .buttonStyle(CRSecondaryButtonStyle())
                         .accessibilityHint("Open a match someone shared, or take over scoring")

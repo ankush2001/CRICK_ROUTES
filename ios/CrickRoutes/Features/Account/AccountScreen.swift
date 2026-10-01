@@ -29,11 +29,12 @@ struct AccountScreen: View {
             Section {
                 CloudSignInRow(inList: true)
                 AppleSignInUnavailableRow(inList: true)
+                SyncStatusRow()
             } header: {
                 Text("Cloud sign-in")
             } footer: {
                 Text(env.auth is FirebaseAuthService
-                     ? "Accounts live on this phone. Signing in with Google links yours to the cloud so it can sync across devices later; your videos and matches aren't uploaded yet."
+                     ? "Accounts live on this phone. Signing in with Google links yours to the cloud and backs up your teams, players and matches (videos stay on this phone)."
                      : "Accounts in this build are local to this phone: nothing is sent to a server, and there's no password. Signing in across devices needs a server, which comes later.")
             }
             if let account = env.auth.currentAccount {
@@ -270,7 +271,9 @@ struct AccountEditor: View {
                 } header: {
                     Text("Contact details")
                 } footer: {
-                    Text("Optional, and not needed for anything yet. They stay on this phone and aren't shared in QR codes or with other people.")
+                    Text(env.sync.isAvailable
+                         ? "Optional, and not needed for anything yet. They aren't shared in QR codes or with other people. When you're signed in with Google, your mobile number is backed up to a private part of your cloud account that only you can read."
+                         : "Optional, and not needed for anything yet. They stay on this phone and aren't shared in QR codes or with other people.")
                 }
                 if let errorText {
                     Section { Label(errorText, systemImage: "exclamationmark.triangle").foregroundStyle(CRColor.warning) }

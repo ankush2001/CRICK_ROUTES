@@ -74,9 +74,9 @@ test('an expired or switched-off follow link shows nothing', async () => {
   await assertFails(getDoc(doc(db(env, null), 'matches', 'off')));
 });
 
-test('only the owner turns the follow link on, for at most 7 days', async () => {
+test('the owner (or a scorer, see sync.test.js) turns the follow link on, for at most 7 days', async () => {
   await seedMatch(env, 'm1');
-  await assertFails(updateDoc(doc(db(env, SCORER), 'matches', 'm1'), { follow: { enabled: true, expiresAt: hoursFromNow(2) } }));
+  await assertFails(updateDoc(doc(db(env, STRANGER), 'matches', 'm1'), { follow: { enabled: true, expiresAt: hoursFromNow(2) } }));
   await assertFails(updateDoc(doc(db(env, OWNER), 'matches', 'm1'), { follow: { enabled: true, expiresAt: hoursFromNow(24 * 8) } }));
   await assertFails(updateDoc(doc(db(env, OWNER), 'matches', 'm1'), { follow: { enabled: true, expiresAt: hoursFromNow(-1) } }));
   await assertSucceeds(updateDoc(doc(db(env, OWNER), 'matches', 'm1'), { follow: { enabled: true, expiresAt: hoursFromNow(48) } }));

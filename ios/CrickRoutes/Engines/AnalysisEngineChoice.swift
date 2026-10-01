@@ -5,14 +5,30 @@ import CREngines
 
 /// Which engine analyses new videos, picked in Me › Settings (stream N).
 ///
-/// Simulated stays the default until the Vision Lab has accuracy numbers from the evaluation set
-/// (docs/ML.md). UI tests always start from a fresh sandbox, so they always use the simulated engine.
+/// On a real iPhone your own videos go to the on-device engine by default (founder decision,
+/// 2026-10-01): an honest "beta" measurement beats example data that ignores the video. The
+/// simulator has no body-pose model, and test launches need predictable results, so both keep the
+/// simulated engine unless a test chooses otherwise.
 enum AnalysisEngineChoice: String, CaseIterable, Identifiable {
     case simulated
     case onDevice
 
     static let key = "analysis.engine"
-    static let `default` = AnalysisEngineChoice.simulated
+    static var `default`: AnalysisEngineChoice {
+        defaultChoice(isTestLaunch: DataLocation.isTestLaunch, isSimulator: isSimulator)
+    }
+
+    static func defaultChoice(isTestLaunch: Bool, isSimulator: Bool) -> AnalysisEngineChoice {
+        isTestLaunch || isSimulator ? .simulated : .onDevice
+    }
+
+    private static var isSimulator: Bool {
+        #if targetEnvironment(simulator)
+        true
+        #else
+        false
+        #endif
+    }
 
     var id: String { rawValue }
 

@@ -37,6 +37,9 @@ struct ScoringScreen: View {
         .onAppear {
             if session == nil, let match = env.scoring.match(matchID) {
                 session = ScoringSession(match: match, store: env.scoring)
+            } else {
+                // Back from the scorecard or ball-by-ball list, where a past ball may have been edited.
+                session?.reloadIfChanged()
             }
         }
         .sheet(item: $share) { kind in
@@ -455,14 +458,14 @@ struct Keypad: View {
             Button { session.undo() } label: {
                 VStack(spacing: 2) {
                     Image(systemName: "arrow.uturn.backward").font(.system(size: 20, weight: .bold))
-                    Text("Undo").font(CRFont.micro)
+                    Text(session.undoRevertsEdit ? "Undo edit" : "Undo").font(CRFont.micro)
                 }
                 .foregroundStyle(CRColor.textPrimary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .buttonStyle(KeyStyle(fill: .clear, stroke: CRColor.textTertiary))
             .disabled(!session.canUndo)
-            .accessibilityLabel("Undo last ball")
+            .accessibilityLabel(session.undoRevertsEdit ? "Undo last edit" : "Undo last ball")
             .accessibilityIdentifier("scoring.key.undo")
             .accessibilityShowsLargeContentViewer()
         }

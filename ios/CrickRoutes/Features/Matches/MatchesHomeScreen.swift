@@ -7,6 +7,10 @@ enum MatchRoute: Hashable {
     case setup
     case scoring(String)
     case scorecard(String)
+    /// Every ball of a match, with Edit on each (Cycle 1 #4).
+    case ballByBall(String)
+    /// Who changed which past balls, when, and from what to what.
+    case changeLog(String)
 }
 
 /// Matches tab root: the live match to resume, "New match", and recent results.
@@ -25,6 +29,8 @@ struct MatchesHomeScreen: View {
                     case .setup: MatchSetupScreen { id in path = [.scoring(id)] }
                     case .scoring(let id): ScoringScreen(matchID: id)
                     case .scorecard(let id): ScorecardScreen(matchID: id)
+                    case .ballByBall(let id): BallByBallScreen(matchID: id)
+                    case .changeLog(let id): ChangeLogScreen(matchID: id)
                     }
                 }
         }

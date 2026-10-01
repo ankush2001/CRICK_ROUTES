@@ -8,6 +8,36 @@ The user's direction on 2026-09-30:
 
 Read [HANDOFF.md](HANDOFF.md) first. Same workflow: an agent per stream in its own git worktree → PR → CI green → merge by hand → tag → `make run-device` for the user's iPhone.
 
+## ⏸ Paused on 2026-10-01: resume here
+**Merged so far:**
+- K: app tests (m16, PR #12)
+- L: market analysis (PR #9)
+- Company structure (PR #10)
+- Brainstorm Cycle 1 (PR #11)
+- Pose engine phase 1 and the confidence badge (m17, PRs #13 and #14). m17 is installed on the founder's iPhone.
+
+**Paused mid-work.** Both branches are pushed to GitHub with WIP commits; neither has a PR yet.
+- **`feature/edit-past-ball`** (Omar, Cycle 1 #4)
+  - Done: the CRScoring correction events and the UI are largely written, and the package tests passed.
+  - Next: app unit tests for editing, the fuzz tests (#16) and the sandboxed UI test. Clean up the WIP commits and open the PR.
+  - After that: #5, never lose a match.
+- **`feature/firebase-auth`** (Zara, stream M foundation). Next:
+  - Finish support for remote Swift packages in `gen_pbxproj.py`.
+  - Make Firebase optional: the app runs local-only when `GoogleService-Info.plist` is missing.
+  - Build `FirebaseAuthService`: Google sign-in first, phone sign-in behind a flag that's off.
+  - Add the rules in `firebase/`, with emulator tests on an Ubuntu CI job.
+  - Write `docs/FIREBASE.md`.
+  - The full brief is §2 below.
+
+**To resume:**
+- Check out each branch in its own worktree.
+- Give its agent (Omar or Zara, defined in `.claude/agents/`) its task, from docs/IDEAS.md or §2 below, and say "continue from the WIP commit".
+- Run at most 2 agents at once; each one uses the founder's Claude usage allowance.
+
+**Founder decisions:**
+- Still open: the Firebase plist and console setup, contribute-to-train (#2), the paid Apple account, and user interviews.
+- Decided: #13 no-ads promise, #7 live-link defaults, #1 use the founder's own net clips (see DECISIONS.md).
+
 ## 0. Done
 - **Stream K, app tests:** merged as `m16-app-tests` (PR #12). Every new stream must add unit and/or UI tests; see [TESTING.md](TESTING.md).
 

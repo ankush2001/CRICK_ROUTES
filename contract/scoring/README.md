@@ -1,8 +1,13 @@
-# Scoring contract v0.2
+# Scoring contract v0.3
 
-v0.2 adds optional, backward-compatible fields: a ball's `shot` placement and the match
-roles `ownerAccountID` / `scorerAccountIDs` (see "v0.2 additions" below). Every v0.1 file
-still decodes and re-encodes byte for byte.
+v0.3 adds one event type, `correction`: edit any past ball, the bowler of whole overs, or swap
+a player, with nothing already recorded rewritten (see "v0.3 additions" below). It is additive:
+every v0.1 and v0.2 file still decodes and re-encodes byte for byte, and a log without
+corrections replays exactly as before. An older app refuses a log that contains a correction
+(unknown `type`) rather than showing the uncorrected score.
+
+v0.2 added optional, backward-compatible fields: a ball's `shot` placement and the match
+roles `ownerAccountID` / `scorerAccountIDs` (see "v0.2 additions" below).
 
 The format shared by the iOS (`CRScoring`) and Android scoring engines, plus golden fixtures
 both test suites must pass. Spec: [docs/SCORING.md](../../docs/SCORING.md).
@@ -43,6 +48,7 @@ Events are flat objects with a `"type"` discriminator (never Swift's `{"ball":{"
 | `ball` | `batRuns`, `extra` (`wide` \| `noBall` \| `bye` \| `legBye` \| null), `extraRuns`, `isBoundary`, `wicket` (`{kind, batter, fielder}` \| null), optional `shot` (`{angleDeg, distance, type}`, v0.2) |
 | `newBatter`, `newBowler`, `retiredHurt` | `player` |
 | `swapStrike`, `endInnings` | — |
+| `correction` (v0.3) | `edit` (`ball` \| `overBowler` \| `swapPlayers`) and its fields, `by`, `byName`, `at` (see below) |
 
 ```json
 {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}
@@ -122,6 +128,74 @@ crickroutes://import?v=1&k=<team|match|handover>&d=<base64url(zlib(JSON))>&c=<cr
   code (2,953 bytes at error correction L). Longer codes throw `.tooLarge` unless encoded with
   `maxLength: nil` (to share as a link); pasted codes over 400,000 characters are refused.
 
+## v0.3 additions
+
+### Corrections (`"type":"correction"`)
+
+A scorer fixes a mistake after play has moved on by appending a correction. It references what
+it changes (an event index, overs, or players), so the log only ever grows and the change log
+can always be rebuilt. `Undo` on a correction reverts it.
+
+```json
+{"type":"correction","edit":"ball","target":12,"ball":{"batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+ "striker":null,"bowler":null,"newBatter":null,"by":"acc-1","byName":"Sam","at":"2026-09-29T11:00:00Z"}
+{"type":"correction","edit":"overBowler","innings":1,"overs":[6,8],"bowler":"ravi","by":null,"byName":null,"at":"2026-09-29T11:00:00Z"}
+{"type":"correction","edit":"swapPlayers","player":"batter3","with":"ravi","by":null,"byName":null,"at":"2026-09-29T11:00:00Z"}
+```
+
+| `edit` | Fields | Meaning |
+|---|---|---|
+| `ball` | `target`, `ball`, `striker`?, `bowler`?, `newBatter`? | The recorded `ball` at index `target` was really `ball` (runs, extras, boundary, dismissal; a null `wicket` removes one). `striker`: who faced it (one of the two batters in). `bowler`: who bowled this ball only. `newBatter`: who came in after a wicket added to a ball recorded without one. |
+| `overBowler` | `innings`, `overs`, `bowler` | `bowler` bowled every ball of these overs (1-based) of that innings (1-based), e.g. overs `[6, 8]` went to the wrong bowler. |
+| `swapPlayers` | `player`, `with` | Exchange the two IDs everywhere: squads, balls, dismissals, bowling. If only one was in the match it's a replacement ("Batter 3 was really Ravi"). |
+
+`by` (account ID) and `byName` (display name then) may be null; `at` is ISO 8601 to the second.
+Encoders write every field of the edit (null for missing optionals).
+
+**Replay** (`ReplayPlan` in `CRScoring/Correction.swift`, port it 1:1):
+
+1. Walk the log in order. Play events become steps. A correction changes earlier steps only:
+   - `ball` replaces its target's ball and its striker/bowler/new-batter choices (the latest
+     correction of a ball wins). A retirement stays a retirement and a delivery a delivery.
+     A new batter is kept only when the corrected ball adds a wicket to one recorded without.
+   - `overBowler` sets the bowler of those overs for events recorded *before* the correction
+     (a bowler picked after it still counts). A `newBowler` or `startInnings` that opens one of
+     those overs, or changes bowler inside it, is superseded by it.
+   - `swapPlayers` exchanges the two IDs in every step so far, in the squads and in earlier
+     `overBowler` choices. Events recorded after it already use the new identities.
+2. A ball recorded with a wicket that now has none drops the `newBatter` that answered it: the
+   first one after it and before the correction that removed it, stopping at the next ball,
+   retirement or innings.
+3. Reduce each step. For a corrected ball: its `bowler` bowls that ball only (in the field, not
+   in the previous over, one ball under the limit), then the recorded bowler resumes; its
+   `striker` faces it (swap ends before, swap back after); if the correction changed whether an
+   odd number of runs was run (`runsRun % 2`), swap ends after it, so the batters stay at the
+   ends they were recorded at and **only the edited ball changes**; `newBatter` comes in after it.
+
+**Validation** (`Match.record(.correction)`): the whole match is replayed with the correction.
+It is rejected, and nothing changes, when it throws `invalidCorrection.<code>`:
+
+| Code | When |
+|---|---|
+| `notABall` | `target` isn't a recorded ball before the correction |
+| `retirement` | a retirement would become a delivery, or the reverse |
+| `invalidBall` | the corrected ball breaks a law (caught off a wide, runs with bowled…) |
+| `playerNotBatting` | `striker` wasn't at the crease for that ball |
+| `newBatterNeeded` | a wicket was added, play went on, and no `newBatter` was given |
+| `playerAlreadyOut`, `unknownPlayer` | a later event (or the edit) no longer fits |
+| `consecutiveOvers`, `overLimit` | a bowler would bowl two overs in a row, or past `maxOversPerBowler` |
+| `overLengthChanged` | a finished over would have a different number of deliveries (a wide or no-ball added or removed) |
+| `inningsWouldEnd` | the innings would already be over (all out, overs used, target reached) before later play: e.g. a wicket after all out, or more balls than the overs allow |
+| `inningsWouldNotEnd` | the innings would still be going, but the next one was already started |
+| `overNotBowled` | an `overBowler` over that hasn't been bowled |
+| `swapAcrossTeams` | the two players are on different sides |
+| `noChange` | the correction changes nothing |
+| `laterEventInvalid` | any other later event that no longer fits |
+
+A correction may change the result (or reopen a finished chase): the change log shows it.
+
+Share codes carry a correction as one token, `C<base64url(JSON)>`, with the JSON fields above.
+
 ## Reducer rules for porting
 
 The Swift reducer is `ios/Packages/CRCore/Sources/CRScoring/Reducer.swift`. Per ball, in order:
@@ -180,6 +254,9 @@ Each file is `{ "description", "match", "then"?, "expected" }`.
 | `tie` | Level scores |
 | `consecutive-overs-blocked` | `bowlerCannotBowlConsecutiveOvers` and `bowlerOverLimit` via `then` |
 | `undo` | Undo past an over end and a wicket, then re-score |
+| `correction-ball-edit` | v0.3: runs, odd-to-even runs (batters keep their ends), who faced, one ball's bowler; a wide in a finished over rejected; undo of a correction |
+| `correction-dismissal` | v0.3: remove a wicket (its new batter is dropped), add one with the new batter; `newBatterNeeded` |
+| `correction-over-bowler-and-swap` | v0.3: bowler of a whole over, a player replaced after the match; `consecutiveOvers` |
 
 A 50-over match (~800 events) is generated in `CRScoringTests/PerformanceTests` rather than
 stored here.
@@ -256,3 +333,10 @@ clash with the analysis contract's `ShotType`), `ShotRegion`, `PlacedShot`, `Sho
 `Match.setShot(_:forEventAt:)`, `Match.placedShots()`, `MatchConfig.ownerAccountID`,
 `scorerAccountIDs`, `canScore(accountID:)`, and the share-code types (`SharePayload`,
 `ShareCode`, `ShareCodeError`, `TeamShare`, `HandoverInfo`, `TeamImportPlan`).
+
+v0.3: `MatchEvent.correction`, `MatchEvent.isPlay`, `Correction`, `CorrectionEdit`,
+`CorrectionRejection` (`code`, `message(names:)`), `ScoringError.invalidCorrection`,
+`Match.correct(_:by:byName:at:adding:)`, `corrections`, `currentTeams` (squads after swaps;
+`team(_:)` uses it), `deliveries()`, `delivery(at:)`, `Delivery`, `changeLog()`,
+`ChangeLogEntry`, `overs(bowledBy:innings:in:)`, `oversPhrase(_:)`, `MatchConfig.canEdit(accountID:)`
+(the owner or a scorer), `BallEvent.summary`, `DismissalKind.plainName`.

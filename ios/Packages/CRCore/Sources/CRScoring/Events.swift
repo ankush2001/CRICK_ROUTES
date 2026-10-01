@@ -125,7 +125,7 @@ public struct BallEvent: Codable, Sendable, Hashable {
         try encodeFields(into: &c)
     }
 
-    fileprivate func encodeFields<K: CodingKey>(into c: inout KeyedEncodingContainer<K>) throws {
+    func encodeFields<K: CodingKey>(into c: inout KeyedEncodingContainer<K>) throws {
         func key(_ k: CodingKeys) -> K { K(stringValue: k.stringValue)! }
         try c.encode(batRuns, forKey: key(.batRuns))
         try c.encode(extra, forKey: key(.extra))
@@ -153,6 +153,10 @@ public enum MatchEvent: Codable, Sendable, Hashable {
     case swapStrike
     /// Declared / abandoned.
     case endInnings
+    /// A fix to something already recorded (contract v0.3). It is appended like any other
+    /// event and references what it changes; nothing recorded before it is rewritten.
+    /// Replay applies it (see `Correction`).
+    case correction(Correction)
 
     /// The JSON `"type"` value.
     public var type: String {
@@ -165,7 +169,14 @@ public enum MatchEvent: Codable, Sendable, Hashable {
         case .retiredHurt: "retiredHurt"
         case .swapStrike: "swapStrike"
         case .endInnings: "endInnings"
+        case .correction: "correction"
         }
+    }
+
+    /// Something that happened on the field (every event except a correction).
+    public var isPlay: Bool {
+        if case .correction = self { return false }
+        return true
     }
 
     private struct Key: CodingKey {
@@ -194,6 +205,7 @@ public enum MatchEvent: Codable, Sendable, Hashable {
         case "retiredHurt": self = .retiredHurt(try c.decode(PlayerID.self, forKey: Key("player")))
         case "swapStrike": self = .swapStrike
         case "endInnings": self = .endInnings
+        case "correction": self = .correction(try Correction(from: decoder))
         default:
             throw DecodingError.dataCorruptedError(forKey: Key("type"), in: c, debugDescription: "Unknown match event type \"\(type)\"")
         }
@@ -217,6 +229,8 @@ public enum MatchEvent: Codable, Sendable, Hashable {
             try c.encode(p, forKey: Key("player"))
         case .swapStrike, .endInnings:
             break
+        case let .correction(correction):
+            try correction.encodeFields(into: &c)
         }
     }
 }

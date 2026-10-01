@@ -5,15 +5,32 @@ import Foundation
 struct Reducer {
     let config: MatchConfig
     let squads: [TeamID: [PlayerID]]
+    /// Whole-over bowler corrections (see `ReplayPlan`).
+    let overBowlers: [OverKey: OverBowler]
     private(set) var toss: (winner: TeamID, decision: TossDecision)?
     private(set) var innings: [InningsBuilder] = []
     private(set) var result: MatchResult?
+    /// Index of the recorded event being applied (`Int.max` for a new event being recorded),
+    /// so whole-over corrections only touch events recorded before them.
+    private var source = Int.max
+    /// When set, every delivery and retirement is logged with who faced and who bowled.
+    var trace: [Delivery]?
 
+    /// A match with no corrections applied (their steps must go through `ReplayPlan`).
     init(match: Match) {
-        config = match.config
         var squads: [TeamID: [PlayerID]] = [:]
         for team in match.teams where squads[team.id] == nil { squads[team.id] = team.playerIDs }
+        self.init(config: match.config, squads: squads, overBowlers: [:])
+    }
+
+    init(config: MatchConfig, plan: ReplayPlan) {
+        self.init(config: config, squads: plan.squads, overBowlers: plan.overBowlers)
+    }
+
+    init(config: MatchConfig, squads: [TeamID: [PlayerID]], overBowlers: [OverKey: OverBowler]) {
+        self.config = config
         self.squads = squads
+        self.overBowlers = overBowlers
     }
 
     private var bpo: Int { config.ballsPerOver }
@@ -25,6 +42,87 @@ struct Reducer {
     }
 
     private func other(_ team: TeamID) -> TeamID { team == config.teamA ? config.teamB : config.teamA }
+
+    /// The innings in progress, if any (for classifying rejected corrections).
+    var liveInnings: Int? { liveIndex }
+
+    /// The number of the over the next ball belongs to (1-based).
+    static func nextOver(_ inn: InningsBuilder) -> Int {
+        (inn.state.overs.last?.isComplete ?? true) ? inn.state.overs.count + 1 : inn.state.overs.count
+    }
+
+    /// The corrected bowler for an over, when a whole-over correction covers the event being applied.
+    private func correctedBowler(innings i: Int, over: Int) -> PlayerID? {
+        guard let o = overBowlers[OverKey(innings: i, over: over)], source < o.before else { return nil }
+        return o.bowler
+    }
+
+    /// Why innings `i` closed.
+    func endReason(_ i: Int) -> CorrectionRejection.InningsEnd {
+        let inn = innings[i], s = inn.state
+        if s.wickets >= config.playersPerSide - 1 { return .allOut }
+        if let target = s.target, s.runs >= target { return .targetReached }
+        if s.legalBalls >= s.maxLegalBalls { return .oversUsed }
+        if inn.endedEarly { return .declared }
+        return .noBatters
+    }
+
+    // MARK: Apply a planned step (corrections)
+
+    /// Applies one step of a `ReplayPlan`: the event, plus a ball correction's striker, bowler
+    /// (this ball only) and new batter.
+    mutating func apply(_ step: Step) throws {
+        source = step.source
+        defer { source = .max }
+        guard case let .ball(ball) = step.event else {
+            try apply(step.event)
+            return
+        }
+        if result != nil { throw ScoringError.matchOver }
+        guard let i = liveIndex, !innings[i].needsBatter else { throw ScoringError.notExpected(step.event) }
+        if ball.isRetirement {
+            log(ball, step: step, in: i, striker: ball.wicket!.batter, bowler: innings[i].bowler)
+            try apply(step.event)
+        } else {
+            guard !innings[i].needsBowler, let current = innings[i].bowler else { throw ScoringError.notExpected(step.event) }
+            var restore: PlayerID?
+            if let want = step.bowler, want != current {
+                try checkBowlerForOneBall(want, in: innings[i])
+                innings[i].bowler = want
+                restore = current
+            }
+            var swapped = false
+            if let facing = step.striker, facing != innings[i].striker {
+                guard facing == innings[i].nonStriker else { throw ScoringError.invalidCorrection(.playerNotBatting(facing)) }
+                innings[i].swapEnds()
+                swapped = true
+            }
+            if let striker = innings[i].striker {
+                log(ball, step: step, in: i, striker: striker, bowler: innings[i].bowler)
+            }
+            try apply(step.event)
+            if liveIndex == i {
+                // Put the batters back at the ends they were recorded at, and the recorded
+                // bowler back for the rest of the over.
+                if swapped != step.keepEnds { innings[i].swapEnds() }
+                if let restore, innings[i].bowler != nil, !innings[i].needsBowler { innings[i].bowler = restore }
+            }
+        }
+        if let newBatter = step.newBatter, liveIndex == i, innings[i].needsBatter {
+            try apply(.newBatter(newBatter))
+        }
+    }
+
+    private mutating func log(_ ball: BallEvent, step: Step, in i: Int, striker: PlayerID, bowler: PlayerID?) {
+        guard trace != nil else { return }
+        let inn = innings[i]
+        let legal = inn.state.legalBalls, bpo = max(1, config.ballsPerOver)
+        let over = legal / bpo + 1
+        let overEdited = overBowlers[OverKey(innings: i, over: over)].map { step.source < $0.before } ?? false
+        trace!.append(Delivery(eventIndex: step.source, innings: i, over: over, label: "\(legal / bpo).\(legal % bpo + 1)",
+                               ball: ball, striker: striker, nonStriker: striker == inn.striker ? inn.nonStriker : inn.striker,
+                               bowler: bowler, isEdited: step.edited || overEdited))
+    }
 
     // MARK: Apply
 
@@ -62,11 +160,17 @@ struct Reducer {
             if innings[i].striker == nil { innings[i].striker = player } else { innings[i].nonStriker = player }
             innings[i].needsBatter = false
 
-        case let .newBowler(player):
+        case let .newBowler(requested):
             guard let i = liveIndex, !innings[i].needsBatter else { throw ScoringError.notExpected(event) }
+            // A whole-over correction supersedes the bowler recorded for that over.
+            let player = correctedBowler(innings: i, over: Self.nextOver(innings[i])) ?? requested
             if !innings[i].needsBowler {
                 // Mid-over change (injury) or correcting the choice before the over starts.
-                guard let current = innings[i].bowler, current != player else { throw ScoringError.notExpected(event) }
+                guard let current = innings[i].bowler else { throw ScoringError.notExpected(event) }
+                if current == player {
+                    if player != requested { return }
+                    throw ScoringError.notExpected(event)
+                }
             }
             try checkBowler(player, in: innings[i])
             innings[i].bowler = player
@@ -90,10 +194,15 @@ struct Reducer {
             guard let i = liveIndex else { throw ScoringError.notExpected(event) }
             innings[i].endedEarly = true
             close(i)
+
+        case .correction:
+            // Corrections are applied by `ReplayPlan` before reducing, never reduced themselves.
+            throw ScoringError.notExpected(event)
         }
     }
 
-    private mutating func startInnings(_ event: MatchEvent, batting: TeamID, striker: PlayerID, nonStriker: PlayerID, bowler: PlayerID) throws {
+    private mutating func startInnings(_ event: MatchEvent, batting: TeamID, striker: PlayerID, nonStriker: PlayerID, bowler recorded: PlayerID) throws {
+        let bowler = correctedBowler(innings: innings.count, over: 1) ?? recorded
         guard innings.count < 2, liveIndex == nil, batting == config.teamA || batting == config.teamB,
               config.teamA != config.teamB else { throw ScoringError.notExpected(event) }
         if let first = innings.first {
@@ -129,6 +238,16 @@ struct Reducer {
         // Law 11 / MCC 17.8: nobody bowls two consecutive overs, or parts of them.
         guard !inn.previousOverBowlers.contains(player) else { throw ScoringError.bowlerCannotBowlConsecutiveOvers(player) }
         guard !exceedsLimit(player, in: inn) else { throw ScoringError.bowlerOverLimit(player) }
+    }
+
+    /// A ball correction's bowler for one ball: in the field, didn't bowl the previous over,
+    /// and has a ball left under the limit.
+    private func checkBowlerForOneBall(_ player: PlayerID, in inn: InningsBuilder) throws {
+        guard inn.field.contains(player) else { throw ScoringError.unknownPlayer(player) }
+        guard !inn.previousOverBowlers.contains(player) else { throw ScoringError.bowlerCannotBowlConsecutiveOvers(player) }
+        if let maxOvers = config.maxOversPerBowler, (inn.bowlerLine(player)?.legalBalls ?? 0) + 1 > maxOvers * bpo {
+            throw ScoringError.bowlerOverLimit(player)
+        }
     }
 
     /// Would bowling the rest of the current over take `player` past `maxOversPerBowler`?

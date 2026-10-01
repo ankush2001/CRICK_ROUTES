@@ -1,0 +1,175 @@
+{
+  "description": "v0.3 dismissal corrections. Recorded: asha c finn b eli (chen comes in), chen 1, ben 0. Correction [5] removes the wicket: chen's arrival [2] is dropped, so asha faced the single (1 off 2) and ben the dot. Correction [6] adds a wicket to [4]: ben lbw b eli, dev comes in at ben's end (on strike). Now 1/1 after 0.3: fall of wicket 1-1 at 0.3 (ben), chen yet to bat. Then making asha bowled at [3] without saying who came in is rejected: play went on (newBatterNeeded).",
+  "match": {
+    "config": {
+      "id": "golden-correction-dismissal",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 2,
+      "ballsPerOver": 6,
+      "playersPerSide": 4,
+      "maxOversPerBowler": null,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-09-29T10:00:00Z",
+      "venue": "Riverside Oval"
+    },
+    "teams": [
+      {
+        "id": "strikers",
+        "name": "Strikers",
+        "shortName": "STR",
+        "colorHex": "#F97316",
+        "playerIDs": [
+          "asha",
+          "ben",
+          "chen",
+          "dev"
+        ]
+      },
+      {
+        "id": "titans",
+        "name": "Titans",
+        "shortName": "TIT",
+        "colorHex": "#2563EB",
+        "playerIDs": [
+          "eli",
+          "finn",
+          "gus",
+          "hal"
+        ]
+      }
+    ],
+    "players": [
+      {
+        "id": "asha",
+        "name": "Asha"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      },
+      {
+        "id": "chen",
+        "name": "Chen"
+      },
+      {
+        "id": "dev",
+        "name": "Dev"
+      },
+      {
+        "id": "eli",
+        "name": "Eli"
+      },
+      {
+        "id": "finn",
+        "name": "Finn"
+      },
+      {
+        "id": "gus",
+        "name": "Gus"
+      },
+      {
+        "id": "hal",
+        "name": "Hal"
+      }
+    ],
+    "events": [
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"eli"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"caught","batter":"asha","fielder":"finn"}},
+      {"type":"newBatter","player":"chen"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"correction","edit":"ball","target":1,"ball":{"batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},"striker":null,"bowler":null,"newBatter":null,"by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"},
+      {"type":"correction","edit":"ball","target":4,"ball":{"batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"lbw","batter":"ben","fielder":null}},"striker":null,"bowler":null,"newBatter":"dev","by":"acc-scorer","byName":"Sam Scorer","at":"2026-09-29T11:00:00Z"}
+    ]
+  },
+  "then": [
+    {
+      "op": "record",
+      "event": {
+        "type": "correction",
+        "edit": "ball",
+        "target": 3,
+        "ball": {
+          "batRuns": 0,
+          "extra": null,
+          "extraRuns": 0,
+          "isBoundary": false,
+          "wicket": {
+            "kind": "bowled",
+            "batter": "asha",
+            "fielder": null
+          }
+        },
+        "striker": null,
+        "bowler": null,
+        "newBatter": null,
+        "by": "acc-scorer",
+        "byName": "Sam Scorer",
+        "at": "2026-09-29T11:00:00Z"
+      },
+      "expectError": "invalidCorrection.newBatterNeeded"
+    }
+  ],
+  "expected": {
+    "prompt": null,
+    "striker": "dev",
+    "nonStriker": "asha",
+    "bowler": "eli",
+    "yetToBat": [
+      "chen"
+    ],
+    "innings": [
+      {
+        "runs": 1,
+        "wickets": 1,
+        "legalBalls": 3,
+        "oversText": "0.3",
+        "battingOrder": [
+          "asha",
+          "ben",
+          "dev"
+        ],
+        "batting": [
+          {
+            "player": "asha",
+            "runs": 1,
+            "balls": 2,
+            "out": false
+          },
+          {
+            "player": "ben",
+            "runs": 0,
+            "balls": 1,
+            "out": true,
+            "dismissal": "lbw",
+            "dismissedBy": "eli"
+          },
+          {
+            "player": "dev",
+            "runs": 0,
+            "balls": 0,
+            "out": false
+          }
+        ],
+        "bowling": [
+          {
+            "player": "eli",
+            "legalBalls": 3,
+            "runs": 1,
+            "wickets": 1
+          }
+        ],
+        "fallOfWickets": [
+          {
+            "wicketNumber": 1,
+            "runs": 1,
+            "ballsIntoInnings": 3,
+            "batter": "ben"
+          }
+        ]
+      }
+    ]
+  }
+}

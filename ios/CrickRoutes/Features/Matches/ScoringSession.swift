@@ -42,6 +42,7 @@ final class ScoringSession {
     /// Records `event`; on a `ScoringError` shows a kind message and returns `false`.
     @discardableResult
     func record(_ event: MatchEvent) -> Bool {
+        reloadIfChanged()
         do {
             try match.record(event)
         } catch let error as ScoringError {
@@ -61,15 +62,31 @@ final class ScoringSession {
 
     /// Adds (or clears) where the ball at `eventIndex` went. Never changes the score.
     func setShot(_ shot: ShotPlacement?, forEventAt eventIndex: Int) {
+        reloadIfChanged()
         guard match.setShot(shot, forEventAt: eventIndex) else { return }
         refresh()
         store.save(match)
+    }
+
+    /// Picks up changes saved elsewhere while this screen was away (an edit from the scorecard
+    /// or the ball-by-ball list), so the next ball never saves over them.
+    func reloadIfChanged() {
+        guard let stored = store.match(match.id), stored.events != match.events || stored.players != match.players else { return }
+        match = stored
+        refresh()
+    }
+
+    /// Whether Undo would revert an edit rather than remove a ball.
+    var undoRevertsEdit: Bool {
+        if case .correction? = match.events.last { return true }
+        return false
     }
 
     /// Undo stops at the match setup (toss and the first innings' openers).
     var canUndo: Bool { match.events.count > setupEventCount }
 
     func undo() {
+        reloadIfChanged()
         guard canUndo else { return }
         match.undo()
         refresh()
@@ -143,7 +160,8 @@ final class ScoringSession {
         case let .bowlerCannotBowlConsecutiveOvers(p): "\(name(p)) bowled the last over. Pick someone else."
         case let .bowlerOverLimit(p): "\(name(p)) has used up their overs."
         case let .invalidBall(reason): reason.hasSuffix(".") ? reason : reason + "."
-        case .matchOver: "The match is over. Undo to change the last ball."
+        case .matchOver: "The match is over. Undo to change the last ball, or edit any ball from the scorecard."
+        case let .invalidCorrection(reason): reason.message(names: { self.name($0) })
         }
     }
 }

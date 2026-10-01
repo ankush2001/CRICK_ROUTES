@@ -86,13 +86,56 @@
       "description": "Discriminated by `type`; the other fields sit next to it (no nesting, no `_0` keys).",
       "type": "object",
       "required": ["type"],
-      "properties": { "type": { "enum": ["toss", "startInnings", "ball", "newBatter", "newBowler", "retiredHurt", "swapStrike", "endInnings"] } },
+      "properties": { "type": { "enum": ["toss", "startInnings", "ball", "newBatter", "newBowler", "retiredHurt", "swapStrike", "endInnings", "correction"] } },
       "oneOf": [
         { "$ref": "#/$defs/TossEvent" },
         { "$ref": "#/$defs/StartInningsEvent" },
         { "$ref": "#/$defs/BallEvent" },
         { "$ref": "#/$defs/PlayerEvent" },
-        { "$ref": "#/$defs/BareEvent" }
+        { "$ref": "#/$defs/BareEvent" },
+        { "$ref": "#/$defs/CorrectionEvent" }
+      ]
+    },
+
+    "BallFields": {
+      "description": "A ball's fields without `type` (used inside a correction).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batRuns": { "$ref": "#/$defs/Runs", "default": 0 },
+        "extra": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtraKind" }], "default": null },
+        "extraRuns": { "$ref": "#/$defs/Runs", "default": 0 },
+        "isBoundary": { "type": "boolean", "default": false },
+        "wicket": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/Wicket" }], "default": null },
+        "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ShotPlacement" }] }
+      }
+    },
+
+    "CorrectionEvent": {
+      "description": "v0.3. A fix to something already recorded, appended to the log; nothing earlier is rewritten. Replay applies corrections before reducing (contract/scoring/README.md, 'v0.3 additions'). `edit` picks the fields: `ball` (target, ball, striker, bowler, newBatter), `overBowler` (innings, overs, bowler) or `swapPlayers` (player, with). `by`/`byName` say who made it, `at` when.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "edit", "at"],
+      "properties": {
+        "type": { "const": "correction" },
+        "edit": { "enum": ["ball", "overBowler", "swapPlayers"] },
+        "target": { "type": "integer", "minimum": 0, "description": "ball: index in `events` of the recorded ball it corrects." },
+        "ball": { "$ref": "#/$defs/BallFields", "description": "ball: the ball as it really was." },
+        "striker": { "$ref": "#/$defs/NullablePlayerID", "description": "ball: who faced it (one of the two batters at the crease), or null." },
+        "bowler": { "$ref": "#/$defs/NullablePlayerID", "description": "ball: who bowled this ball only, or null. overBowler: who bowled the overs." },
+        "newBatter": { "$ref": "#/$defs/NullablePlayerID", "description": "ball: who came in after a wicket added to a ball recorded without one." },
+        "innings": { "type": "integer", "minimum": 1, "description": "overBowler: 1-based innings." },
+        "overs": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1, "description": "overBowler: 1-based over numbers." },
+        "player": { "$ref": "#/$defs/PlayerID", "description": "swapPlayers: one player." },
+        "with": { "$ref": "#/$defs/PlayerID", "description": "swapPlayers: the other (may be new to the match)." },
+        "by": { "type": ["string", "null"], "description": "Account that made the change." },
+        "byName": { "type": ["string", "null"], "description": "Its display name at the time." },
+        "at": { "type": "string", "format": "date-time", "description": "When, to the second." }
+      },
+      "allOf": [
+        { "if": { "properties": { "edit": { "const": "ball" } } }, "then": { "required": ["target", "ball"] } },
+        { "if": { "properties": { "edit": { "const": "overBowler" } } }, "then": { "required": ["innings", "overs", "bowler"] } },
+        { "if": { "properties": { "edit": { "const": "swapPlayers" } } }, "then": { "required": ["player", "with"] } }
       ]
     },
 

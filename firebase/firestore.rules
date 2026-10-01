@@ -1,0 +1,240 @@
+rules_version = '2';
+
+// Crick Routes Firestore security rules (stream M). Read firebase/README.md first.
+//
+// Principles:
+// - Nothing is public by default. Every document is readable only by the people it belongs to,
+//   except a match whose owner has switched on an unlisted, expiring follow link (decision #7).
+// - Account ids in Firestore are Firebase Auth uids. Sync maps the app's local `acc_...` ids to
+//   uids through the cloud link, so `ownerAccountID` / `scorerAccountIDs` hold uids here.
+// - Phone numbers never go in a shared or public document. The only place for one is the
+//   owner-only `users/{uid}/private/{doc}` subcollection.
+// - Juniors are shown by initials in anything a follow link can read (decisions #7 and #9).
+// - Match events are append-only, with a gap-free sequence number. No one can change or delete
+//   an event; corrections are new events (any `type` is accepted, so CRScoring's correction
+//   events work without a rules change).
+// - Anything not matched below is denied.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Keys that would put contact details in a document other people can read.
+    function contactKeys() {
+      return ['phone', 'phoneNumber', 'mobile', 'email', 'contacts'];
+    }
+
+    function hasNoContactDetails(data) {
+      return !data.keys().hasAny(contactKeys());
+    }
+
+    // Short initials only, e.g. "SC" or "S.C.".
+    function isInitials(value) {
+      return value is string && value.matches('^[A-Z][A-Z. ]{0,5}$');
+    }
+
+    // What a follow link may show for a player. Juniors: initials, always. Adults: initials
+    // unless the player has agreed to show their name (`nameConsent`), which is off by default.
+    function publicNameAllowed(data) {
+      return isInitials(data.publicName)
+        || (data.isJunior == false && data.get('nameConsent', false) == true
+            && data.publicName is string && data.publicName.size() > 0 && data.publicName.size() <= 60);
+    }
+
+    // ---------- Users ----------
+
+    // users/{uid}: the account's own cloud profile. Only the owner can read or write it.
+    match /users/{uid} {
+      allow read: if isUser(uid);
+      allow create, update: if isUser(uid)
+        && incoming().keys().hasOnly(['displayName', 'initials', 'localAccountID', 'createdAt', 'updatedAt', 'isJunior'])
+        && (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 60));
+      allow delete: if isUser(uid);
+
+      // users/{uid}/private/{doc}: phone numbers and anything else only the owner may see.
+      match /private/{doc} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    // ---------- Teams ----------
+
+    function isTeamMember(data) {
+      return signedIn() && (data.ownerAccountID == request.auth.uid
+        || request.auth.uid in data.get('memberAccountIDs', []));
+    }
+
+    match /teams/{teamId} {
+      allow read: if isTeamMember(existing());
+      allow create: if signedIn()
+        && incoming().ownerAccountID == request.auth.uid
+        && incoming().get('memberAccountIDs', []) is list
+        && hasNoContactDetails(incoming())
+        && incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 80;
+      // Only the owner edits a team, and ownership can't move by an ordinary edit.
+      allow update: if signedIn()
+        && existing().ownerAccountID == request.auth.uid
+        && incoming().ownerAccountID == existing().ownerAccountID
+        && incoming().get('memberAccountIDs', []) is list
+        && hasNoContactDetails(incoming());
+      allow delete: if signedIn() && existing().ownerAccountID == request.auth.uid;
+    }
+
+    // ---------- Players ----------
+
+    // players/{playerId}: a roster player. Private to the account that owns it. Phone numbers stay
+    // on the phone that added them (docs/SOCIAL.md), so they're rejected here.
+    function validPlayer(data) {
+      return data.ownerAccountID == request.auth.uid
+        && data.isJunior is bool
+        && isInitials(data.initials)
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 60
+        && hasNoContactDetails(data);
+    }
+
+    match /players/{playerId} {
+      allow read: if signedIn() && existing().ownerAccountID == request.auth.uid;
+      allow create: if signedIn() && validPlayer(incoming());
+      allow update: if signedIn() && existing().ownerAccountID == request.auth.uid && validPlayer(incoming());
+      allow delete: if signedIn() && existing().ownerAccountID == request.auth.uid;
+    }
+
+    // ---------- Matches ----------
+
+    function matchPath(matchId) {
+      return /databases/$(database)/documents/matches/$(matchId);
+    }
+
+    function isOwner(m) {
+      return signedIn() && m.ownerAccountID == request.auth.uid;
+    }
+
+    function isScorer(m) {
+      return signedIn() && request.auth.uid in m.get('scorerAccountIDs', []);
+    }
+
+    function isMatchMember(m) {
+      return isOwner(m) || isScorer(m);
+    }
+
+    // The unlisted follow link (decision #7): off unless the owner turns it on, and it expires.
+    function followLinkLive(m) {
+      return m.get('follow', {}).get('enabled', false) == true
+        && request.time < m.follow.expiresAt;
+    }
+
+    // A follow link may be on for at most 7 days at a time.
+    function validFollow(data) {
+      return !('follow' in data)
+        || (data.follow.keys().hasOnly(['enabled', 'expiresAt'])
+            && data.follow.enabled is bool
+            && (data.follow.enabled == false
+                || (data.follow.expiresAt is timestamp
+                    && data.follow.expiresAt > request.time
+                    && data.follow.expiresAt <= request.time + duration.value(7, 'd'))));
+    }
+
+    // Fields a match document may have. It's readable through a follow link, so it never holds
+    // player names or contact details: names are in the `lineup` subcollection, checked per player.
+    function matchFields() {
+      return ['ownerAccountID', 'scorerAccountIDs', 'lastSeq', 'follow', 'title', 'status',
+              'config', 'teamNames', 'schemaVersion', 'createdAt', 'updatedAt'];
+    }
+
+    function validMatchShape(data) {
+      return data.keys().hasOnly(matchFields())
+        && data.ownerAccountID is string
+        && data.get('scorerAccountIDs', []) is list
+        && data.get('scorerAccountIDs', []).size() <= 20
+        && data.lastSeq is int
+        && validFollow(data);
+    }
+
+    // The only change a scorer (or the owner) makes while scoring: lastSeq + 1, written in the
+    // same batch as event `lastSeq + 1` (see the events rule).
+    function isAppendBump(matchId) {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['lastSeq', 'updatedAt'])
+        && incoming().lastSeq == existing().lastSeq + 1
+        && existsAfter(/databases/$(database)/documents/matches/$(matchId)/events/$(string(incoming().lastSeq)));
+    }
+
+    match /matches/{matchId} {
+      // Members can query their matches. Followers can open one match by its (unguessable) id
+      // while the link is live, but can't list or search matches: that's what keeps it unlisted.
+      allow get: if isMatchMember(existing()) || followLinkLive(existing());
+      allow list: if isMatchMember(existing());
+
+      // Nothing is public by default: a new match starts with the follow link off and no events.
+      allow create: if signedIn()
+        && incoming().ownerAccountID == request.auth.uid
+        && validMatchShape(incoming())
+        && incoming().lastSeq == 0
+        && incoming().get('follow', {}).get('enabled', false) == false;
+
+      // The owner edits details, scorers and the follow link; ownership and lastSeq only move
+      // as described. Scorers may only bump lastSeq alongside a new event.
+      allow update: if signedIn() && validMatchShape(incoming()) && (
+          (isOwner(existing())
+            && incoming().ownerAccountID == existing().ownerAccountID
+            && (incoming().lastSeq == existing().lastSeq || isAppendBump(matchId)))
+          || (isScorer(existing()) && isAppendBump(matchId))
+        );
+
+      // Deleting a match document doesn't delete its events (append-only); see README "Deleting data".
+      allow delete: if isOwner(existing());
+
+      // matches/{matchId}/events/{seq}: the ball-by-ball log. Document id = the sequence number.
+      match /events/{eventId} {
+        allow read: if isMatchMember(get(matchPath(matchId)).data)
+          || followLinkLive(get(matchPath(matchId)).data);
+
+        // Append only: event `n` must be the next one (the match's lastSeq goes from n-1 to n in
+        // the same batch), written by the owner or a listed scorer, with a known shape.
+        allow create: if signedIn()
+          && isMatchMember(get(matchPath(matchId)).data)
+          && incoming().keys().hasOnly(['seq', 'type', 'payload', 'authorAccountID', 'createdAt', 'clientEventID'])
+          && incoming().seq is int
+          && incoming().seq >= 1
+          && eventId == string(incoming().seq)
+          && get(matchPath(matchId)).data.lastSeq == incoming().seq - 1
+          && getAfter(matchPath(matchId)).data.lastSeq == incoming().seq
+          && incoming().type is string && incoming().type.size() > 0 && incoming().type.size() <= 40
+          && incoming().payload is map
+          && hasNoContactDetails(incoming().payload)
+          && incoming().authorAccountID == request.auth.uid
+          && incoming().createdAt == request.time;
+
+        // History is never rewritten. Corrections are new events.
+        allow update, delete: if false;
+      }
+
+      // matches/{matchId}/lineup/{playerId}: the names a follow link shows, one document per player.
+      match /lineup/{playerId} {
+        allow read: if isMatchMember(get(matchPath(matchId)).data)
+          || followLinkLive(get(matchPath(matchId)).data);
+        allow create, update: if isOwner(get(matchPath(matchId)).data)
+          && incoming().keys().hasOnly(['publicName', 'isJunior', 'nameConsent', 'teamID'])
+          && incoming().isJunior is bool
+          && publicNameAllowed(incoming());
+        allow delete: if isOwner(get(matchPath(matchId)).data);
+      }
+    }
+  }
+}

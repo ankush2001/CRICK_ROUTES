@@ -1,0 +1,18 @@
+{
+  "name": "crick-routes-firebase",
+  "private": true,
+  "description": "Firestore security rules and their emulator tests (stream M). See README.md.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-crick-routes \"node --test tests/*.test.js\"",
+    "deploy:rules": "firebase deploy --only firestore:rules"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "firebase": "12.19.0",
+    "firebase-tools": "15.32.0"
+  }
+}

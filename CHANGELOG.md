@@ -16,6 +16,9 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 - `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
 - Next: market analysis, Firebase backend, on-device pose engine, improvements (see [docs/NEXT.md](docs/NEXT.md)).
 
+## m20-never-lose-a-match · 2026-10-01
+- Never lose a match (Cycle 1 #5, Omar): every ball, undo and edit is first appended to a per-match journal, then the match file is atomically replaced. Launch recovers from the journal after a crash; damaged files are kept aside, never deleted. Per-match revisions stop the scoring pad and the edit sheet overwriting each other. Automatic local backups (newest 10, 25 MB cap) with Me → Settings → Backups to restore. Scorecard export to PDF and CSV, with edited balls marked and the change log included. Crash fuzz tests plus a kill-and-relaunch UI test (#17). Merged via PR #17.
+
 ## m19-firebase-foundation · 2026-10-01
 - Firebase foundation (stream M, Zara): Firebase is optional. Without `GoogleService-Info.plist` the app runs local-only, as before. With it, "Continue with Google" signs in and links the local account and data; delete account removes cloud data too; phone sign-in is built but off until the founder approves. Firestore rules (`firebase/`): nothing public by default, append-only match events for owner and scorers only, private phone numbers, juniors shown by initials. 40 rules tests on an Ubuntu emulator job. firebase-ios-sdk 12.19.2 and GoogleSignIn 10.0.0, with no analytics or ad code linked. Setup steps are in [docs/FIREBASE.md](docs/FIREBASE.md). Merged via PR #16.
 

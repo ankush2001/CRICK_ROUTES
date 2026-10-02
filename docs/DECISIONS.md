@@ -5,6 +5,7 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 
 | Date | Decision | Aria | Dev | Maya | Founder | Notes |
 |---|---|---|---|---|---|---|
+| 2026-10-02 | App name is "Crick Routes" (with a k), confirmed by the founder | — | — | — | ✅ | Store, trademark and domain checks still pending (see marketing/app-store-listing.md) |
 | 2026-10-02 | **Marketing drafts (Lena, `marketing/`): founder decisions needed.** (1) App name: keep "Crick Routes" (recommended) or "Nets to Middle"/"Knock"; store/trademark checks still to do. (2) Paid Apple Developer account (US$99/yr) for TestFlight and the App Store. (3) Any spend (posters, interview thank-yous, Apple Ads or Instagram boosts, domain); ₹0 plan is the default. (4) Publishing: store submission and copy, website and waitlist (and where sign-ups are stored), Instagram account and each post, interview recruiting. (5) Whether the first store build ships with Firebase (changes the privacy label). | — | — | pending | pending | Drafts only. Maya to review honesty and privacy. Requests: rename the simulated "Upload and analyse" step (Mei/Maya); add a privacy manifest and the encryption flag (Dev) |
 | 2026-10-01 | Live-follow link: scorers as well as the owner may turn it on or off (still at most 7 days) | — | — | — | ✅ | PR #19 rules as built by Leo |
 | 2026-10-01 | Deleting synced data: event documents are cleaned up by a free admin script the founder runs (option a), not a Blaze Cloud Function | — | — | — | ✅ | See docs/FIREBASE.md, "Deleting synced data" |

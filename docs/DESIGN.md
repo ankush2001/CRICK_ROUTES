@@ -91,6 +91,49 @@ Images of a match, one innings or a player's best knock, shared from the scoreca
   matches a blue **Example data** mark. Footer: "Scored with Crick Routes", plain text.
 - Runs and wickets are scored records, so they take no confidence badge.
 
+## How to record (BALL_TRACKING.md §8)
+
+Content: [HOW_TO_RECORD.md](HOW_TO_RECORD.md). Code: `Features/HowToRecord/`, wired into `Features/NewAnalysis/`.
+
+- **Goal picker first.** The setup step opens with "What do you want to measure?": Batting technique
+  (side-on), Pitch map (behind the bowler), Speed (**Coming soon**, disabled, D1). The goal *is*
+  the camera position (`RecordingGoal.cameraPosition`); behind the batter and "not sure" stay
+  available under "Already filmed from another angle?" for imported videos.
+- **Setup card.** A diagram drawn with `Canvas` (turf, pitch, chalk stumps and creases, volt
+  phone and dashed distance line), then the facts as Dynamic Type text (the diagram's own labels
+  are fixed size, so the numbers are always repeated beside it and in its VoiceOver label).
+  "Why so high?" behind the bowler. A "How to record" button and a plain "Next: calibration, coming
+  with ball tracking" line: no calibration UI until Ravi's tracker lands.
+- **Checklist** on the Video step: six optional ticks (tripod, 240 fps with per-iPhone notes,
+  both stumps, light, ball, 3 GB free). Nothing is blocked; partial ticks show "Some balls may not
+  be measurable" in warning colour. "Skip" folds it to "n of 6 ticked".
+- **Live chips** in Capture Coach (`CRStatusChip`, always dark over the camera): Stumps (manual
+  tick until detection), Level (Core Motion roll, green ≤2°, amber ≤5°, red beyond), fps (240 green,
+  120 amber), Steady (gyro, red while moving, green after 1 s still), Storage (3 GB+ green, 1–3
+  amber). One line under them gives the fix for the worst chip. **Advisory only, never blocks
+  recording.** The light chip waits for thresholds from test clips.
+- **Guide** (`HowToRecordGuide`): §1–8 as cards, from the setup card, the Video step and
+  Me › Settings › Help. Pitch map and speed are described as coming; no accuracy promises.
+
+`CRStatusChip` (CRDesign): good / fair / poor / unknown, each with its own symbol
+(checkmark, triangle, octagon, dashed circle) so colour is never alone; VoiceOver reads
+"Level, good". Use it for any live green/amber/red check.
+
+## Our promise (#13)
+
+`Features/Me/OurPromiseScreen.swift`, words from `marketing/promise.md` (Lena, Maya). Plain text on
+one solid card, neutral icons, no volt, no marketing flourish. In Me › Settings › Help and as an
+optional row at the end of onboarding ("This is me" step). A unit test keeps the four core points
+and bans overclaims ("accurate", "unlimited", "100%", "upload"). Re-check each line whenever the
+app changes what it collects or sends.
+
+## Honest wording in the analysis flow
+
+Nothing is uploaded: the video step keeps the file in the app. The button is **Analyse**, the
+first pipeline row is **Saving video on this phone**, the header **Analysing on this phone**, and
+with the simulated engine the running header already carries `CRSimulatedTag` and says the
+deliveries will be example data.
+
 ## Platform notes
 
 - **iOS:** SwiftUI, SF Pro Rounded numerals, native `TabView`, `.glassEffect` gated to iOS 26.

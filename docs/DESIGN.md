@@ -91,6 +91,12 @@ Images of a match, one innings or a player's best knock, shared from the scoreca
   matches a blue **Example data** mark. Footer: "Scored with Crick Routes", plain text.
 - Runs and wickets are scored records, so they take no confidence badge.
 
+## App icon and opening screen (brainstorm)
+
+Not decided yet. Four icon concepts and three opening-screen concepts, all drawn in code from these
+tokens, are in [`design/brainstorm/`](../design/brainstorm/README.md) for the founder to pick. Rule
+carried into all of them: volt marks only the ball, as in the app.
+
 ## Platform notes
 
 - **iOS:** SwiftUI, SF Pro Rounded numerals, native `TabView`, `.glassEffect` gated to iOS 26.

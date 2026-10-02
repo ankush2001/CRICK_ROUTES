@@ -70,6 +70,7 @@ enum AccountActions {
             for player in env.scoring.players.map(\.id) { env.scoring.deletePlayer(player) }
             env.scoring.deleteAllBackups()
             env.contacts.removeAll()
+            DismissalLinkStore.shared.removeAll()
             MeProfileStore(accountID: nil).reset()
         } else {
             plan.sessionIDs.forEach(env.store.delete)

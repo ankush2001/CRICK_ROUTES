@@ -105,6 +105,10 @@ struct BallByBallScreen: View {
             ForEach(balls) { d in
                 Divider().overlay(CRColor.surfaceStroke)
                 row(match, d, canEdit: canEdit)
+                // "Why I got out" (Cycle 1 #19): link net clips to a wicket.
+                if let out = d.ball.wicket?.batter, !d.ball.isRetirement {
+                    DismissalLinkButton(match: match, eventIndex: d.eventIndex, batter: out).padding(.leading, 36 + CRSpacing.s)
+                }
             }
         }
         .crCard(padding: CRSpacing.s)

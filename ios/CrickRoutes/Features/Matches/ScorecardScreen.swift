@@ -195,6 +195,10 @@ private struct InningsCard: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(match.name(of: line.player)), \(atCrease ? "batting" : MatchText.dismissal(line, in: match)), \(line.runs) runs off \(line.balls) balls, \(line.fours) fours, \(line.sixes) sixes")
                 .modifier(EditActions(actions: battingEdits(line)))
+                // "Why I got out" (Cycle 1 #19): link net clips to this dismissal.
+                if line.isOut, let d = deliveries.last(where: { $0.ball.wicket?.batter == line.player && !$0.ball.isRetirement }) {
+                    DismissalLinkButton(match: match, eventIndex: d.eventIndex, batter: line.player)
+                }
                 Divider().overlay(CRColor.surfaceStroke)
             }
             let yet = yetToBat

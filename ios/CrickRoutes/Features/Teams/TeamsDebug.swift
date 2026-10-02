@@ -12,7 +12,7 @@ import CRScoring
 /// - `-openTeam <index>`: opens the team at that index.
 /// - `-openTeamEditor [index]`: opens the editor for a new team, or the team at that index.
 /// - `-openPlayerEditor [index]`: opens the editor for a new player, or the player at that index.
-/// - `-scrollTo <id>`: scrolls to a section: `trend|bowling|technique|matches` on a profile, a leaderboard
+/// - `-scrollTo <id>`: scrolls to a section: `trend|bowling|technique|dismissals|matches` on a profile, a leaderboard
 ///   metric (`battingAverage`, `economy`, …) on the home screen.
 enum TeamsDebug {
     struct Launch {

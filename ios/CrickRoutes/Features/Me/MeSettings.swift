@@ -9,6 +9,7 @@ struct MeSettingsScreen: View {
     @Environment(AppEnvironment.self) private var env
     @AppStorage(SessionSetup.defaultBattingHandKey) private var defaultHand: String = BattingHand.right.rawValue
     @AppStorage(AnalysisEngineChoice.key) private var engineChoice: String = AnalysisEngineChoice.default.rawValue
+    @AppStorage(KeepVideosSettings.autoSaveRecordingsKey) private var autoSavePhotos = false
     @State private var totalBytes: Int64 = 0
     @State private var videoCount = 0
     @State private var confirmReset = false
@@ -50,12 +51,26 @@ struct MeSettingsScreen: View {
                      : "New analyses use example data, not your video. Choose On-device (beta) to measure your own movement.")
             }
 
-            Section("Videos and storage") {
+            Section {
+                Label("On this phone, inside the app; not in iCloud backup", systemImage: "iphone")
+                    .font(CRFont.callout)
+                    .accessibilityIdentifier("settings.videosWhere")
                 NavigationLink(value: MeRoute.videos) {
                     LabeledContent("My videos", value: "\(videoCount)")
                 }
                 .accessibilityIdentifier("settings.myVideos")
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))
+            } header: {
+                Text("Videos and storage")
+            } footer: {
+                Text("Deleting the app deletes your videos. To keep one, open My videos and tap Save to Photos, or export the session.")
+            }
+
+            Section {
+                Toggle("Also save new recordings to Photos", isOn: $autoSavePhotos)
+                    .accessibilityIdentifier("settings.autoSavePhotos")
+            } footer: {
+                Text(KeepVideosSettings.storageNote)
             }
 
             Section {
@@ -129,6 +144,8 @@ struct MeVideosScreen: View {
     @State private var unreadable = 0
     @State private var pendingDelete: SessionRecord?
     @State private var confirmDeleteAll = false
+    @State private var photoJob = PhotoSaveJob()
+    @State private var exporting: SessionExport.Input?
 
     var body: some View {
         List {
@@ -145,17 +162,25 @@ struct MeVideosScreen: View {
                 Section {
                     ForEach(records) { rec in
                         row(rec)
+                            .swipeActions(edge: .leading) {
+                                Button { saveToPhotos(rec) } label: { Label("Save to Photos", systemImage: "square.and.arrow.down") }
+                                    .tint(CRColor.accent)
+                            }
                             .swipeActions {
                                 // No destructive role: that removes the row before the user confirms.
                                 Button { pendingDelete = rec } label: { Label("Delete", systemImage: "trash") }
                                     .tint(CRColor.Contact.beaten)
                             }
                             .contextMenu {
+                                Button { saveToPhotos(rec) } label: { Label("Save to Photos", systemImage: "square.and.arrow.down") }
+                                Button { exporting = SessionExport.Input(record: rec, store: env.store) } label: {
+                                    Label("Export session…", systemImage: "square.and.arrow.up")
+                                }
                                 Button(role: .destructive) { pendingDelete = rec } label: { Label("Delete…", systemImage: "trash") }
                             }
                     }
                 } footer: {
-                    Text("Swipe left on a video, or touch and hold it, to delete it. Deleting removes the video file and its analysis from this phone.")
+                    Text("Tap the download button to save a video to Photos; the app keeps its copy too. Touch and hold a video to export it, or swipe left to delete it. Deleting removes the video file and its analysis from this phone.")
                 }
                 Section {
                     Button(role: .destructive) { confirmDeleteAll = true } label: {
@@ -197,9 +222,32 @@ struct MeVideosScreen: View {
             Text("This can't be undone. The bundled examples stay.")
         }
         .task(id: env.sessionsVersion) { reload() }
+        .sheet(item: $exporting) { ExportSessionSheet(input: $0) }
+        .photoSaveFeedback(photoJob)
+    }
+
+    private func saveToPhotos(_ rec: SessionRecord) {
+        photoJob.start(videoURL: SessionExport.Input(record: rec, store: env.store).videoURL)
     }
 
     private func row(_ rec: SessionRecord) -> some View {
+        HStack(spacing: CRSpacing.s) {
+            rowSummary(rec)
+            Button { saveToPhotos(rec) } label: {
+                Image(systemName: "square.and.arrow.down")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(CRColor.accent)
+            .disabled(photoJob.isSaving)
+            .accessibilityLabel("Save to Photos")
+            .accessibilityIdentifier("videos.saveToPhotos")
+        }
+    }
+
+    private func rowSummary(_ rec: SessionRecord) -> some View {
         HStack(spacing: CRSpacing.s) {
             Image(systemName: rec.stage == .done ? "video.fill" : "exclamationmark.triangle.fill")
                 .foregroundStyle(rec.stage == .done ? CRColor.accent : CRColor.warning)
@@ -214,6 +262,7 @@ struct MeVideosScreen: View {
                 .font(CRFont.caption.monospacedDigit()).foregroundStyle(CRColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Export session") { exporting = SessionExport.Input(record: rec, store: env.store) }
         .accessibilityAction(named: "Delete") { pendingDelete = rec }
     }
 
@@ -237,6 +286,9 @@ struct MeVideosScreen: View {
     }
 
     private func reload() {
+        #if DEBUG
+        KeepVideosDebug.seedIfAsked(store: env.store)
+        #endif
         records = env.store.all()
         unreadable = env.store.unreadableCount()
         sizes = Dictionary(uniqueKeysWithValues: records.map { ($0.id, env.store.storageBytes(for: $0)) })

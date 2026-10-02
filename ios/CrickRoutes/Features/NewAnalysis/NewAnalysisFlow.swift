@@ -27,6 +27,13 @@ final class NewAnalysisFlow {
         var metadata: VideoMetadata
         var report: VideoQualityReport
         var thumbnail: UIImage?
+        /// Recorded in the app or picked from Photos (decides "Also save new recordings to Photos").
+        var origin: VideoOrigin = .picked
+    }
+
+    /// The copy put in Photos when "Also save new recordings to Photos" is on (recorded videos only).
+    enum PhotosCopy: Equatable {
+        case none, saving, saved, failed(SaveToPhotosError)
     }
 
     enum UploadState: Equatable {
@@ -47,14 +54,19 @@ final class NewAnalysisFlow {
     private(set) var sessionId = SessionRecord.newID()
     /// The user picked (or cleared) the batter themselves, so the Me default stops applying.
     private(set) var batterChosen = false
+    private(set) var photosCopy: PhotosCopy = .none
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var uploadAttempts = 0
     @ObservationIgnored private var record: SessionRecord?
+    @ObservationIgnored private let photoSaver: any PhotoLibrarySaving
+    @ObservationIgnored private let defaults: UserDefaults
 
-    init(env: AppEnvironment) {
+    init(env: AppEnvironment, photoSaver: (any PhotoLibrarySaving)? = nil, defaults: UserDefaults? = nil) {
         self.env = env
+        self.photoSaver = photoSaver ?? PhotoSavers.shared
+        self.defaults = defaults ?? DataLocation.defaults
         refreshBatter()
     }
 
@@ -126,7 +138,7 @@ final class NewAnalysisFlow {
     // MARK: Video
 
     /// Takes ownership of a temp file from the picker or camera and inspects it.
-    func importVideo(at url: URL) async {
+    func importVideo(at url: URL, origin: VideoOrigin = .picked) async {
         isImporting = true
         importError = nil
         defer { isImporting = false }
@@ -134,7 +146,7 @@ final class NewAnalysisFlow {
             let metadata = try await VideoInspector.metadata(for: url)
             let thumbnail = await VideoInspector.thumbnail(for: url, at: min(2, metadata.durationSeconds / 2))
             if let old = video?.url, old != url { try? FileManager.default.removeItem(at: old) }
-            video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail)
+            video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail, origin: origin)
             step = .preview
         } catch {
             importError = "We couldn't read that video. It may be damaged or in a format we don't support. Try another video, or record one with Capture Coach."
@@ -185,6 +197,7 @@ final class NewAnalysisFlow {
                 record = rec
                 self.video?.url = env.store.videoURL(for: rec)
                 env.sessionsDidChange()
+                copyToPhotosIfAsked(env.store.videoURL(for: rec), origin: video.origin)
             }
             guard var rec = record else { return }
             let fileURL = env.store.videoURL(for: rec)
@@ -226,9 +239,26 @@ final class NewAnalysisFlow {
         }
     }
 
+    /// With "Also save new recordings to Photos" on, puts a copy of a recorded video in Photos
+    /// alongside the upload. The app's copy stays; a failure never stops the analysis.
+    private func copyToPhotosIfAsked(_ storedURL: URL, origin: VideoOrigin) {
+        guard KeepVideosSettings.shouldAutoSave(origin: origin, settingOn: KeepVideosSettings.autoSaveRecordings(in: defaults)) else { return }
+        photosCopy = .saving
+        let saver = photoSaver
+        Task {
+            do throws(SaveToPhotosError) {
+                try await SaveToPhotos(saver: saver).save(videoAt: storedURL)
+                photosCopy = .saved
+            } catch {
+                photosCopy = .failed(error)
+            }
+        }
+    }
+
     /// Resets for another analysis (keeps the setup, which is usually the same next time).
     func startOver() {
         cancel()
+        photosCopy = .none
         video = nil
         upload = .idle
         analysis = .idle

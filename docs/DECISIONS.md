@@ -5,6 +5,9 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 
 | Date | Decision | Aria | Dev | Maya | Founder | Notes |
 |---|---|---|---|---|---|---|
+| 2026-10-02 | D1: build the pitch map (length first, then line) before ball speed | — | — | — | ✅ | docs/BALL_TRACKING.md §10. Speed waits for a tall stand and a radar session |
+| 2026-10-02 | D7: ball tracking runs after recording, on the phone, not live | — | — | — | ✅ | docs/BALL_TRACKING.md §10 |
+| 2026-10-02 | Ball-tracking research merged (PR #23: BALL_TRACKING.md, HOW_TO_RECORD.md) | — | — | — | — | Docs only; recorded here as merged. Its §10 decisions D2–D6 and D8 are still open (D8 partly done: contract 1.2 in the length PR) |
 | 2026-10-01 | Live-follow link: scorers as well as the owner may turn it on or off (still at most 7 days) | — | — | — | ✅ | PR #19 rules as built by Leo |
 | 2026-10-01 | Deleting synced data: event documents are cleaned up by a free admin script the founder runs (option a), not a Blaze Cloud Function | — | — | — | ✅ | See docs/FIREBASE.md, "Deleting synced data" |
 | 2026-10-01 | Share cards show every player by initials until junior-safe mode (#9) records ages and consent (option a); PDF/CSV exports to follow the same rule | — | — | — | ✅ | PR #20; follow-up: same rule for text/PDF/CSV exports |

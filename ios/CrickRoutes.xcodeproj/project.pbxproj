@@ -13,6 +13,7 @@
 		A4FBCB9527DCC910DE21E928 /* CRScoring in Frameworks */ = {isa = PBXBuildFile; productRef = 173C773C233A8B1EF08D511F /* CRScoring */; };
 		75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A6105A2CFD4E39E758B86EC2 /* CRDesign */; };
 		1FA8EECC06EEEAD75EBE4089 /* CRPoseVision in Frameworks */ = {isa = PBXBuildFile; productRef = 5B3CAFCFC346D30C47431166 /* CRPoseVision */; };
+		CDC86F58722C648EDC6C74A0 /* CRBallVision in Frameworks */ = {isa = PBXBuildFile; productRef = 4F5760F9AE24B715886F4440 /* CRBallVision */; };
 		EE34FA6B1270703ADD9AC0D1 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 736B527DFDDF140962D289A7 /* FirebaseCore */; };
 		25A5392A17CDC25D4569E93B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = CA619F9D83F0906A64C95170 /* FirebaseAuth */; };
 		B549266A47E06C1BF737549C /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 49E32C8016604737A058B52A /* FirebaseFirestore */; };
@@ -59,6 +60,7 @@
 				A4FBCB9527DCC910DE21E928 /* CRScoring in Frameworks */,
 				75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */,
 				1FA8EECC06EEEAD75EBE4089 /* CRPoseVision in Frameworks */,
+				CDC86F58722C648EDC6C74A0 /* CRBallVision in Frameworks */,
 				EE34FA6B1270703ADD9AC0D1 /* FirebaseCore in Frameworks */,
 				25A5392A17CDC25D4569E93B /* FirebaseAuth in Frameworks */,
 				B549266A47E06C1BF737549C /* FirebaseFirestore in Frameworks */,
@@ -131,6 +133,7 @@
 				173C773C233A8B1EF08D511F /* CRScoring */,
 				A6105A2CFD4E39E758B86EC2 /* CRDesign */,
 				5B3CAFCFC346D30C47431166 /* CRPoseVision */,
+				4F5760F9AE24B715886F4440 /* CRBallVision */,
 				736B527DFDDF140962D289A7 /* FirebaseCore */,
 				CA619F9D83F0906A64C95170 /* FirebaseAuth */,
 				49E32C8016604737A058B52A /* FirebaseFirestore */,
@@ -616,6 +619,10 @@
 		5B3CAFCFC346D30C47431166 /* CRPoseVision */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CRPoseVision;
+		};
+		4F5760F9AE24B715886F4440 /* CRBallVision */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CRBallVision;
 		};
 		736B527DFDDF140962D289A7 /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;

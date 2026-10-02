@@ -293,15 +293,53 @@ Content is in [HOW_TO_RECORD.md](HOW_TO_RECORD.md). The feature should have:
 - Learned trackers: [TrackNet (arXiv 1907.03698)](https://arxiv.org/abs/1907.03698) · [TrackNetV3 paper](https://people.cs.nycu.edu.tw/~yushuen/data/TrackNetV3.pdf) · [WASB-SBDT](https://github.com/nttcom/WASB-SBDT) · [TrackNetV4 terms](https://time.griffith.edu.au/paper-sites/tracknet-v4/) · [TrackNet tennis dataset](https://hyper.ai/en/datasets/15851)
 - Datasets and tools: [Roboflow cricket-balls](https://universe.roboflow.com/cricket-rfyd8/cricket-balls-l1us5) · [Roboflow cricket-ball-detection](https://universe.roboflow.com/cricket-2rxrt/cricket-ball-detection) · [Kubric](https://github.com/google-research/kubric)
 
+## 10a. Status: phase 0 (foundation) and phase 1 (length) built, 2026-10-02
+
+Founder decisions: **D1** pitch map before speed (length first, then line) and **D7** processing
+after recording, not live: both ✅ 2026-10-02. Speed waits for a tall stand and a radar session.
+
+Built (Ravi, PR "Ball tracking foundation and pitch map length"); details in
+[ML.md](ML.md) §1b:
+- the classical tracker ported to Swift (`CREngines/Ball*`, pure and unit-tested) with AVFoundation
+  frame reading in a new Apple-only target `CRBallVision`, run after recording, merged with the
+  pose result into one on-device result;
+- **two-end calibration** from tapped stump bases and crease ends (`PitchCalibration`): homography,
+  then a full camera refined over every tap, with an optional Core Motion gravity prior;
+- **length** for every ball with a bounce, mapped to the contract's length zones with a confidence
+  that falls near zone edges and is capped at 0.8; everything else is "not measurable" with a
+  reason;
+- contract **1.2** (additive): `ball.lengthM`, `calibration.extraImagePoints`, method
+  `TAP_STUMPS_BOTH_ENDS`, warnings `BOUNCE_NOT_FOUND`, `BALL_OUT_OF_FRAME`, `STUMPS_NOT_VISIBLE`.
+
+**Results on the founder's clip** (ML.md §1b has the table): the Swift engine confirmed the same
+7 deliveries the prototype found (automatically; the prototype needed an eye check), found the
+bounce on 6 of 7 (the prototype's re-run 4, its documented run 5), on the same frames, and gives
+the same lengths as the prototype through the prototype's camera (within 0.12 m). The two-end
+calibration gives lengths 0.4–1.6 m shorter than the bowler's-end calibration on every ball.
+**Which is right is unknown until the validation day (§7, D5): nothing about real length accuracy
+can be claimed yet.**
+
+Not done yet (next PRs):
+- **Line** (phase 2) and **coarse line zones (D4)**: the tracker already has the lateral position;
+  it is not reported until D4 is decided and the validation day measures it.
+- **AR / LiDAR calibration** (`ARKIT_LIDAR`, Pro phones): noted, not built.
+- **Gravity from the recording:** the calibration accepts it, but nothing records Core Motion yet
+  (How-to-record screens).
+- **Camera-moved check:** the founder's clip moved between balls; the engine assumes one
+  calibration per clip. Re-fitting the near crease per delivery is the follow-up.
+- **Speed of the scan:** 95 s for a 283 s clip on a Mac; to be measured on a phone and sped up.
+- **Pose from behind the bowler** follows the largest person (often the bowler near the camera);
+  the pose part should be limited to the far end when the camera is behind the bowler.
+
 ## 10. Decisions needed
 
 | # | Decision | Who | Kenji's recommendation |
 |---|---|---|---|
-| D1 | **Feature order:** pitch map (length, then line) before speed | Aria, founder | Yes: same foundation, free validation, UI already waiting |
+| D1 | **Feature order:** pitch map (length, then line) before speed | Aria, founder | Yes: same foundation, free validation, UI already waiting. **Founder ✅ 2026-10-02** |
 | D2 | **Equipment (costs money):** a light stand or tall tripod (2–2.5 m) for behind-bowler tests; a radar gun bought or hired for speed | Founder | Stand now (cheap); radar when #3 starts |
 | D3 | **Camera roles:** behind the bowler (raised) is the ball camera; side-on stays the batting camera and adds speed, length and bounce height | Board | Yes |
 | D4 | **Line zones:** `MIDDLE` is 10 cm wide, finer than one phone can promise. Use coarse line zones (for example leg side / at the stumps / just outside off / wide) for single-phone results until validation supports stump-level zones | Dev (contract), Maya (honesty) | Coarse zones, with stump-level zones shown only when the measured error allows |
 | D5 | **Validation day** at the nets: tape marks on the pitch (ground's permission), a second phone, the founder bowling or a bowling machine; consent for anyone in frame | Founder, Maya | One session covers length, line and bounce height |
 | D6 | **Third-party data:** none of the public cricket sets pass our rules; confirm we use only our own clips and synthetic data | Maya | Confirm |
-| D7 | **Processing after recording, on device, not live** (a 240 fps live tracker would heat the phone and isn't needed for nets feedback) | Dev | After recording, per delivery |
+| D7 | **Processing after recording, on device, not live** (a 240 fps live tracker would heat the phone and isn't needed for nets feedback) | Dev | After recording, per delivery. **Founder ✅ 2026-10-02** |
 | D8 | **Contract 1.2 additions** listed in §6 and [SPEED.md](SPEED.md) §9 | Dev, integrator | Add as optional fields when #1 starts |

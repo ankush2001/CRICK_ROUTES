@@ -1,0 +1,12 @@
+{
+ "_about": "Rough taps on one still frame per camera setup (full-frame px, portrait 1080x1920). calibrate.py snaps each line to the painted crease and solves the camera. 'frame_t' is the clip time of the still. Lines are [x0,y0,x1,y1]. stump_base/stump_top are the middle stump at ground level and at the bail groove (0.711 m).",
+ "setups": {
+  "d1": {"frame_t": 56.95, "popping": [0, 1207, 930, 1228], "bowling": [0, 1347, 930, 1363], "ret_l": [100, 1208, 0, 1317], "ret_r": [825, 1225, 1080, 1550], "stump_base": [467, 1353], "stump_top": [467, 1100]},
+  "d2": {"frame_t": 99.9, "popping": [0, 1400, 950, 1420], "bowling": [0, 1547, 950, 1563], "ret_l": [78, 1405, 0, 1492], "ret_r": [853, 1420, 1080, 1700], "stump_base": [470, 1550], "stump_top": [470, 1280]},
+  "d3": {"frame_t": 141.75, "popping": [0, 1280, 900, 1317], "bowling": [0, 1408, 900, 1443], "ret_l": [103, 1283, 0, 1380], "ret_r": [808, 1317, 1080, 1697], "stump_base": [453, 1422], "stump_top": [453, 1172]},
+  "d4": {"frame_t": 181.9, "popping": [0, 1468, 987, 1473], "bowling": [0, 1613, 987, 1613], "ret_l": [135, 1470, 10, 1630], "ret_r": [878, 1473, 1080, 1663], "stump_base": [517, 1613], "stump_top": [517, 1342]},
+  "d5": {"frame_t": 212.35, "popping": [0, 1462, 950, 1483], "bowling": [0, 1603, 950, 1620], "ret_l": [125, 1467, 0, 1583], "ret_r": [850, 1483, 1080, 1783], "stump_base": [480, 1608], "stump_top": [480, 1342]},
+  "d6": {"frame_t": 247.35, "popping": [0, 1475, 1003, 1488], "bowling": [0, 1628, 1003, 1645], "ret_l": [120, 1475, 0, 1587], "ret_r": [887, 1488, 1080, 1700], "stump_base": [495, 1630], "stump_top": [495, 1345]},
+  "d7": {"frame_t": 274.15, "popping": [0, 1502, 1025, 1530], "bowling": [0, 1688, 1050, 1722], "ret_l": [103, 1505, 0, 1605], "ret_r": [900, 1533, 1080, 1763], "stump_base": [493, 1705], "stump_top": [493, 1397]}
+ }
+}

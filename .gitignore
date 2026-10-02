@@ -38,6 +38,13 @@ captures/
 __pycache__/
 .venv/
 
+# --- Video clips and extracted frames (never commit footage; see docs/ML.md) ---
+*.mov
+*.MOV
+*.mp4
+*.MP4
+ml/**/frames/
+
 # --- Tool output ---
 graphify-out/
 

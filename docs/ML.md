@@ -101,6 +101,7 @@ public datasets whose licence permits ML training (and commercial use), and synt
 | Dataset | Source | Licence / consent | ML training allowed | Commercial use | Used for | Stored | Status |
 |---|---|---|---|---|---|---|---|
 | Founder's own net recordings | Founder (Ankush), own clips | Founder's consent, 2026-09-30 ([DECISIONS.md](DECISIONS.md)) | Yes | Yes (own footage) | Evaluation set (idea #1) and training | Outside git, on the founder's machine; clips are never committed | ✅ consented |
+| Founder's ball-speed clip `ses_1790779986_fb09.mov` (2026-09-30, 283 s, 240 fps, behind the bowler, floodlights) | Founder (Ankush), own recording | Founder's own recording, consented (task brief 2026-10-01). Other players are visible (it looks like a match): Maya to confirm use for evaluation ([SPEED.md](SPEED.md) §12) | Not for training until Maya confirms | Not until confirmed | Ball-speed feasibility prototype (`ml/speed/`, [SPEED.md](SPEED.md)) | Outside git, on the founder's machine (`crick-routes-device-backup/2026-10-01/Videos/`); never committed. Only small blurred-background JPGs in `ml/speed/samples/` | ✅ consented (own recording) |
 | Synthetic pose sequences | Generated in tests (`PoseSynthetic.swift`) | Our own code | Yes | Yes | Unit tests and the golden fixture | In git (code only) | ✅ in use |
 | Synthetic test videos (no people) | `ios/tools/make_test_clips.sh`, generated movies in tests | Our own code | n/a | n/a | End-to-end "it runs" checks | `$TMPDIR`, never committed | ✅ in use |
 

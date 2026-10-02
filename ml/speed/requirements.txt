@@ -1,0 +1,4 @@
+# Ball-speed prototype (Mac only, not shipped in the app). Plus the ffmpeg/ffprobe binaries.
+numpy>=2.0        # BSD-3
+scipy>=1.13       # BSD-3
+opencv-python-headless>=4.10  # Apache-2.0

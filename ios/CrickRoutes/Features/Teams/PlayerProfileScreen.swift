@@ -45,6 +45,7 @@ struct PlayerProfileScreen: View {
                 if batting.innings > 0 { careerWagonWheel(player, matches: matches).id("zones") }
                 BowlingBlock(c: bowling, role: player.role, style: player.bowlingStyle).id("bowling")
                 PlayerTechniqueSection(player: player).id("technique")
+                DismissalsSection(player: player).id("dismissals")
                 if !lines.isEmpty { matchesList(Array(lines.reversed())).id("matches") }
             }
             .padding(CRSpacing.m)

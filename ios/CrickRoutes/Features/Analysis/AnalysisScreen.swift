@@ -6,6 +6,8 @@ import CRDesign
 /// Loads a session, then shows the analysis (or the right state if there's nothing to show).
 struct SessionAnalysisRoute: View {
     let sessionId: String
+    /// A ball to start at (a linked net clip, Cycle 1 #19); the first ball when nil.
+    var initialDeliveryID: String? = nil
     @Environment(AppEnvironment.self) private var env
     @State private var model: AnalysisModel?
     @State private var result: AnalysisResult?
@@ -50,6 +52,7 @@ struct SessionAnalysisRoute: View {
                     }
                     model = AnalysisModel(result: r, zones: env.zones, patterns: env.patterns, playback: playback,
                                           catalog: SkillsCatalog.bundled(zones: env.zones), repository: env.sessions)
+                    if let initialDeliveryID { model?.select(initialDeliveryID) }
                 }
             } catch { self.error = error }
         }

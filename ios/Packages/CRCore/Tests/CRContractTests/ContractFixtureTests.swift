@@ -33,14 +33,14 @@ struct ContractFixtureTests {
     @Test(arguments: try fixtureURLs())
     func everyFixtureDecodes(url: URL) throws {
         let result = try AnalysisResult.decode(from: Data(contentsOf: url))
-        #expect(["1.0", "1.1"].contains(result.analysisVersion))
+        #expect(["1.0", "1.1", "1.2"].contains(result.analysisVersion))
         // Simulated results always say so; real ones never contain a simulated value.
         #expect(result.engine.isSimulated == result.warnings.contains { $0.code == .simulatedData })
         if !result.engine.isSimulated {
             #expect(result.deliveries.allSatisfy { d in
                 [d.movement?.initial?.source, d.movement?.headStability?.source, d.movement?.balanceAtContact?.source,
                  d.movement?.frontFootStrideM?.source, d.movement?.frontFootStrideLegLengths?.source,
-                 d.ball?.pitch?.source, d.ball?.speedKph?.source].allSatisfy { $0 != .simulated }
+                 d.ball?.pitch?.source, d.ball?.speedKph?.source, d.ball?.lengthM?.source].allSatisfy { $0 != .simulated }
             })
         }
         #expect(result.deliveries.allSatisfy { $0.reviewState != .unknown })
@@ -67,12 +67,30 @@ struct ContractFixtureTests {
     @Test func onDevicePoseSessionShape() throws {
         // Written by the pose engine itself (CREnginesTests/PoseGoldenFixtureTests).
         let r = try loadFixture("session-ondevice-pose")
-        #expect(r.analysisVersion == "1.1")
+        #expect(r.analysisVersion == "1.2")
         #expect(r.engine.id == "ondevice-pose")
         #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation])
         #expect(r.deliveries.allSatisfy { $0.ball == nil && $0.shot == nil && $0.contact == nil })
         #expect(r.deliveries.contains { $0.movement?.frontFootStrideLegLengths != nil })
         #expect(r.warnings.contains { $0.code == .ballNotDetected })
+    }
+
+    @Test func onDevicePoseAndBallSessionShape() throws {
+        // Written by the combined engine (CREnginesTests/OnDeviceCombineTests): contract 1.2, length only.
+        let r = try loadFixture("session-ondevice-pose-ball")
+        #expect(r.analysisVersion == "1.2")
+        #expect(r.engine.id == "ondevice-pose" && !r.engine.isSimulated)
+        #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation, .pitchLocation])
+        #expect(r.input.calibration?.method == .tapStumpsBothEnds)
+        #expect(r.input.calibration?.extraImagePoints?.count == 4)
+        let lengths = r.deliveries.compactMap { $0.ball?.lengthM }
+        #expect(lengths.count == 4 && lengths.allSatisfy { $0.source == .estimated && $0.confidence <= 0.8 })
+        #expect(r.deliveries.allSatisfy { $0.ball?.pitch == nil && $0.ball?.speedKph == nil })   // no line, no speed yet
+        #expect(r.deliveries.allSatisfy { d in d.ball?.lengthM == nil || d.timing.bounce != nil })
+        #expect(Set(r.warnings.map(\.code)).isSuperset(of: [.bounceNotFound, .ballOutOfFrame]))
+        // `length` reads lengthM, or pitch.y for older results.
+        #expect(r.deliveries.first { $0.ball != nil }?.ball?.length?.value == lengths.first?.value)
+        #expect(try loadFixture("session-nets-pace-rhb").deliveries.first?.ball?.length != nil)
     }
 
     @Test func version10ResultsStillDecodeWithoutTheNewField() throws {

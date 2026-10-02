@@ -10,6 +10,7 @@ let package = Package(
         .library(name: "CREngines", targets: ["CREngines"]),
         .library(name: "CRScoring", targets: ["CRScoring"]),
         .library(name: "CRPoseVision", targets: ["CRPoseVision"]),
+        .library(name: "CRBallVision", targets: ["CRBallVision"]),
     ],
     targets: [
         // Codable mirror of contract/schema. No logic beyond decoding.
@@ -23,11 +24,14 @@ let package = Package(
         // Stream N: Apple Vision body pose + AVFoundation frame reading behind CREngines' `PoseSource`.
         // The only Apple-framework target here; its code is `#if canImport(Vision)`, so the rest stays portable.
         .target(name: "CRPoseVision", dependencies: ["CREngines"]),
+        // Ball tracking: AVFoundation frame reading behind CREngines' `BallFrameSource` (Apple-only, `#if canImport`).
+        .target(name: "CRBallVision", dependencies: ["CREngines"]),
         .testTarget(name: "CRContractTests", dependencies: ["CRContract"]),
         .testTarget(name: "CRDomainTests", dependencies: ["CRDomain", "CRContract"]),
         .testTarget(name: "CREnginesTests", dependencies: ["CREngines", "CRDomain", "CRContract"]),
         .testTarget(name: "CRScoringTests", dependencies: ["CRScoring", "CRContract"]),
         .testTarget(name: "CRPoseVisionTests", dependencies: ["CRPoseVision", "CREngines", "CRDomain", "CRContract"]),
+        .testTarget(name: "CRBallVisionTests", dependencies: ["CRBallVision", "CREngines", "CRDomain", "CRContract"]),
     ],
     swiftLanguageModes: [.v6]
 )

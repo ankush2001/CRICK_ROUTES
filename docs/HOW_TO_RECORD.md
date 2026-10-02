@@ -1,0 +1,266 @@
+# How to record: in-app capture guide (content)
+
+Owner: Vision Lab (Kenji) for the content; Design Studio (Mei, Theo) for the screens. State as of
+**2026-10-02**. This is the text and diagrams for an in-app **"How to record"** guide. The
+reasoning behind each rule is in [BALL_TRACKING.md](BALL_TRACKING.md) and [SPEED.md](SPEED.md).
+
+Ball-tracking results (pitch map, speed) are **not in the app yet**. Until they are, the guide
+should say these features are "coming soon" or "beta" and never promise accuracy we haven't
+measured. Lines marked **[to test]** are our best advice but not yet checked at the nets; keep
+them in the app, and update them after the validation day.
+
+Sections 1–9 are written for players: plain English, short steps, one idea per line. Section 10
+holds the notes for Mei and Theo.
+
+---
+
+## 1. Choose what you want to measure
+
+> **What do you want from this session?**
+>
+> - **Where my balls pitch** (pitch map, line and length): film from **behind the bowler**.
+> - **How fast the ball is** (ball speed): film **side-on** (best) or from **behind the bowler**.
+> - **My batting** (footwork, head, balance): film **side-on**.
+>
+> One phone films one view. If you can only do one, choose the one for what matters most today.
+
+| You want | Best place for the phone | Also works |
+|---|---|---|
+| Pitch map (length) | Behind the bowler, up high | Side-on |
+| Line (off stump, leg stump…) | Behind the bowler, up high | — |
+| Ball speed | Side-on, far back | Behind the bowler, up high |
+| How high it bounced | Side-on | — |
+| Swing and turn (coming later) | Behind the bowler, up high | — |
+| Batting technique | Side-on | — |
+
+---
+
+## 2. Setup A: behind the bowler (pitch map, line and length)
+
+```
+                       BATTER'S END
+                      |  |  |   <- stumps (must be in view)
+                      ========  <- popping crease (must be in view)
+                         .
+                         .      20 m of pitch
+                         .
+                      ========  <- bowling crease
+                      |  |  |   <- bowler's stumps
+                         ^
+                         |  3-4 m
+                         |
+                      [PHONE]   on a tall tripod or light stand,
+                                in line with the middle stump,
+                                2-2.5 m high if you can (at least 1.3 m)
+```
+
+**Steps**
+
+1. Put the tripod **3–4 metres behind the bowler's stumps**, in line with the **middle stump**.
+2. Raise the phone as high as you safely can: **2–2.5 metres is best**, 1.3 metres at the least.
+   Higher is more accurate.
+3. Turn the phone so **both sets of stumps** and **both creases** are in the picture. Tilt it
+   down until there is very little sky.
+4. Make sure the bowler's run-up goes **past** the tripod, not through it. If it doesn't fit,
+   move the tripod a little to the side and tell the app ("phone is off-centre").
+5. Weigh the tripod down (a bag on its hook) so wind and footsteps can't shake it.
+
+**Side view of the height**
+
+```
+   PHONE  2-2.5 m
+     |\
+     | \  looks down the pitch
+     |  \______________________________  pitch
+   tripod   bowler's stumps            batter's stumps
+     <-3-4 m->
+```
+
+**Safety:** a straight drive can come back at the phone. In the nets the back net protects it;
+in a match, decide if you're happy to take the risk, or film side-on instead.
+
+---
+
+## 3. Setup B: side-on (ball speed, batting, bounce height)
+
+```
+   BOWLER'S END                                       BATTER'S END
+   |  |  |  ======    . . . . . 20 m . . . . .    ======  |  |  |
+                                  ^
+                                  |
+                                  |  16-18 m from the middle of the pitch
+                                  |  (main 1x camera)
+                                  |
+                              [PHONE]  landscape, chest height (1.2-1.5 m),
+                                       pointing at the middle of the pitch
+```
+
+**Steps**
+
+1. Stand **level with the middle of the pitch**, square on (at a right angle to it).
+2. Go back about **16–18 metres** so that **both sets of stumps** fit in the picture, with a
+   little space beyond each. **[to test]** On some phones the 0.5× camera may let you stand
+   closer.
+3. Hold the phone **landscape** (sideways) on the tripod, at about chest height.
+4. Keep the phone straight: the creases should look like vertical lines, the pitch flat across
+   the picture.
+5. **Can't get that far back?** Film the batter side-on from closer. Batting analysis still
+   works, but ball speed will show **"not measurable"**.
+
+**In the nets** **[to test]**: put the lens right up against the side netting (or through a gap
+in the mesh). Mesh a little way in front of the lens blurs and can hide the ball.
+
+---
+
+## 4. Phone and camera settings
+
+**Recording in the Crick Routes app:** it sets **240 frames per second** for you. Just check the
+"240 fps" chip is green.
+
+**Recording in the iPhone Camera app instead:**
+1. Open **Settings → Camera → Record Slo-mo** and choose **1080p HD at 240 fps**.
+2. In the Camera app, swipe to **SLO-MO**.
+3. Don't use 4K at 120 fps for ball tracking: 240 fps times the ball more finely.
+
+**Which iPhones?** Every iPhone that runs the app (iPhone XS / XR and later) records 1080p at
+240 fps. Pro models from **iPhone 12 Pro** have a **LiDAR** sensor that makes calibration
+quicker. Other models use the tap-to-calibrate step instead, and work just as well on a steady
+tripod **[to test]**.
+
+| Phone | 240 fps for ball tracking | Quick AR calibration (LiDAR) |
+|---|---|---|
+| iPhone XS, XR, 11, SE (2nd gen and later) | ✅ 1080p | ❌ use tap calibration |
+| iPhone 12–17 (non-Pro), iPhone Air | ✅ 1080p | ❌ use tap calibration |
+| iPhone 12 Pro – 17 Pro (and Pro Max) | ✅ 1080p | ✅ |
+
+**Bringing in a video you already shot:**
+- Use the **original** file from Photos or Files.
+- **Don't** send it through WhatsApp or other messaging apps first: they shrink the video and
+  can drop frames, and then speed can't be measured.
+
+**Space and battery:** 240 fps video uses about **0.5 GB a minute**. Free up a few GB, charge the
+phone, and stop recording between overs if you can.
+
+---
+
+## 5. Light
+
+- **Daylight is best.** Have the sun **behind or beside** the phone, never in the picture.
+- **Avoid low sun shining straight down the pitch** into the lens: the ball disappears in the glare.
+- **Floodlights at night work** (our first test clip was filmed under lights). Keep the lights
+  themselves out of the picture.
+- **Indoor nets are often too dark** for 240 fps. If the picture looks grainy or dark, the app
+  will warn you; turn on more lights, or accept that some balls won't be measured.
+- If the picture **flickers or pulses** under the lights, results may be "not measurable".
+  **[to test]**
+
+---
+
+## 6. The ball **[to test]**
+
+- **At night:** a **white** or **pink** ball shows up best.
+- **In daylight:** any ball works; a **newer** ball is easier to see than an old, scuffed one.
+- **Tennis ball or other soft ball:** fine, but tell the app which ball you're using. It is
+  lighter and slows down more in the air, which changes the speed calculation.
+
+---
+
+## 7. Calibrate, then don't touch the phone
+
+Calibration tells the app exactly where the pitch is, so it can turn the picture into metres.
+
+**On an iPhone Pro (LiDAR):**
+1. Tap **Calibrate**.
+2. Point the phone at the bowler's end for a few seconds until the pitch is outlined.
+3. Put it on the tripod. The app checks the view still matches.
+
+**On any iPhone:**
+1. Tap **Calibrate**. The app shows a still picture.
+2. Tap the **bottom of the middle stump** at each end.
+3. Tap the **ends of the popping crease** at each end (or the tops of the stumps, if side-on).
+4. Drag to fix any tap; zoom in for precision.
+
+**Then:**
+- **Don't move the phone.** If it gets knocked, the app will say "The phone moved: calibrate
+  again". It takes 20 seconds.
+- Re-calibrate if you move to a different pitch or net.
+
+---
+
+## 8. Pre-recording checklist
+
+Before each session, tick these off:
+
+- [ ] I chose my goal: pitch map, speed or batting.
+- [ ] The phone is on a **tripod or stand**, weighed down, not hand-held.
+- [ ] Behind the bowler: **3–4 m back, in line with middle stump, 2–2.5 m high** if possible.
+      Side-on: **level with the middle of the pitch, 16–18 m away, landscape**.
+- [ ] I can see **both sets of stumps** and **both creases**.
+- [ ] The phone is **level** (the app's level chip is green).
+- [ ] The **240 fps** chip is green.
+- [ ] The **light** chip is green (no sun or floodlight in the picture).
+- [ ] I told the app the **ball type** (leather or tennis) and the **bowler type** (pace or spin).
+- [ ] I **calibrated**, and I won't touch the phone now.
+- [ ] There's at least **3 GB free** and the battery is charged.
+- [ ] Anyone else who will appear in the video **is happy to be filmed**.
+
+---
+
+## 9. When a ball says "not measurable"
+
+The app only shows a number when it has really measured it. Otherwise it says **"not measurable"**
+and tells you why. Most reasons are easy to fix next time:
+
+| What the app says | What it means | Next time |
+|---|---|---|
+| **No bounce seen** | The ball's landing was hidden (by the batter, a full toss, or out of the picture) | Make sure the whole pitch is in view; raise the phone |
+| **Ball not found** | The ball was too small, too faint or blocked | More light; a white or pink ball at night; check the lens is clean and not behind mesh |
+| **Camera not calibrated** | The app doesn't know where the pitch is | Calibrate before recording |
+| **The phone moved** | The view changed after calibration | Weigh down the tripod; calibrate again |
+| **Frame rate too low** | The video is below 120 fps (often after sending it by WhatsApp) | Record at 240 fps; import the original file |
+| **Stumps not visible** | One set of stumps was out of view | Re-frame so both ends are in |
+| **Too dark** | The picture was grainy or dark | More light, or record in daylight |
+| **Hand-held** | The phone was moving | Use a tripod |
+| **Line not measurable from side-on** | Side-on can't see left-right across the pitch | Film from behind the bowler for line |
+| **Speed not measurable** (with a wide range) | The measurement wasn't sure enough to show | Side-on, far back, both stumps in view |
+
+Some balls will always be "not measurable" (for example a yorker hidden by the batter's pads).
+That's the app being honest, not broken.
+
+---
+
+## 10. Notes for Mei and Theo (not user-facing)
+
+**Screens, in order**
+1. **Goal picker** (§1): three cards. Picking one sets the camera position in the contract
+   (`input.cameraPosition`: `BEHIND_BOWLER` or `SIDE_ON_OFF` / `SIDE_ON_LEG`).
+2. **Setup card** (§2 or §3): the diagram drawn properly, the distances, a "Got it" button. A
+   "Why so high?" link opens one line: "Higher phones see the bounce better, so line and length
+   are more accurate."
+3. **Checklist** (§8): ticks are optional; never block recording. Unticked items lower the
+   expectation shown ("Some balls may not be measurable").
+4. **Calibration** (§7): AR on LiDAR phones, the tap flow on the rest (and as a fallback on Pro).
+   Both end with "Don't move the phone now".
+5. **Camera view with live chips**, each green / amber / red with a one-line fix:
+   | Chip | Green | Amber | Red | Source |
+   |---|---|---|---|---|
+   | Stumps | Both ends tapped or detected | One end only | None | Calibration taps; auto-detection later |
+   | Level | Roll within ±2° | ±2–5° | Beyond ±5° | Core Motion gravity |
+   | Frame rate | 240 fps | 120 fps | Below 120 | Active `AVCaptureDevice` format |
+   | Light | Short exposure, low ISO | Grainy | Too dark | Camera exposure duration and ISO (thresholds to set from test clips) |
+   | Steady | Still | — | Moving | Gyro |
+   | Storage | 3 GB+ free | 1–3 GB | Under 1 GB | File system |
+   The level and light thresholds are proposals; Ravi and Kenji will tune them from test clips.
+6. **After recording:** a per-ball list, "measured" or "not measurable" with the §9 reason and fix.
+
+**Inputs the engine needs from these screens:** camera position, ball type (`LEATHER`, `TENNIS`,
+`OTHER`; proposed contract field), bowler type (`PACE`, `SPIN`, `MACHINE`, already in the
+contract), and the calibration (method and points).
+
+**Honesty:** until each feature passes validation ([BALL_TRACKING.md](BALL_TRACKING.md) §7), the
+guide labels it "beta" and the results screen shows ranges and confidence, never a bare number.
+Copy and wording go to Maya for review.
+
+**To confirm on a device before the screens ship** (Ravi, Kenji): 240 fps on the 0.5× camera
+per model; camera intrinsics delivery at 240 fps; whether messaging apps or the photo picker
+transcode slow-motion clips; floodlight flicker at 240 fps; side-on through net mesh.

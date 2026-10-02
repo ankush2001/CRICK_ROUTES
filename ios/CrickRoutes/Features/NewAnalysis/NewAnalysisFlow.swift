@@ -5,7 +5,9 @@ import CRContract
 import CRDomain
 import CRScoring
 
-/// Drives: setup → pick/record → preview → upload → analysis → done.
+/// Drives: setup → pick/record → preview → prepare → analysis → done. Nothing leaves the phone:
+/// the "prepare" stage (`VideoUploader`, simulated in this build) only hands the stored file to
+/// the engine, so the screens say "Preparing video", never "Uploading".
 /// Owns no UI; every step's state lives here so screens stay simple.
 @Observable
 final class NewAnalysisFlow {
@@ -55,6 +57,8 @@ final class NewAnalysisFlow {
     /// The user picked (or cleared) the batter themselves, so the Me default stops applying.
     private(set) var batterChosen = false
     private(set) var photosCopy: PhotosCopy = .none
+    /// "Before you record" (How to record). Optional ticks; never blocks recording or analysis.
+    var checklist = RecordingChecklist()
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -103,6 +107,20 @@ final class NewAnalysisFlow {
         guard setup.bowlers.count > 1 else { return }
         setup.bowlers.removeAll { $0.id == id }
     }
+
+    // MARK: How to record
+
+    /// The goal that matches the camera position, if any (behind the batter and "not sure" have none).
+    var goal: RecordingGoal? { RecordingGoal(cameraPosition: setup.cameraPosition) }
+
+    /// Picks a goal, which sets the camera position. Goals that aren't available yet are ignored.
+    func chooseGoal(_ goal: RecordingGoal) {
+        guard goal.isAvailable else { return }
+        setup.cameraPosition = goal.cameraPosition
+    }
+
+    /// Which engine new analyses use, so the screens can label simulated work as simulated.
+    var engineChoice: AnalysisEngineChoice { AnalysisEngineChoice.current(in: defaults) }
 
     // MARK: Batter
 
@@ -187,7 +205,7 @@ final class NewAnalysisFlow {
 
     private func runPipeline(_ video: ImportedVideo) async {
         do {
-            // 1. Move the file into the private store once, then upload from there.
+            // 1. Move the file into the private store once, then prepare it for the engine.
             if record == nil {
                 let fileName = try env.store.adoptVideo(at: video.url, sessionId: sessionId)
                 let rec = SessionRecord(id: sessionId, createdAt: .now, setup: setup, video: video.metadata,
@@ -234,13 +252,13 @@ final class NewAnalysisFlow {
             if case .done = upload {
                 analysis = .failed("Analysis stopped unexpectedly. Your video is saved — try again.")
             } else {
-                upload = .failed(.rejected(reason: "Your video couldn't be sent for analysis. It's still saved on this phone. Retry, or start over if it keeps happening."))
+                upload = .failed(.rejected(reason: "Your video couldn't be prepared for analysis. It's still saved on this phone. Retry, or start over if it keeps happening."))
             }
         }
     }
 
     /// With "Also save new recordings to Photos" on, puts a copy of a recorded video in Photos
-    /// alongside the upload. The app's copy stays; a failure never stops the analysis.
+    /// while it's prepared. The app's copy stays; a failure never stops the analysis.
     private func copyToPhotosIfAsked(_ storedURL: URL, origin: VideoOrigin) {
         guard KeepVideosSettings.shouldAutoSave(origin: origin, settingOn: KeepVideosSettings.autoSaveRecordings(in: defaults)) else { return }
         photosCopy = .saving

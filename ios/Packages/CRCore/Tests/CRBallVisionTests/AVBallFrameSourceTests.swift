@@ -63,7 +63,9 @@ struct AVBallFrameSourceTests {
         try await source.frames(in: url, start: 0.05, duration: 0.05, region: PixelRect(x0: 20, y0: 20, x1: 120, y1: 300)) { f in
             let i = f.value.indices.max { f.value[$0] < f.value[$1] }!
             seen.append((f.time, f.region.x0 + i % f.region.width, f.region.y0 + i / f.region.width))
-            #expect(f.spread[i] < 30)   // white: low spread
+            // White: low spread. Encoders differ (CI measured 33), so check it is well inside the
+            // detector's own limit (BallThresholds.maxSpread = 90) rather than an exact value.
+            #expect(f.spread[i] < 60)
             return true
         }
         #expect(seen.count == 6)

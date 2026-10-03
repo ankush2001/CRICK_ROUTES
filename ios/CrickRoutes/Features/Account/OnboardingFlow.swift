@@ -247,6 +247,21 @@ struct OnboardingFlow: View {
             } footer: {
                 Text("Not in the list? Add yourself in Teams later, then choose \"This is me\" in your profile.")
             }
+            // Optional, last thing before the app (idea #13). Also in Me › Settings › Help.
+            Section {
+                NavigationLink { OurPromiseScreen() } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Our promise").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
+                            Text("No ads, and your own stats free forever.")
+                                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                        }
+                    } icon: {
+                        Image(systemName: "hand.raised").foregroundStyle(CRColor.accent)
+                    }
+                }
+                .accessibilityIdentifier("onboarding.ourPromise")
+            }
         }
         .scrollContentBackground(.hidden)
         .navigationTitle("This is me")

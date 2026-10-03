@@ -8,9 +8,10 @@ import CRDesign
 // MARK: - Step 2: pick or record
 
 struct SourceStep: View {
-    let flow: NewAnalysisFlow
+    @Bindable var flow: NewAnalysisFlow
     @State private var pickerItem: PhotosPickerItem?
     @State private var recording = false
+    @State private var showingGuide = false
 
     var body: some View {
         ScrollView {
@@ -19,6 +20,8 @@ struct SourceStep: View {
                     Text("Add your batting video").font(CRFont.title).foregroundStyle(CRColor.textPrimary)
                     Text("A whole net session works best — we'll find each ball.").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 }
+
+                ChecklistCard(checklist: $flow.checklist)
 
                 Button { recording = true } label: {
                     SourceCard(title: "Record with Capture Coach", subtitle: "Framing guides and slow-mo settings for the best analysis.",
@@ -45,14 +48,11 @@ struct SourceStep: View {
                         .font(CRFont.callout).foregroundStyle(CRColor.warning)
                 }
 
-                VStack(alignment: .leading, spacing: CRSpacing.s) {
-                    CRMicroLabel("For the best results")
-                    tip("camera.metering.center.weighted", "Side-on at the batter's end, or straight behind the bowler.")
-                    tip("figure.stand", "Batter head-to-toe and the stumps in frame.")
-                    tip("slowmo", "Slow-mo (120 or 240 fps) gives a precise pitch map.")
-                    tip("iphone.landscape", "Keep the phone still — a tripod or a fence post.")
+                Button { showingGuide = true } label: {
+                    Label("How to record", systemImage: "book")
                 }
-                .crCard()
+                .buttonStyle(CRSecondaryButtonStyle())
+                .accessibilityIdentifier("source.howToRecord")
             }
             .padding(CRSpacing.m)
         }
@@ -67,6 +67,7 @@ struct SourceStep: View {
                 pickerItem = nil
             }
         }
+        .sheet(isPresented: $showingGuide) { HowToRecordSheet() }
         .fullScreenCover(isPresented: $recording) {
             CaptureCoachView(cameraPosition: flow.setup.cameraPosition) { url in
                 recording = false
@@ -75,11 +76,6 @@ struct SourceStep: View {
         }
     }
 
-    private func tip(_ symbol: String, _ text: String) -> some View {
-        Label { Text(text).font(CRFont.callout).foregroundStyle(CRColor.textPrimary) } icon: {
-            Image(systemName: symbol).foregroundStyle(CRColor.accent)
-        }
-    }
 }
 
 private struct SourceCard: View {
@@ -146,7 +142,7 @@ struct PreviewStep: View {
                     VStack(spacing: CRSpacing.s) {
                         if video.report.canAnalyse {
                             Button { flow.startPipeline() } label: {
-                                Label("Upload and analyse", systemImage: "sparkles")
+                                Label("Analyse", systemImage: "sparkles")
                             }
                             .buttonStyle(CRPrimaryButtonStyle())
                             Button("Choose a different video") { flow.discardVideo() }
@@ -201,7 +197,7 @@ private struct IssueRow: View {
     }
 }
 
-// MARK: - Step 4: upload + analysis pipeline
+// MARK: - Step 4: save + analysis pipeline (all on this phone; nothing is uploaded)
 
 struct PipelineStep: View {
     let flow: NewAnalysisFlow
@@ -248,13 +244,33 @@ struct PipelineStep: View {
     @ViewBuilder private var header: some View {
         switch (flow.upload, flow.analysis) {
         case (.failed(let error), _):
-            titleBlock("Upload paused", error.message, symbol: "wifi.exclamationmark", tint: CRColor.warning)
+            titleBlock("Interrupted", Self.interruptedMessage(error), symbol: "exclamationmark.triangle.fill", tint: CRColor.warning)
         case (_, .failed(let message)):
             titleBlock("Analysis stopped", message, symbol: "exclamationmark.triangle.fill", tint: CRColor.warning)
         case (_, .finished(let result)):
             finishedHeader(result)
         default:
-            titleBlock("Analysing your session", "Keep the app open. This usually takes under a minute.", symbol: nil, tint: CRColor.accent)
+            VStack(alignment: .leading, spacing: CRSpacing.s) {
+                titleBlock("Analysing on this phone", "Keep the app open. This usually takes under a minute.", symbol: nil, tint: CRColor.accent)
+                if flow.engineChoice == .simulated {
+                    HStack(alignment: .top, spacing: CRSpacing.xs) {
+                        CRSimulatedTag()
+                        Text("The simulated engine shows example deliveries, not ones measured from your video.")
+                            .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The video step never sends anything anywhere, so an interruption is never "offline".
+    static func interruptedMessage(_ error: UploadError) -> String {
+        switch error {
+        case .networkUnavailable:
+            "Saving your video was interrupted. It's safe on this phone. Retry, or start over if it keeps happening."
+        case .fileMissing, .rejected:
+            error.message
         }
     }
 
@@ -369,7 +385,9 @@ struct PipelineStep: View {
         switch s { case .pending: "Waiting"; case .active: "In progress"; case .done: "Done"; case .failed: "Failed" }
     }
 
-    private var uploadTitle: String { "Uploading video" }
+    /// The simulated `VideoUploader` step: the video is kept in the app, not sent anywhere.
+    static let saveStepTitle = "Saving video on this phone"
+    private var uploadTitle: String { Self.saveStepTitle }
 
     private var uploadRowState: RowState {
         switch flow.upload {
@@ -389,13 +407,11 @@ struct PipelineStep: View {
         switch flow.upload {
         case .running(let p):
             switch p.phase {
-            case .preparing: return "Preparing…"
+            case .preparing: return "Starting…"
             case .finalizing: return "Finishing up…"
-            default:
-                let f = ByteCountFormatter()
-                return "\(f.string(fromByteCount: p.bytesSent)) of \(f.string(fromByteCount: p.totalBytes)) · \(Int(p.fraction * 100))%"
+            default: return "\(Int(p.fraction * 100))%"
             }
-        case .failed: return "Connection lost"
+        case .failed: return "Interrupted"
         default: return nil
         }
     }

@@ -138,6 +138,7 @@ private struct FlowStepper: View {
 private struct SetupStep: View {
     @Bindable var flow: NewAnalysisFlow
     @State private var addingBowler = false
+    @State private var showingGuide = false
 
     var body: some View {
         ScrollView {
@@ -145,6 +146,26 @@ private struct SetupStep: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Tell us about the session").font(CRFont.title).foregroundStyle(CRColor.textPrimary)
                     Text("This decides which measurements we can trust.").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                }
+
+                section("What do you want to measure?") {
+                    GoalPicker(selected: flow.goal) { goal in
+                        withAnimation(CRMotion.select) { flow.chooseGoal(goal) }
+                    }
+                    if let goal = flow.goal {
+                        SetupCard(setup: goal.setup) { showingGuide = true }
+                    } else {
+                        otherAngleNote
+                    }
+                    otherAngleMenu
+                    Toggle(isOn: $flow.setup.onTripod) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Phone was on a tripod or fixed").font(CRFont.body).foregroundStyle(CRColor.textPrimary)
+                            Text("A still camera is needed for an accurate pitch map.").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                        }
+                    }
+                    .tint(CRColor.accent)
+                    .padding(.top, CRSpacing.xs)
                 }
 
                 section("Session") {
@@ -166,23 +187,6 @@ private struct SetupStep: View {
                         Text("Left-handed").tag(BattingHand.left)
                     }
                     .pickerStyle(.segmented)
-                }
-
-                section("Camera") {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: CRSpacing.xs), GridItem(.flexible())], spacing: CRSpacing.xs) {
-                        cameraOption(.sideOnOff, "Side-on", "figure.cricket", "Best for footwork and head")
-                        cameraOption(.behindBowler, "Behind bowler", "arrow.up.to.line", "Best for line and length")
-                        cameraOption(.behindBatter, "Behind batter", "arrow.down.to.line", "Good for line")
-                        cameraOption(.unknown, "Not sure", "questionmark", "We'll do our best")
-                    }
-                    Toggle(isOn: $flow.setup.onTripod) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Phone was on a tripod or fixed").font(CRFont.body).foregroundStyle(CRColor.textPrimary)
-                            Text("A still camera is needed for an accurate pitch map.").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                        }
-                    }
-                    .tint(CRColor.accent)
-                    .padding(.top, CRSpacing.xs)
                 }
 
                 section("Bowlers") {
@@ -215,6 +219,7 @@ private struct SetupStep: View {
             .padding(CRSpacing.m)
         }
         .onAppear { flow.refreshBatter() }
+        .sheet(isPresented: $showingGuide) { HowToRecordSheet() }
         .sheet(isPresented: $addingBowler) {
             BowlerEditor { flow.addBowler($0) }
                 .presentationDetents([.medium, .large])
@@ -237,23 +242,30 @@ private struct SetupStep: View {
         return parts.joined(separator: " · ")
     }
 
-    private func cameraOption(_ position: CameraPosition, _ title: String, _ symbol: String, _ hint: String) -> some View {
-        let selected = flow.setup.cameraPosition == position
-        return Button { withAnimation(CRMotion.select) { flow.setup.cameraPosition = position } } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(selected ? CRColor.accent : CRColor.textSecondary)
-                Text(title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Text(hint).font(CRFont.caption).foregroundStyle(CRColor.textSecondary).lineLimit(2, reservesSpace: true)
+    /// For a video already filmed from another angle: the camera positions no goal asks for.
+    private var otherAngleMenu: some View {
+        Menu {
+            Picker("Filmed from", selection: $flow.setup.cameraPosition) {
+                Text("Side-on").tag(CameraPosition.sideOnOff)
+                Text("Behind the bowler").tag(CameraPosition.behindBowler)
+                Text("Behind the batter").tag(CameraPosition.behindBatter)
+                Text("Not sure").tag(CameraPosition.unknown)
             }
-            .padding(CRSpacing.s)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(CRColor.surface, in: RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous)
-                .stroke(selected ? CRColor.accent : CRColor.surfaceStroke, lineWidth: selected ? 2 : 1))
+        } label: {
+            Label("Already filmed from another angle?", systemImage: "camera.rotate")
+                .font(CRFont.callout).foregroundStyle(CRColor.accent)
+                .frame(minHeight: 44)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("setup.otherAngle")
+    }
+
+    private var otherAngleNote: some View {
+        Text(flow.setup.cameraPosition == .behindBatter
+             ? "Filmed from behind the batter: good for line. We'll do our best with the rest."
+             : "Camera position not sure: we'll do our best, and say \"not measurable\" where we can't tell.")
+            .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .crCard(padding: CRSpacing.s)
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {

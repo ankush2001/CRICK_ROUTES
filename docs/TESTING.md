@@ -109,7 +109,9 @@ scorecard, players by initials, the Edited and Example data marks, best-knock se
 tie-break, a bowled-out XI fitting a story, the dark card theme in light mode, exact pixel sizes);
 `LocalSessionStore` and the session repository; `ScoringSession` and scoring
 roles; `AnalysisModel` (filters, Evidence Reel, `delivery(at:)`, review); `NewAnalysisFlow`
-(step guards and a full run through the simulated uploader and engine); cloud sync and live
+(step guards and a full run through the simulated uploader and engine); How to record (`HowToRecordTests`: goal → camera
+position, the checklist, the level chip's roll maths in portrait and landscape and the steady chip
+with a `FakeMotionSource`, fps and storage thresholds, the promise copy, no "upload" in the video step); cloud sync and live
 following against an in-memory Firestore (`SyncTests`: sync off without the plist and in test
 launches, the outbox surviving offline and a relaunch, a lost answer retried without duplicates, a
 `lastSeq` conflict reported instead of merged and both ways of settling it, account id mapping,
@@ -141,7 +143,11 @@ final class MyUITests: SandboxedUITestCase {
   `scoringSheet.cancel`, `fieldMap`, `fieldMap.save|skip`, `bowlerPicker.row`, `matches.newMatch`,
   `matchSetup.quick|start`, `analysis.pitchMap`, `skills.review`, `reviewDeck.done`,
   `teams.loadExamples`, `teams.player.<id>`, `profile.batting.*`, `me.settings`,
-  `settings.myVideos`. Sheets are found by their navigation title (`app.navigationBars["Wide"]`).
+  `settings.myVideos`, `settings.howToRecord`, `settings.ourPromise`, `goal.<batting|pitchMap|speed>`,
+  `setupDiagram`, `setupCard.howToRecord`, `howToRecord.done`, `checklist.skip`,
+  `checklist.item.<id>`, `source.howToRecord`, `liveCheck.<kind>`, `onboarding.ourPromise`.
+  Don't put an identifier on a container (a card's `VStack`): SwiftUI hands it to every child and
+  hides theirs. Sheets are found by their navigation title (`app.navigationBars["Wide"]`).
 - Cards and rows often combine their texts into one element: use `app.element(labelContaining:)`.
 - Wait with `waitForExistence`, `waitForNonExistence` and `wait(for: \.isEnabled, toEqual: true,
   timeout:)`, never sleeps. Each launch costs about 10 s, so extend an existing journey before
@@ -154,6 +160,8 @@ example teams, a player's batting stats and the leaderboards; Me › Settings �
 `-fakeCloud` (an in-memory cloud), turning on a live link from the scoring pad and following it
 from Matches › Follow (`LiveFollowUITests`);
 a finished example match's scorecard › Export › Share card, picking a card and the Story size (`ShareCardUITests`, #14).
+New analysis › Pitch map goal › the behind-the-bowler setup card › How to record, then Me › Settings ›
+Help › Our promise, in one launch (`HowToRecordUITests`).
 
 **Share card images for a PR.** `ShareCardTests.writeSnapshots` writes every card type as a JPG when
 run with `TEST_RUNNER_CR_SHARE_CARD_SNAPSHOTS=<folder>`, and

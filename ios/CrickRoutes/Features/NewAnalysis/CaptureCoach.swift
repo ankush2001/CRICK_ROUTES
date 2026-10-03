@@ -5,6 +5,7 @@ import CRDesign
 
 /// Guided recording: picks the highest frame-rate format available (slow-mo for a precise
 /// pitch map), shows framing guides for the chosen camera position, records video only (no mic).
+/// Live chips (stumps, level, fps, steady, storage) advise; they never block recording.
 struct CaptureCoachView: View {
     static var isCameraAvailable: Bool {
         AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) != nil
@@ -16,6 +17,7 @@ struct CaptureCoachView: View {
     @State private var camera = CameraController()
     @State private var elapsed: TimeInterval = 0
     @State private var timer: Timer?
+    @State private var checks = RecordingChecks()
 
     var body: some View {
         ZStack {
@@ -46,6 +48,9 @@ struct CaptureCoachView: View {
                             .padding(.horizontal, 12).frame(height: 32).crGlass(in: Capsule())
                     }
                 }
+                if camera.status == .ready || camera.status == .recording {
+                    LiveChecks(checks: checks)
+                }
                 Spacer()
                 if camera.status == .recording {
                     Text(Duration.seconds(elapsed).formatted(.time(pattern: .minuteSecond)))
@@ -57,8 +62,12 @@ struct CaptureCoachView: View {
             }
             .padding(CRSpacing.m)
         }
-        .task { await camera.configure() }
-        .onDisappear { stop(); camera.shutdown() }
+        .task {
+            await camera.configure()
+            checks.setFrameRate(camera.activeFPS)
+            checks.start()
+        }
+        .onDisappear { stop(); camera.shutdown(); checks.stop() }
         .onChange(of: camera.finishedURL) { _, url in if let url { onFinish(url) } }
     }
 
@@ -105,6 +114,43 @@ struct CaptureCoachView: View {
     }
 }
 
+/// The live chips under the top bar, and one line with the fix for the worst of them.
+/// Always dark: they sit on the camera picture whatever the phone's appearance.
+private struct LiveChecks: View {
+    let checks: RecordingChecks
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CRSpacing.xxs) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: CRSpacing.xs) {
+                    ForEach(checks.checks) { check in
+                        CRStatusChip(check.text, status: status(check.level),
+                                     action: check.kind == .stumps ? { checks.stumpsConfirmed.toggle() } : nil)
+                            .accessibilityIdentifier("liveCheck.\(check.kind.rawValue)")
+                            .accessibilityHint(check.kind == .stumps ? "Tap when both sets of stumps are in view" : "")
+                    }
+                }
+            }
+            if let fix = checks.topFix {
+                Text(fix).font(CRFont.caption).foregroundStyle(CRColor.textPrimary)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .crGlass(in: Capsule())
+                    .accessibilityLabel("Tip: \(fix)")
+            }
+        }
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func status(_ level: RecordingCheck.Level?) -> CRStatusChip.Status {
+        switch level {
+        case .good?: .good
+        case .fair?: .fair
+        case .poor?: .poor
+        case nil: .unknown
+        }
+    }
+}
+
 /// Stump and crease guides so the user frames the pitch the way the analysis expects.
 private struct FramingGuide: View {
     let position: CameraPosition
@@ -132,7 +178,7 @@ private struct FramingGuide: View {
                 }
                 Text(hint).font(CRFont.caption).foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.vertical, 6).crGlass(in: Capsule())
-                    .position(x: w / 2, y: h * 0.18)
+                    .position(x: w / 2, y: h * 0.3)
             }
         }
     }
@@ -172,6 +218,8 @@ final class CameraController {
 
     private(set) var status: Status = .configuring
     private(set) var formatDescription: String?
+    /// The frame rate the camera was set to, for the fps chip.
+    private(set) var activeFPS: Double?
     private(set) var finishedURL: URL?
 
     @ObservationIgnored let session = AVCaptureSession()
@@ -198,7 +246,7 @@ final class CameraController {
             return
         }
         let session = session, output = output
-        let description: String? = await withCheckedContinuation { cont in
+        let configured: (String, Double?)? = await withCheckedContinuation { cont in
             queue.async {
                 session.beginConfiguration()
                 session.sessionPreset = .inputPriority
@@ -208,34 +256,34 @@ final class CameraController {
                 }
                 session.addInput(input)
                 session.addOutput(output)
-                let chosen = Self.applyBestFormat(to: device)
-                cont.resume(returning: chosen)
+                cont.resume(returning: Self.applyBestFormat(to: device))
             }
         }
-        guard let description else {
+        guard let configured else {
             status = .unavailable("The camera couldn't be set up. Try again, or choose a video from your library.")
             return
         }
-        formatDescription = description
+        formatDescription = configured.0
+        activeFPS = configured.1
         queue.async { session.startRunning() }
         status = .ready
     }
 
     /// Highest frame rate at ≥1080p (falls back to 720p), since frame rate drives pitch-map accuracy.
-    private nonisolated static func applyBestFormat(to device: AVCaptureDevice) -> String {
+    private nonisolated static func applyBestFormat(to device: AVCaptureDevice) -> (String, Double?) {
         func height(_ f: AVCaptureDevice.Format) -> Int32 { CMVideoFormatDescriptionGetDimensions(f.formatDescription).height }
         func maxFPS(_ f: AVCaptureDevice.Format) -> Double { f.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 0 }
         let candidates = device.formats.filter { height($0) >= 1080 }.sorted { maxFPS($0) > maxFPS($1) }
         let fallback = device.formats.filter { height($0) >= 720 }.sorted { maxFPS($0) > maxFPS($1) }
         guard let best = candidates.first ?? fallback.first, (try? device.lockForConfiguration()) != nil else {
-            return "Standard video"
+            return ("Standard video", nil)
         }
         let fps = maxFPS(best)
         device.activeFormat = best
         device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: CMTimeScale(fps))
         device.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: CMTimeScale(fps))
         device.unlockForConfiguration()
-        return "\(height(best))p · \(Int(fps)) fps"
+        return ("\(height(best))p · \(Int(fps)) fps", fps)
     }
 
     func startRecording() {

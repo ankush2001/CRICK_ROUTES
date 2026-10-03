@@ -87,12 +87,27 @@ struct MeSettingsScreen: View {
             }
 
             Section("Privacy") {
-                Label("Your videos stay on this phone. Nothing is uploaded yet: the upload step in this build is simulated.", systemImage: "lock.shield")
+                Label("Your videos stay on this phone. Analysis runs here, and nothing is uploaded.", systemImage: "lock.shield")
                 Label("Your profile, sessions and matches are stored only in this app. Deleting the app deletes them.", systemImage: "iphone")
                 Label("Accounts are local to this phone. No email or phone number is needed, and none is sent anywhere.", systemImage: "person.crop.circle.badge.checkmark")
                 Label("Videos are excluded from iCloud backups because they're large.", systemImage: "icloud.slash")
             }
             .font(CRFont.callout)
+
+            Section("Help") {
+                NavigationLink {
+                    HowToRecordGuide()
+                } label: {
+                    Label("How to record", systemImage: "video.badge.checkmark")
+                }
+                .accessibilityIdentifier("settings.howToRecord")
+                NavigationLink {
+                    OurPromiseScreen()
+                } label: {
+                    Label("Our promise", systemImage: "hand.raised")
+                }
+                .accessibilityIdentifier("settings.ourPromise")
+            }
 
             Section("About") {
                 LabeledContent("Version", value: Self.version)
@@ -273,7 +288,7 @@ struct MeVideosScreen: View {
     private func status(_ rec: SessionRecord) -> String {
         switch rec.stage {
         case .done: rec.result.map { "\($0.deliveries.count) balls" } ?? "Analysed"
-        case .uploading: "Upload didn't finish"
+        case .uploading: "Saving didn't finish"
         case .analysing: "Analysis didn't finish"
         case .failed: "Analysis failed"
         }

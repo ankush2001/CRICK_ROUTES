@@ -86,7 +86,7 @@ struct NewAnalysisFlowTests {
 
     /// The whole pipeline against the simulated engine: the video moves into the store, the
     /// session is saved while uploading, and the result is stored when analysis finishes.
-    @Test func anAnalysableVideoRunsThroughUploadAndAnalysis() async throws {
+    @Test func anAnalysableVideoRunsThroughSavingAndAnalysis() async throws {
         try await withSandbox { sb in
             let auth = sb.auth()
             try auth.createAccount(Account(id: "acc_sam", displayName: "Sam"), legacyProfileExists: false)

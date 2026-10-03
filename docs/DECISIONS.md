@@ -5,6 +5,10 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 
 | Date | Decision | Aria | Dev | Maya | Founder | Notes |
 |---|---|---|---|---|---|---|
+| 2026-10-03 | "Our promise" in-app wording (marketing/promise.md) approved as written | — | — | — | ✅ | Shipped in PR #27 |
+| 2026-10-03 | App icon: concept 2 "The Strip"; opening screens: concept C "Thumb-first" (following light/dark mode) | — | — | — | ✅ | From the PR #26 brainstorm; built by Mei next |
+| 2026-10-03 | Merge ball tracking foundation and pitch-map length (PR #28), including contract 1.2 (`ball.lengthM`, `TAP_STUMPS_BOTH_ENDS`, new warnings) | — | — | — | ✅ | Length is not shown until the tap-calibration screen exists; accuracy unproven until the validation day (D5) |
+| 2026-10-02 | **Marketing drafts (Lena, `marketing/`): founder decisions needed.** (1) App name: keep "Crick Routes" (recommended) or "Nets to Middle"/"Knock"; store/trademark checks still to do. (2) Paid Apple Developer account (US$99/yr) for TestFlight and the App Store. (3) Any spend (posters, interview thank-yous, Apple Ads or Instagram boosts, domain); ₹0 plan is the default. (4) Publishing: store submission and copy, website and waitlist (and where sign-ups are stored), Instagram account and each post, interview recruiting. (5) Whether the first store build ships with Firebase (changes the privacy label). | — | — | pending | pending | Drafts only. Maya to review honesty and privacy. Requests: rename the simulated "Upload and analyse" step (Mei/Maya); add a privacy manifest and the encryption flag (Dev) |
 | 2026-10-02 | D1: build the pitch map (length first, then line) before ball speed | — | — | — | ✅ | docs/BALL_TRACKING.md §10. Speed waits for a tall stand and a radar session |
 | 2026-10-02 | D7: ball tracking runs after recording, on the phone, not live | — | — | — | ✅ | docs/BALL_TRACKING.md §10 |
 | 2026-10-02 | Ball-tracking research merged (PR #23: BALL_TRACKING.md, HOW_TO_RECORD.md) | — | — | — | — | Docs only; recorded here as merged. Its §10 decisions D2–D6 and D8 are still open (D8 partly done: contract 1.2 in the length PR) |

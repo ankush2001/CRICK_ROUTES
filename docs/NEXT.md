@@ -8,35 +8,23 @@ The user's direction on 2026-09-30:
 
 Read [HANDOFF.md](HANDOFF.md) first. Same workflow: an agent per stream in its own git worktree → PR → CI green → merge by hand → tag → `make run-device` for the user's iPhone.
 
-## ⏸ Paused on 2026-10-01: resume here
-**Merged so far:**
-- K: app tests (m16, PR #12)
-- L: market analysis (PR #9)
-- Company structure (PR #10)
-- Brainstorm Cycle 1 (PR #11)
-- Pose engine phase 1 and the confidence badge (m17, PRs #13 and #14). m17 is installed on the founder's iPhone.
+## ⏸ Paused on 2026-10-03: resume here
+**On main and on the founder's iPhone (tag m23):** app tests (m16), pose engine and confidence badges (m17), edit any past ball (m18), Firebase foundation (m19), never lose a match (m20), on-device engine by default plus cloud sync, live following and share cards (m21), keep your videos plus the speed prototype (m22), "Why I got out" (m23). Also merged: ball-tracking research (#23), marketing drafts (#25).
 
-**Paused mid-work.** Both branches are pushed to GitHub with WIP commits; neither has a PR yet.
-- **`feature/edit-past-ball`** (Omar, Cycle 1 #4)
-  - Done: the CRScoring correction events and the UI are largely written, and the package tests passed.
-  - Next: app unit tests for editing, the fuzz tests (#16) and the sandboxed UI test. Clean up the WIP commits and open the PR.
-  - After that: #5, never lose a match.
-- **`feature/firebase-auth`** (Zara, stream M foundation). Next:
-  - Finish support for remote Swift packages in `gen_pbxproj.py`.
-  - Make Firebase optional: the app runs local-only when `GoogleService-Info.plist` is missing.
-  - Build `FirebaseAuthService`: Google sign-in first, phone sign-in behind a flag that's off.
-  - Add the rules in `firebase/`, with emulator tests on an Ubuntu CI job.
-  - Write `docs/FIREBASE.md`.
-  - The full brief is §2 below.
+**Open PRs waiting on the founder (nothing merges without a yes):**
+- **#26** Design brainstorm: 4 app icons, 3 opening-screen concepts. Mei recommends icon 2 "The Strip" and opening C "Thumb-first" (following light/dark mode). Founder to pick, and the DECISIONS row recording the name "Crick Routes" is in this PR.
+- **#27** How to record (goal picker, setup card, checklist, live chips), the "Our promise" screen and honest "Analyse on this phone" wording. Needs the founder's yes on the promise wording in `marketing/promise.md` before merging.
+- **#28** Ball tracking foundation and pitch-map length (Ravi, Kenji): the Swift tracker matches the Python prototype on the founder's clip (same 7 balls), and contract 1.2 adds `ball.lengthM`. It may conflict with #27 in `AppEnvironment.swift`. Dev and Maya need to approve contract 1.2. Length isn't shown in the app until a tap-calibration screen exists.
 
-**To resume:**
-- Check out each branch in its own worktree.
-- Give its agent (Omar or Zara, defined in `.claude/agents/`) its task, from docs/IDEAS.md or §2 below, and say "continue from the WIP commit".
-- Run at most 2 agents at once; each one uses the founder's Claude usage allowance.
+**Next after the founder's picks:** Mei builds the chosen icon and opening screens (after #27). Then the tap-calibration screen and length-only pitch map display (Mei, Theo, Ravi), then line (D4 coarse zones), then speed (needs a tall tripod and a radar gun).
 
-**Founder decisions:**
-- Still open: the Firebase plist and console setup, contribute-to-train (#2), the paid Apple account, and user interviews.
-- Decided: #13 no-ads promise, #7 live-link defaults, #1 use the founder's own net clips (see DECISIONS.md).
+**Founder decisions open:** icon and opening (#26); promise wording (#27); D4 coarse line zones; D5 validation day; whether clips with other players can be used for evaluation; paid Apple account (TestFlight); Firebase console setup (docs/FIREBASE.md); spend; publishing.
+
+**Working notes:**
+- Merge only through PRs. A direct push of merged code to main was blocked by the safety check.
+- Two or more agents at once keep hitting the usage limit. Save WIP, then resume with SendMessage.
+- Named agent types (`.claude/agents/`) load at session start.
+- CI runs about 10–12 min per PR; the UI tests are the slow part.
 
 ## 0. Done
 - **Stream K, app tests:** merged as `m16-app-tests` (PR #12). Every new stream must add unit and/or UI tests; see [TESTING.md](TESTING.md).

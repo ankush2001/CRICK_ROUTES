@@ -139,9 +139,11 @@ private func drawWagonWheel(_ ctx: inout GraphicsContext, _ p: Palette) {
 
 private func drawStrip(_ ctx: inout GraphicsContext, _ p: Palette) {
     if p.drawsBackground {
-        for i in 0..<8 {   // mowing stripes
-            let band = CGRect(x: 0, y: Double(i) * 128, width: 1024, height: 128)
-            ctx.fill(Path(band), with: .color(Color(hex: i.isMultiple(of: 2) ? Tok.turf : 0x0A1C13)))
+        // Mowing stripes: one ground, then the lighter bands on top (no hairline seams between
+        // bands when the icon is drawn at small sizes).
+        ctx.fill(Path(full), with: .color(Color(hex: 0x0A1C13)))
+        for i in stride(from: 0, to: 8, by: 2) {
+            ctx.fill(Path(CGRect(x: 0, y: Double(i) * 128, width: 1024, height: 128)), with: .color(Color(hex: Tok.turf)))
         }
     }
     let top = 96.0, bottom = 1060.0

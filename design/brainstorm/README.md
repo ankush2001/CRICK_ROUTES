@@ -1,7 +1,10 @@
 # Brainstorm: app icon and opening screen
 
-**Status: concepts only, for the founder to pick.** Nothing here is in the app yet. Owner: Mei
-(Design Studio). Written 2026-10-02. The name is **Crick Routes** (DECISIONS.md, 2026-10-02).
+**Status: decided 2026-10-03, and built.** The founder picked icon **2 · The Strip** and opening
+**C · Thumb-first** (following light or dark mode, with B's strip page indicator), and approved the
+promise wording. The build is described in docs/DESIGN.md › Brand mark and opening; the icon is
+rendered by `design/app-icon/render.sh`. This folder is kept as the record of the options.
+Owner: Mei (Design Studio). Written 2026-10-02. The name is **Crick Routes** (DECISIONS.md, 2026-10-02).
 
 Everything is drawn in code from the CRDesign tokens (`design/tokens.json`): no stock art, no
 paid image tools, no logos or real people. To re-render: `bash design/brainstorm/render.sh`
@@ -13,8 +16,8 @@ paid image tools, no logos or real people. To re-render: `bash design/brainstorm
 | `icon-generators/IconMarks.swift` | The four marks, drawn on a 1024 grid, in three appearances (default, dark, tinted) |
 | `icon-generators/main.swift` | Writes the 1024 masters and the preview sheets |
 | `screen-generators/main.swift` | The opening-screen mockups (SwiftUI, rendered with `ImageRenderer` at 3x) |
-| `icons/` | `icon-N-*.png` = 1024 x 1024 masters (opaque RGB, ready for the asset catalog); `*-preview.jpg` = sheets; `icons-lineup.jpg` = all four side by side |
-| `opening/` | `opening-X-*-N-*.png` = 1206 x 2622 screens (iPhone 17 Pro); `*-overview.jpg` = the four screens of one concept side by side |
+| `icons/` | `*-preview.jpg` = sheets; `icons-lineup.jpg` = all four side by side (the 1024 PNG masters were removed after the pick; `render.sh` makes them again) |
+| `opening/` | `*-overview.jpg` = the four screens of one concept side by side (the full-size PNGs were removed after the pick; `render.sh` makes them again) |
 
 ![All four icons](icons/icons-lineup.jpg)
 

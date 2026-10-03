@@ -153,7 +153,7 @@ struct SessionRow: View {
 
     private var statusDetail: String {
         switch session.status {
-        case .uploaded: "Upload didn't finish"
+        case .uploaded: "Saving didn't finish"
         case .processing, .queued: "Analysis didn't finish"
         case .failed: "Analysis failed"
         case .insufficientData: "\(session.deliveryCount) balls · too few to analyse"

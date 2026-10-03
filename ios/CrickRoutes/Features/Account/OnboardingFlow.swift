@@ -4,8 +4,10 @@ import CRDomain
 import CRScoring
 import CRDesign
 
-/// Welcome → create your profile → optional "This is me". Shown on first launch only and always
-/// skippable: a guest can use everything. Also used from Me › Account to add another person.
+/// Welcome pages → create your profile → optional "This is me". Shown when nobody is signed in
+/// and always skippable: a guest can use everything. The two welcome pages in front of the
+/// hand-off show on the first launch only (`WelcomePager`, `WelcomeGate`). Also used from
+/// Me › Account to add another person.
 struct OnboardingFlow: View {
     enum Mode { case firstLaunch, newAccount }
     enum Step: String { case welcome, profile, link }
@@ -21,12 +23,19 @@ struct OnboardingFlow: View {
     @State private var linked: PlayerID?
     @State private var errorText: String?
     @State private var prepared = false
+    /// The welcome page to open on when `step` becomes `.welcome` (the hand-off after "Back").
+    @State private var welcomeStart: WelcomePage?
+    private let showsWelcomePages: Bool
     @FocusState private var nameFocused: Bool
 
     init(mode: Mode, startAt: Step? = nil, onFinish: @escaping () -> Void) {
         self.mode = mode
         self.onFinish = onFinish
         _step = State(initialValue: startAt ?? (mode == .firstLaunch ? .welcome : .profile))
+        showsWelcomePages = WelcomeGate.shouldShowPages(mode: mode)
+        #if DEBUG
+        _welcomeStart = State(initialValue: AccountDebug.welcomePage)
+        #endif
     }
 
     var body: some View {
@@ -40,10 +49,12 @@ struct OnboardingFlow: View {
             }
             .background(CRColor.background)
             .navigationBarTitleDisplayMode(.inline)
+            // The welcome pages keep every control in the bottom half (thumb reach).
+            .toolbar(step == .welcome ? .hidden : .automatic, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if step == .profile && mode == .firstLaunch {
-                        Button { withAnimation(CRMotion.select) { step = .welcome } } label: {
+                        Button { welcomeStart = .handoff; withAnimation(CRMotion.select) { step = .welcome } } label: {
                             Label("Back", systemImage: "chevron.left")
                         }
                     }
@@ -75,83 +86,11 @@ struct OnboardingFlow: View {
     // MARK: Welcome
 
     private var welcome: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: CRSpacing.l) {
-                VStack(alignment: .leading, spacing: CRSpacing.s) {
-                    Image(systemName: "figure.cricket")
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(CRColor.accent)
-                        .accessibilityHidden(true)
-                    Text("Welcome to Crick Routes")
-                        .font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Batting analysis from video and ball-by-ball match scoring, in one place.")
-                        .font(CRFont.body).foregroundStyle(CRColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                VStack(alignment: .leading, spacing: CRSpacing.m) {
-                    feature("video.fill", "Analyse your batting",
-                            "Film a net session and see every ball on a pitch map. Analysis is simulated in this build.")
-                    feature("list.number", "Score matches", "Ball by ball, with scorecards and career stats for your players.")
-                    feature("lock.shield", "Stays on this phone",
-                            "Your profile, videos and matches are stored only here. No email or phone number needed.")
-                }
-                .crCard()
-
-                if mode == .firstLaunch && !env.auth.accounts.isEmpty {
-                    VStack(alignment: .leading, spacing: CRSpacing.xs) {
-                        CRSectionHeader("Already on this phone")
-                        ForEach(env.auth.accounts) { account in
-                            Button { signIn(account) } label: {
-                                HStack(spacing: CRSpacing.s) {
-                                    AccountAvatar(account, size: 32)
-                                    Text("Continue as \(account.displayName)").font(CRFont.headline)
-                                    Spacer(minLength: 0)
-                                }
-                                .foregroundStyle(CRColor.textPrimary)
-                                .crCard(padding: CRSpacing.s)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                VStack(spacing: CRSpacing.s) {
-                    Button { withAnimation(CRMotion.select) { step = .profile } } label: {
-                        Text("Create your profile")
-                    }
-                    .buttonStyle(CRPrimaryButtonStyle())
-                    .accessibilityIdentifier("onboarding.createProfile")
-                    Button("Continue as a guest") { skipAsGuest() }
-                        .buttonStyle(CRSecondaryButtonStyle())
-                        .accessibilityIdentifier("onboarding.guest")
-                    Text("As a guest everything works. You can create a profile later in Me.")
-                        .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity)
-
-                CloudSignInRow { onFinish() }
-                AppleSignInUnavailableRow()
-            }
-            .padding(CRSpacing.m)
-        }
-    }
-
-    private func feature(_ icon: String, _ title: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: CRSpacing.s) {
-            Image(systemName: icon)
-                .font(.title3).foregroundStyle(CRColor.accent)
-                .frame(width: 30)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
-                Text(text).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        WelcomePager(showsIntro: showsWelcomePages, startAt: welcomeStart,
+                     onCreateProfile: { withAnimation(CRMotion.select) { step = .profile } },
+                     onGuest: { skipAsGuest() },
+                     onSignIn: { signIn($0) },
+                     onCloudSignIn: { onFinish() })
     }
 
     // MARK: Create your profile

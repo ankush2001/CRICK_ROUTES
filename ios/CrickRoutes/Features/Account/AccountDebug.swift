@@ -10,6 +10,10 @@ import CRDomain
 ///   matches and the guest Me profile are not touched.
 /// - `-showOnboarding`: shows onboarding even when it was finished before.
 /// - `-onboardingStep welcome|profile|link`: the step onboarding opens on.
+/// - `-skipWelcome`: leaves out the first-launch welcome pages, so onboarding opens on the
+///   hand-off ("Create your profile" / "Continue as a guest"). UI tests pass it unless they test
+///   the pages themselves.
+/// - `-welcomePage what|promise|handoff`: the welcome page to open on (screenshots).
 /// - `-onboardingName "Sam Carter"`: prefills the name on "Create your profile".
 /// - `-seedAccounts`: adds two example accounts (Sam Carter, Ria Patel) if there are none and
 ///   signs into the first. `-seedGuest`: signs out after seeding.
@@ -26,6 +30,8 @@ enum AccountDebug {
     static var forceOnboarding: Bool { args.contains("-showOnboarding") }
     static var onboardingStep: OnboardingFlow.Step? { value("-onboardingStep").flatMap(OnboardingFlow.Step.init(rawValue:)) }
     static var onboardingName: String? { value("-onboardingName") }
+    static var skipWelcome: Bool { args.contains("-skipWelcome") }
+    static var welcomePage: WelcomePage? { value("-welcomePage").flatMap(WelcomePage.init(rawValue:)) }
     static var openAccount: Bool { args.contains("-openAccount") }
 
     static func seedIfAsked(_ auth: LocalAuthService) {

@@ -10,12 +10,13 @@ class SandboxedUITestCase: XCTestCase {
     }
 
     /// Launches the app in a fresh sandbox with `arguments`. Unless `atOnboarding`, it goes past
-    /// onboarding as a guest, so the test starts in the app.
+    /// onboarding as a guest, so the test starts in the app. The first-launch welcome pages are
+    /// left out (`-skipWelcome`), so onboarding opens on its hand-off; `WelcomeUITests` covers them.
     @MainActor
     @discardableResult
     func launch(_ arguments: [String] = [], atOnboarding: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"] + arguments
+        app.launchArguments = ["-uiTesting", "-skipWelcome"] + arguments
         app.launch()
         let guest = app.buttons["onboarding.guest"]
         XCTAssertTrue(guest.waitForExistence(timeout: 15), "a fresh sandbox starts at onboarding")

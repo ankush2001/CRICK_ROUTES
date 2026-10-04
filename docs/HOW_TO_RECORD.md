@@ -4,7 +4,8 @@ Owner: Vision Lab (Kenji) for the content; Design Studio (Mei, Theo) for the scr
 **2026-10-02**. This is the text and diagrams for an in-app **"How to record"** guide. The
 reasoning behind each rule is in [BALL_TRACKING.md](BALL_TRACKING.md) and [SPEED.md](SPEED.md).
 
-Ball-tracking results (pitch map, speed) are **not in the app yet**. Until they are, the guide
+The pitch map's **length** is in the app as **beta** (it needs the tap calibration and isn't validated
+yet); **line and speed are not in the app yet**. Until they are validated, the guide
 should say these features are "coming soon" or "beta" and never promise accuracy we haven't
 measured. Lines marked **[to test]** are our best advice but not yet checked at the nets; keep
 them in the app, and update them after the validation day.

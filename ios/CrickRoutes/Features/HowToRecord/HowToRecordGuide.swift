@@ -2,8 +2,9 @@ import SwiftUI
 import CRDesign
 
 /// The "How to record" guide (docs/HOW_TO_RECORD.md §1–8), reachable from the new-analysis flow
-/// and from Me › Settings › Help. Plain English, one idea per line. Ball tracking isn't in the app
-/// yet, so the pitch map and speed are labelled as coming, and nothing promises accuracy.
+/// and from Me › Settings › Help. Plain English, one idea per line. The pitch map's length is beta
+/// (needs the tap calibration, not validated yet); line and speed are labelled as coming, and
+/// nothing promises accuracy.
 struct HowToRecordGuide: View {
     var body: some View {
         ScrollView {
@@ -12,7 +13,7 @@ struct HowToRecordGuide: View {
                     Text("Film it right once and every ball counts.")
                         .font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Ball tracking (pitch map, then speed) is still being built. Setting up this way now means your clips are ready for it.")
+                    Text("Pitch map (length) is in beta: it needs a quick calibration, and its accuracy isn't checked yet. Line and speed are still being built. Setting up this way now means your clips are ready for them.")
                         .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

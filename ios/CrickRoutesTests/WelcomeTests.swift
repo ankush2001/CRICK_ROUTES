@@ -25,9 +25,23 @@ struct WelcomeTests {
     @Test func videoAnalysisIsBetaAndBallTrackingIsComing() throws {
         let video = try #require(WelcomeText.features.first { $0.id == "video" })
         #expect(video.beta, "on-device analysis carries the Beta chip")
-        let body = video.body.lowercased()
-        #expect(body.contains("ball tracking") && body.contains("pitch map") && body.contains("coming"))
         #expect(!WelcomeText.features.contains { $0.id == "scoring" && $0.beta }, "scoring is not beta")
+    }
+
+    /// "Pitch map (length) · Beta": length only, with its calibration and no validation yet said
+    /// plainly; line and speed are still coming.
+    @Test func pitchMapIsLengthOnlyBetaAndLineAndSpeedAreComing() throws {
+        let map = try #require(WelcomeText.features.first { $0.id == "pitchMap" })
+        #expect(map.title == "Pitch map (length)")
+        #expect(map.beta, "the pitch map carries the Beta chip")
+        let body = map.body.lowercased()
+        #expect(body.contains("calibration"), "length needs the tap calibration")
+        #expect(body.contains("accuracy isn't checked yet"), "length isn't validated yet")
+        #expect(body.contains("line and speed are coming"))
+        // Nothing else on the page says the pitch map is still coming, or that it has line or speed.
+        let rest = WelcomeText.features.filter { $0.id != "pitchMap" }.map(\.body).joined(separator: " ").lowercased()
+        #expect(!rest.contains("pitch map") && !rest.contains("ball tracking"))
+        #expect(!map.title.lowercased().contains("line") && !map.title.lowercased().contains("speed"))
     }
 
     @Test func promisePageReusesTheApprovedPromise() throws {

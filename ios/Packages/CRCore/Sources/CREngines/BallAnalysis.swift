@@ -214,7 +214,7 @@ public enum BallAnalysis {
     /// Length and its confidence for a tracked ball.
     static func measure(_ ball: TrackedBall, calibration: PitchCalibration, bowlerType: BowlerType?, zones: ZoneClassifier?,
                         thresholds t: BallThresholds) -> BallDelivery {
-        let trackConfidence = PoseConfidence.round(min(t.unvalidatedConfidenceCap, Double(ball.points.count) / 60))
+        let trackConfidence = PoseConfidence.round(min(BallThresholds.unvalidatedLengthCap, Double(ball.points.count) / 60))
         guard let b = ball.bounce else {
             return BallDelivery(ball: ball, length: nil, gap: ball.noBounce == .outOfFrame ? .ballOutOfFrame : .bounceNotFound,
                                 trackConfidence: trackConfidence)
@@ -261,7 +261,7 @@ public enum BallAnalysis {
             let lo = band.minM.map { normalCDF(($0 - l) / max(sigma, 1e-6)) } ?? 0
             zoneProbability = hi - lo
         }
-        let c = max(0, min(tight, zoneProbability, t.unvalidatedConfidenceCap))
+        let c = max(0, min(tight, zoneProbability, BallThresholds.unvalidatedLengthCap))
         return LengthReading(metres: (l * 100).rounded() / 100, sigma: (sigma * 100).rounded() / 100,
                              confidence: PoseConfidence.round(c), zone: zone)
     }

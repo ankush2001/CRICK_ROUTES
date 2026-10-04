@@ -72,8 +72,10 @@ public struct LengthStrip: Sendable, Equatable {
     /// The zone bands the strip is drawn with.
     public var config: ZoneConfig
 
-    /// No length confidence goes above this until the validation day (docs/BALL_TRACKING.md §7).
-    public static let confidenceCap = 0.8
+    /// No length confidence goes above this until the validation day (D5, docs/BALL_TRACKING.md §7):
+    /// inside "Medium", never "High". Mirrors the engine's `BallThresholds.unvalidatedLengthCap`
+    /// (a test keeps them equal) and also caps results saved before it.
+    public static let confidenceCap = 0.75
 
     public var measuredCount: Int { markers.count }
 
@@ -124,7 +126,10 @@ public struct LengthStrip: Sendable, Equatable {
                 else { balls.forEach { named[$0] = named[$0] ?? .calibrationUncertain } }
             case .noCalibration: whole.insert(.noCalibration)
             case .lowFPS where !ballPassRan: whole.insert(.lowFPS)
-            case .ballNotDetected: whole.insert(.ballNotFound)
+            // "Ball not detected" explains the whole video only when no ball was tracked at all;
+            // once balls were (a release time), their own warnings say why each wasn't measured.
+            case .ballNotDetected where !deliveries.contains(where: { $0.timing.release != nil }):
+                whole.insert(.ballNotFound)
             default: break
             }
         }

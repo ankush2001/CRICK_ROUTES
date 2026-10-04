@@ -92,8 +92,8 @@ plus `NO_CALIBRATION` and `LOW_FPS` when the tracker didn't run. `ball.pitch` (l
 **Confidence (length).** σ = √(bounce pixel ±1 px² + half the last frame's travel² + the
 calibration's covariance propagated to the length² + 0.10 m model²). Confidence is the smaller of
 (a) 1.0 at σ ≤ 0.15 m falling to 0.3 at σ = 1.0 m and (b) the chance the ball is in the length
-zone it falls in (pace or spin zones from `contract/config`), **capped at 0.8** until the
-validation day (`BallThresholds.unvalidatedConfidenceCap`). Under 0.3 the length is left out.
+zone it falls in (pace or spin zones from `contract/config`), **capped at 0.75** (Medium, never High) until the
+validation day (`BallThresholds.unvalidatedLengthCap`). Under 0.3 the length is left out.
 Every number is in `BallThresholds`.
 
 **Not measurable, and why (each says so in a warning):** no bounce seen (full balls, yorkers, the

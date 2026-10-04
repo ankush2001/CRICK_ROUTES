@@ -73,8 +73,12 @@ public struct BallThresholds: Sendable, Equatable {
     public var floorConfidenceSigmaM = 1.0
     /// Below this, a value is "not measurable" and left out.
     public var minReportConfidence = 0.3
-    /// No confidence goes above this until the validation day has measured real accuracy.
-    public var unvalidatedConfidenceCap = 0.8
+    /// No confidence the ball pass reports (a ball's length, and its track) goes above this until
+    /// the validation day (decision D5, docs/BALL_TRACKING.md §7) has measured real accuracy.
+    /// It sits inside "Medium" (0.6 to under 0.8, `design/tokens.json` → `encoding.confidence`),
+    /// so an unvalidated length can never show "High". Raise it only with the validation results.
+    /// `LengthStrip.confidenceCap` mirrors it for results saved before this cap.
+    public static let unvalidatedLengthCap = 0.75
 
     public init() {}
 

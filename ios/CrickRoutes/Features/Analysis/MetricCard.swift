@@ -12,6 +12,8 @@ struct MetricCard: View {
     var initiallyExpanded = false
     let onWatch: () -> Void
     let onDrill: (Drill) -> Void
+    /// "How accurate is this?" for the badge (on-device results only; nil shows no card).
+    var accuracyLines: [String]? = nil
 
     @State private var expanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,6 +25,7 @@ struct MetricCard: View {
                 Spacer(minLength: 0)
                 CRFitRow(spacing: CRSpacing.xxs) {
                     ConfidenceBadge(metric: metric, simulated: simulated)
+                        .accuracy(accuracyLines)
                     if simulated { CRSimulatedTag() }
                 }
             }

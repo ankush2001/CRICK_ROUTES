@@ -5,7 +5,7 @@ PY_ENV    ?= $(TMPDIR)crick-routes-venv
 SIM       ?= iPhone 17 Pro
 APP_ID    := app.crickroutes.ios
 
-.PHONY: help fixtures validate test-ios test test-app test-ui test-all build-ios run-ios run-device clips changes
+.PHONY: help fixtures validate test-ios test test-app test-ui test-all build-ios run-ios run-device clips changes eval
 
 help:                ## Show available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ —/'
@@ -61,6 +61,13 @@ run-device:          ## Build, sign and install on the USB-connected iPhone (fre
 
 clips:               ## Add the synthetic test videos to the simulator's Photos library
 	./ios/tools/make_test_clips.sh "$(SIM)"
+
+# Accuracy against labelled clips (docs/ML.md §5). Local only: clips and their <clip>.labels.json
+# stay outside git. Writes contract/config/accuracy.v1.json and the table in docs/ML.md §5.
+eval:                ## Measure accuracy on labelled clips in CR_EVAL_DIR (Mac only; EVAL_SUMMARY="one founder clip")
+	@test -n "$(CR_EVAL_DIR)" || { echo "Set CR_EVAL_DIR to the folder holding your clips and their .labels.json files (ml/eval/README.md)"; exit 1; }
+	python3 -m unittest discover -s ml/eval -q
+	cd ios/Packages/CRCore && swift run -c release --scratch-path $(BUILD_DIR)/crcore-release cr-eval --dir "$(CR_EVAL_DIR)" $(if $(EVAL_SUMMARY),--summary "$(EVAL_SUMMARY)")
 
 changes:             ## What changed recently (commits + tags)
 	@git log --oneline --decorate -20

@@ -9,6 +9,10 @@ Three layers, from fastest to slowest. All of them run in CI; the UI tests only 
 | App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~50 s incl. build (about 235 tests) |
 | UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~7 min (13 tests, 2 screenshot-only skipped) |
 
+Engine accuracy on real, labelled clips: `make eval CR_EVAL_DIR=…` on the Mac only (never CI: the
+clips stay off GitHub). It runs the labelling tool's tests, then the engine over every labelled clip,
+and writes `contract/config/accuracy.v1.json` and docs/ML.md §5 ([ml/eval/README.md](../ml/eval/README.md)).
+
 Firestore rules and the live follow page's logic: `cd firebase && npm ci && npm test` (Node 22+,
 Java 21+; 63 tests; CI's Ubuntu job, see firebase/README.md).
 
@@ -154,7 +158,11 @@ the main actor. Helpers are in `CrickRoutesTests/Support/TestSandbox.swift`:
   by hand; `TestVideo.make` writes a real movie with AVFoundation; `Contract` loads bundled fixtures.
 - Async tests use `withSandbox { sb in … } async` and `waitUntil { … }` instead of sleeps.
 
-Covered today: box cricket and house rules (`HouseRulesAppTests`: the pad's wall keys, the
+Covered today: the accuracy card (`AccuracyCardTests`, Cycle 2 #1: the bundled `accuracy.v1.json`
+reads, on-device results get the card or "not checked yet", simulated and other engines get none,
+skills map to their evaluated metric; the label format, Wilson and t intervals, the comparison and
+the card's wording are in `CRDomainTests/EvalTests`, and the labelling tool's file handling in
+`ml/eval/test_label.py`); box cricket and house rules (`HouseRulesAppTests`: the pad's wall keys, the
 over-limit message, standard-only careers by default, journal recovery, sync and the exports and
 share cards carrying the rules); `DataLocation` and the sandbox; tap-to-calibrate and the length strip (`CalibrationTests`: tap order, undo, nudging, a wrong tap named, the contract calibration, the flow sending none until calibrated, the copy; the engine side is in `CREnginesTests/CalibrationTapsTests`: overlay against `PitchCalibration`, zoning, reasons, skip → `NO_CALIBRATION`, an end-to-end rendered delivery); editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
 cache, example data); never losing a match (`NeverLoseAMatchTests`: journal recovery from a torn

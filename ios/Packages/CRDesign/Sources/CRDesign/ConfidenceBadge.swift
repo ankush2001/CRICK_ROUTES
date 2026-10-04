@@ -53,6 +53,9 @@ public struct ConfidenceBadge: View {
     public let reading: Reading
     public let simulated: Bool
     public let explains: Bool
+    /// "How accurate is this?" paragraphs for the sheet: what the evaluation set measured for this
+    /// metric (or that it hasn't been checked). Nil shows no card (simulated data never gets one).
+    public private(set) var accuracy: [String]?
 
     @State private var explaining = false
 
@@ -72,6 +75,13 @@ public struct ConfidenceBadge: View {
         self.init(Level(value: value), sampleSize: sampleSize, simulated: simulated, explains: explains)
     }
 
+    /// The same badge with a "How accurate is this?" card in its sheet.
+    public func accuracy(_ lines: [String]?) -> ConfidenceBadge {
+        var copy = self
+        copy.accuracy = lines
+        return copy
+    }
+
     /// Something we couldn't measure reliably. Never shows a number.
     public static func notMeasurable(simulated: Bool = false, explains: Bool = true) -> ConfidenceBadge {
         ConfidenceBadge(.notMeasurable, simulated: simulated, explains: explains)
@@ -89,7 +99,7 @@ public struct ConfidenceBadge: View {
             .accessibilityHint(ConfidenceBadgeText.accessibilityHint)
             .accessibilityIdentifier(ConfidenceBadgeText.identifier(reading))
             .sheet(isPresented: $explaining) {
-                ConfidenceExplanationSheet(reading: reading, simulated: simulated)
+                ConfidenceExplanationSheet(reading: reading, simulated: simulated, accuracy: accuracy)
             }
         } else {
             ConfidenceBadgeChip(reading: reading, simulated: simulated)
@@ -137,6 +147,7 @@ public enum ConfidenceBadgeText {
     }
 
     public static let explanationTitle = "What does this mean?"
+    public static let accuracyTitle = "How accurate is this?"
 
     /// The paragraphs of "What does this mean?", in order.
     public static func explanation(_ reading: ConfidenceBadge.Reading, simulated: Bool = false) -> [String] {
@@ -241,6 +252,7 @@ struct ConfidenceBadgeChip: View {
 struct ConfidenceExplanationSheet: View {
     let reading: ConfidenceBadge.Reading
     let simulated: Bool
+    var accuracy: [String]? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -257,6 +269,26 @@ struct ConfidenceExplanationSheet: View {
                             .font(CRFont.body)
                             .foregroundStyle(CRColor.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let accuracy, !accuracy.isEmpty {
+                        VStack(alignment: .leading, spacing: CRSpacing.xs) {
+                            Text(ConfidenceBadgeText.accuracyTitle)
+                                .font(CRFont.headline)
+                                .foregroundStyle(CRColor.textPrimary)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(Array(accuracy.enumerated()), id: \.offset) { _, text in
+                                Text(text)
+                                    .font(CRFont.callout)
+                                    .foregroundStyle(CRColor.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(CRSpacing.s)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(CRColor.textPrimary.opacity(0.05),
+                                    in: RoundedRectangle(cornerRadius: CRRadius.chip, style: .continuous))
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("confidenceBadge.accuracy")
                     }
                 }
                 .padding(CRSpacing.m)

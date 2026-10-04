@@ -25,7 +25,7 @@ A native iOS (SwiftUI) cricket app with an Android (Kotlin/Compose) version plan
 | `ios/CrickRoutes/` | App: `App/` (tabs, `AppEnvironment` composition root), `Data/` (stores, auth), `Features/{Home,Analysis,NewAnalysis,Matches,Teams,Me,Account,Collab}` |
 | `ios/CrickRoutesTests/`, `ios/CrickRoutesUITests/` | App unit tests (hosted, Swift Testing) and UI tests (XCTest); `make test-app` / `make test-ui` |
 | `ios/tools/` | `gen_pbxproj.py` (regenerates the Xcode project; files are auto-included via synchronized folders), `make_test_clips.sh` |
-| `.github/workflows/ci.yml` | CI on every PR and push to main: contract validation, `swift test`, and an app build on macOS |
+| `.github/workflows/ci.yml`, `firebase.yml` | CI on code PRs and pushes to main: contract validation, `swift test`, app build and app unit tests on macOS. UI tests only on request (`run-ui-tests` label or a manual run). Docs-only changes skip CI; `firebase.yml` runs the rules tests on Ubuntu. See [TESTING.md › CI cost](TESTING.md#ci-cost) |
 
 ## How work gets done (works from anywhere)
 1. Branch `feature/<thing>` from `main` (a git worktree locally, or a cloud session).
@@ -33,7 +33,7 @@ A native iOS (SwiftUI) cricket app with an Android (Kotlin/Compose) version plan
 3. Push and open a PR. **GitHub Actions** runs every test and builds the app on a Mac runner, so no local Mac is needed to verify.
 4. Merge when CI is green. Update [CHANGELOG.md](../CHANGELOG.md) (annotated tag `mN-…`), [TEAM.md](TEAM.md) and [PROGRESS.md](PROGRESS.md).
 
-The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge by hand with `gh pr merge <n> --merge`. macOS CI minutes are limited (about 200/month on free); one run takes about 2 minutes.
+The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge by hand with `gh pr merge <n> --merge`. macOS CI minutes are limited (about 200/month on free) and **ran out on 2026-10-04**: a code PR run takes about 5 minutes, about 12 with UI tests. Run `make test-app` and `make test-ui` locally before merging; while minutes are out, the founder approved verifying locally and merging (option 3).
 
 **What still needs the Mac:** the iOS simulator (`make run-ios`) and installing on the iPhone (`make run-device`, free Apple ID team `DWUYVNLF2K`, device `00008150-001C1D543638C01C`; apps expire after 7 days). Installing on a phone without the Mac needs **TestFlight**, which requires a paid Apple Developer account.
 

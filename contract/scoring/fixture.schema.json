@@ -55,6 +55,8 @@
         "bowler": { "$ref": "#/$defs/Id" },
         "yetToBat": { "$ref": "#/$defs/Ids" },
         "eligibleBowlers": { "$ref": "#/$defs/Ids" },
+        "isFreeHit": { "type": "boolean", "description": "v0.4: the next delivery is a free hit." },
+        "lastManStanding": { "type": "boolean", "description": "v0.4: one batter is batting alone." },
         "innings": { "type": "array", "items": { "$ref": "#/$defs/ExpectedInnings" } }
       }
     },
@@ -92,7 +94,7 @@
               "fours": { "type": "integer" }, "sixes": { "type": "integer" }, "out": { "type": "boolean" },
               "dismissal": { "type": ["string", "null"] }, "fielder": { "$ref": "#/$defs/Id" },
               "dismissedBy": { "$ref": "#/$defs/Id" }, "retiredHurt": { "type": "boolean" },
-              "strikeRate": { "$ref": "#/$defs/Number" }
+              "strikeRate": { "$ref": "#/$defs/Number" }, "retiredAtCap": { "type": "boolean", "description": "v0.4: retired not out at the run cap." }
             }
           }
         },

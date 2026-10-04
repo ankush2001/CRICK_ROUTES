@@ -45,7 +45,8 @@ public struct ScoringTeam: Codable, Sendable, Identifiable, Hashable {
 ///
 /// JSON: `date` is an ISO 8601 string; `ballsPerOver`, `wideRuns` and `noBallRuns` may be
 /// omitted (defaults 6, 1, 1); `maxOversPerBowler` and `venue` may be omitted or `null`.
-/// `ownerAccountID` and `scorerAccountIDs` (roles, v0.2) are written only when set.
+/// `ownerAccountID` and `scorerAccountIDs` (roles, v0.2) and `format` and `houseRules` (box
+/// cricket and house rules, v0.4) are written only when set.
 public struct MatchConfig: Codable, Sendable, Hashable {
     public var id: String
     public var teamA: TeamID
@@ -65,10 +66,15 @@ public struct MatchConfig: Codable, Sendable, Hashable {
     public var ownerAccountID: String?
     /// Accounts allowed to record balls. nil or empty = anyone on the phone holding the match.
     public var scorerAccountIDs: [String]?
+    /// The setup preset (v0.4). nil = standard, as for every match before v0.4.
+    public var format: MatchFormat?
+    /// Box cricket and house rules (v0.4). nil = standard cricket.
+    public var houseRules: HouseRules?
 
     public init(id: String, teamA: TeamID, teamB: TeamID, oversPerInnings: Int, ballsPerOver: Int = 6,
                 playersPerSide: Int, maxOversPerBowler: Int? = nil, wideRuns: Int = 1, noBallRuns: Int = 1,
-                date: Date = Date(), venue: String? = nil, ownerAccountID: String? = nil, scorerAccountIDs: [String]? = nil) {
+                date: Date = Date(), venue: String? = nil, ownerAccountID: String? = nil, scorerAccountIDs: [String]? = nil,
+                format: MatchFormat? = nil, houseRules: HouseRules? = nil) {
         self.id = id
         self.teamA = teamA
         self.teamB = teamB
@@ -82,6 +88,8 @@ public struct MatchConfig: Codable, Sendable, Hashable {
         self.venue = venue
         self.ownerAccountID = ownerAccountID
         self.scorerAccountIDs = scorerAccountIDs
+        self.format = format
+        self.houseRules = houseRules
     }
 
     /// Legal balls available in one innings.
@@ -97,7 +105,7 @@ public struct MatchConfig: Codable, Sendable, Hashable {
 
     private enum CodingKeys: String, CodingKey {
         case id, teamA, teamB, oversPerInnings, ballsPerOver, playersPerSide, maxOversPerBowler
-        case wideRuns, noBallRuns, date, venue, ownerAccountID, scorerAccountIDs
+        case wideRuns, noBallRuns, date, venue, ownerAccountID, scorerAccountIDs, format, houseRules
     }
 
     public init(from decoder: Decoder) throws {
@@ -119,6 +127,8 @@ public struct MatchConfig: Codable, Sendable, Hashable {
         venue = try c.decodeIfPresent(String.self, forKey: .venue)
         ownerAccountID = try c.decodeIfPresent(String.self, forKey: .ownerAccountID)
         scorerAccountIDs = try c.decodeIfPresent([String].self, forKey: .scorerAccountIDs)
+        format = try c.decodeIfPresent(MatchFormat.self, forKey: .format)
+        houseRules = try c.decodeIfPresent(HouseRules.self, forKey: .houseRules)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -136,6 +146,8 @@ public struct MatchConfig: Codable, Sendable, Hashable {
         try c.encode(venue, forKey: .venue)
         try c.encodeIfPresent(ownerAccountID, forKey: .ownerAccountID)
         try c.encodeIfPresent(scorerAccountIDs, forKey: .scorerAccountIDs)
+        try c.encodeIfPresent(format, forKey: .format)
+        try c.encodeIfPresent(houseRules, forKey: .houseRules)
     }
 }
 

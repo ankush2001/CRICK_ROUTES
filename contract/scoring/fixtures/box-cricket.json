@@ -1,0 +1,258 @@
+{
+  "description": "Box cricket (contract v0.4): 2 overs, 3 a side, max 1 over each, the box preset's house rules: last man standing, side wall +1, back wall +2, roof = out (caught), free hit after a no-ball. Innings 1 (Strikers): dev's over: asha hits the side wall (1, not run, so she keeps strike), a no-ball (1), a four off the free hit (6), the back wall (2, 8), then the roof: caught, credited to dev (8-1 after 4 legal balls). chen comes in on strike, takes a single (9) and ben plays a dot: over 9-1, dev 1.0-0-9-1 with 1 no-ball. eli's over: chen bowled (9-2 after 7). With last man standing ben bats on alone, always on strike: a single (10), the side wall (11), a wide (12), 2 run (14), then the roof: caught, the third wicket, all out 14-3 (1.5). ben 4 off 5 balls; eli 0.5-0-5-2. Extras: 1 wide, 1 no-ball. Innings 2 (Titans, target 15) off asha: dev six (6), back wall (8), no-ball and a single run (10, the batters cross so eli faces). eli's ball is a free hit and hits the roof: not out on a free hit, and worth nothing (10). eli runs 1 (11), dev four (15). With last man standing Titans had 3 wickets to lose: Titans won by 3 wickets (7 balls left).",
+  "match": {
+    "config": {
+      "id": "golden-box",
+      "teamA": "strikers",
+      "teamB": "titans",
+      "oversPerInnings": 2,
+      "ballsPerOver": 6,
+      "playersPerSide": 3,
+      "maxOversPerBowler": 1,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-10-04T18:30:00Z",
+      "venue": "Turf 7, Koramangala",
+      "format": "box",
+      "houseRules": {
+        "lastManStanding": true,
+        "sideWall": {
+          "runs": 1,
+          "out": false
+        },
+        "backWall": {
+          "runs": 2,
+          "out": false
+        },
+        "roof": {
+          "runs": 0,
+          "out": true
+        },
+        "rebowlNoBalls": true,
+        "freeHit": true,
+        "retireAt": null,
+        "retiredCanReturn": false
+      }
+    },
+    "teams": [
+      {"id":"strikers","name":"Strikers","shortName":"STR","colorHex":"#F97316","playerIDs":["asha","ben","chen"]},
+      {"id":"titans","name":"Titans","shortName":"TIT","colorHex":"#2563EB","playerIDs":["dev","eli","finn"]}
+    ],
+    "players": [
+      {"id":"asha","name":"Asha"},
+      {"id":"ben","name":"Ben"},
+      {"id":"chen","name":"Chen"},
+      {"id":"dev","name":"Dev"},
+      {"id":"eli","name":"Eli"},
+      {"id":"finn","name":"Finn"}
+    ],
+    "events": [
+      {"type":"toss","winner":"strikers","decision":"bat"},
+      {"type":"startInnings","batting":"strikers","striker":"asha","nonStriker":"ben","bowler":"dev"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null,"wall":"sideWall"},
+      {"type":"ball","batRuns":0,"extra":"noBall","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null,"wall":"backWall"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"caught","batter":"asha","fielder":null},"wall":"roof"},
+      {"type":"newBatter","player":"chen"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"eli"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"bowled","batter":"chen","fielder":null}},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null,"wall":"sideWall"},
+      {"type":"ball","batRuns":0,"extra":"wide","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"caught","batter":"ben","fielder":null},"wall":"roof"},
+      {"type":"startInnings","batting":"titans","striker":"dev","nonStriker":"eli","bowler":"asha"},
+      {"type":"ball","batRuns":6,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null,"wall":"backWall"},
+      {"type":"ball","batRuns":1,"extra":"noBall","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null,"wall":"roof"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null}
+    ]
+  },
+  "expected": {
+    "prompt": "matchOver",
+    "result": "Titans won by 3 wickets (7 balls left)",
+    "isFreeHit": false,
+    "lastManStanding": false,
+    "innings": [
+      {
+        "runs": 14,
+        "wickets": 3,
+        "legalBalls": 11,
+        "oversText": "1.5",
+        "isComplete": true,
+        "target": null,
+        "extras": {
+          "wides": 1,
+          "noBalls": 1,
+          "byes": 0,
+          "legByes": 0,
+          "total": 2
+        },
+        "battingOrder": [
+          "asha",
+          "ben",
+          "chen"
+        ],
+        "bowlingOrder": [
+          "dev",
+          "eli"
+        ],
+        "batting": [
+          {
+            "player": "asha",
+            "runs": 7,
+            "balls": 5,
+            "fours": 1,
+            "sixes": 0,
+            "out": true,
+            "dismissal": "caught",
+            "dismissedBy": "dev",
+            "retiredAtCap": false
+          },
+          {
+            "player": "ben",
+            "runs": 4,
+            "balls": 5,
+            "fours": 0,
+            "sixes": 0,
+            "out": true,
+            "dismissal": "caught",
+            "dismissedBy": "eli"
+          },
+          {
+            "player": "chen",
+            "runs": 1,
+            "balls": 2,
+            "out": true,
+            "dismissal": "bowled",
+            "dismissedBy": "eli"
+          }
+        ],
+        "bowling": [
+          {
+            "player": "dev",
+            "oversText": "1.0",
+            "legalBalls": 6,
+            "maidens": 0,
+            "runs": 9,
+            "wickets": 1,
+            "wides": 0,
+            "noBalls": 1
+          },
+          {
+            "player": "eli",
+            "oversText": "0.5",
+            "legalBalls": 5,
+            "maidens": 0,
+            "runs": 5,
+            "wickets": 2,
+            "wides": 1,
+            "noBalls": 0
+          }
+        ],
+        "fallOfWickets": [
+          {
+            "wicketNumber": 1,
+            "runs": 8,
+            "ballsIntoInnings": 4,
+            "batter": "asha"
+          },
+          {
+            "wicketNumber": 2,
+            "runs": 9,
+            "ballsIntoInnings": 7,
+            "batter": "chen"
+          },
+          {
+            "wicketNumber": 3,
+            "runs": 14,
+            "ballsIntoInnings": 11,
+            "batter": "ben"
+          }
+        ],
+        "overs": [
+          {
+            "number": 1,
+            "bowler": "dev",
+            "runs": 9,
+            "wickets": 1,
+            "isComplete": true,
+            "legalBalls": 6
+          },
+          {
+            "number": 2,
+            "bowler": "eli",
+            "runs": 5,
+            "wickets": 2,
+            "isComplete": false,
+            "legalBalls": 5
+          }
+        ]
+      },
+      {
+        "runs": 15,
+        "wickets": 0,
+        "legalBalls": 5,
+        "oversText": "0.5",
+        "isComplete": true,
+        "target": 15,
+        "extras": {
+          "wides": 0,
+          "noBalls": 1,
+          "byes": 0,
+          "legByes": 0,
+          "total": 1
+        },
+        "battingOrder": [
+          "dev",
+          "eli"
+        ],
+        "bowlingOrder": [
+          "asha"
+        ],
+        "batting": [
+          {
+            "player": "dev",
+            "runs": 13,
+            "balls": 4,
+            "fours": 1,
+            "sixes": 1,
+            "out": false
+          },
+          {
+            "player": "eli",
+            "runs": 1,
+            "balls": 2,
+            "out": false
+          }
+        ],
+        "bowling": [
+          {
+            "player": "asha",
+            "oversText": "0.5",
+            "legalBalls": 5,
+            "runs": 15,
+            "wickets": 0,
+            "noBalls": 1
+          }
+        ],
+        "fallOfWickets": [],
+        "overs": [
+          {
+            "number": 1,
+            "bowler": "asha",
+            "runs": 15,
+            "wickets": 0,
+            "isComplete": false,
+            "legalBalls": 5
+          }
+        ]
+      }
+    ]
+  }
+}

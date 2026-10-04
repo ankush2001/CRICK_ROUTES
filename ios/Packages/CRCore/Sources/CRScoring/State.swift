@@ -23,9 +23,11 @@ public struct BatterLine: Sendable, Hashable {
     public var dismissedBy: PlayerID?
     /// Retired hurt: not out, and in V1 does not return.
     public var retiredHurt: Bool
+    /// House rules (v0.4): retired not out on reaching `HouseRules.retireAt`, and not (yet) back.
+    public var retiredAtCap: Bool
 
     public init(player: PlayerID, runs: Int = 0, balls: Int = 0, fours: Int = 0, sixes: Int = 0,
-                dismissal: Wicket? = nil, dismissedBy: PlayerID? = nil, retiredHurt: Bool = false) {
+                dismissal: Wicket? = nil, dismissedBy: PlayerID? = nil, retiredHurt: Bool = false, retiredAtCap: Bool = false) {
         self.player = player
         self.runs = runs
         self.balls = balls
@@ -34,6 +36,7 @@ public struct BatterLine: Sendable, Hashable {
         self.dismissal = dismissal
         self.dismissedBy = dismissedBy
         self.retiredHurt = retiredHurt
+        self.retiredAtCap = retiredAtCap
     }
 
     public var isOut: Bool { dismissal != nil }
@@ -120,17 +123,20 @@ public struct OverSummary: Sendable, Hashable {
     public var balls: [BallEvent]
     /// `ballsPerOver` legal balls have been bowled. The last over of an innings may be partial.
     public var isComplete: Bool
+    /// Balls that count towards the over: legal balls, plus no-balls when the house rules say
+    /// they aren't re-bowled (v0.4).
+    public var legalBalls: Int
 
-    public init(number: Int, bowler: PlayerID, runs: Int = 0, wickets: Int = 0, balls: [BallEvent] = [], isComplete: Bool = false) {
+    public init(number: Int, bowler: PlayerID, runs: Int = 0, wickets: Int = 0, balls: [BallEvent] = [], isComplete: Bool = false,
+                legalBalls: Int? = nil) {
         self.number = number
         self.bowler = bowler
         self.runs = runs
         self.wickets = wickets
         self.balls = balls
         self.isComplete = isComplete
+        self.legalBalls = legalBalls ?? balls.filter(\.isLegal).count
     }
-
-    public var legalBalls: Int { balls.filter(\.isLegal).count }
 }
 
 public struct InningsState: Sendable, Hashable {
@@ -206,14 +212,21 @@ public struct MatchState: Sendable, Hashable {
     /// What the UI must ask next; `nil` = ready for a ball.
     public var prompt: Prompt?
     public var result: MatchResult?
-    /// Batting-side players who have not batted yet, in squad order (the new-batter list).
+    /// Batting-side players who have not batted yet, in squad order (the new-batter list). With
+    /// `HouseRules.retiredCanReturn`, once everyone has batted: the batters retired at the cap,
+    /// in batting order.
     public var yetToBat: [PlayerID]
     /// Bowling-side players allowed to bowl now: excludes whoever bowled the previous over
     /// and anyone at `maxOversPerBowler`.
     public var eligibleBowlers: [PlayerID]
+    /// House rules (v0.4): the next delivery is a free hit (only a run out can dismiss).
+    public var isFreeHit: Bool
+    /// House rules (v0.4): the last batter is batting alone (`nonStriker` is nil, they keep strike).
+    public var lastManStanding: Bool
 
     public init(innings: [InningsState] = [], striker: PlayerID? = nil, nonStriker: PlayerID? = nil, bowler: PlayerID? = nil,
-                prompt: Prompt? = nil, result: MatchResult? = nil, yetToBat: [PlayerID] = [], eligibleBowlers: [PlayerID] = []) {
+                prompt: Prompt? = nil, result: MatchResult? = nil, yetToBat: [PlayerID] = [], eligibleBowlers: [PlayerID] = [],
+                isFreeHit: Bool = false, lastManStanding: Bool = false) {
         self.innings = innings
         self.striker = striker
         self.nonStriker = nonStriker
@@ -222,6 +235,8 @@ public struct MatchState: Sendable, Hashable {
         self.result = result
         self.yetToBat = yetToBat
         self.eligibleBowlers = eligibleBowlers
+        self.isFreeHit = isFreeHit
+        self.lastManStanding = lastManStanding
     }
 
     /// The innings being played, or the last one played.

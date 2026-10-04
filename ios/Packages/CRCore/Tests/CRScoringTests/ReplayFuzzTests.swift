@@ -36,6 +36,26 @@ struct ReplayFuzzTests {
         #expect(tally.finishedMatches > 0)
     }
 
+    /// Cycle 2 #6: the same checks with random box-cricket and house-rule configs (last man
+    /// standing, walls and roof, no-balls not re-bowled, free hits, retire at N), so replay always
+    /// equals the live state under every combination.
+    @Test(arguments: 0..<shards)
+    func randomHouseRuleMatchesAlwaysReplay(shard: Int) throws {
+        var tally = Tally()
+        let count = (Self.matchCount + Self.shards - 1) / Self.shards
+        for n in (shard * count)..<((shard + 1) * count) {
+            var fuzz = Fuzzer(seed: Self.baseSeed &+ 0x6000_0000 &+ UInt64(n), houseRules: true)
+            try fuzz.run(&tally)
+        }
+        print("[fuzz] house rules shard \(shard): \(count) matches: \(tally)")
+        #expect(tally.steps > count * 40)
+        #expect(tally.undos > 0 && tally.rejectedEvents > 0 && tally.finishedMatches > 0)
+        #expect(tally.accepted["ball", default: 0] > 0, "no accepted ball correction")
+        for what in ["wall", "out off the roof or a wall", "last man standing", "free hit", "retired at the cap", "no-ball counted"] {
+            #expect(tally.houseRules[what, default: 0] > 0, "the fuzz never reached: \(what)")
+        }
+    }
+
     @Test func theGeneratorIsDeterministic() throws {
         var a = Fuzzer(seed: 42), b = Fuzzer(seed: 42)
         var ta = Tally(), tb = Tally()
@@ -54,10 +74,13 @@ struct Tally: Equatable, CustomStringConvertible {
     var rejected: [String: Int] = [:]
     var rejections: [String: Int] = [:]
     var finishedMatches = 0
+    /// House-rule situations reached (Cycle 2 #6).
+    var houseRules: [String: Int] = [:]
 
     var description: String {
         "\(steps) steps, \(undos) undos, \(rejectedEvents) rejected events, corrections accepted \(accepted.sorted { $0.key < $1.key }) "
             + "rejected \(rejected.sorted { $0.key < $1.key }), reasons \(rejections.sorted { $0.key < $1.key }), \(finishedMatches) finished"
+            + (houseRules.isEmpty ? "" : ", house rules \(houseRules.sorted { $0.key < $1.key })")
     }
 }
 
@@ -92,7 +115,7 @@ struct Fuzzer {
     /// Called with the match after every step (the journal fuzz saves it, like the app does).
     var onStep: ((Match) throws -> Void)?
 
-    init(seed: UInt64) {
+    init(seed: UInt64, houseRules: Bool = false) {
         self.seed = seed
         rng = SeededRNG(seed: seed)
         let players = Int.random(in: 3...6, using: &rng)
@@ -100,6 +123,24 @@ struct Fuzzer {
         let bpo = [4, 6, 6, 6, 8].randomElement(using: &rng)!
         let limit: Int? = Bool.random(using: &rng) ? nil : max(1, (overs + 1) / 2)
         match = makeMatch(overs: overs, players: players, maxOversPerBowler: limit, ballsPerOver: bpo)
+        if houseRules {
+            func wall(_ rng: inout SeededRNG) -> WallRule? {
+                switch Int.random(in: 0..<4, using: &rng) {
+                case 0: nil
+                case 1: .out
+                default: .runs(Int.random(in: 0...4, using: &rng))
+                }
+            }
+            match.config.format = [MatchFormat.box, .gully, .custom].randomElement(using: &rng)
+            match.config.wideRuns = Int.random(in: 0...2, using: &rng)
+            match.config.noBallRuns = Int.random(in: 0...2, using: &rng)
+            match.config.houseRules = HouseRules(
+                lastManStanding: Double.random(in: 0..<1, using: &rng) < 0.7,
+                sideWall: wall(&rng), backWall: wall(&rng), roof: wall(&rng),
+                rebowlNoBalls: Bool.random(using: &rng), freeHit: Double.random(in: 0..<1, using: &rng) < 0.7,
+                retireAt: Bool.random(using: &rng) ? Int.random(in: 3...12, using: &rng) : nil,
+                retiredCanReturn: Bool.random(using: &rng))
+        }
         history = [try! match.state()]
         live = Reducer(match: match)
     }
@@ -159,6 +200,7 @@ struct Fuzzer {
         let now = try match.state()
         try expect(live.snapshot() == now, "live state differs from a full replay after \(event)")
         history.append(now)
+        if match.config.houseRules != nil { count(event, before: state, after: now, &tally) }
     }
 
     mutating func correct(_ tally: inout Tally) throws {
@@ -182,6 +224,18 @@ struct Fuzzer {
         tally.accepted[edit.kind, default: 0] += 1
         live = try match.reducer()
         history.append(try match.state())
+    }
+
+    /// Which house-rule situations a step reached (so the run is known to exercise them).
+    func count(_ event: MatchEvent, before: MatchState, after: MatchState, _ tally: inout Tally) {
+        if case let .ball(ball) = event {
+            if ball.wall != nil { tally.houseRules[ball.wicket == nil ? "wall" : "out off the roof or a wall", default: 0] += 1 }
+            if ball.extra == .noBall, match.config.houseRules?.rebowlNoBalls == false { tally.houseRules["no-ball counted", default: 0] += 1 }
+        }
+        if after.lastManStanding { tally.houseRules["last man standing", default: 0] += 1 }
+        if after.isFreeHit { tally.houseRules["free hit", default: 0] += 1 }
+        let retired = { (s: MatchState) in s.innings.flatMap(\.batting).filter(\.retiredAtCap).count }
+        if retired(after) > retired(before) { tally.houseRules["retired at the cap", default: 0] += 1 }
     }
 
     // MARK: Random events
@@ -226,11 +280,18 @@ struct Fuzzer {
             if r < 0.035, let b = pick(s.eligibleBowlers) { return .newBowler(b) }
             if r < 0.045, let p = [s.striker, s.nonStriker].compactMap({ $0 }).randomElement(using: &rng) { return .retiredHurt(p) }
             if r < 0.05 { return .endInnings }
-            return .ball(randomBall(striker: s.striker, nonStriker: s.nonStriker, field: s.innings.last.flatMap { match.team($0.bowlingTeam)?.playerIDs } ?? []))
+            return .ball(randomBall(striker: s.striker, nonStriker: s.nonStriker, field: s.innings.last.flatMap { match.team($0.bowlingTeam)?.playerIDs } ?? [],
+                                    freeHit: s.isFreeHit))
         }
     }
 
-    mutating func randomBall(striker: PlayerID?, nonStriker: PlayerID?, field: [PlayerID]) -> BallEvent {
+    mutating func randomBall(striker: PlayerID?, nonStriker: PlayerID?, field: [PlayerID], freeHit: Bool = false) -> BallEvent {
+        // House rules: a wall or roof hit, as the scoring pad's quick keys record it.
+        if let striker, let walls = match.config.houseRules?.walls, !walls.isEmpty, chance(0.15),
+           let zone = pick(walls)?.zone, var ball = match.config.wallBall(zone, striker: striker, freeHit: freeHit) {
+            if chance(0.03) { ball.batRuns += 1 }  // now and then a wrong value, to prove it's rejected
+            return ball
+        }
         var ball: BallEvent
         let r = Int.random(in: 0..<100, using: &rng)
         switch r {
@@ -343,7 +404,9 @@ struct Fuzzer {
                        "innings \(k + 1): wickets, fall of wickets and dismissed batters disagree")
             try expect(inn.bowling.reduce(0) { $0 + $1.wickets } == inn.batting.filter { $0.dismissedBy != nil }.count,
                        "innings \(k + 1): bowlers' wickets != credited dismissals")
-            try expect(inn.wickets <= c.playersPerSide - 1 && inn.legalBalls <= c.ballsPerInnings, "innings \(k + 1): past all out or the overs")
+            let allOut = c.playersPerSide - (c.houseRules?.lastManStanding == true ? 0 : 1)
+            try expect(inn.wickets <= allOut && inn.legalBalls <= c.ballsPerInnings, "innings \(k + 1): past all out or the overs")
+            try expect(inn.batting.allSatisfy { !($0.retiredAtCap && $0.isOut) }, "innings \(k + 1): a batter both retired and out")
             for (j, over) in inn.overs.enumerated() {
                 try expect(over.number == j + 1, "innings \(k + 1): over numbers")
                 try expect(over.isComplete == (over.legalBalls == c.ballsPerOver), "innings \(k + 1) over \(j + 1): length")
@@ -355,6 +418,11 @@ struct Fuzzer {
             if k == 1 { try expect(inn.target == s.innings[0].runs + 1, "target != first innings + 1") }
         }
         if s.result != nil { try expect(s.innings.count == 2 && s.innings.allSatisfy(\.isComplete), "a result with an innings unfinished") }
+        if s.lastManStanding {
+            try expect(c.houseRules?.lastManStanding == true && s.striker != nil && s.nonStriker == nil && s.prompt != .newBatter,
+                       "last man standing without the rule, or with a partner")
+        }
+        if s.isFreeHit { try expect(c.houseRules?.freeHit == true, "a free hit without the rule") }
     }
 
     /// The same state from every way of rebuilding the match.

@@ -167,7 +167,8 @@ on-device results whose ball pass couldn't run.
 - Header: **Beta** chip; **median length with its badge and sample size** (domain level from n and
   mean confidence, so 4 balls is "Low"); "Length measured for 4 of 15 balls".
 - Zone counts as chips (with n), then each measured ball with metres, zone and its own badge
-  (confidence capped at 0.8).
+  (confidence capped at 0.75, so at most **Medium**, until the validation day, D5:
+  `BallThresholds.unvalidatedLengthCap`, mirrored by `LengthStrip.confidenceCap`).
 - **Not measurable** grouped by reason ("Ball 3: Bounce not found"), each with a "Next time" fix
   from HOW_TO_RECORD.md §9. When the ball pass didn't run at all, one "Not measurable" block with
   the reason (Camera not calibrated, Stumps not visible, Frame rate too low, Ball not found).
@@ -205,7 +206,7 @@ line and the bounce is drawn as a selected pitch-map marker. Volt marks only the
 in `AppIcon.appiconset`, all rendered by `design/app-icon/render.sh` (never edited by hand; the
 normal icon stays opaque RGB). `design/app-icon/small-sizes.jpg` checks it at 180 to 40 px: the
 creases go below 58 px, the pitch-with-a-ball shape carries it. It's a brand mark, not a feature
-claim: pitch maps are still "coming" in the app's words.
+claim: the app calls the pitch map "Pitch map (length) · Beta", with line and speed "coming".
 
 **Launch screen.** `UILaunchScreen` (in `ios/Config/CrickRoutes-Info.plist`, merged with the
 generated keys): the `LaunchMark` tile (the icon at 120 pt) centred on `LaunchBackground` (the
@@ -217,7 +218,8 @@ generated keys): the `LaunchMark` tile (the icon at 120 pt) centred on `LaunchBa
   (`backgroundRaised`, `CRRadius.sheet` top corners). Skip, the strip indicator and Next share one
   row in thumb reach; the hand-off has two full-width 54 pt buttons.
 - Three pages: **what it does** (the `CRStripMark` art; scoring, and net-session video with a
-  **Beta** chip, "Ball tracking and pitch maps are coming"), **the promise** (three big "0"
+  **Beta** chip, and "Pitch map (length)" with a **Beta** chip: needs a quick calibration, accuracy
+  not checked yet, line and speed coming), **the promise** (three big "0"
   lines; the sheet repeats the approved promise points from `OurPromise` and links to the full
   Our promise screen), and the **hand-off** (create a profile, continue as a guest, accounts already
   on this phone, cloud sign-in). Skip goes to the hand-off, so the choice is never skipped for you.

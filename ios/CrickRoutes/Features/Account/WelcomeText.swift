@@ -1,11 +1,10 @@
 import Foundation
 
 /// The welcome pages' words (opening concept C, "Thumb-first", founder pick 2026-10-03), kept
-/// here so a unit test can hold them to the honesty rules: on-device analysis is **beta**, ball
-/// tracking and pitch maps are **coming**, no accuracy claims. The promise page reuses
+/// here so a unit test can hold them to the honesty rules: on-device analysis is **beta**, the
+/// pitch map's length is **beta** (it needs the tap calibration and isn't validated until the
+/// validation day, D5), line and speed are **coming**, no accuracy claims. The promise page reuses
 /// `OurPromise` (marketing/promise.md, approved) instead of a second copy of the wording.
-///
-/// When length (ball tracking) lands, keep "coming" here until the tap-calibration screen exists.
 enum WelcomeText {
     // MARK: Welcome 1: what it does
 
@@ -24,7 +23,10 @@ enum WelcomeText {
         Feature(id: "scoring", symbol: "list.number", title: "Ball-by-ball scoring",
                 body: "Every ball saved as you go, with scorecards and career stats for your players.", beta: false),
         Feature(id: "video", symbol: "video.fill", title: "Net-session video",
-                body: "Footwork, head and balance, measured on your iPhone. Ball tracking and pitch maps are coming.", beta: true),
+                body: "Footwork, head and balance, measured on your iPhone.", beta: true),
+        // Shown as "Pitch map (length) · Beta": the title with the Beta chip.
+        Feature(id: "pitchMap", symbol: "scope", title: "Pitch map (length)",
+                body: "How far down the pitch each ball bounces, filmed from behind the bowler. Needs a quick calibration (you tap the stumps), and accuracy isn't checked yet. Line and speed are coming.", beta: true),
     ]
 
     static let betaChip = "Beta"

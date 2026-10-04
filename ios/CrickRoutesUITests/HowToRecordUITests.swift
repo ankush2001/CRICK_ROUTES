@@ -16,6 +16,7 @@ final class HowToRecordUITests: SandboxedUITestCase {
         XCTAssertTrue(diagram.waitForExistence(timeout: 5), "the setup card")
         XCTAssertTrue(diagram.label.contains("behind the bowler"), diagram.label)
         XCTAssertTrue(app.element(labelContaining: "3–4 m behind the bowler's stumps").exists, "the distance")
+        XCTAssertTrue(app.element("setupCard.calibrationNext").exists, "the calibration step after recording")
 
         let howTo = app.buttons["setupCard.howToRecord"]
         howTo.scrollIntoView(in: app.scrollViews.firstMatch)

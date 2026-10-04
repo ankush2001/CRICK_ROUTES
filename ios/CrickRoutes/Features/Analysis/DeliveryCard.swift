@@ -37,7 +37,7 @@ struct DeliveryCard: View {
             let columns = typeSize.isAccessibilitySize ? 1 : 2
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CRSpacing.m, alignment: .topLeading), count: columns),
                       alignment: .leading, spacing: CRSpacing.m) {
-                field("Length", zones.map { Copy.length($0.length) }, zones?.confidence)
+                field("Length", lengthText(zones), zones?.confidence ?? lengthMarker?.confidence)
                 field("Line", zones.map { Copy.line($0.line) }, zones?.confidence)
                 field("Shot", delivery.shot?.type.map { Copy.shot($0.value) }, delivery.shot?.type?.confidence)
                 field("Contact", contactText, delivery.contact?.timing?.confidence ?? delivery.contact?.quality?.confidence)
@@ -62,6 +62,17 @@ struct DeliveryCard: View {
             }
         }
         .crCard()
+    }
+
+    /// Length alone (no line), from the length strip: its zone and metres, capped confidence.
+    private var lengthMarker: LengthStrip.Marker? {
+        model.hasPitchData ? nil : model.lengthStrip?.marker(for: delivery.id)
+    }
+
+    private func lengthText(_ zones: DeliveryZones?) -> String? {
+        if let zones { return Copy.length(zones.length) }
+        guard let m = lengthMarker else { return nil }
+        return [m.zone.map { Copy.length($0) }, CalibrationCopy.metres(m.metres)].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var contactText: String? {

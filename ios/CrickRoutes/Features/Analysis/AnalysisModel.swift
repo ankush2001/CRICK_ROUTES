@@ -88,6 +88,10 @@ final class AnalysisModel {
 
     var hasPitchData: Bool { !zoneCache.isEmpty }
 
+    /// Length without line (contract 1.2, on-device ball tracking): the length strip instead of
+    /// the pitch map. Nil when the result has line, is simulated, or no ball pass was asked for.
+    var lengthStrip: LengthStrip? { hasPitchData ? nil : LengthStrip.make(result: result, zones: zones) }
+
     /// Deliveries passing the active filters (evidence reel overrides category filters).
     func isVisible(_ d: Delivery) -> Bool {
         if let evidence { return evidence.deliveryIds.contains(d.id) }

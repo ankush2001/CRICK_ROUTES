@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://crickroutes.app/schema/analysis-result/1.1",
+  "$id": "https://crickroutes.app/schema/analysis-result/1.2",
   "title": "AnalysisResult",
   "description": "Engine-independent output of analysing one batting video. Produced by any AnalyticsEngine (mock, on-device, cloud); consumed unchanged by iOS and Android. Zones, metrics scores, weakness patterns and recommendations are derived client-side from these facts.",
   "type": "object",
   "additionalProperties": false,
   "required": ["analysisVersion", "engine", "sessionId", "createdAt", "status", "input", "context", "overallConfidence", "deliveries", "warnings"],
   "properties": {
-    "analysisVersion": { "enum": ["1.0", "1.1"], "description": "Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths." },
+    "analysisVersion": { "enum": ["1.0", "1.1", "1.2"], "description": "Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE." },
     "engine": { "$ref": "#/$defs/Engine" },
     "sessionId": { "$ref": "#/$defs/Id" },
     "createdAt": { "type": "string", "format": "date-time" },
@@ -85,7 +85,7 @@
       "additionalProperties": false,
       "required": ["method", "imagePoints", "homography"],
       "properties": {
-        "method": { "enum": ["TAP_4PT", "AUTO_STUMPS"] },
+        "method": { "enum": ["TAP_4PT", "AUTO_STUMPS", "TAP_STUMPS_BOTH_ENDS"], "description": "TAP_STUMPS_BOTH_ENDS (since 1.2): stump bases and popping-crease ends tapped at both ends; needs extraImagePoints." },
         "imagePoints": {
           "description": "Normalised image coordinates (0..1) of: batting-end stumps base, bowling-end stumps base, batting crease off-side end, batting crease leg-side end.",
           "type": "array", "minItems": 4, "maxItems": 4,
@@ -94,6 +94,11 @@
         "homography": {
           "description": "Row-major 3x3 matrix mapping normalised image coords to pitch metres (batter frame).",
           "type": "array", "minItems": 9, "maxItems": 9, "items": { "type": "number" }
+        },
+        "extraImagePoints": {
+          "description": "Since 1.2, TAP_STUMPS_BOTH_ENDS only. Normalised image coordinates (0..1) of: bowling crease off-side end, bowling crease leg-side end, then optionally batting-end middle stump top and bowling-end middle stump top.",
+          "type": "array", "minItems": 2, "maxItems": 4,
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
         }
       }
     },
@@ -128,7 +133,8 @@
       "required": ["code", "message"],
       "properties": {
         "code": {
-          "enum": ["SIMULATED_DATA", "LOW_FPS", "CAMERA_MOVING", "NO_CALIBRATION", "MULTIPLE_BATTERS", "BALL_NOT_DETECTED", "POOR_LIGHTING", "INSUFFICIENT_DELIVERIES", "LOW_RESOLUTION"]
+          "enum": ["SIMULATED_DATA", "LOW_FPS", "CAMERA_MOVING", "NO_CALIBRATION", "MULTIPLE_BATTERS", "BALL_NOT_DETECTED", "POOR_LIGHTING", "INSUFFICIENT_DELIVERIES", "LOW_RESOLUTION", "BOUNCE_NOT_FOUND", "BALL_OUT_OF_FRAME", "STUMPS_NOT_VISIBLE"],
+          "description": "Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used)."
         },
         "message": { "type": "string" },
         "affects": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/Capability" } }
@@ -205,7 +211,8 @@
           "type": "object", "additionalProperties": false,
           "properties": {
             "pitch": { "$ref": "#/$defs/MeasuredPitchPoint", "description": "Where the ball bounced. Absent for full tosses or when not detectable." },
-            "speedKph": { "$ref": "#/$defs/MeasuredNumber" }
+            "speedKph": { "$ref": "#/$defs/MeasuredNumber" },
+            "lengthM": { "$ref": "#/$defs/MeasuredNumber", "description": "Since 1.2. Where the ball bounced as its distance from the batter's stumps along the pitch, metres (equals pitch.y). Engines that measure length but not line report this and omit pitch. Clients derive the length zone from it." }
           }
         },
         "movement": {

@@ -241,7 +241,7 @@ struct PoseHonestyTests {
 struct PoseContractTests {
     @Test func declaresOnlyPoseCapabilitiesAndNothingSimulated() throws {
         let r = analyse(SyntheticBatter().sequence(Array(repeating: .forwardPress, count: 12)))
-        #expect(r.analysisVersion == "1.1")
+        #expect(r.analysisVersion == AnalysisResult.currentVersion)
         #expect(r.engine.id == "ondevice-pose")
         #expect(r.engine.isSimulated == false)
         #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation])

@@ -1,4 +1,11 @@
-# Analysis contract v1.1
+# Analysis contract v1.2
+
+**1.2** (additive, 2026-10-02, Vision Lab, pitch map phase 1): `deliveries[].ball.lengthM`, the
+bounce's distance from the batter's stumps (= `pitch.y`) for engines that measure length but not
+line; calibration method `TAP_STUMPS_BOTH_ENDS` with `calibration.extraImagePoints` (bowling-crease
+ends, optional stump tops); warnings `BOUNCE_NOT_FOUND`, `BALL_OUT_OF_FRAME`, `STUMPS_NOT_VISIBLE`.
+Older results decode unchanged; unknown enum values in older apps decode as `UNKNOWN`. Line-zone
+coarsening for single-phone engines (decision D4) is **not** in 1.2: it comes with the line PR.
 
 **1.1** (additive, 2026-09-30, stream N): `movement.frontFootStrideLegLengths`, the front-foot
 stride in the batter's own leg lengths, which a pose-only engine can measure without a pitch
@@ -43,7 +50,8 @@ The single source of truth between analytics engines and both apps.
 | `session-broadcast-partial` | Match clips, no pitch mapping → `PARTIALLY_ANALYZED` |
 | `session-insufficient-data` | 4 balls → `INSUFFICIENT_DATA` |
 | `session-failed-unsupported` | No batter found → `FAILED` with recovery text |
-| `session-ondevice-pose` | **Real engine output (1.1):** the on-device pose engine run on a synthetic pose sequence. 14 balls, `POSE` + `DELIVERY_SEGMENTATION` only, no ball data, `ESTIMATED` sources, `PARTIALLY_ANALYZED`. Written by `CREnginesTests` (`CR_WRITE_POSE_FIXTURE=1`), not by `generate_fixtures.py`; a test fails if the engine's output drifts from it |
+| `session-ondevice-pose-ball` | **Real engine output (1.2), pose + ball:** the combined on-device engine's merge of the pose fixture's batter with six tracked balls (behind the bowler, both-ends calibration). `PITCH_LOCATION` for length only (`ball.lengthM`, no `pitch`), release and bounce times, `BOUNCE_NOT_FOUND` and `BALL_OUT_OF_FRAME` warnings, one ball-only delivery. Written by `CREnginesTests` (`CR_WRITE_BALL_FIXTURE=1`) |
+| `session-ondevice-pose` | **Real engine output (now written as 1.2):** the on-device pose engine run on a synthetic pose sequence. 14 balls, `POSE` + `DELIVERY_SEGMENTATION` only, no ball data, `ESTIMATED` sources, `PARTIALLY_ANALYZED`. Written by `CREnginesTests` (`CR_WRITE_POSE_FIXTURE=1`), not by `generate_fixtures.py`; a test fails if the engine's output drifts from it |
 
 The simulated batter has deliberate tendencies (plays at/late on good length in the off-stump
 channel; commits forward to back-of-length) so weakness rules have real signal to find.

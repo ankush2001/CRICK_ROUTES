@@ -1,0 +1,695 @@
+{
+  "analysisVersion" : "1.2",
+  "context" : {
+    "bowlers" : [
+      {
+        "id" : "bwl_1",
+        "name" : "Net bowler",
+        "type" : "PACE"
+      }
+    ],
+    "mode" : "NETS"
+  },
+  "createdAt" : "2026-09-21T14:13:20Z",
+  "deliveries" : [
+    {
+      "ball" : {
+        "lengthM" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 6.2
+        }
+      },
+      "bowlerId" : "bwl_1",
+      "id" : "d001",
+      "index" : 1,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.31
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.98
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "bounce" : 3.659,
+        "end" : 4.733,
+        "release" : 3.367,
+        "start" : 1.467
+      }
+    },
+    {
+      "ball" : {
+        "lengthM" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 8.4
+        }
+      },
+      "bowlerId" : "bwl_1",
+      "id" : "d002",
+      "index" : 2,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.32
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.96
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "bounce" : 8.059,
+        "end" : 9.133,
+        "release" : 7.767,
+        "start" : 5.867
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d003",
+      "index" : 3,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.96
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "BACK"
+        }
+      },
+      "overallConfidence" : 0.78,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 13.533,
+        "release" : 12.167,
+        "start" : 10.267
+      }
+    },
+    {
+      "ball" : {
+        "lengthM" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 3.1
+        }
+      },
+      "bowlerId" : "bwl_1",
+      "id" : "d004",
+      "index" : 4,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.31
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.96
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "bounce" : 16.859,
+        "end" : 17.933,
+        "release" : 16.567,
+        "start" : 14.667
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d005",
+      "index" : 5,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.98
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "NONE"
+        }
+      },
+      "overallConfidence" : 0.77,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 22.333,
+        "release" : 20.967,
+        "start" : 19.067
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d006",
+      "index" : 6,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.31
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.98
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 26.733,
+        "start" : 23.467
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d007",
+      "index" : 7,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.97
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "BACK"
+        }
+      },
+      "overallConfidence" : 0.79,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 31.133,
+        "start" : 27.867
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d008",
+      "index" : 8,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.27
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.25
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 35.533,
+        "start" : 32.267
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d009",
+      "index" : 9,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.32
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.97
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 39.933,
+        "start" : 36.667
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d010",
+      "index" : 10,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.95
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "BACK"
+        }
+      },
+      "overallConfidence" : 0.78,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 44.333,
+        "start" : 41.067
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d011",
+      "index" : 11,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.08
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.07
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 48.733,
+        "start" : 45.4
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d012",
+      "index" : 12,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.32
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.97
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 53.133,
+        "start" : 49.867
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d013",
+      "index" : 13,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "frontFootStrideLegLengths" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.32
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.97
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "FORWARD"
+        }
+      },
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 57.533,
+        "start" : 54.267
+      }
+    },
+    {
+      "bowlerId" : "bwl_1",
+      "id" : "d014",
+      "index" : 14,
+      "movement" : {
+        "balanceAtContact" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 1
+        },
+        "headStability" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 0.99
+        },
+        "initial" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : "BACK"
+        }
+      },
+      "overallConfidence" : 0.78,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "end" : 61.933,
+        "start" : 58.667
+      }
+    },
+    {
+      "ball" : {
+        "lengthM" : {
+          "confidence" : 0.8,
+          "source" : "ESTIMATED",
+          "value" : 5
+        }
+      },
+      "bowlerId" : "bwl_1",
+      "id" : "d015",
+      "index" : 15,
+      "overallConfidence" : 0.8,
+      "reviewState" : "UNREVIEWED",
+      "timing" : {
+        "bounce" : 64.225,
+        "end" : 64.862,
+        "release" : 63.933,
+        "start" : 62.933
+      }
+    }
+  ],
+  "engine" : {
+    "capabilities" : [
+      "DELIVERY_SEGMENTATION",
+      "POSE",
+      "PITCH_LOCATION"
+    ],
+    "id" : "ondevice-pose",
+    "isSimulated" : false,
+    "version" : "0.2.0"
+  },
+  "input" : {
+    "battingHand" : "RIGHT",
+    "calibration" : {
+      "extraImagePoints" : [
+        [
+          0.16660342446948792,
+          0.6809668205291729
+        ],
+        [
+          0.8369665500935376,
+          0.6801870213316495
+        ],
+        [
+          0.509414832071867,
+          0.49425431840521633
+        ],
+        [
+          0.4956687719975761,
+          0.6174028058468075
+        ]
+      ],
+      "homography" : [
+        1.7195794822831147,
+        0.0906491732307492,
+        -0.9229096325632604,
+        -0.12796762350901456,
+        -49.66337756986162,
+        25.611877268877333,
+        -0.006164309298059325,
+        -2.1063379839309313,
+        1
+      ],
+      "imagePoints" : [
+        [
+          0.5095897145527858,
+          0.5143964735021254
+        ],
+        [
+          0.49697407146122113,
+          0.7537103055305754
+        ],
+        [
+          0.4393721036580743,
+          0.5168203910635276
+        ],
+        [
+          0.5796543651492921,
+          0.5164616037838944
+        ]
+      ],
+      "method" : "TAP_STUMPS_BOTH_ENDS"
+    },
+    "cameraPosition" : "SIDE_ON_OFF",
+    "captureProfile" : "TRIPOD_NETS",
+    "durationSeconds" : 80,
+    "fps" : 30,
+    "height" : 720,
+    "width" : 1280
+  },
+  "metrics" : [
+    {
+      "confidence" : 0.8,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d003",
+        "d004",
+        "d005",
+        "d006",
+        "d007",
+        "d008",
+        "d009",
+        "d010",
+        "d012",
+        "d013",
+        "d014"
+      ],
+      "id" : "pose_forward_first_movement_share",
+      "sampleSize" : 13,
+      "unit" : "share",
+      "value" : 0.62
+    },
+    {
+      "confidence" : 0.8,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d004",
+        "d006",
+        "d008",
+        "d009",
+        "d012",
+        "d013"
+      ],
+      "id" : "pose_front_foot_stride_leg_lengths",
+      "sampleSize" : 8,
+      "unit" : "leg lengths",
+      "value" : 0.32
+    },
+    {
+      "confidence" : 0.8,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d003",
+        "d004",
+        "d005",
+        "d006",
+        "d007",
+        "d008",
+        "d009",
+        "d010",
+        "d011",
+        "d012",
+        "d013",
+        "d014"
+      ],
+      "id" : "pose_head_stability",
+      "sampleSize" : 14,
+      "unit" : "0-1",
+      "value" : 0.97
+    },
+    {
+      "confidence" : 0.8,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d003",
+        "d004",
+        "d005",
+        "d006",
+        "d007",
+        "d008",
+        "d009",
+        "d010",
+        "d011",
+        "d012",
+        "d013",
+        "d014"
+      ],
+      "id" : "pose_balance",
+      "sampleSize" : 14,
+      "unit" : "0-1",
+      "value" : 1
+    },
+    {
+      "confidence" : 0.8,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d004",
+        "d015"
+      ],
+      "id" : "ball_length_m_median",
+      "sampleSize" : 4,
+      "unit" : "m",
+      "value" : 5.6
+    },
+    {
+      "confidence" : 0.79,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d003",
+        "d004",
+        "d005",
+        "d015"
+      ],
+      "id" : "ball_length_measured_share",
+      "sampleSize" : 6,
+      "unit" : "share",
+      "value" : 0.67
+    }
+  ],
+  "overallConfidence" : 0.79,
+  "sessionId" : "ses_ondevice_pose_ball",
+  "status" : "PARTIALLY_ANALYZED",
+  "warnings" : [
+    {
+      "affects" : [
+        "PITCH_LOCATION"
+      ],
+      "code" : "BOUNCE_NOT_FOUND",
+      "message" : "Ball 3: no bounce was seen (a full ball, or the bounce hidden by the batter), so length is not measurable."
+    },
+    {
+      "affects" : [
+        "PITCH_LOCATION"
+      ],
+      "code" : "BALL_OUT_OF_FRAME",
+      "message" : "Ball 5: the ball left the picture before it bounced, so length is not measurable. Keep the whole pitch in view."
+    }
+  ]
+}

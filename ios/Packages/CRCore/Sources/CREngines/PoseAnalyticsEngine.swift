@@ -121,7 +121,11 @@ public actor PoseAnalyticsEngine: AnalyticsEngine {
     }
 
     private static func failed(_ job: Job, _ error: PoseSourceError) -> AnalysisResult {
-        let context = job.context
+        failed(context: job.context, createdAt: job.submittedAt, error)
+    }
+
+    /// The `FAILED` result for a video the pose source couldn't read (shared with the combined engine).
+    static func failed(context: AnalysisContext, createdAt: Date, _ error: PoseSourceError) -> AnalysisResult {
         let failure: AnalysisFailure = switch error {
         case .unreadableVideo, .noVideoTrack:
             AnalysisFailure(code: .corruptVideo, message: "This video couldn't be read on the phone.",
@@ -133,7 +137,7 @@ public actor PoseAnalyticsEngine: AnalyticsEngine {
         let video = context.video
         return AnalysisResult(
             analysisVersion: AnalysisResult.currentVersion, engine: PoseAnalysis.engineInfo, sessionId: context.sessionId,
-            createdAt: job.submittedAt, status: .failed,
+            createdAt: createdAt, status: .failed,
             input: VideoInput(captureProfile: context.captureProfile, cameraPosition: context.cameraPosition,
                               fps: max(video?.fps ?? 30, 1), width: max(video?.width ?? 1, 1), height: max(video?.height ?? 1, 1),
                               durationSeconds: video?.durationSeconds ?? 0, battingHand: context.battingHand,

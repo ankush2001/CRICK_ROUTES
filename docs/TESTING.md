@@ -1,6 +1,7 @@
 # Testing
 
-Three layers, from fastest to slowest. All of them run in CI (UI tests on pull requests only).
+Three layers, from fastest to slowest. All of them run in CI; the UI tests only on request (the
+`run-ui-tests` label or a manual run; see [CI cost](#ci-cost)). Run them locally before merging.
 
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
@@ -37,7 +38,60 @@ nothing lands in iCloud-synced folders: `make test-app BUILD_DIR=$TMPDIR/cr-<you
   `-collect-test-diagnostics never` stops xcodebuild gathering a simulator sysdiagnose after a
   failure, which stalled a failing run for 10 minutes.
 - **CI** (`.github/workflows/ci.yml`) builds once for testing, runs the app unit tests on every run
-  and the UI tests on pull requests.
+  and the UI tests only on request. Run `make test-ui` locally before merging or asking CI for them.
+
+## CI cost
+
+The repo is private on GitHub Free: 2,000 included Actions minutes a month, and **a macOS minute
+counts as 10**, so about 200 macOS minutes. Each job is billed rounded up to a whole minute. When
+they run out, jobs refuse to start ("spending limit") until the month resets. **The founder must
+never be surprised by spend:** nobody raises the spending limit, adds a payment method or switches
+to paid (larger) runners; that is the founder's call alone.
+
+What runs when (`.github/workflows/ci.yml` and `firebase.yml`):
+
+| Change | Ubuntu | macOS | macOS minutes |
+|---|---|---|---|
+| Only `docs/`, `design/`, `marketing/`, `ml/`, `android/` or `*.md` | nothing | nothing | 0 |
+| Only `firebase/` | Firestore rules (`firebase.yml`) | nothing | 0 (about 1 Ubuntu minute) |
+| PR with code, each push | contract | CRCore package tests, app build, app unit tests | about 5 |
+| PR labelled `run-ui-tests`, each push | contract | the above + UI tests | about 11–13 |
+| Push to `main` (a merge) | contract | the above (no UI tests) | about 5 |
+| Actions › CI › Run workflow | contract | the above; UI tests if `ui_tests` is ticked | 5, or 11–13 |
+| Draft PR | contract | nothing until it's marked ready | 0 |
+
+- **A new push cancels the run still going** for the same PR (or branch), and on `main` a newer
+  merge cancels the older run, so the UI tests run at most once per merge.
+- **Asking for UI tests on a PR** (a UI change, a navigation or sheet change, anything
+  `CrickRoutesUITests` covers): add the label (`gh pr edit <n> --add-label run-ui-tests`). That
+  starts a run with them, and every later push runs them too, so remove the label once they pass
+  (`gh pr edit <n> --remove-label run-ui-tests`). Or run them once by hand: Actions › CI › Run
+  workflow, pick the branch, tick `ui_tests` (`gh workflow run ci.yml --ref <branch> -f ui_tests=true`).
+  Other labels don't start a run.
+- **Per merged PR.** Before this change a PR run took 11–13 macOS minutes (UI tests 6–8 of them)
+  and the main run about 5. Now a PR run takes about 5 and the main run about 12. Since
+  2026-09-29 a PR has averaged about 1.7 CI runs, so a merge costs about 1.7 × 5 + 12 ≈ 21 macOS
+  minutes instead of 1.7 × 12 + 5 ≈ 25; a PR pushed once costs the same as before (17), one pushed
+  three times 27 instead of 41. Docs, ml, marketing and firebase-only changes now cost nothing,
+  and superseded runs are cancelled. **Founder decision (2026-10-04): UI tests run only on
+  request**, not on main, so a merged PR costs about 1.7 × 5 + 5 ≈ 14 macOS minutes; run
+  `make test-ui` locally before merging instead.
+- **Limits.** The macOS job stops after 25 minutes (it was 45) and each step has its own limit, so
+  a hung simulator can't eat a quarter of the month.
+- **Caches.** SwiftPM checkouts (Firebase, Google sign-in) are cached by `Package.resolved`, with
+  the previous cache as a fallback after a bump. DerivedData is not cached: it's hundreds of MB
+  (restoring it costs most of what it saves), a fresh checkout's file dates make Xcode rebuild
+  anyway, and stale build products are a classic cause of flaky builds.
+- **Follow-up: CRCore tests on Ubuntu.** The packages are Foundation-only apart from
+  `CRPoseVision` and `CRBallVision`, whose sources and tests are `#if canImport(...)` and compile to
+  nothing on Linux, so `swift test` should work there and save about 1 macOS minute a run. Not
+  switched yet because it has never run on Linux: the golden-fixture tests (`PoseEngineTests`,
+  `BallEngineTests`) compare doubles exactly, and Linux's maths library can differ from Apple's in
+  the last bit. To try it: Actions › CI › Run workflow with `linux_packages` ticked (the
+  `packages-linux` job, never blocking). If it's green, the "Swift package tests" step can move to
+  that job for every run. The catch: `CRPoseVisionTests` and `CRBallVisionTests` (real Vision and
+  AVFoundation) only run on macOS, and a filtered `swift test` there still builds the whole
+  package, so moving saves the minute only if those two run locally (`make test`) instead of in CI.
 
 ## The test sandbox (`-uiTesting`)
 

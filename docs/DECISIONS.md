@@ -5,6 +5,7 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 
 | Date | Decision | Aria | Dev | Maya | Founder | Notes |
 |---|---|---|---|---|---|---|
+| 2026-10-04 | CI trimmed (PR #31); UI tests run only on request, not on main; while Actions minutes are out, verify locally and merge (option 3) | — | — | — | ✅ | No spending limit raised |
 | 2026-10-04 | Welcome Skip goes to the profile/guest hand-off (not straight in as a guest); "0 videos leave your phone unless you share them" wording | — | — | — | ✅ | PR #29 (Mei); founder said go ahead |
 | 2026-10-03 | "Our promise" in-app wording (marketing/promise.md) approved as written | — | — | — | ✅ | Shipped in PR #27 |
 | 2026-10-03 | App icon: concept 2 "The Strip"; opening screens: concept C "Thumb-first" (following light/dark mode) | — | — | — | ✅ | From the PR #26 brainstorm; built by Mei next |

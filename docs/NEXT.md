@@ -18,6 +18,8 @@ Read [HANDOFF.md](HANDOFF.md) first. Same workflow: an agent per stream in its o
 
 **Next after the founder's picks:** Mei builds the chosen icon and opening screens (after #27). Then the tap-calibration screen and length-only pitch map display (Mei, Theo, Ravi), then line (D4 coarse zones), then speed (needs a tall tripod and a radar gun).
 
+**Android (decided 2026-10-05):** native Kotlin + Compose app per [ADR 0001](adr/0001-platform-strategy.md), on the long-lived `android` branch (PRs target `android`; merge `main` into it for contract changes). Scoring first; video later; the Pixel test phone and Play Console account come later.
+
 **Founder decisions open:** icon and opening (#26); promise wording (#27); D4 coarse line zones; D5 validation day; whether clips with other players can be used for evaluation; paid Apple account (TestFlight); Firebase console setup (docs/FIREBASE.md); spend; publishing.
 
 **Working notes:**

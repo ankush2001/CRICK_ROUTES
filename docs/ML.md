@@ -130,10 +130,11 @@ phone will be slower, so the scan is the first thing to speed up. The floodlight
 240 fps (whole frames change by about 10 grey levels frame to frame); the detector copes, the
 first camera-shift estimate didn't.
 
-**Not in the app's UI yet:** the pitch map draws `ball.pitch` (needs line), so length-only results
-still show "Pitch map unavailable". A length-only strip is a design decision (Mei); and no screen
-collects the both-ends taps yet (Mei and Theo's "How to record" work). Until both land, the app
-shows the same as before for every clip, plus, for clips filmed from behind the bowler, a warning saying why length was not measured.
+**In the app (Cycle 2 #1):** the tap-to-calibrate screen collects the both-ends taps after a
+Pitch map video is recorded or picked (checked with the same fit and 8 px limit), and length-only
+results show a **length strip** (docs/DESIGN.md "Calibration" and "Length strip"): each ball's
+length with its badge, counts per zone, the median with its sample size, and every unmeasured
+ball's reason. Line is still never drawn.
 
 ## 2. Confidence rules
 

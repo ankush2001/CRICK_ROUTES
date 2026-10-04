@@ -319,6 +319,9 @@ calibration gives lengths 0.4–1.6 m shorter than the bowler's-end calibration 
 **Which is right is unknown until the validation day (§7, D5): nothing about real length accuracy
 can be claimed yet.**
 
+In the app since Cycle 2 #1 (Theo): the tap-to-calibrate step after recording and the length
+strip for length-only results (DESIGN.md "Calibration", "Length strip").
+
 Not done yet (next PRs):
 - **Line** (phase 2) and **coarse line zones (D4)**: the tracker already has the lateral position;
   it is not reported until D4 is decided and the validation day measures it.

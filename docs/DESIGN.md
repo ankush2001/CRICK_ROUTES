@@ -102,8 +102,8 @@ Content: [HOW_TO_RECORD.md](HOW_TO_RECORD.md). Code: `Features/HowToRecord/`, wi
 - **Setup card.** A diagram drawn with `Canvas` (turf, pitch, chalk stumps and creases, volt
   phone and dashed distance line), then the facts as Dynamic Type text (the diagram's own labels
   are fixed size, so the numbers are always repeated beside it and in its VoiceOver label).
-  "Why so high?" behind the bowler. A "How to record" button and a plain "Next: calibration, coming
-  with ball tracking" line: no calibration UI until Ravi's tracker lands.
+  "Why so high?" behind the bowler. A "How to record" button and, behind the bowler, a plain line
+  saying the calibration step comes after recording (`CameraSetup.calibrationNext`).
 - **Checklist** on the Video step: six optional ticks (tripod, 240 fps with per-iPhone notes,
   both stumps, light, ball, 3 GB free). Nothing is blocked; partial ticks show "Some balls may not
   be measurable" in warning colour. "Skip" folds it to "n of 6 ticked".
@@ -118,6 +118,65 @@ Content: [HOW_TO_RECORD.md](HOW_TO_RECORD.md). Code: `Features/HowToRecord/`, wi
 `CRStatusChip` (CRDesign): good / fair / poor / unknown, each with its own symbol
 (checkmark, triangle, octagon, dashed circle) so colour is never alone; VoiceOver reads
 "Level, good". Use it for any live green/amber/red check.
+
+## Calibration: tap to calibrate (Cycle 2 #1)
+
+Code: `Features/Calibration/`; maths in `CREngines/PitchTapSequence.swift` (uses the engine's own
+`PitchCalibration`). Screenshots: [`docs/screenshots/pitch-map-length/`](screenshots/pitch-map-length/).
+
+- **When:** Pitch map goal (camera behind the bowler) only, after the video is recorded or picked:
+  the Check step's button becomes "Next: calibrate the pitch", which opens the screen full screen.
+  "Use these taps and analyse" or "Skip calibration" both start the analysis; "Back" returns.
+- **Frame:** a still from the video at 1 s (or half the clip if shorter), with a slider to pick
+  another moment where both ends are clear. Upright, up to 2048 px for the magnifier.
+- **Six taps, engine order, near end first** (where the stumps are biggest): 1 near middle stump
+  base, 2–3 near popping-crease left and right ends, 4 far middle stump base, 5–6 far crease ends.
+  A little pitch diagram highlights the next point (hidden at accessibility sizes; the text says it).
+- **Precision:** a 4× magnifier with a crosshair follows the finger, above it (below near the top).
+  Until all six are in, a touch always places the next point; afterwards dragging moves the nearest
+  one. Numbered buttons pick a point and arrow buttons move it one video pixel (repeat on hold).
+  Undo and Start again are in the toolbar.
+- **Live outline:** from 4 taps a ground-plane homography draws the pitch (creases, stump lines,
+  edges) and a dashed target where the next point should land; with all 6, the fitted camera
+  draws it (green when the taps fit). A bad tap visibly bends the outline.
+- **Check:** the engine's fit with its 8 px limit, so taps that pass here pass in the analysis.
+  Swapped crease ends ("Swap points 2 and 3" button) and ends tapped the wrong way round are named
+  first; otherwise the fit is re-run without each tap and the one the other five disagree with is
+  named ("Point 5 (far crease, left end) doesn't line up…"), and selected for the arrows. A near-end
+  slip the fit absorbs is a soft hint ("may be a little off"), never a block. After two failed
+  checks the screen says skipping is fine. **It never blocks:** Skip is always there.
+- **Skip** sends no calibration, so the engine reports `NO_CALIBRATION` and length says
+  "Camera not calibrated" with its fix.
+- **Accessibility:** the panel text is Dynamic Type and scrolls; at accessibility sizes the frame
+  takes 42 % of the height. **The taps need sight** (finding stumps in a picture has no non-visual
+  equivalent): the frame's VoiceOver label says so and points to Skip, and a "Can't see the
+  stumps?" note says to ask someone to tap, or skip. The arrow and number buttons let Switch and
+  Voice Control users adjust points without dragging.
+
+## Length strip (Cycle 2 #1)
+
+`Features/Analysis/LengthStripView.swift`, model `CRDomain/LengthStrip.swift`. Replaces "Pitch map
+unavailable" for real (not simulated) results with length but no line, and for behind-the-bowler
+on-device results whose ball pass couldn't run.
+
+- The pitch from the batter's stumps (top) to 13 m, with the contract's length zones for the
+  session's bowlers (spin only when all are spinners), each band labelled with its count.
+- **Each ball is a bar across the whole pitch at its length; never a point.** Line isn't measured,
+  so nothing may suggest a lateral position; a caption says so. Ball numbers sit in a gutter,
+  nudged apart when close. Selected ball volt; confidence under 0.6 dashed.
+- Header: **Beta** chip; **median length with its badge and sample size** (domain level from n and
+  mean confidence, so 4 balls is "Low"); "Length measured for 4 of 15 balls".
+- Zone counts as chips (with n), then each measured ball with metres, zone and its own badge
+  (confidence capped at 0.8).
+- **Not measurable** grouped by reason ("Ball 3: Bounce not found"), each with a "Next time" fix
+  from HOW_TO_RECORD.md §9. When the ball pass didn't run at all, one "Not measurable" block with
+  the reason (Camera not calibrated, Stumps not visible, Frame rate too low, Ball not found).
+- Per-ball reasons come from the engine's warnings, which name balls in their text ("Balls 2, 4
+  and 5: …"); see the contract request in the PR.
+- One-line honesty note: length accuracy isn't checked yet (needs a validation day); "How accurate
+  is this?" is mentioned as text only.
+- The ball card's Length field and the Deliveries list show the length too ("Good length · 6.2 m");
+  Line stays "Not measurable".
 
 ## Our promise (#13)
 

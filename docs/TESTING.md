@@ -1,7 +1,7 @@
 # Testing
 
-Three layers, from fastest to slowest. All of them run in CI; the UI tests only on main and on
-request (see [CI cost](#ci-cost)).
+Three layers, from fastest to slowest. All of them run in CI; the UI tests only on request (the
+`run-ui-tests` label or a manual run; see [CI cost](#ci-cost)). Run them locally before merging.
 
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ nothing lands in iCloud-synced folders: `make test-app BUILD_DIR=$TMPDIR/cr-<you
   `-collect-test-diagnostics never` stops xcodebuild gathering a simulator sysdiagnose after a
   failure, which stalled a failing run for 10 minutes.
 - **CI** (`.github/workflows/ci.yml`) builds once for testing, runs the app unit tests on every run
-  and the UI tests on main and on request. Run `make test-ui` locally before asking CI for them.
+  and the UI tests only on request. Run `make test-ui` locally before merging or asking CI for them.
 
 ## CI cost
 
@@ -56,7 +56,7 @@ What runs when (`.github/workflows/ci.yml` and `firebase.yml`):
 | Only `firebase/` | Firestore rules (`firebase.yml`) | nothing | 0 (about 1 Ubuntu minute) |
 | PR with code, each push | contract | CRCore package tests, app build, app unit tests | about 5 |
 | PR labelled `run-ui-tests`, each push | contract | the above + UI tests | about 11–13 |
-| Push to `main` (a merge) | contract | the above + UI tests | about 11–13 |
+| Push to `main` (a merge) | contract | the above (no UI tests) | about 5 |
 | Actions › CI › Run workflow | contract | the above; UI tests if `ui_tests` is ticked | 5, or 11–13 |
 | Draft PR | contract | nothing until it's marked ready | 0 |
 
@@ -73,8 +73,9 @@ What runs when (`.github/workflows/ci.yml` and `firebase.yml`):
   2026-09-29 a PR has averaged about 1.7 CI runs, so a merge costs about 1.7 × 5 + 12 ≈ 21 macOS
   minutes instead of 1.7 × 12 + 5 ≈ 25; a PR pushed once costs the same as before (17), one pushed
   three times 27 instead of 41. Docs, ml, marketing and firebase-only changes now cost nothing,
-  and superseded runs are cancelled. Most of the remaining cost is the UI tests on main: running
-  them only on request would bring a merge to about 14.
+  and superseded runs are cancelled. **Founder decision (2026-10-04): UI tests run only on
+  request**, not on main, so a merged PR costs about 1.7 × 5 + 5 ≈ 14 macOS minutes; run
+  `make test-ui` locally before merging instead.
 - **Limits.** The macOS job stops after 25 minutes (it was 45) and each step has its own limit, so
   a hung simulator can't eat a quarter of the month.
 - **Caches.** SwiftPM checkouts (Firebase, Google sign-in) are cached by `Package.resolved`, with

@@ -8,7 +8,7 @@
 #
 #   Pull request (code)        contract + CRCore package tests + app build + app unit tests
 #   ...with label run-ui-tests  the above + UI tests
-#   Push to main (a merge)     the above + UI tests (concurrency keeps it to at most one per merge)
+#   Push to main (a merge)     the above, no UI tests (founder decision 2026-10-04: UI tests on request only)
 #   Run workflow (manual)      the above; tick "ui_tests" to add the UI tests
 #   Docs, design, marketing, ml, firebase or Markdown only: nothing here (firebase/ has its own
 #   cheap Ubuntu workflow, firebase.yml).
@@ -87,8 +87,7 @@ jobs:
     timeout-minutes: 25
     env:
       RUN_UI_TESTS: >-
-        ${{ github.event_name == 'push' ||
-            (github.event_name == 'workflow_dispatch' && inputs.ui_tests) ||
+        ${{ (github.event_name == 'workflow_dispatch' && inputs.ui_tests) ||
             (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-ui-tests')) }}
     steps:
       - uses: actions/checkout@v4
@@ -134,7 +133,7 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -only-testing:CrickRoutesTests -parallel-testing-enabled NO -collect-test-diagnostics never
-      - name: UI tests (CrickRoutesUITests; main, label run-ui-tests or a manual run)
+      - name: UI tests (CrickRoutesUITests; label run-ui-tests or a manual run)
         if: env.RUN_UI_TESTS == 'true'
         working-directory: ios
         timeout-minutes: 14

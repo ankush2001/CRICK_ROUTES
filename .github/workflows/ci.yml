@@ -1,24 +1,67 @@
-# Runs on every pull request and every push to main, so heavy builds happen on GitHub's
-# machines instead of the developer Mac. A PR is merged only when this is green.
-# Doc-only changes skip CI to save macOS minutes (private repo: ~200 macOS minutes/month).
+# Builds and tests on GitHub's machines so heavy work stays off the developer Mac. A PR is merged
+# only when this is green.
+#
+# macOS minutes are the expensive part (private repo on GitHub Free: 2,000 included minutes a month,
+# and a macOS minute uses 10 of them, so about 200 macOS minutes). What runs when, and what it costs,
+# is in docs/TESTING.md › CI cost. Never add paid (larger) runners or raise the spending limit here:
+# that is the founder's decision.
+#
+#   Pull request (code)        contract + CRCore package tests + app build + app unit tests
+#   ...with label run-ui-tests  the above + UI tests
+#   Push to main (a merge)     the above + UI tests (concurrency keeps it to at most one per merge)
+#   Run workflow (manual)      the above; tick "ui_tests" to add the UI tests
+#   Docs, design, marketing, ml, firebase or Markdown only: nothing here (firebase/ has its own
+#   cheap Ubuntu workflow, firebase.yml).
 name: CI
 
 on:
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "design/**"]
+    # `labeled` so adding the run-ui-tests label starts a run; other labels are skipped below.
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    paths-ignore: # keep the two lists the same
+      - "**/*.md"
+      - "docs/**"
+      - "design/**"
+      - "marketing/**"
+      - "ml/**"
+      - "firebase/**"
+      - "android/**"
+      - ".github/workflows/firebase.yml"
   push:
     branches: [main]
-    paths-ignore: ["**/*.md", "docs/**", "design/**"]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "design/**"
+      - "marketing/**"
+      - "ml/**"
+      - "firebase/**"
+      - "android/**"
+      - ".github/workflows/firebase.yml"
   workflow_dispatch:
+    inputs:
+      ui_tests:
+        description: "Also run the UI tests (about 7 more macOS minutes)"
+        type: boolean
+        default: false
+      linux_packages:
+        description: "Trial: also run the CRCore package tests on Ubuntu (cheap; not required)"
+        type: boolean
+        default: false
 
+# One run at a time per PR (or per branch): a new push cancels the run still going for the old one.
+# On main this keeps the UI tests to at most one run per merge. Adding a label other than
+# run-ui-tests lands in its own group, so it can't cancel a real run (its jobs are all skipped).
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'run-ui-tests' && '-other-label' || '' }}
   cancel-in-progress: true
 
 jobs:
   contract:
     name: Contract (schemas + fixtures)
+    if: github.event.action != 'labeled' || github.event.label.name == 'run-ui-tests'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,39 +75,21 @@ jobs:
       - name: Validate
         run: python3 contract/tools/validate.py
 
-  firestore-rules:
-    # Linux minutes are cheaper than macOS ones, so the rules tests run here (Node + Java for
-    # the Firestore emulator). A `demo-` project: nothing touches a real Firebase project.
-    name: Firestore rules (emulator)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: firebase
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: firebase/package-lock.json
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-      - name: Cache the Firestore emulator
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/firebase/emulators
-          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
-      - run: npm ci --no-audit --no-fund
-      - name: Rules tests
-        run: npm test
-
   ios:
     name: iOS (packages, app build, app tests)
+    # Skipped for draft PRs (it runs when the PR is marked ready) and for unrelated labels.
+    if: >-
+      github.event.pull_request.draft != true &&
+      (github.event.action != 'labeled' || github.event.label.name == 'run-ui-tests')
     runs-on: macos-latest
-    timeout-minutes: 45
+    # A normal run takes 4-5 minutes, 11-13 with UI tests. The cap stops a hung simulator from
+    # burning 45 macOS minutes (the old limit).
+    timeout-minutes: 25
+    env:
+      RUN_UI_TESTS: >-
+        ${{ github.event_name == 'push' ||
+            (github.event_name == 'workflow_dispatch' && inputs.ui_tests) ||
+            (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-ui-tests')) }}
     steps:
       - uses: actions/checkout@v4
       - name: Use the newest Xcode on the runner
@@ -77,8 +102,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/spm
           key: spm-${{ runner.os }}-${{ hashFiles('ios/CrickRoutes.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          # After a dependency bump, start from the previous checkouts instead of cloning
+          # everything again; xcodebuild fetches only what changed.
+          restore-keys: spm-${{ runner.os }}-
       - name: Swift package tests (CRCore)
         working-directory: ios/Packages/CRCore
+        timeout-minutes: 8
         run: swift test
       - name: Pick an iPhone simulator
         id: sim
@@ -92,22 +121,45 @@ jobs:
           xcrun simctl list devices | grep "$UDID"
       - name: Build app and test bundles
         working-directory: ios
+        timeout-minutes: 10
         run: |
           xcodebuild build-for-testing -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -quiet
       - name: App unit tests (CrickRoutesTests)
         working-directory: ios
+        timeout-minutes: 8
         run: |
           xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -only-testing:CrickRoutesTests -parallel-testing-enabled NO -collect-test-diagnostics never
-      - name: UI tests (CrickRoutesUITests, pull requests only)
-        if: github.event_name == 'pull_request'
+      - name: UI tests (CrickRoutesUITests; main, label run-ui-tests or a manual run)
+        if: env.RUN_UI_TESTS == 'true'
         working-directory: ios
+        timeout-minutes: 14
         run: |
           xcodebuild test-without-building -project CrickRoutes.xcodeproj -scheme CrickRoutes \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -only-testing:CrickRoutesUITests -parallel-testing-enabled NO -collect-test-diagnostics never
+      - name: UI tests skipped
+        if: env.RUN_UI_TESTS != 'true'
+        run: |
+          echo "::notice title=UI tests not run::UI tests run on main, on PRs labelled run-ui-tests, or from Actions › CI › Run workflow with ui_tests ticked."
+
+  # Trial for moving the CRCore package tests off macOS (docs/TESTING.md › CI cost, follow-up).
+  # Manual only and never blocks: run it once from Actions › CI › Run workflow with
+  # linux_packages ticked. When it is green, the macOS "Swift package tests" step can move here.
+  packages-linux:
+    name: CRCore packages on Linux (trial)
+    if: github.event_name == 'workflow_dispatch' && inputs.linux_packages
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift package tests (CRCore; the Apple-only targets compile to nothing)
+        working-directory: ios/Packages/CRCore
+        run: swift test

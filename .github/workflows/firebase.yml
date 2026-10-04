@@ -1,0 +1,44 @@
+# Firestore security rules and the live follow page's logic, tested against the emulator.
+# Runs only when firebase/ (or this file) changes, on Ubuntu (a tenth of a macOS minute's cost).
+# A `demo-` project: nothing touches a real Firebase project. See docs/TESTING.md › CI cost.
+name: Firestore rules
+
+on:
+  pull_request:
+    paths: ["firebase/**", ".github/workflows/firebase.yml"]
+  push:
+    branches: [main]
+    paths: ["firebase/**", ".github/workflows/firebase.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firestore-rules:
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache the Firestore emulator
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
+      - run: npm ci --no-audit --no-fund
+      - name: Rules tests
+        run: npm test

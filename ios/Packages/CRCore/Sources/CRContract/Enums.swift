@@ -82,6 +82,8 @@ public enum BowlingAngle: String, ContractEnum {
 public enum CalibrationMethod: String, ContractEnum {
     case tap4Point = "TAP_4PT"
     case autoStumps = "AUTO_STUMPS"
+    /// Contract 1.2: stump bases and popping-crease ends tapped at both ends of the pitch.
+    case tapStumpsBothEnds = "TAP_STUMPS_BOTH_ENDS"
     case unknown = "UNKNOWN"
 }
 
@@ -95,6 +97,12 @@ public enum WarningCode: String, ContractEnum {
     case poorLighting = "POOR_LIGHTING"
     case insufficientDeliveries = "INSUFFICIENT_DELIVERIES"
     case lowResolution = "LOW_RESOLUTION"
+    /// Contract 1.2: the ball was tracked but no bounce was seen, so its length is not measurable.
+    case bounceNotFound = "BOUNCE_NOT_FOUND"
+    /// Contract 1.2: the ball left the picture before it bounced.
+    case ballOutOfFrame = "BALL_OUT_OF_FRAME"
+    /// Contract 1.2: the stumps or creases at one end couldn't be used, so the pitch isn't calibrated.
+    case stumpsNotVisible = "STUMPS_NOT_VISIBLE"
     case unknown = "UNKNOWN"
 }
 

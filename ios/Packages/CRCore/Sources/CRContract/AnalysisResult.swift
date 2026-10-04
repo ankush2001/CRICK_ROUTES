@@ -25,6 +25,8 @@ public struct PitchPoint: Codable, Sendable, Equatable, Hashable {
 /// Root of the engine-independent analysis contract (`analysisVersion` 1.x).
 ///
 /// 1.0: the original contract. 1.1 (additive): `movement.frontFootStrideLegLengths`.
+/// 1.2 (additive): `ball.lengthM`, `calibration.extraImagePoints`, calibration method
+/// `TAP_STUMPS_BOTH_ENDS` and warnings `BOUNCE_NOT_FOUND`, `BALL_OUT_OF_FRAME`, `STUMPS_NOT_VISIBLE`.
 public struct AnalysisResult: Codable, Sendable, Equatable {
     public var analysisVersion: String
     public var engine: EngineInfo
@@ -100,6 +102,18 @@ public struct Calibration: Codable, Sendable, Equatable {
     public var imagePoints: [[Double]]
     /// Row-major 3x3 image → pitch-metres homography.
     public var homography: [Double]
+    /// Contract 1.2, `TAP_STUMPS_BOTH_ENDS` only. Normalised points at the bowler's end: bowling
+    /// crease off-side end, bowling crease leg-side end, then optionally the tops of the batting
+    /// and bowling middle stumps (2 or 4 points).
+    public var extraImagePoints: [[Double]]?
+
+    public init(method: CalibrationMethod, imagePoints: [[Double]], homography: [Double],
+                extraImagePoints: [[Double]]? = nil) {
+        self.method = method
+        self.imagePoints = imagePoints
+        self.homography = homography
+        self.extraImagePoints = extraImagePoints
+    }
 }
 
 public struct SessionContext: Codable, Sendable, Equatable {
@@ -224,6 +238,21 @@ public struct Delivery: Codable, Sendable, Equatable, Identifiable {
     public struct Ball: Codable, Sendable, Equatable {
         public var pitch: Measured<PitchPoint>?
         public var speedKph: Measured<Double>?
+        /// Contract 1.2: where the ball bounced, as its distance from the batter's stumps along the
+        /// pitch in metres (the same as `pitch.y`). Engines that measure length but not line report
+        /// this and leave `pitch` out.
+        public var lengthM: Measured<Double>?
+
+        public init(pitch: Measured<PitchPoint>? = nil, speedKph: Measured<Double>? = nil, lengthM: Measured<Double>? = nil) {
+            self.pitch = pitch
+            self.speedKph = speedKph
+            self.lengthM = lengthM
+        }
+
+        /// The bounce's distance from the batter's stumps, from whichever field the engine filled.
+        public var length: Measured<Double>? {
+            lengthM ?? pitch.map { Measured($0.value.y, confidence: $0.confidence, source: $0.source) }
+        }
     }
 
     public struct Movement: Codable, Sendable, Equatable {
@@ -281,7 +310,7 @@ public enum ContractError: Error, Equatable, Sendable {
 extension AnalysisResult {
     public static let supportedMajorVersion = 1
     /// The newest version this build writes. Older 1.x results still decode unchanged.
-    public static let currentVersion = "1.1"
+    public static let currentVersion = "1.2"
 
     public static func decode(from data: Data) throws -> AnalysisResult {
         let result = try makeDecoder().decode(AnalysisResult.self, from: data)

@@ -4,6 +4,7 @@ import CRContract
 import CRDomain
 import CREngines
 import CRPoseVision
+import CRBallVision
 
 /// Composition root. The only place that knows which concrete engine, uploader and
 /// repository are used — swapping `MockAnalyticsEngine` for a real engine happens here.
@@ -73,7 +74,9 @@ final class AppEnvironment {
             // Me › Settings picks the engine per analysis; simulated unless the user chose on-device.
             engine: SelectableAnalyticsEngine(
                 simulated: MockAnalyticsEngine { try BundledContract.fixture($0) },
-                onDevice: PoseAnalyticsEngine(source: VisionPoseSource()),
+                // Pose for every clip; ball length too when filmed from behind the bowler at 120+ fps
+                // with the both-ends calibration (docs/BALL_TRACKING.md). Runs after recording.
+                onDevice: OnDeviceAnalyticsEngine(poseSource: VisionPoseSource(), ballSource: AVBallFrameSource(), zones: zones),
                 useOnDevice: { await MainActor.run { AnalysisEngineChoice.current() == .onDevice } }),
             sessions: CombinedSessionRepository(local: store, demos: FixtureSessionRepository()),
             store: store,

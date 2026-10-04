@@ -31,7 +31,7 @@ g = {k: I("cr-" + k) for k in (
     "app_product app_group main_group products frameworks_phase sources_phase resources_phase script_phase "
     "target target_cfgs proj proj_cfgs proj_debug proj_release tgt_debug tgt_release pkg_core pkg_design "
     "dep_contract dep_domain dep_engines dep_design dep_scoring bf_contract bf_domain bf_engines bf_design bf_scoring "
-    "dep_pose bf_pose script_gsi "
+    "dep_pose bf_pose dep_ballvision bf_ballvision script_gsi "
     # Test targets
     "ut_product ut_group ut_target ut_cfgs ut_debug ut_release ut_sources ut_frameworks ut_resources ut_dep ut_proxy "
     "ui_product ui_group ui_target ui_cfgs ui_debug ui_release ui_sources ui_frameworks ui_resources ui_dep ui_proxy"
@@ -186,7 +186,7 @@ ui = '''				CODE_SIGN_STYLE = Automatic;
 				TEST_TARGET_NAME = CrickRoutes;
 '''
 deps = [("contract", "CRContract"), ("domain", "CRDomain"), ("engines", "CREngines"), ("scoring", "CRScoring"), ("design", "CRDesign"),
-        ("pose", "CRPoseVision")]
+        ("pose", "CRPoseVision"), ("ballvision", "CRBallVision")]
 deps += [(prod, prod) for _, _, _, products in remote_packages for prod in products]
 
 def lines(fmt):

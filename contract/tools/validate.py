@@ -54,6 +54,16 @@ def semantic_result_errors(doc: dict) -> list[str]:
             errs.append(f"{tag}: movement present but engine lacks POSE")
         if "frontFootStrideLegLengths" in d.get("movement", {}) and doc["analysisVersion"] == "1.0":
             errs.append(f"{tag}: frontFootStrideLegLengths needs analysisVersion 1.1")
+        ball = d.get("ball", {})
+        if "lengthM" in ball:
+            if "PITCH_LOCATION" not in caps:
+                errs.append(f"{tag}: lengthM present but engine lacks PITCH_LOCATION")
+            if doc["analysisVersion"] in ("1.0", "1.1"):
+                errs.append(f"{tag}: lengthM needs analysisVersion 1.2")
+            if "pitch" in ball and abs(ball["pitch"]["value"]["y"] - ball["lengthM"]["value"]) > 0.01:
+                errs.append(f"{tag}: lengthM disagrees with pitch.y")
+            if "bounce" not in t:
+                errs.append(f"{tag}: lengthM without a bounce time")
         if not doc["engine"]["isSimulated"]:
             simulated = [path for path, src in sources(d) if src == "SIMULATED"]
             if simulated:
@@ -62,6 +72,15 @@ def semantic_result_errors(doc: dict) -> list[str]:
         errs.append("simulated engine must emit SIMULATED_DATA warning")
     if not doc["engine"]["isSimulated"] and any(w["code"] == "SIMULATED_DATA" for w in doc["warnings"]):
         errs.append("non-simulated engine must not emit SIMULATED_DATA warning")
+    v12 = doc["analysisVersion"] not in ("1.0", "1.1")
+    new_warnings = {"BOUNCE_NOT_FOUND", "BALL_OUT_OF_FRAME", "STUMPS_NOT_VISIBLE"}
+    if not v12 and any(w["code"] in new_warnings for w in doc["warnings"]):
+        errs.append("warnings BOUNCE_NOT_FOUND / BALL_OUT_OF_FRAME / STUMPS_NOT_VISIBLE need analysisVersion 1.2")
+    cal = doc["input"].get("calibration") or {}
+    if cal.get("method") == "TAP_STUMPS_BOTH_ENDS" and ("extraImagePoints" not in cal or not v12):
+        errs.append("TAP_STUMPS_BOTH_ENDS needs extraImagePoints and analysisVersion 1.2")
+    if "extraImagePoints" in cal and cal.get("method") != "TAP_STUMPS_BOTH_ENDS":
+        errs.append("extraImagePoints is only for TAP_STUMPS_BOTH_ENDS")
     for m in doc.get("metrics", []):
         unknown = set(m["evidenceDeliveryIds"]) - ids
         if unknown:

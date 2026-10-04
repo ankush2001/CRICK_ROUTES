@@ -77,6 +77,12 @@ struct ShareCardView: View {
                 .font(.system(size: story ? 14 : 11, weight: .medium))
                 .foregroundStyle(CRColor.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.7)
+            if let rules = content.houseRules {
+                Text(rules)
+                    .font(.system(size: story ? 12 : 9, weight: .semibold))
+                    .foregroundStyle(CRColor.warning)
+                    .lineLimit(2).minimumScaleFactor(0.7)
+            }
         }
     }
 

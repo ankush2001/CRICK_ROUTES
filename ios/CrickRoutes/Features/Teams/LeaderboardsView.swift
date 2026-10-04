@@ -7,6 +7,8 @@ struct LeaderboardsView: View {
     @Environment(AppEnvironment.self) private var env
     /// nil = every player.
     @State private var team: TeamID?
+    /// Standard cricket only unless the user picks otherwise (Cycle 2 #6).
+    @State private var filter: StatsFormatFilter = .default
 
     struct Board: Identifiable {
         let metric: LeaderboardMetric
@@ -40,13 +42,14 @@ struct LeaderboardsView: View {
                     }
                 }
             }
+            if StatsFormatPicker.isNeeded(store.matches) { StatsFormatPicker(filter: $filter) }
             if store.matches.isEmpty {
                 Text("Leaderboards fill up as you score matches.")
                     .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
             }
             ForEach(Self.boards) { board in
-                BoardCard(board: board, rows: store.leaderboard(board.metric, players: players, limit: 5),
-                          players: players)
+                BoardCard(board: board, rows: store.leaderboard(board.metric, players: players, limit: 5, filter: filter),
+                          players: players, filter: filter)
                     .id(board.metric.rawValue)
             }
             Text("Stats count every saved match, for whichever side the player was in.")
@@ -59,6 +62,7 @@ private struct BoardCard: View {
     let board: LeaderboardsView.Board
     let rows: [(PlayerID, Double)]
     let players: [ScoringPlayer]
+    var filter: StatsFormatFilter = .default
     @Environment(AppEnvironment.self) private var env
 
     var body: some View {
@@ -130,13 +134,13 @@ private struct BoardCard: View {
         let detail: String
         switch board.metric {
         case .runs, .battingAverage:
-            let b = env.scoring.batting(id)
+            let b = env.scoring.batting(id, filter: filter)
             detail = StatText.plural(b.innings, "inns", "inns") + (board.metric == .battingAverage ? " · \(StatText.plural(b.dismissals, "out", "outs"))" : "")
         case .strikeRate:
-            let b = env.scoring.batting(id)
+            let b = env.scoring.batting(id, filter: filter)
             detail = "\(b.runs) off \(StatText.plural(b.balls, "ball"))"
         case .wickets, .economy:
-            let b = env.scoring.bowling(id)
+            let b = env.scoring.bowling(id, filter: filter)
             detail = "\(StatText.overs(b)) overs · \(StatText.plural(b.innings, "inns", "inns"))"
         }
         return teams.isEmpty ? detail : "\(teams) · \(detail)"

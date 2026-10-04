@@ -3,7 +3,8 @@ import CRScoring
 import CRDesign
 
 /// New match in one screen: teams (or Quick match), format, toss and openers, all with
-/// defaults so "Start scoring" works straight away. Records the toss and the first
+/// defaults so "Start scoring" works straight away. A format preset (Standard, Box cricket,
+/// Gully, Custom) fills in sensible rules, and every one stays editable (Cycle 2 #6). Records the toss and the first
 /// innings' openers through the engine, then hands the match to the scoring screen.
 struct MatchSetupScreen: View {
     let onStart: (String) -> Void
@@ -16,11 +17,17 @@ struct MatchSetupScreen: View {
     @State private var awayName = "Away XI"
     @State private var teamA: TeamID?
     @State private var teamB: TeamID?
+    /// The preset the rules came from (Cycle 2 #6). Standard = as before house rules.
+    @State private var preset: MatchFormat = .standard
     @State private var format: Format = .t20
     @State private var customOvers = 8
     @State private var playersPerSide = 11
     @State private var limitBowlers = true
     @State private var customLimit: Int?
+    @State private var ballsPerOver = 6
+    @State private var wideRuns = 1
+    @State private var noBallRuns = 1
+    @State private var rules = HouseRules()
     @State private var tossWinnerIsA = true
     @State private var decision: TossDecision = .bat
     @State private var striker: PlayerID?
@@ -31,7 +38,7 @@ struct MatchSetupScreen: View {
     @State private var token = String(UUID().uuidString.prefix(8)).lowercased()
 
     enum Format: String, CaseIterable, Identifiable {
-        case t10 = "T10", t20 = "T20", custom = "Custom"
+        case t10 = "T10", t20 = "T20", custom = "Other"
         var id: String { rawValue }
     }
 
@@ -42,6 +49,7 @@ struct MatchSetupScreen: View {
             VStack(alignment: .leading, spacing: CRSpacing.m) {
                 teamsSection(a, b)
                 formatSection(bowling: bowling)
+                if preset != .standard { houseRulesSection }
                 tossSection(a, b)
                 openersSection(batting: batting, bowling: bowling)
                 if let error { ScoringMessageBanner(text: error) }
@@ -116,6 +124,14 @@ struct MatchSetupScreen: View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
             CRMicroLabel("Format")
             CRFitRow {
+                ForEach(MatchFormat.allCases) { f in
+                    CRChip(f.title, isOn: preset == f) { apply(f) }
+                        .accessibilityIdentifier("matchSetup.format.\(f.rawValue)")
+                }
+            }
+            Divider().overlay(CRColor.surfaceStroke)
+            CRMicroLabel("Overs")
+            CRFitRow {
                 ForEach(Format.allCases) { f in
                     CRChip(f.rawValue, isOn: format == f) { format = f }
                 }
@@ -147,6 +163,72 @@ struct MatchSetupScreen: View {
             }
         }
         .crCard()
+    }
+
+    /// Every house rule, editable whatever the preset filled in. Stats from these matches are
+    /// kept apart from standard cricket.
+    private var houseRulesSection: some View {
+        VStack(alignment: .leading, spacing: CRSpacing.s) {
+            CRMicroLabel("House rules")
+            Stepper(value: $ballsPerOver, in: 2...10) { row("Balls per over", "\(ballsPerOver)") }
+            Divider().overlay(CRColor.surfaceStroke)
+            Toggle(isOn: $rules.lastManStanding) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Last man standing").font(CRFont.body).foregroundStyle(CRColor.textPrimary)
+                    Text("The last batter bats on alone and keeps strike.").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
+            }
+            .tint(CRColor.accent)
+            .accessibilityIdentifier("matchSetup.lastManStanding")
+            Divider().overlay(CRColor.surfaceStroke)
+            ForEach(WallZone.allCases) { zone in wallRow(zone) }
+            Divider().overlay(CRColor.surfaceStroke)
+            Stepper(value: $wideRuns, in: 0...5) { row("Runs per wide", "\(wideRuns)") }
+            Stepper(value: $noBallRuns, in: 0...5) { row("Runs per no-ball", "\(noBallRuns)") }
+            Toggle(isOn: $rules.rebowlNoBalls) { row("Re-bowl no-balls", nil) }
+                .tint(CRColor.accent)
+            Toggle(isOn: $rules.freeHit) { row("Free hit after a no-ball", nil) }
+                .tint(CRColor.accent)
+            Divider().overlay(CRColor.surfaceStroke)
+            Toggle(isOn: Binding(get: { rules.retireAt != nil }, set: { rules.retireAt = $0 ? (rules.retireAt ?? 25) : nil })) {
+                row("Retire at a score", rules.retireAt == nil ? "Off" : nil)
+            }
+            .tint(CRColor.accent)
+            if let cap = rules.retireAt {
+                Stepper(value: Binding(get: { cap }, set: { rules.retireAt = $0 }), in: 5...200, step: 5) {
+                    row("Retire not out at", "\(cap) runs")
+                }
+                Toggle(isOn: $rules.retiredCanReturn) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Can bat again").font(CRFont.body).foregroundStyle(CRColor.textPrimary)
+                        Text("Once everyone else has batted.").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                    }
+                }
+                .tint(CRColor.accent)
+            }
+            Label("Stats from this match are kept apart from standard cricket. Pick “Box and house rules” or “All” in stats to see them.",
+                  systemImage: "chart.bar.xaxis")
+                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+        }
+        .crCard()
+    }
+
+    /// Off, fixed runs (+0 to +6) or out, for one wall or the roof.
+    private func wallRow(_ zone: WallZone) -> some View {
+        let off = -1, out = -2
+        let value = Binding<Int>(
+            get: { rules.wall(zone).map { $0.out ? out : $0.runs } ?? off },
+            set: { rules.setWall(zone, $0 == off ? nil : $0 == out ? .out : .runs($0)) })
+        return Picker(selection: value) {
+            Text("No rule").tag(off)
+            ForEach(0...6, id: \.self) { Text("+\($0) \($0 == 1 ? "run" : "runs")").tag($0) }
+            Text("Out (caught)").tag(out)
+        } label: {
+            Text(zone.title).font(CRFont.body).foregroundStyle(CRColor.textPrimary)
+        }
+        .pickerStyle(.menu)
+        .tint(CRColor.textSecondary)
+        .accessibilityIdentifier("matchSetup.wall.\(zone.rawValue)")
     }
 
     private func tossSection(_ a: DraftSide, _ b: DraftSide) -> some View {
@@ -265,6 +347,28 @@ struct MatchSetupScreen: View {
 
     private var battingIsA: Bool { tossWinnerIsA == (decision == .bat) }
 
+    /// Fills in a preset's defaults; every value stays editable afterwards. Custom keeps what's
+    /// set and only opens the house rules.
+    private func apply(_ f: MatchFormat) {
+        preset = f
+        guard f != .custom else { return }
+        let p = f.preset
+        switch p.oversPerInnings {
+        case 20: format = .t20
+        case 10: format = .t10
+        default:
+            format = .custom
+            customOvers = p.oversPerInnings
+        }
+        playersPerSide = f == .standard ? defaultPlayers(side(isA: true).team, side(isA: false).team) : p.playersPerSide
+        limitBowlers = p.maxOversPerBowler != nil
+        customLimit = f == .standard ? nil : p.maxOversPerBowler
+        ballsPerOver = p.ballsPerOver
+        wideRuns = p.wideRuns
+        noBallRuns = p.noBallRuns
+        rules = p.houseRules ?? HouseRules()
+    }
+
     private func side(isA: Bool) -> DraftSide {
         let tag = isA ? "a" : "b"
         if quick {
@@ -346,11 +450,15 @@ struct MatchSetupScreen: View {
             error = "Pick two openers and a bowler."
             return
         }
+        let standard = preset == .standard
         let config = MatchConfig(id: ScoringStore.newID("match"), teamA: a.team.id, teamB: b.team.id,
-                                 oversPerInnings: overs, playersPerSide: playersPerSide,
-                                 maxOversPerBowler: bowlerLimit(bowlers: bowling.players.count), date: .now,
+                                 oversPerInnings: overs, ballsPerOver: standard ? 6 : ballsPerOver, playersPerSide: playersPerSide,
+                                 maxOversPerBowler: bowlerLimit(bowlers: bowling.players.count),
+                                 wideRuns: standard ? 1 : wideRuns, noBallRuns: standard ? 1 : noBallRuns, date: .now,
                                  // Roles: the creator owns and scores it (nil without accounts: anyone here can score).
-                                 ownerAccountID: env.currentAccountID, scorerAccountIDs: env.currentAccountID.map { [$0] })
+                                 ownerAccountID: env.currentAccountID, scorerAccountIDs: env.currentAccountID.map { [$0] },
+                                 // House rules (Cycle 2 #6): only written for a non-standard preset.
+                                 format: standard ? nil : preset, houseRules: standard || !rules.isActive ? nil : rules)
         let events: [MatchEvent] = [
             .toss(winner: tossWinnerIsA ? a.team.id : b.team.id, decision: decision),
             .startInnings(batting: batting.team.id, striker: s, nonStriker: ns, bowler: bw),

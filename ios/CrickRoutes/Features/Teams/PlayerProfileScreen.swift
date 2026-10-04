@@ -10,6 +10,8 @@ struct PlayerProfileScreen: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
+    /// Which matches the career numbers count (Cycle 2 #6).
+    @State private var statsFilter: StatsFormatFilter = .default
     /// Best-knock share card (Cycle 1 #14).
     @State private var sharingKnock: BestKnock?
 
@@ -31,14 +33,16 @@ struct PlayerProfileScreen: View {
     }
 
     private func content(_ player: ScoringPlayer) -> some View {
-        let matches = env.scoring.matches
-        let batting = env.scoring.batting(player.id)
-        let bowling = env.scoring.bowling(player.id)
+        // Standard cricket only unless the user picks otherwise (Cycle 2 #6).
+        let matches = statsFilter.apply(env.scoring.matches)
+        let batting = env.scoring.batting(player.id, filter: statsFilter)
+        let bowling = env.scoring.bowling(player.id, filter: statsFilter)
         let lines = PlayerMatchLine.lines(for: player.id, in: matches, state: env.scoring.state(of:))
         let innings = lines.filter { $0.batting != nil }
         return ScrollViewReader { proxy in ScrollView {
             VStack(alignment: .leading, spacing: CRSpacing.m) {
                 header(player)
+                if StatsFormatPicker.isNeeded(env.scoring.matches) { StatsFormatPicker(filter: $statsFilter) }
                 BattingBlock(c: batting)
                 if innings.count > 0 { FormStrip(innings: Array(innings.suffix(5).reversed())) }
                 if innings.count >= 3 { RunsTrend(innings: innings, average: batting.average).id("trend") }

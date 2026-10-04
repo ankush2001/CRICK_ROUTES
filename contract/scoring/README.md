@@ -1,6 +1,11 @@
-# Scoring contract v0.3
+# Scoring contract v0.4
 
-v0.3 adds one event type, `correction`: edit any past ball, the bowler of whole overs, or swap
+v0.4 adds box cricket and house rules (Cycle 2 #6): an optional `format` and `houseRules` in the
+config and an optional `wall` on a ball (see "v0.4 additions" below). All optional and additive:
+every v0.1–v0.3 file decodes and re-encodes unchanged, and a standard match replays exactly as
+before.
+
+v0.3 added one event type, `correction`: edit any past ball, the bowler of whole overs, or swap
 a player, with nothing already recorded rewritten (see "v0.3 additions" below). It is additive:
 every v0.1 and v0.2 file still decodes and re-encodes byte for byte, and a log without
 corrections replays exactly as before. An older app refuses a log that contains a correction
@@ -196,6 +201,58 @@ A correction may change the result (or reopen a finished chase): the change log 
 
 Share codes carry a correction as one token, `C<base64url(JSON)>`, with the JSON fields above.
 
+## v0.4 additions
+
+### Box cricket and house rules (`config.format`, `config.houseRules`, `ball.wall`)
+
+Cycle 2 #6. All optional and additive: a config without `format` and `houseRules` is standard
+cricket and replays exactly as before, and every v0.1–v0.3 file decodes and re-encodes
+unchanged. Encoders omit `format`, `houseRules` and `ball.wall` when absent.
+
+```json
+"config": { "...": "...", "ballsPerOver": 6, "playersPerSide": 6, "maxOversPerBowler": 2, "wideRuns": 1, "noBallRuns": 1,
+            "format": "box",
+            "houseRules": { "lastManStanding": true,
+                            "sideWall": {"runs": 1, "out": false}, "backWall": {"runs": 2, "out": false}, "roof": {"runs": 0, "out": true},
+                            "rebowlNoBalls": true, "freeHit": true, "retireAt": null, "retiredCanReturn": false } }
+{"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null,"wall":"sideWall"}
+{"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"caught","batter":"asha","fielder":null},"wall":"roof"}
+```
+
+- **`format`** — `standard`, `box`, `gully` or `custom`: the setup preset. A label and the
+  source of defaults only (`MatchFormat.preset`); every rule stays editable. Unknown values are
+  a decoding error.
+- **Existing fields are the first house rules:** balls per over (`ballsPerOver`), the overs per
+  bowler cap (`maxOversPerBowler`), players per side (any number from 2) and runs per wide or
+  no-ball (`wideRuns`, `noBallRuns`).
+- **`houseRules`** — every key written by encoders (null for a wall without a rule); decoders
+  take omitted keys as the defaults: `lastManStanding false`, walls `null`,
+  `rebowlNoBalls true`, `freeHit false`, `retireAt null`, `retiredCanReturn false`.
+
+| Rule | Engine behaviour |
+|---|---|
+| `lastManStanding` | All out at `playersPerSide` wickets (not `− 1`). When one batter is left at the crease and nobody can join them (every other wicket has fallen, or nobody is left to bat), there is no new-batter prompt: they bat on alone (`nonStriker` null, `MatchState.lastManStanding`), on strike, and keep strike after odd runs and at the end of an over. `swapStrike` is refused. A chase is won by `playersPerSide − wickets` wickets. |
+| `sideWall`, `backWall`, `roof` | A ball with `wall` set scores the wall's fixed `runs` off the bat (`batRuns`; not run, so strike doesn't change; not a boundary; extra null or no-ball; no extra runs). With `out`, it must be `caught` of the striker with 0 runs, credited to the bowler, no fielder needed; off a no-ball or on a free hit it is not out and worth 0. A `wall` the match has no rule for, or a value that doesn't match the rule, is `invalidBall`. |
+| `rebowlNoBalls: false` | A no-ball counts as one of the over's balls (`legalBalls` of the innings, the over and the bowler). Penalty, batter's ball faced, free hit and "only run out" still apply. |
+| `freeHit` | After a no-ball the next delivery is a free hit (`MatchState.isFreeHit`): only run out and obstructing the field can dismiss (`invalidBall` otherwise). A wide keeps it for the next ball; any other delivery uses it up. A retirement doesn't. |
+| `retireAt` | After a delivery, a striker not out on `retireAt` runs or more retires not out (`BatterLine.retiredAtCap`; not a wicket, no fall of wicket) and their end is vacated, when someone who hasn't batted is still waiting, fewer than `playersPerSide − 1` wickets are down and the innings goes on (overs left, target not reached). A batter who came back never retires again. A wicket and a retirement off one ball leave both ends empty: `newBatter` is asked twice. |
+| `retiredCanReturn` | Once nobody fresh is left, batters retired at the cap are offered (`yetToBat`, in batting order) and `newBatter` accepts them: their innings carries on. |
+
+- **Stats separation.** `MatchConfig.usesHouseRules` is true for a `box` or `gully` format, or
+  any active house rule. Balls per over, overs per bowler, players per side and wide/no-ball runs
+  alone don't tag a match (they existed before v0.4). `StatsFormatFilter` (`standardOnly`, the
+  default; `houseRules`; `all`) picks the matches `CareerStats` and `StatsCache` count.
+- **Header line.** `MatchConfig.houseRulesSummary`: "House rules: Box cricket · 6 a side · 2 overs
+  per bowler · last man standing · side wall +1 · back wall +2 · roof = out · free hit".
+- **Share codes** carry the config in its JSON and a wall hit as a ball token suffix
+  `#<s|k|r>` (side wall, back wall, roof). An older app refuses the token (malformed) rather
+  than misreading the ball.
+- **Older apps** (before v0.4) ignore `houseRules` and `wall` in match files and would show a
+  house-rules match as standard cricket. No released build predates v0.4.
+- **Corrections** work on house-rule balls like any other: a corrected wall hit must fit the
+  rules. A correction that changes whether someone retired at the cap needs the later
+  `newBatter` events to still fit, or it is rejected (`laterEventInvalid`/`newBatterNeeded`).
+
 ## Reducer rules for porting
 
 The Swift reducer is `ios/Packages/CRCore/Sources/CRScoring/Reducer.swift`. Per ball, in order:
@@ -229,7 +286,7 @@ Each file is `{ "description", "match", "then"?, "expected" }`.
   `striker`/`nonStriker`/`bowler`, `yetToBat`, `eligibleBowlers`, and per innings `runs`, `wickets`,
   `legalBalls`, `oversText`, `isComplete`, `target`, `runRate`, `requiredRunRate`, `runsNeeded`,
   `extras`, `battingOrder`, `bowlingOrder`, `batting`, `bowling` (`runs` = runs conceded),
-  `fallOfWickets`, `overs`.
+  `fallOfWickets`, `overs`; v0.4: `isFreeHit`, `lastManStanding`, and per batting row `retiredAtCap`.
 
 ### Matching rules
 
@@ -257,6 +314,8 @@ Each file is `{ "description", "match", "then"?, "expected" }`.
 | `correction-ball-edit` | v0.3: runs, odd-to-even runs (batters keep their ends), who faced, one ball's bowler; a wide in a finished over rejected; undo of a correction |
 | `correction-dismissal` | v0.3: remove a wicket (its new batter is dropped), add one with the new batter; `newBatterNeeded` |
 | `correction-over-bowler-and-swap` | v0.3: bowler of a whole over, a player replaced after the match; `consecutiveOvers` |
+| `box-cricket` | v0.4: the box preset (3 a side): wall runs that don't change strike, roof out caught, a free hit (and the roof not out on one), last man standing to all out at 3 wickets, won by 3 wickets |
+| `gully-cricket` | v0.4: gully rules (4 a side): no-balls not re-bowled, retire at 10, a retired batter returning once everyone has batted, last man standing; `bowlerOverLimit` via `then` |
 
 A 50-over match (~800 events) is generated in `CRScoringTests/PerformanceTests` rather than
 stored here.
@@ -309,7 +368,7 @@ Where docs/SCORING.md is silent or ambiguous, the engine does the following (MCC
     as they've gone.
 17. **§7 "normal T20 innings pair"** is covered by a 5-overs-a-side match so every value can be
     checked by hand; the T20 laws are identical, only longer.
-18. **Not modelled in V1:** free hits, penalty runs, Mankad (non-striker run out before delivery,
+18. **Not modelled in V1:** free hits (except as the v0.4 house rule), penalty runs, Mankad (non-striker run out before delivery,
     which isn't a ball of the over), hit the ball twice, DLS, super overs.
 
 ### Additions to the §3 API (no renames)
@@ -340,3 +399,10 @@ v0.3: `MatchEvent.correction`, `MatchEvent.isPlay`, `Correction`, `CorrectionEdi
 `team(_:)` uses it), `deliveries()`, `delivery(at:)`, `Delivery`, `changeLog()`,
 `ChangeLogEntry`, `overs(bowledBy:innings:in:)`, `oversPhrase(_:)`, `MatchConfig.canEdit(accountID:)`
 (the owner or a scorer), `BallEvent.summary`, `DismissalKind.plainName`.
+
+v0.4: `MatchFormat` (`title`, `preset`), `FormatPreset`, `HouseRules` (`wall(_:)`, `setWall`,
+`walls`, `isActive`), `WallRule`, `WallZone`, `MatchConfig.format`, `houseRules`,
+`usesHouseRules`, `houseRuleItems`, `houseRulesSummary`, `wallRule(_:)`, `wallBall(_:striker:freeHit:)`,
+`overLimitMessage(bowler:)`, `BallEvent.wall`, `BatterLine.retiredAtCap`, `MatchState.isFreeHit`,
+`lastManStanding`, `OverSummary.legalBalls` (now stored: counts no-balls that aren't re-bowled),
+`StatsFormatFilter`, `CareerStats.batting/bowling/leaderboard(…, filter:)`, `StatsCache` `filter:`.

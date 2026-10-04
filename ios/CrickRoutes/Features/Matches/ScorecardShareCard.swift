@@ -95,6 +95,9 @@ struct ShareCardContent: Equatable, Identifiable {
     var isExample: Bool
     /// The shared file's name, without extension: "Strikers v Titans 2026-10-01 match card".
     var fileName: String
+    /// "House rules: Box cricket · 6 a side · roof = out", for a match played under house rules
+    /// (Cycle 2 #6), so a box score is never passed off as standard cricket.
+    var houseRules: String? = nil
 
     var id: Kind { kind }
 
@@ -105,7 +108,7 @@ struct ShareCardContent: Equatable, Identifiable {
     /// The card in words, line by line: the preview shows it under the image (it follows the
     /// text size) and VoiceOver reads it.
     var summary: [String] {
-        var lines = [eyebrow, title, subtitle, headline].filter { !$0.isEmpty }
+        var lines = [eyebrow, title, subtitle, houseRules ?? "", headline].filter { !$0.isEmpty }
         if let knock {
             let b = knock.batting
             lines.append("\(b.score) off \(StatText.plural(b.balls, "ball")) · \(StatText.plural(b.fours, "four")) · \(StatText.plural(b.sixes, "six", "sixes")) · strike rate \(b.strikeRate)")
@@ -297,7 +300,8 @@ extension ShareCardContent {
         return ShareCardContent(kind: .match, eyebrow: state.result == nil ? "Match in progress" : "Match result",
                                 title: match.title, subtitle: subtitle(match), headline: match.headline(state),
                                 innings: innings, knock: nil, isEdited: !match.corrections.isEmpty, isExample: isExample(match),
-                                fileName: MatchExport.fileName(for: match) + " match card")
+                                fileName: MatchExport.fileName(for: match) + " match card",
+                                houseRules: match.config.houseRulesSummary)
     }
 
     /// One innings: total, every batter who came in (batting order) and every bowler who bowled
@@ -316,7 +320,8 @@ extension ShareCardContent {
         return ShareCardContent(kind: .innings(index), eyebrow: inningsTitle(index), title: match.title,
                                 subtitle: subtitle(match), headline: match.headline(state), innings: [card], knock: nil,
                                 isEdited: !match.corrections.isEmpty, isExample: isExample(match),
-                                fileName: MatchExport.fileName(for: match) + " innings \(index + 1) card")
+                                fileName: MatchExport.fileName(for: match) + " innings \(index + 1) card",
+                                houseRules: match.config.houseRulesSummary)
     }
 
     /// A player's best knock: runs (balls), 4s, 6s, strike rate, opponent and date, and that
@@ -336,7 +341,8 @@ extension ShareCardContent {
                                 headline: match.headline(state), innings: [], knock: k,
                                 isEdited: !match.corrections.isEmpty,
                                 isExample: isExample(match) || ExampleData.isExample(player),
-                                fileName: "Best knock " + MatchExport.fileName(for: match))
+                                fileName: "Best knock " + MatchExport.fileName(for: match),
+                                houseRules: match.config.houseRulesSummary)
     }
 
     private static func summary(_ inn: InningsState, match: Match, batting: [Batting], bowling: [Bowling]) -> Innings {

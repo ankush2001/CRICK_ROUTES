@@ -25,13 +25,21 @@ enum MatchText {
         "\(line.oversText)-\(line.maidens)-\(line.runsConceded)-\(line.wickets)"
     }
 
-    /// "T20", "T10" or "8 overs".
+    /// "T20", "T10" or "8 overs"; a house-rules match says so first: "Box · 6 overs",
+    /// "Gully · 5 overs", "House rules · 8 overs" (Cycle 2 #6).
     static func format(_ config: MatchConfig) -> String {
-        switch config.oversPerInnings {
+        let overs = switch config.oversPerInnings {
         case 10, 20: "T\(config.oversPerInnings)"
         case 1: "1 over"
         default: "\(config.oversPerInnings) overs"
         }
+        guard config.usesHouseRules else { return overs }
+        let tag = switch config.format {
+        case .box?: "Box"
+        case .gully?: "Gully"
+        default: "House rules"
+        }
+        return "\(tag) · \(overs)"
     }
 
     /// Short label for a ball chip: "•", "1", "4", "W", "wd", "wd+1", "nb+4", "2b", "1lb".
@@ -46,9 +54,19 @@ enum MatchText {
         case .legBye: base = "\(ball.extraRuns)lb"
         case nil: base = ball.batRuns == 0 ? "•" : "\(ball.batRuns)"
         }
+        if let wall = ball.wall { base = wallChip(wall) + (ball.batRuns > 0 ? "\(ball.batRuns)" : "") }
         guard ball.wicket != nil else { return base }
-        if ball.extra == nil && ball.batRuns == 0 { return "W" }
+        if ball.extra == nil && ball.batRuns == 0 && ball.wall == nil { return "W" }
         return base + " W"
+    }
+
+    /// "SW", "BW", "RF": a wall or roof hit on a ball chip.
+    static func wallChip(_ wall: WallZone) -> String {
+        switch wall {
+        case .sideWall: "SW"
+        case .backWall: "BW"
+        case .roof: "RF"
+        }
     }
 
     /// Spoken form of a ball chip for VoiceOver.
@@ -64,13 +82,14 @@ enum MatchText {
             else if ball.batRuns == 0 && ball.wicket == nil { parts.append("dot ball") }
             else if ball.batRuns > 0 { parts.append("\(ball.batRuns) \(ball.batRuns == 1 ? "run" : "runs")") }
         }
+        if let wall = ball.wall { parts.append("off the \(wall.name)") }
         if ball.wicket != nil { parts.append("wicket") }
         return parts.joined(separator: ", ")
     }
 
     /// "c Ravi b Sam", "run out (Ravi)", "not out", "retired hurt".
     static func dismissal(_ line: BatterLine, in match: Match) -> String {
-        guard let w = line.dismissal else { return line.retiredHurt ? "retired hurt" : "not out" }
+        guard let w = line.dismissal else { return line.retiredHurt ? "retired hurt" : line.retiredAtCap ? "retired not out" : "not out" }
         let bowler = line.dismissedBy.map(match.name(of:))
         let fielder = w.fielder.map(match.name(of:))
         switch w.kind {

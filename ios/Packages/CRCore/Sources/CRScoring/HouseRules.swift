@@ -187,7 +187,7 @@ public struct FormatPreset: Sendable, Hashable {
 }
 
 extension MatchFormat {
-    /// Sensible defaults for the preset (docs/SCORING.md §8). `custom` starts from standard.
+    /// Sensible defaults for the preset (docs/SCORING.md §9). `custom` starts from standard.
     public var preset: FormatPreset {
         switch self {
         case .standard, .custom:

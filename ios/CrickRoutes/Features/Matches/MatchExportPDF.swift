@@ -32,6 +32,7 @@ enum MatchExportPDF {
         var meta = "\(MatchText.format(match.config)) · \(match.config.playersPerSide)-a-side · \(match.config.date.formatted(date: .long, time: .omitted))"
         if let venue = match.config.venue, !venue.isEmpty { meta += " · \(venue)" }
         page.text(meta, .small)
+        if let rules = match.config.houseRulesSummary { page.text(rules, .small) }
         guard let state = try? match.state() else {
             page.text("This match's ball-by-ball record couldn't be read.", .body)
             return

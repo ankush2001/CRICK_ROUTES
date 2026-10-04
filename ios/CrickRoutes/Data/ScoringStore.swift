@@ -136,12 +136,20 @@ final class ScoringStore {
     /// The first live match, newest first (Home's "resume" card).
     var liveMatch: Match? { matchesByDate.first(where: isLive) }
 
-    func batting(_ player: PlayerID) -> BattingCareer { timed { stats.batting(player, in: matches) } }
-    func bowling(_ player: PlayerID) -> BowlingCareer { timed { stats.bowling(player, in: matches) } }
+    // Careers count standard cricket only unless asked otherwise: box and house-rule matches are
+    // never mixed in silently (Cycle 2 #6, `StatsFormatFilter`).
 
-    /// `CareerStats.leaderboard` over every stored match, from cached careers.
-    func leaderboard(_ metric: LeaderboardMetric, players: [ScoringPlayer], limit: Int) -> [(PlayerID, Double)] {
-        timed { stats.leaderboard(metric, players: players, matches: matches, limit: limit) }
+    func batting(_ player: PlayerID, filter: StatsFormatFilter = .default) -> BattingCareer {
+        timed { stats.batting(player, in: matches, filter: filter) }
+    }
+    func bowling(_ player: PlayerID, filter: StatsFormatFilter = .default) -> BowlingCareer {
+        timed { stats.bowling(player, in: matches, filter: filter) }
+    }
+
+    /// `CareerStats.leaderboard` over the stored matches `filter` counts, from cached careers.
+    func leaderboard(_ metric: LeaderboardMetric, players: [ScoringPlayer], limit: Int,
+                     filter: StatsFormatFilter = .default) -> [(PlayerID, Double)] {
+        timed { stats.leaderboard(metric, players: players, matches: matches, limit: limit, filter: filter) }
     }
 
     /// Debug builds log each replay the cache runs, with its time, under `-logStatsCache`.

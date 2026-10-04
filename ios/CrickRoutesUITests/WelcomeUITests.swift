@@ -16,8 +16,10 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["welcome.skip"].exists, "Skip on every page")
         next.tap()
 
-        XCTAssertTrue(app.element("welcome.readPromise").waitForExistence(timeout: 5), "page 2 is the promise")
-        XCTAssertTrue(app.element(labelContaining: "No ads. Ever.").exists)
+        // Wait for the page's title, not the "Read our promise" link: on smaller or slower CI
+        // simulators the link sits low in the sheet and the page transition takes longer.
+        XCTAssertTrue(app.element(labelContaining: "Our promise").waitForExistence(timeout: 15), "page 2 is the promise")
+        XCTAssertTrue(app.element(labelContaining: "No ads. Ever.").waitForExistence(timeout: 5))
         app.buttons["welcome.skip"].tap()
 
         let guest = app.buttons["onboarding.guest"]

@@ -13,6 +13,7 @@ struct MeSettingsScreen: View {
     @State private var totalBytes: Int64 = 0
     @State private var videoCount = 0
     @State private var confirmReset = false
+    @State private var showWelcome = false
 
     var body: some View {
         List {
@@ -107,12 +108,18 @@ struct MeSettingsScreen: View {
                     Label("Our promise", systemImage: "hand.raised")
                 }
                 .accessibilityIdentifier("settings.ourPromise")
+                Button {
+                    showWelcome = true
+                } label: {
+                    Label(WelcomeText.replay, systemImage: "sparkles.rectangle.stack")
+                }
+                .accessibilityIdentifier("settings.showWelcome")
             }
 
             Section("About") {
                 LabeledContent("Version", value: Self.version)
                 CRAdaptiveStack {
-                    Text("Analysis is simulated unless you choose On-device (beta)")
+                    Text("Analysis runs on this iPhone (beta); example sessions use simulated data")
                     Spacer(minLength: 0)
                     CRSimulatedTag()
                 }
@@ -132,6 +139,9 @@ struct MeSettingsScreen: View {
         .background(CRColor.background)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $showWelcome) {
+            WelcomePager.replay { showWelcome = false }
+        }
         .confirmationDialog("Reset your profile?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Reset profile", role: .destructive) { profileStore.reset() }
         }

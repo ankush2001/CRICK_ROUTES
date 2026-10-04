@@ -1,0 +1,307 @@
+{
+  "description": "Gully / tennis-ball cricket (contract v0.4): 3 overs, 4 a side, max 1 over each, house rules: last man standing, no-balls not re-bowled (they count as one of the over's balls), retire not out at 10 runs, retired batters can return once everyone has batted. Innings 1 (Lanes), vik's over: raj six (6), a no-ball that counts as ball 2 (7), raj four (11): raj has 10 and retires not out (no wicket). tara comes in on strike, single (12); sam bowled (12-1 after 5 balls); uma in, dot: over 6 balls (one a no-ball), 12-1, vik 1.0-0-12-1. will's over: tara bowled (12-2 after 7). Nobody new is left, so raj returns (and won't retire again): 2 runs (raj 12), then caught by xan (14-3 after 9). uma is the last man and bats on alone, keeping strike: single (15), a no-ball with 2 off the bat that counts in the over (18), dot. will 1.0-0-6-2. xan's over: a wide (19), uma 3 runs (22), uma bowled: all 4 out, 22-4 (2.2). Extras: 1 wide, 2 no-balls. Innings 2 (Yards, target 23): sam bowls a four and 5 dots, tara a maiden. Then sam is refused for over 3 (bowlerOverLimit: he has bowled his 1 over) and uma takes it; only raj could replace her. Need 19 off 6 balls.",
+  "match": {
+    "config": {
+      "id": "golden-gully",
+      "teamA": "lanes",
+      "teamB": "yards",
+      "oversPerInnings": 3,
+      "ballsPerOver": 6,
+      "playersPerSide": 4,
+      "maxOversPerBowler": 1,
+      "wideRuns": 1,
+      "noBallRuns": 1,
+      "date": "2026-10-04T07:00:00Z",
+      "venue": null,
+      "format": "gully",
+      "houseRules": {
+        "lastManStanding": true,
+        "sideWall": null,
+        "backWall": null,
+        "roof": null,
+        "rebowlNoBalls": false,
+        "freeHit": false,
+        "retireAt": 10,
+        "retiredCanReturn": true
+      }
+    },
+    "teams": [
+      {"id":"lanes","name":"Lane Lions","shortName":"LAN","colorHex":"#16A34A","playerIDs":["raj","sam","tara","uma"]},
+      {"id":"yards","name":"Yard Kings","shortName":"YRD","colorHex":"#9333EA","playerIDs":["vik","will","xan","yas"]}
+    ],
+    "players": [
+      {"id":"raj","name":"Raj"},
+      {"id":"sam","name":"Sam"},
+      {"id":"tara","name":"Tara"},
+      {"id":"uma","name":"Uma"},
+      {"id":"vik","name":"Vik"},
+      {"id":"will","name":"Will"},
+      {"id":"xan","name":"Xan"},
+      {"id":"yas","name":"Yas"}
+    ],
+    "events": [
+      {"type":"toss","winner":"yards","decision":"bowl"},
+      {"type":"startInnings","batting":"lanes","striker":"raj","nonStriker":"sam","bowler":"vik"},
+      {"type":"ball","batRuns":6,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":"noBall","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"newBatter","player":"tara"},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"bowled","batter":"sam","fielder":null}},
+      {"type":"newBatter","player":"uma"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"will"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"bowled","batter":"tara","fielder":null}},
+      {"type":"newBatter","player":"raj"},
+      {"type":"ball","batRuns":2,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"caught","batter":"raj","fielder":"xan"}},
+      {"type":"ball","batRuns":1,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":2,"extra":"noBall","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"xan"},
+      {"type":"ball","batRuns":0,"extra":"wide","extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":3,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":{"kind":"bowled","batter":"uma","fielder":null}},
+      {"type":"startInnings","batting":"yards","striker":"vik","nonStriker":"will","bowler":"sam"},
+      {"type":"ball","batRuns":4,"extra":null,"extraRuns":0,"isBoundary":true,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"newBowler","player":"tara"},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null},
+      {"type":"ball","batRuns":0,"extra":null,"extraRuns":0,"isBoundary":false,"wicket":null}
+    ]
+  },
+  "then": [
+    {"op":"record","event":{"type":"newBowler","player":"sam"},"expectError":"bowlerOverLimit"},
+    {"op":"record","event":{"type":"newBowler","player":"uma"}}
+  ],
+  "expected": {
+    "prompt": null,
+    "result": null,
+    "striker": "vik",
+    "nonStriker": "will",
+    "bowler": "uma",
+    "eligibleBowlers": [
+      "raj"
+    ],
+    "yetToBat": [
+      "xan",
+      "yas"
+    ],
+    "isFreeHit": false,
+    "lastManStanding": false,
+    "innings": [
+      {
+        "runs": 22,
+        "wickets": 4,
+        "legalBalls": 14,
+        "oversText": "2.2",
+        "isComplete": true,
+        "extras": {
+          "wides": 1,
+          "noBalls": 2,
+          "byes": 0,
+          "legByes": 0,
+          "total": 3
+        },
+        "battingOrder": [
+          "raj",
+          "sam",
+          "tara",
+          "uma"
+        ],
+        "bowlingOrder": [
+          "vik",
+          "will",
+          "xan"
+        ],
+        "batting": [
+          {
+            "player": "raj",
+            "runs": 12,
+            "balls": 5,
+            "fours": 1,
+            "sixes": 1,
+            "out": true,
+            "dismissal": "caught",
+            "fielder": "xan",
+            "dismissedBy": "will",
+            "retiredAtCap": false
+          },
+          {
+            "player": "sam",
+            "runs": 0,
+            "balls": 1,
+            "out": true,
+            "dismissal": "bowled",
+            "dismissedBy": "vik"
+          },
+          {
+            "player": "tara",
+            "runs": 1,
+            "balls": 2,
+            "out": true,
+            "dismissal": "bowled",
+            "dismissedBy": "will"
+          },
+          {
+            "player": "uma",
+            "runs": 6,
+            "balls": 6,
+            "out": true,
+            "dismissal": "bowled",
+            "dismissedBy": "xan"
+          }
+        ],
+        "bowling": [
+          {
+            "player": "vik",
+            "oversText": "1.0",
+            "legalBalls": 6,
+            "maidens": 0,
+            "runs": 12,
+            "wickets": 1,
+            "wides": 0,
+            "noBalls": 1
+          },
+          {
+            "player": "will",
+            "oversText": "1.0",
+            "legalBalls": 6,
+            "maidens": 0,
+            "runs": 6,
+            "wickets": 2,
+            "wides": 0,
+            "noBalls": 1
+          },
+          {
+            "player": "xan",
+            "oversText": "0.2",
+            "legalBalls": 2,
+            "maidens": 0,
+            "runs": 4,
+            "wickets": 1,
+            "wides": 1,
+            "noBalls": 0
+          }
+        ],
+        "fallOfWickets": [
+          {
+            "wicketNumber": 1,
+            "runs": 12,
+            "ballsIntoInnings": 5,
+            "batter": "sam"
+          },
+          {
+            "wicketNumber": 2,
+            "runs": 12,
+            "ballsIntoInnings": 7,
+            "batter": "tara"
+          },
+          {
+            "wicketNumber": 3,
+            "runs": 14,
+            "ballsIntoInnings": 9,
+            "batter": "raj"
+          },
+          {
+            "wicketNumber": 4,
+            "runs": 22,
+            "ballsIntoInnings": 14,
+            "batter": "uma"
+          }
+        ],
+        "overs": [
+          {
+            "number": 1,
+            "bowler": "vik",
+            "runs": 12,
+            "wickets": 1,
+            "isComplete": true,
+            "legalBalls": 6
+          },
+          {
+            "number": 2,
+            "bowler": "will",
+            "runs": 6,
+            "wickets": 2,
+            "isComplete": true,
+            "legalBalls": 6
+          },
+          {
+            "number": 3,
+            "bowler": "xan",
+            "runs": 4,
+            "wickets": 1,
+            "isComplete": false,
+            "legalBalls": 2
+          }
+        ]
+      },
+      {
+        "runs": 4,
+        "wickets": 0,
+        "legalBalls": 12,
+        "oversText": "2.0",
+        "isComplete": false,
+        "target": 23,
+        "runsNeeded": 19,
+        "requiredRunRate": 19.0,
+        "battingOrder": [
+          "vik",
+          "will"
+        ],
+        "bowlingOrder": [
+          "sam",
+          "tara",
+          "uma"
+        ],
+        "batting": [
+          {
+            "player": "vik",
+            "runs": 4,
+            "balls": 6,
+            "fours": 1,
+            "out": false
+          },
+          {
+            "player": "will",
+            "runs": 0,
+            "balls": 6,
+            "out": false
+          }
+        ],
+        "bowling": [
+          {
+            "player": "sam",
+            "oversText": "1.0",
+            "maidens": 0,
+            "runs": 4,
+            "wickets": 0
+          },
+          {
+            "player": "tara",
+            "oversText": "1.0",
+            "maidens": 1,
+            "runs": 0,
+            "wickets": 0
+          },
+          {
+            "player": "uma",
+            "oversText": "0.0",
+            "maidens": 0,
+            "runs": 0,
+            "wickets": 0
+          }
+        ]
+      }
+    ]
+  }
+}

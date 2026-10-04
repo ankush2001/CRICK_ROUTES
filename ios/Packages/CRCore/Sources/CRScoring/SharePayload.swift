@@ -193,7 +193,8 @@ public enum ShareCode {
 /// - `Tat`/`Tal` toss won by team a/b, chose to bat (`t`) or bowl (`l`)
 /// - `Sa3,4,9` start of innings: batting team, striker, non-striker, bowler
 /// - `B<runs>` a ball, then optionally `x<w|n|b|l><extraRuns>` (wide, no-ball, bye, leg bye),
-///   `!` (boundary), `W<kind><batter>[,<fielder>]` and `@<angle>,<i|o|b>[,<type>]` (shot)
+///   `!` (boundary), `W<kind><batter>[,<fielder>]`, `@<angle>,<i|o|b>[,<type>]` (shot) and
+///   `#<s|k|r>` (house rules, v0.4: hit the side wall, back wall or roof)
 /// - `N3` new batter, `O9` new bowler, `R3` retired hurt, `X` swap strike, `E` end innings
 /// - `C<base64url(JSON)>` a correction (v0.3): its JSON fields as in the match file
 struct CompactMatch: Codable {
@@ -243,6 +244,7 @@ struct CompactMatch: Codable {
                     t += "@\(s.angleDeg),\(Self.distanceCode[s.distance]!)"
                     if let type = s.type { t += ",\(Self.shotCode[type]!)" }
                 }
+                if let wall = ball.wall { t += "#\(Self.wallCode[wall]!)" }
                 tokens.append(t)
             case let .newBatter(p): tokens.append("N\(ref(p))")
             case let .newBowler(p): tokens.append("O\(ref(p))")
@@ -317,6 +319,10 @@ struct CompactMatch: Codable {
                         type = Self.shotCode.first(where: { $0.value == code })?.key ?? .other
                     }
                     ball.shot = ShotPlacement(angleDeg: angle, distance: distance, type: type)
+                case "#":
+                    let code = try s.char()
+                    guard let wall = Self.wallCode.first(where: { $0.value == code })?.key else { throw ShareCodeError.malformed }
+                    ball.wall = wall
                 default:
                     throw ShareCodeError.malformed
                 }
@@ -352,6 +358,8 @@ struct CompactMatch: Codable {
     }
 
     static let extraCode: [ExtraKind: Character] = [.wide: "w", .noBall: "n", .bye: "b", .legBye: "l"]
+    /// House rules (v0.4): side wall, back wall, roof.
+    static let wallCode: [WallZone: Character] = [.sideWall: "s", .backWall: "k", .roof: "r"]
     static let dismissalCode: [DismissalKind: Character] = [
         .bowled: "b", .caught: "c", .lbw: "l", .runOut: "r", .stumped: "s", .hitWicket: "h", .retiredOut: "o", .obstructingField: "f",
     ]

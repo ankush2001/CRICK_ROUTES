@@ -68,6 +68,7 @@ func project(_ s: MatchState, teams: [ScoringTeam]) -> JSON {
         "striker": id(s.striker), "nonStriker": id(s.nonStriker), "bowler": id(s.bowler),
         "yetToBat": .array(s.yetToBat.map { id($0) }),
         "eligibleBowlers": .array(s.eligibleBowlers.map { id($0) }),
+        "isFreeHit": .bool(s.isFreeHit), "lastManStanding": .bool(s.lastManStanding),
         "innings": .array(s.innings.map(project)),
     ])
 }
@@ -86,7 +87,7 @@ private func project(_ i: InningsState) -> JSON {
             "player": id(b.player), "runs": num(b.runs), "balls": num(b.balls), "fours": num(b.fours), "sixes": num(b.sixes),
             "out": .bool(b.isOut), "dismissal": b.dismissal.map { .string($0.kind.rawValue) } ?? .null,
             "fielder": id(b.dismissal?.fielder), "dismissedBy": id(b.dismissedBy), "retiredHurt": .bool(b.retiredHurt),
-            "strikeRate": num(b.strikeRate),
+            "strikeRate": num(b.strikeRate), "retiredAtCap": .bool(b.retiredAtCap),
         ]) }),
         "bowling": .array(i.bowling.map { b in .object([
             "player": id(b.player), "oversText": .string(b.oversText), "legalBalls": num(b.legalBalls),
@@ -139,7 +140,9 @@ struct GoldenFixtureTests {
                         "caught-strike-change", "maiden-overs", "all-out", "target-reached-mid-over", "tie",
                         "consecutive-overs-blocked", "undo",
                         // v0.3 corrections (idea #4)
-                        "correction-ball-edit", "correction-dismissal", "correction-over-bowler-and-swap"]
+                        "correction-ball-edit", "correction-dismissal", "correction-over-bowler-and-swap",
+                        // v0.4 box cricket and house rules (Cycle 2 #6)
+                        "box-cricket", "gully-cricket"]
         #expect(Set(required).isSubset(of: fixtureNames()), "missing: \(Set(required).subtracting(fixtureNames()))")
     }
 

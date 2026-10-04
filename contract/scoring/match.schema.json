@@ -38,7 +38,34 @@
         "scorerAccountIDs": {
           "type": ["array", "null"], "items": { "type": "string" },
           "description": "v0.2, optional. Accounts allowed to record balls; absent, null or empty = anyone holding the match. Not enforced across phones in V1."
-        }
+        },
+        "format": { "enum": ["standard", "box", "gully", "custom"], "description": "v0.4, optional. The setup preset (a label and the source of defaults). Omitted for matches set up before v0.4 (standard). An unknown value is a decoding error." },
+        "houseRules": { "$ref": "#/$defs/HouseRules", "description": "v0.4, optional. Box cricket and house rules. Omitted for standard cricket." }
+      }
+    },
+
+    "WallRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runs": { "$ref": "#/$defs/Runs", "default": 0, "description": "Fixed runs off the bat for hitting it (not run: strike doesn't change)." },
+        "out": { "type": "boolean", "default": false, "description": "Hitting it is out caught (credited to the bowler). Not out off a no-ball or on a free hit, and then worth 0." }
+      }
+    },
+
+    "HouseRules": {
+      "description": "v0.4. Encoders write every key (null for a wall without a rule); decoders accept omitted keys with these defaults. Balls per over, overs per bowler, players per side and runs per wide/no-ball are MatchConfig fields.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lastManStanding": { "type": "boolean", "default": false, "description": "The last batter bats alone (no non-striker, keeps strike); all out at playersPerSide wickets." },
+        "sideWall": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/WallRule" }], "default": null },
+        "backWall": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/WallRule" }], "default": null },
+        "roof": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/WallRule" }], "default": null },
+        "rebowlNoBalls": { "type": "boolean", "default": true, "description": "false: a no-ball counts as one of the over's balls." },
+        "freeHit": { "type": "boolean", "default": false, "description": "The ball after a no-ball is a free hit (only run out or obstructing the field); a wide keeps it." },
+        "retireAt": { "type": ["integer", "null"], "minimum": 1, "default": null, "description": "Retire not out on reaching this many runs, when someone else can come in." },
+        "retiredCanReturn": { "type": "boolean", "default": false, "description": "Retired batters may bat again once everyone else has batted." }
       }
     },
 
@@ -107,9 +134,12 @@
         "extraRuns": { "$ref": "#/$defs/Runs", "default": 0 },
         "isBoundary": { "type": "boolean", "default": false },
         "wicket": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/Wicket" }], "default": null },
-        "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ShotPlacement" }] }
+        "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ShotPlacement" }] },
+        "wall": { "$ref": "#/$defs/WallZone" }
       }
     },
+
+    "WallZone": { "enum": ["sideWall", "backWall", "roof"], "description": "v0.4, optional. The ball hit this wall or the roof (house rules). Omitted when it didn't." },
 
     "CorrectionEvent": {
       "description": "v0.3. A fix to something already recorded, appended to the log; nothing earlier is rewritten. Replay applies corrections before reducing (contract/scoring/README.md, 'v0.3 additions'). `edit` picks the fields: `ball` (target, ball, striker, bowler, newBatter), `overBowler` (innings, overs, bowler) or `swapPlayers` (player, with). `by`/`byName` say who made it, `at` when.",
@@ -175,7 +205,8 @@
         "extraRuns": { "$ref": "#/$defs/Runs", "default": 0, "description": "Runs run on byes/leg byes, or extra runs on a wide/no-ball beyond the automatic penalty." },
         "isBoundary": { "type": "boolean", "default": false, "description": "batRuns 4 or 6 reached the rope." },
         "wicket": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/Wicket" }], "default": null },
-        "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ShotPlacement" }], "description": "v0.2, optional. Where the ball went. Encoders omit it when absent, so older logs re-encode unchanged." }
+        "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ShotPlacement" }], "description": "v0.2, optional. Where the ball went. Encoders omit it when absent, so older logs re-encode unchanged." },
+        "wall": { "$ref": "#/$defs/WallZone", "description": "v0.4, optional. Hit the side wall, back wall or roof: batRuns are the match's fixed runs for it, or the wicket is caught. Omitted when absent." }
       }
     },
 

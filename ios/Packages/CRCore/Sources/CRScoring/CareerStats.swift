@@ -116,6 +116,22 @@ public enum CareerStats {
                            batting: { batting($0, in: replayed) }, bowling: { bowling($0, in: replayed) })
     }
 
+    // House rules (v0.4): the same numbers over the matches a `StatsFormatFilter` counts, so
+    // box and house-rule cricket is never mixed into standard careers silently.
+
+    public static func batting(_ player: PlayerID, in matches: [Match], filter: StatsFormatFilter) -> BattingCareer {
+        batting(player, in: filter.apply(matches))
+    }
+
+    public static func bowling(_ player: PlayerID, in matches: [Match], filter: StatsFormatFilter) -> BowlingCareer {
+        bowling(player, in: filter.apply(matches))
+    }
+
+    public static func leaderboard(_ metric: LeaderboardMetric, players: [ScoringPlayer], matches: [Match], limit: Int,
+                                   filter: StatsFormatFilter) -> [(PlayerID, Double)] {
+        leaderboard(metric, players: players, matches: filter.apply(matches), limit: limit)
+    }
+
     /// The ranking rule, with the career lookups supplied by the caller (so `StatsCache` can
     /// reuse its memoised careers).
     static func leaderboard(_ metric: LeaderboardMetric, players: [ScoringPlayer], limit: Int,

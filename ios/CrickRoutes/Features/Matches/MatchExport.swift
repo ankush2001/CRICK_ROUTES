@@ -51,7 +51,7 @@ enum MatchExport {
     // MARK: CSV
 
     static let csvColumns = ["innings", "batting_team", "over", "ball", "bowler", "batter", "non_striker",
-                             "bat_runs", "extra", "extra_runs", "runs", "boundary", "wicket", "player_out",
+                             "bat_runs", "extra", "extra_runs", "runs", "boundary", "wall", "wicket", "player_out",
                              "fielder", "score", "edited"]
     static let changeLogColumns = ["change", "when", "by", "what", "from", "to"]
 
@@ -84,6 +84,7 @@ enum MatchExport {
                 "\(b.extraRuns)",
                 "\(runs)",
                 b.isBoundary ? "yes" : "no",
+                b.wall.map(\.name) ?? "",
                 b.wicket.map { MatchText.kindName($0.kind).lowercased() } ?? "",
                 b.wicket.map { match.name(of: $0.batter) } ?? "",
                 b.wicket?.fielder.map(match.name(of:)) ?? "",
@@ -92,6 +93,12 @@ enum MatchExport {
             ])
         }
         let log = match.changeLog()
+        // House rules (Cycle 2 #6): after the balls, like the change log, so the ball table keeps
+        // its columns. Wall and roof hits are in the `wall` column.
+        if let rules = match.config.houseRulesSummary {
+            rows.append([])
+            rows.append([rules])
+        }
         if !log.isEmpty {
             rows.append([])
             rows.append(changeLogColumns)

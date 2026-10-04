@@ -65,6 +65,18 @@ final class ScoringSession {
 
     func ball(_ ball: BallEvent) { record(.ball(ball)) }
 
+    /// House rules (Cycle 2 #6): the walls and roof this match has a rule for (the pad's quick keys).
+    var wallRules: [(zone: WallZone, rule: WallRule)] { match.config.houseRules?.walls ?? [] }
+
+    /// Records a wall or roof hit by the striker: the match's fixed runs, or out caught (not out
+    /// on a free hit). The engine decides; this only builds the ball.
+    @discardableResult
+    func hitWall(_ zone: WallZone) -> Bool {
+        guard let striker = state.striker,
+              let ball = match.config.wallBall(zone, striker: striker, freeHit: state.isFreeHit) else { return false }
+        return record(.ball(ball))
+    }
+
     /// Adds (or clears) where the ball at `eventIndex` went. Never changes the score.
     func setShot(_ shot: ShotPlacement?, forEventAt eventIndex: Int) {
         commit { $0.setShot(shot, forEventAt: eventIndex) }
@@ -146,6 +158,8 @@ final class ScoringSession {
     // MARK: Lookups
 
     var innings: InningsState? { state.currentInnings }
+    /// At the crease now.
+    func isBatting(_ id: PlayerID) -> Bool { id == state.striker || id == state.nonStriker }
     func name(_ id: PlayerID?) -> String { id.map(match.name(of:)) ?? "—" }
     func team(_ id: TeamID?) -> ScoringTeam? { id.flatMap(match.team) }
     func teamName(_ id: TeamID?) -> String { team(id)?.name ?? id?.rawValue ?? "—" }
@@ -186,7 +200,7 @@ final class ScoringSession {
         case let .unknownPlayer(p): "\(name(p)) isn't in this match's squad."
         case let .playerAlreadyOut(p): "\(name(p)) is already out."
         case let .bowlerCannotBowlConsecutiveOvers(p): "\(name(p)) bowled the last over. Pick someone else."
-        case let .bowlerOverLimit(p): "\(name(p)) has used up their overs."
+        case let .bowlerOverLimit(p): match.config.overLimitMessage(bowler: name(p))
         case let .invalidBall(reason): reason.hasSuffix(".") ? reason : reason + "."
         case .matchOver: "The match is over. Undo to change the last ball, or edit any ball from the scorecard."
         case let .invalidCorrection(reason): reason.message(names: { self.name($0) })

@@ -154,7 +154,9 @@ the main actor. Helpers are in `CrickRoutesTests/Support/TestSandbox.swift`:
   by hand; `TestVideo.make` writes a real movie with AVFoundation; `Contract` loads bundled fixtures.
 - Async tests use `withSandbox { sb in … } async` and `waitUntil { … }` instead of sleeps.
 
-Covered today: `DataLocation` and the sandbox; editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
+Covered today: box cricket and house rules (`HouseRulesAppTests`: the pad's wall keys, the
+over-limit message, standard-only careers by default, journal recovery, sync and the exports and
+share cards carrying the rules); `DataLocation` and the sandbox; editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
 cache, example data); never losing a match (`NeverLoseAMatchTests`: journal recovery from a torn
 line, a missing, truncated or older match file; saves serialised across threads and between the pad
 and the edit sheet; a crash fuzz that kills the store at random points; backup rotation and restore;
@@ -197,7 +199,9 @@ final class MyUITests: SandboxedUITestCase {
   `scoringSheet.cancel`, `fieldMap`, `fieldMap.save|skip`, `bowlerPicker.row`, `matches.newMatch`,
   `matchSetup.quick|start`, `analysis.pitchMap`, `skills.review`, `reviewDeck.done`,
   `teams.loadExamples`, `teams.player.<id>`, `profile.batting.*`, `me.settings`,
-  `settings.myVideos`, `settings.howToRecord`, `settings.ourPromise`, `goal.<batting|pitchMap|speed>`,
+  `settings.myVideos`, `settings.howToRecord`, `settings.ourPromise`, `matchSetup.format.<standard|box|gully|custom>`,
+  `matchSetup.lastManStanding`, `matchSetup.wall.<sideWall|backWall|roof>`, `scoring.key.wall.<sideWall|backWall|roof>`,
+  `scoring.freeHit`, `scoring.lastManStanding`, `scorecard.houseRules`, `stats.filter.<standardOnly|houseRules|all>`, `goal.<batting|pitchMap|speed>`,
   `setupDiagram`, `setupCard.howToRecord`, `howToRecord.done`, `checklist.skip`,
   `checklist.item.<id>`, `source.howToRecord`, `liveCheck.<kind>`, `onboarding.ourPromise`.
   Don't put an identifier on a container (a card's `VStack`): SwiftUI hands it to every child and
@@ -207,7 +211,8 @@ final class MyUITests: SandboxedUITestCase {
   timeout:)`, never sleeps. Each launch costs about 10 s, so extend an existing journey before
   adding a test, and keep the suite under about 4 minutes (CI pays macOS minutes for it).
 
-Covered today: the scoring pad's sheets after onboarding (below); editing a past ball from the scorecard's ball-by-ball list, then the scorecard total and the change log (`EditPastBallUITests`); onboarding to a profile on Me;
+Covered today: a box cricket match from setup, a side-wall hit from the quick keys and the
+scorecard's "House rules: …" header (`BoxCricketUITests`, Cycle 2 #6); the scoring pad's sheets after onboarding (below); editing a past ball from the scorecard's ball-by-ball list, then the scorecard total and the change log (`EditPastBallUITests`); onboarding to a profile on Me;
 killing the app mid-over after an edit and relaunching, with the score, over and edit intact
 (`RelaunchUITests`, #17); a quick match from setup to the scorecard; an example session's pitch map, Skills and Review Deck;
 example teams, a player's batting stats and the leaderboards; Me › Settings › My videos; with
@@ -241,7 +246,9 @@ state, every scorecard total adds up, and a rejected event changes nothing; ever
 also checks a JSON round trip, re-recording from scratch, the ball log and career stats; at the
 end a share code. 100 matches (about 9,000 steps) run in 4 parallel shards, about 4 s locally.
 A failure names its seed and step. Soak it with `CR_FUZZ_MATCHES=2000` (and replay one run with
-`CR_FUZZ_SEED=<n>`).
+`CR_FUZZ_SEED=<n>`). A second set of shards (Cycle 2 #6) runs the same checks on random box and
+house-rule configs (last man standing, walls and roof, no-balls not re-bowled, free hits, retire at
+N), and fails if any of those situations never came up.
 
 ## Known gaps
 

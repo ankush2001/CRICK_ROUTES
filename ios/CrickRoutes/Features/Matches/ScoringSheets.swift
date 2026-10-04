@@ -370,6 +370,11 @@ struct NewBatterPicker: View {
             VStack(alignment: .leading, spacing: CRSpacing.m) {
                 if let summary = lastOut { summaryCard(summary) }
                 CRMicroLabel("Who's in next?")
+                if let inn = session.innings, session.state.yetToBat.contains(where: { inn.batter($0)?.retiredAtCap == true }) {
+                    // House rules: everyone else has batted, so a retired batter comes back.
+                    Text("Everyone else has batted, so a retired batter can come back and carry on their innings.")
+                        .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                }
                 PlayerGrid(session: session, players: session.state.yetToBat) { p in
                     if session.record(.newBatter(p)) { done() }
                 }
@@ -392,7 +397,8 @@ struct NewBatterPicker: View {
         let id: PlayerID?
         switch session.match.events.last {
         case let .retiredHurt(p)?: id = p
-        case let .ball(ball)?: id = ball.wicket?.batter
+        // House rules: a ball with no wicket that asks for a batter retired someone at the cap.
+        case let .ball(ball)?: id = ball.wicket?.batter ?? inn.batting.last { $0.retiredAtCap && !session.isBatting($0.player) }?.player
         default: id = inn.fallOfWickets.last?.batter
         }
         guard let id, let line = inn.batter(id) else { return nil }

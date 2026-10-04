@@ -31,9 +31,20 @@ struct Reducer {
         self.config = config
         self.squads = squads
         self.overBowlers = overBowlers
+        self.rules = config.houseRules ?? HouseRules()
     }
 
     private var bpo: Int { config.ballsPerOver }
+    /// House rules (v0.4); all defaults for a standard match.
+    let rules: HouseRules
+    /// Wickets that end the innings: `playersPerSide - 1`, or every batter with last man standing.
+    private var allOutAt: Int { config.playersPerSide - (rules.lastManStanding ? 0 : 1) }
+
+    /// Whether a delivery counts as one of the over's balls: a legal ball, or a no-ball the
+    /// house rules don't re-bowl.
+    private func counts(_ ball: BallEvent) -> Bool {
+        ball.isLegal || (ball.extra == .noBall && !rules.rebowlNoBalls)
+    }
 
     /// Index of the innings in progress, if any.
     private var liveIndex: Int? {
@@ -60,7 +71,7 @@ struct Reducer {
     /// Why innings `i` closed.
     func endReason(_ i: Int) -> CorrectionRejection.InningsEnd {
         let inn = innings[i], s = inn.state
-        if s.wickets >= config.playersPerSide - 1 { return .allOut }
+        if s.wickets >= allOutAt { return .allOut }
         if let target = s.target, s.runs >= target { return .targetReached }
         if s.legalBalls >= s.maxLegalBalls { return .oversUsed }
         if inn.endedEarly { return .declared }
@@ -154,11 +165,19 @@ struct Reducer {
             guard let i = liveIndex, innings[i].needsBatter else { throw ScoringError.notExpected(event) }
             guard innings[i].squad.contains(player) else { throw ScoringError.unknownPlayer(player) }
             if let line = innings[i].line(player) {
-                throw line.isOut ? ScoringError.playerAlreadyOut(player) : ScoringError.notExpected(event)
+                // House rules: a batter retired at the cap may come back once everyone has batted.
+                guard innings[i].canReturn(player) else {
+                    throw line.isOut ? ScoringError.playerAlreadyOut(player) : ScoringError.notExpected(event)
+                }
+                innings[i].updateBatter(player) { $0.retiredAtCap = false }
+                innings[i].returned.insert(player)
+            } else {
+                innings[i].addBatter(player)
             }
-            innings[i].addBatter(player)
             if innings[i].striker == nil { innings[i].striker = player } else { innings[i].nonStriker = player }
-            innings[i].needsBatter = false
+            // Two ends can be empty at once (a wicket and a retirement off one ball).
+            innings[i].needsBatter = innings[i].striker == nil || innings[i].nonStriker == nil
+            closeIfOver(i)
 
         case let .newBowler(requested):
             guard let i = liveIndex, !innings[i].needsBatter else { throw ScoringError.notExpected(event) }
@@ -187,7 +206,7 @@ struct Reducer {
             closeIfOver(i)
 
         case .swapStrike:
-            guard let i = liveIndex else { throw ScoringError.notExpected(event) }
+            guard let i = liveIndex, !innings[i].lastManStanding else { throw ScoringError.notExpected(event) }
             innings[i].swapEnds()
 
         case .endInnings:
@@ -222,6 +241,7 @@ struct Reducer {
                                  target: innings.first.map { $0.state.runs + 1 },
                                  ballsPerOver: bpo, maxLegalBalls: config.ballsPerInnings)
         var builder = InningsBuilder(state: state, squad: squad, field: field)
+        builder.retiredCanReturn = rules.retiredCanReturn
         try checkBowler(bowler, in: builder)
         builder.addBatter(striker)
         builder.addBatter(nonStriker)
@@ -273,6 +293,10 @@ struct Reducer {
         if ball.isBoundary, ball.batRuns != 4, ball.batRuns != 6 {
             throw ScoringError.invalidBall("A boundary off the bat is 4 or 6")
         }
+        if let zone = ball.wall { try validateWall(zone, ball, in: inn) }
+        if inn.freeHit, let w = ball.wicket, !ball.isRetirement, w.kind != .runOut, w.kind != .obstructingField {
+            throw ScoringError.invalidBall("It's a free hit: only a run out can dismiss the batter")
+        }
         guard let w = ball.wicket else { return }
 
         guard inn.squad.contains(w.batter) else { throw ScoringError.unknownPlayer(w.batter) }
@@ -301,12 +325,37 @@ struct Reducer {
         }
     }
 
+    /// House rules: a wall or roof hit scores the match's fixed runs off the bat, or is out
+    /// caught (not out off a no-ball or on a free hit, and then worth nothing).
+    private func validateWall(_ zone: WallZone, _ ball: BallEvent, in inn: InningsBuilder) throws {
+        guard let rule = rules.wall(zone) else { throw ScoringError.invalidBall("This match has no rule for the \(zone.name)") }
+        guard ball.extra == nil || ball.extra == .noBall else {
+            throw ScoringError.invalidBall("A \(ball.extra!.rawValue) can't be a \(zone.name) hit")
+        }
+        guard !ball.isBoundary, ball.extraRuns == 0 else {
+            throw ScoringError.invalidBall("A \(zone.name) hit scores its fixed runs only")
+        }
+        if rule.out, ball.extra == nil, !inn.freeHit {
+            guard let w = ball.wicket, w.kind == .caught, w.batter == inn.striker, ball.batRuns == 0 else {
+                throw ScoringError.invalidBall("Hitting the \(zone.name) is out caught in this match")
+            }
+        } else {
+            guard ball.wicket == nil else { throw ScoringError.invalidBall("A \(zone.name) hit can't be out here") }
+            let worth = rule.out ? 0 : rule.runs
+            guard ball.batRuns == worth else {
+                throw ScoringError.invalidBall("The \(zone.name) is worth \(worth) \(worth == 1 ? "run" : "runs") in this match")
+            }
+        }
+    }
+
     // MARK: Laws
 
     private mutating func deliver(_ ball: BallEvent, in i: Int) {
         var inn = innings[i]
         defer { innings[i] = inn }
         let bowler = inn.bowler!
+        let facer = inn.striker!
+        let counted = counts(ball)
         let isWide = ball.extra == .wide, isNoBall = ball.extra == .noBall
         let penalty = isWide ? config.wideRuns : isNoBall ? config.noBallRuns : 0
         let total = ball.batRuns + ball.extraRuns + penalty
@@ -339,12 +388,15 @@ struct Reducer {
         let conceded = ball.batRuns + (isWide ? penalty + ball.extraRuns : 0) + (isNoBall ? penalty : 0)
         inn.updateBowler(bowler, ballsPerOver: bpo) { line in
             line.runsConceded += conceded
-            if ball.isLegal { line.legalBalls += 1 }
+            if counted { line.legalBalls += 1 }
             if isWide { line.wides += 1 }
             if isNoBall { line.noBalls += 1 }
         }
         inn.currentOverConceded += conceded
-        if ball.isLegal { inn.state.legalBalls += 1 }
+        if counted {
+            inn.state.legalBalls += 1
+            inn.state.overs[o].legalBalls += 1
+        }
         inn.state.overs[o].runs += total
         inn.state.overs[o].balls.append(ball)
 
@@ -357,8 +409,24 @@ struct Reducer {
             inn.state.overs[o].wickets += 1
         }
 
+        // House rules: retire not out at the cap, when someone else can come in and the innings
+        // goes on. A batter who came back bats on.
+        if let cap = rules.retireAt, !inn.lastManStanding, inn.isAtCrease(facer), !inn.returned.contains(facer),
+           let line = inn.line(facer), line.runs >= cap, inn.state.wickets < config.playersPerSide - 1,
+           !inn.freshYetToBat.isEmpty, inn.state.legalBalls < inn.state.maxLegalBalls,
+           !(inn.state.target.map { inn.state.runs >= $0 } ?? false) {
+            inn.updateBatter(facer) { $0.retiredAtCap = true }
+            inn.vacate(facer)
+            inn.needsBatter = true
+        }
+
+        // House rules: the ball after a no-ball is a free hit; a wide keeps it for the next ball.
+        if rules.freeHit {
+            if isNoBall { inn.freeHit = true } else if !isWide { inn.freeHit = false }
+        }
+
         // Laws 1, 6, 12: end of over.
-        if ball.isLegal && inn.state.legalBalls % bpo == 0 {
+        if counted && inn.state.legalBalls % bpo == 0 {
             inn.state.overs[o].isComplete = true
             if inn.currentOverBowlers.count == 1, inn.currentOverConceded == 0 {
                 inn.updateBowler(bowler, ballsPerOver: bpo) { $0.maidens += 1 }
@@ -379,13 +447,28 @@ struct Reducer {
 
     /// Law 10.
     private mutating func closeIfOver(_ i: Int) {
+        settleLastManStanding(i)
         let inn = innings[i]
         let s = inn.state
-        let allOut = s.wickets >= config.playersPerSide - 1
+        let allOut = s.wickets >= allOutAt
         let oversDone = s.legalBalls >= s.maxLegalBalls
         let targetReached = s.target.map { s.runs >= $0 } ?? false
         let noOneLeft = inn.needsBatter && inn.yetToBat.isEmpty
         if allOut || oversDone || targetReached || noOneLeft { close(i) }
+    }
+
+    /// House rules: when one batter is left at the crease and nobody can join them (every other
+    /// wicket has fallen, or nobody is left to bat), they bat on alone and keep strike.
+    private mutating func settleLastManStanding(_ i: Int) {
+        guard rules.lastManStanding, innings[i].needsBatter, !innings[i].lastManStanding else { return }
+        let inn = innings[i]
+        let atCrease = [inn.striker, inn.nonStriker].compactMap { $0 }
+        guard atCrease.count == 1, inn.state.wickets < allOutAt,
+              inn.state.wickets >= config.playersPerSide - 1 || inn.yetToBat.isEmpty else { return }
+        innings[i].striker = atCrease[0]
+        innings[i].nonStriker = nil
+        innings[i].needsBatter = false
+        innings[i].lastManStanding = true
     }
 
     private mutating func close(_ i: Int) {
@@ -403,7 +486,7 @@ struct Reducer {
         let first = innings[0].state, second = innings[1].state
         let target = second.target ?? first.runs + 1
         if second.runs >= target {
-            return .wonByWickets(team: second.battingTeam, wickets: max(0, config.playersPerSide - 1 - second.wickets),
+            return .wonByWickets(team: second.battingTeam, wickets: max(0, allOutAt - second.wickets),
                                  ballsRemaining: second.ballsRemaining)
         }
         if innings[1].endedEarly { return .noResult }
@@ -426,6 +509,8 @@ struct Reducer {
             out.bowler = inn.bowler
             out.prompt = inn.needsBatter ? .newBatter : inn.needsBowler ? .newBowler : nil
             out.yetToBat = inn.yetToBat
+            out.isFreeHit = inn.freeHit
+            out.lastManStanding = inn.lastManStanding
             out.eligibleBowlers = inn.field.filter { p in
                 p != inn.bowler && !inn.previousOverBowlers.contains(p) && !exceedsLimit(p, in: inn)
             }
@@ -459,6 +544,14 @@ struct InningsBuilder {
     var currentOverBowlers: Set<PlayerID> = []
     var currentOverConceded = 0
     var endedEarly = false
+    /// House rules: the next delivery is a free hit.
+    var freeHit = false
+    /// House rules: one batter bats alone (no non-striker) and keeps strike.
+    var lastManStanding = false
+    /// House rules: retired batters may come back once everyone else has batted.
+    var retiredCanReturn = false
+    /// Batters who came back after retiring at the cap (they don't retire again).
+    var returned: Set<PlayerID> = []
 
     init(state: InningsState, squad: [PlayerID], field: [PlayerID]) {
         self.state = state
@@ -469,7 +562,21 @@ struct InningsBuilder {
     func line(_ p: PlayerID) -> BatterLine? { battingIndex[p].map { state.batting[$0] } }
     func bowlerLine(_ p: PlayerID) -> BowlerLine? { bowlingIndex[p].map { state.bowling[$0] } }
     func isAtCrease(_ p: PlayerID) -> Bool { p == striker || p == nonStriker }
-    var yetToBat: [PlayerID] { squad.filter { battingIndex[$0] == nil } }
+    /// Players who haven't batted, in squad order.
+    var freshYetToBat: [PlayerID] { squad.filter { battingIndex[$0] == nil } }
+
+    /// Who can come in next: players who haven't batted, then (house rules, once there are none)
+    /// batters retired at the cap, in batting order.
+    var yetToBat: [PlayerID] {
+        let fresh = freshYetToBat
+        guard fresh.isEmpty, retiredCanReturn else { return fresh }
+        return state.batting.filter { $0.retiredAtCap && !isAtCrease($0.player) }.map(\.player)
+    }
+
+    /// A batter retired at the cap may return when nobody fresh is left to bat.
+    func canReturn(_ p: PlayerID) -> Bool {
+        retiredCanReturn && line(p)?.retiredAtCap == true && !isAtCrease(p) && freshYetToBat.isEmpty
+    }
 
     mutating func addBatter(_ p: PlayerID) {
         battingIndex[p] = state.batting.count
@@ -488,7 +595,11 @@ struct InningsBuilder {
         change(&state.bowling[bowlingIndex[p]!])
     }
 
-    mutating func swapEnds() { (striker, nonStriker) = (nonStriker, striker) }
+    /// The batters change ends. A last man standing has no partner and keeps strike.
+    mutating func swapEnds() {
+        guard !lastManStanding else { return }
+        (striker, nonStriker) = (nonStriker, striker)
+    }
 
     mutating func vacate(_ p: PlayerID) {
         if striker == p { striker = nil } else if nonStriker == p { nonStriker = nil }

@@ -56,7 +56,7 @@ struct ScoringSessionTests {
             let (session, _) = try session(sb)
             #expect(session.describe(.unknownPlayer("zz")) == "zz isn't in this match's squad.")
             #expect(session.describe(.playerAlreadyOut("h1")) == "Player H1 is already out.")
-            #expect(session.describe(.bowlerOverLimit("a2")) == "Player A2 has used up their overs.")
+            #expect(session.describe(.bowlerOverLimit("a2")) == "Player A2 can't bowl any more overs.")
             #expect(session.describe(.invalidBall("Runs can't be negative")) == "Runs can't be negative.")
             #expect(session.describe(.invalidBall("Already a sentence.")) == "Already a sentence.")
             #expect(session.describe(.matchOver) == "The match is over. Undo to change the last ball, or edit any ball from the scorecard.")

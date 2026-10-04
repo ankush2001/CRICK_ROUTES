@@ -66,15 +66,20 @@ public struct BallEvent: Codable, Sendable, Hashable {
     /// Where the ball went (optional annotation; never changes the score). Omitted from the
     /// JSON when nil, so logs without placements encode exactly as before.
     public var shot: ShotPlacement?
+    /// House rules (v0.4): the ball hit a side wall, the back wall or the roof. `batRuns` are
+    /// then the match's fixed runs for it (not run, so strike doesn't change), or it's out caught
+    /// (`MatchConfig.wallBall`). Omitted from the JSON when nil.
+    public var wall: WallZone?
 
     public init(batRuns: Int = 0, extra: ExtraKind? = nil, extraRuns: Int = 0, isBoundary: Bool = false, wicket: Wicket? = nil,
-                shot: ShotPlacement? = nil) {
+                shot: ShotPlacement? = nil, wall: WallZone? = nil) {
         self.batRuns = batRuns
         self.extra = extra
         self.extraRuns = extraRuns
         self.isBoundary = isBoundary
         self.wicket = wicket
         self.shot = shot
+        self.wall = wall
     }
 
     /// Not a wide and not a no-ball (law 1).
@@ -84,8 +89,9 @@ public struct BallEvent: Codable, Sendable, Hashable {
     /// counted, nothing is charged to the bowler and it is not part of any over.
     public var isRetirement: Bool { wicket?.kind == .retiredOut }
 
-    /// Runs the batters physically ran: boundaries and the automatic penalty excluded (law 6).
-    public var runsRun: Int { (isBoundary ? 0 : batRuns) + extraRuns }
+    /// Runs the batters physically ran: boundaries, wall and roof runs and the automatic penalty
+    /// excluded (law 6).
+    public var runsRun: Int { (isBoundary || wall != nil ? 0 : batRuns) + extraRuns }
 
     // MARK: Shorthands for the scoring pad and tests
 
@@ -105,10 +111,10 @@ public struct BallEvent: Codable, Sendable, Hashable {
         BallEvent(wicket: Wicket(kind: kind, batter: batter, fielder: fielder))
     }
 
-    // MARK: Codable — every key written (except `shot`, only when present); decoding accepts
-    // omitted keys with defaults.
+    // MARK: Codable — every key written (except `shot` and `wall`, only when present); decoding
+    // accepts omitted keys with defaults.
 
-    private enum CodingKeys: String, CodingKey { case batRuns, extra, extraRuns, isBoundary, wicket, shot }
+    private enum CodingKeys: String, CodingKey { case batRuns, extra, extraRuns, isBoundary, wicket, shot, wall }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -118,6 +124,7 @@ public struct BallEvent: Codable, Sendable, Hashable {
         isBoundary = try c.decodeIfPresent(Bool.self, forKey: .isBoundary) ?? false
         wicket = try c.decodeIfPresent(Wicket.self, forKey: .wicket)
         shot = try c.decodeIfPresent(ShotPlacement.self, forKey: .shot)
+        wall = try c.decodeIfPresent(WallZone.self, forKey: .wall)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -133,6 +140,7 @@ public struct BallEvent: Codable, Sendable, Hashable {
         try c.encode(isBoundary, forKey: key(.isBoundary))
         try c.encode(wicket, forKey: key(.wicket))
         try c.encodeIfPresent(shot, forKey: key(.shot))
+        try c.encodeIfPresent(wall, forKey: key(.wall))
     }
 }
 

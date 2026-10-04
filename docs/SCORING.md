@@ -20,7 +20,7 @@ product identity, flows and visuals are our own.
 scoring, live and full scorecards, match result, player career stats and simple leaderboards.
 
 **Not in V1:** tournaments, multi-day/Test cricket, online sync and sharing, live streaming,
-commentary, free hits, DLS.
+commentary, free hits (except as a house rule, §9), DLS.
 
 ## 2. Architecture: event sourcing
 
@@ -256,3 +256,37 @@ Tabs: **Home · Matches · Analyse · Teams · Me**
 - **Analyse:** video analysis (current flow), plus the list of analysed sessions.
 - **Teams:** teams and players, player profile (career stats, plus technique from video sessions).
 - **Me:** your profile, batting progress and settings.
+
+## 9. Box cricket and house rules (Cycle 2 #6, contract v0.4)
+
+Urban box, turf and office cricket in India (docs/MARKET.md) plays short games with its own
+rules. Match setup offers four **format presets**, each filling in sensible defaults that all stay
+editable:
+
+| Preset | Overs | A side | Overs per bowler | House rules |
+|---|---|---|---|---|
+| Standard | 20 (T20) | 11 | 4 | none (as before) |
+| Box cricket | 6 | 6 | 2 | last man standing, side wall +1, back wall +2, roof = out, free hit |
+| Gully / tennis ball | 5 | 8 | 2 | last man standing, retire at 25 (can return) |
+| Custom | as set | as set | as set | any |
+
+The rules (exact behaviour in [contract/scoring/README.md](../contract/scoring/README.md#v04-additions)):
+balls per over; an overs-per-bowler cap (refused with "Ravi has bowled all 2 overs. Each bowler
+can bowl at most 2 overs in this match. Pick someone else."); any number of players per side;
+**last man standing** (the last batter bats alone and keeps strike; all out when they are out);
+**wall and roof runs** (fixed runs for the side wall, back wall or roof, or out caught, e.g.
+"roof = out"); **wides and no-balls** (runs per wide and no-ball, whether a no-ball is re-bowled,
+an optional free hit); **retire at N runs** (retired not out, optionally allowed back once
+everyone has batted).
+
+- **Scoring pad:** one key per configured wall or roof above the keypad ("+1 Side wall",
+  "OUT Roof"; the roof key says "+0" on a free hit). A "FREE HIT" mark shows by "This over", and a
+  lone batter shows "Last man standing" instead of a partner. The new-batter sheet offers retired
+  batters once everyone has batted, and says why.
+- **Everywhere the match is shown:** the scorecard header, the share cards, the PDF and the CSV
+  (plus a `wall` column) and the plain-text scorecard carry "House rules: …". Lists show
+  "Box · 6 overs".
+- **Stats separation:** a box, gully or house-rule match is tagged (`usesHouseRules`). Career
+  stats, leaderboards, the Me card and team lists count **standard cricket only** by default.
+  Leaderboards and the player profile offer "Standard only" (default), "Box and house rules" or
+  "All" once a house-rule match exists. Formats are never mixed silently.

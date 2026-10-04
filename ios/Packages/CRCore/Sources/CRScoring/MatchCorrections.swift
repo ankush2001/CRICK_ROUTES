@@ -315,7 +315,7 @@ extension BallEvent {
     }
 
     /// Plain words for the change log: "dot ball", "1 run", "four", "wide + 2", "no ball + 4",
-    /// "2 byes", "wicket".
+    /// "2 byes", "wicket", "1 run, off the side wall".
     public var summary: String {
         var parts: [String] = []
         switch extra {
@@ -331,6 +331,7 @@ extension BallEvent {
             else if wicket == nil { parts.append("dot ball") }
         }
         if let wicket { parts.append(wicket.kind == .retiredOut ? "retired out" : "wicket (\(wicket.kind.plainName.lowercased()))") }
+        if let wall { parts.append("off the \(wall.name)") }
         return parts.joined(separator: ", ")
     }
 }

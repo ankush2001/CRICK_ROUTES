@@ -77,6 +77,12 @@ struct ScorecardScreen: View {
             Text(match.title).font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
             Text("\(MatchText.format(match.config)) · \(match.config.playersPerSide)-a-side · \(match.config.date.formatted(date: .abbreviated, time: .omitted))")
                 .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            if let rules = match.config.houseRulesSummary {
+                Label(rules, systemImage: "square.grid.3x3.square")
+                    .font(CRFont.caption.weight(.semibold))
+                    .foregroundStyle(CRColor.warning)
+                    .accessibilityIdentifier("scorecard.houseRules")
+            }
             Text(match.headline(state))
                 .font(CRFont.headline)
                 .foregroundStyle(state.result == nil ? CRColor.textSecondary : CRColor.textPrimary)
@@ -387,6 +393,7 @@ enum ScorecardText {
         guard let state = state ?? (try? match.state()) else { return match.title }
         var out: [String] = []
         out.append("\(match.title) · \(MatchText.format(match.config)) · \(match.config.date.formatted(date: .abbreviated, time: .omitted))")
+        if let rules = match.config.houseRulesSummary { out.append(rules) }
         out.append(match.headline(state))
         for inn in state.innings {
             let team = match.team(inn.battingTeam)?.name ?? inn.battingTeam.rawValue

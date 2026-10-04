@@ -165,6 +165,7 @@ struct ScoringPad: View {
                 ScoringMessageBanner(text: message)
                     .transition(.opacity)
             }
+            if !session.wallRules.isEmpty { WallKeys(session: session) }
             Keypad(session: session, action: $action)
         }
         .padding(.horizontal, CRSpacing.m)
@@ -314,7 +315,15 @@ struct ScoreHeader: View {
     private func battersRow(_ inn: InningsState, _ state: MatchState) -> some View {
         CRAdaptiveStack(spacing: CRSpacing.s) {
             batter(state.striker, inn, onStrike: true)
-            batter(state.nonStriker, inn, onStrike: false)
+            if state.lastManStanding {
+                // House rules: the last batter bats alone and keeps strike.
+                Label("Last man standing", systemImage: "figure.cricket")
+                    .font(CRFont.caption.weight(.semibold)).foregroundStyle(CRColor.warning)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("scoring.lastManStanding")
+            } else {
+                batter(state.nonStriker, inn, onStrike: false)
+            }
         }
     }
 
@@ -359,9 +368,17 @@ struct ScoreHeader: View {
         // A completed over with no prompt pending means the next over hasn't started yet.
         let over = state.thisOver.flatMap { $0.isComplete && state.prompt == nil ? nil : $0 }
         return CRAdaptiveStack(spacing: CRSpacing.xs) {
-            CRMicroLabel(over.map { $0.isComplete ? "Over \($0.number)" : "This over" } ?? "This over")
-                .frame(minWidth: 74, alignment: .leading)
-                .fixedSize()
+            VStack(alignment: .leading, spacing: 2) {
+                CRMicroLabel(over.map { $0.isComplete ? "Over \($0.number)" : "This over" } ?? "This over")
+                if state.isFreeHit {
+                    // House rules: only a run out can dismiss off this ball.
+                    Text("FREE HIT").crNumberFont(12, weight: .heavy).foregroundStyle(CRColor.warning)
+                        .accessibilityLabel("Free hit: only a run out counts")
+                        .accessibilityIdentifier("scoring.freeHit")
+                }
+            }
+            .frame(minWidth: 74, alignment: .leading)
+            .fixedSize()
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -429,6 +446,41 @@ struct MatchPulse: View {
             }
             .padding(.horizontal, CRSpacing.xs)
         }
+    }
+}
+
+// MARK: - House-rule keys
+
+/// Box cricket (Cycle 2 #6): one tap per configured wall or roof, above the keypad and as tall
+/// as its keys, so a wall hit is as quick as a single. "Roof OUT" records out caught (not out on
+/// a free hit, where the key says so).
+struct WallKeys: View {
+    let session: ScoringSession
+
+    var body: some View {
+        HStack(spacing: CRSpacing.xs) {
+            ForEach(session.wallRules, id: \.zone) { zone, rule in
+                let out = rule.out && !session.state.isFreeHit
+                Button { session.hitWall(zone) } label: {
+                    VStack(spacing: 0) {
+                        Text(out ? "OUT" : "+\(rule.out ? 0 : rule.runs)").crNumberFont(22, weight: .heavy)
+                        Text(zone.title).font(CRFont.micro).opacity(0.85)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(out ? CRColor.Contact.onBeaten : CRColor.textPrimary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .buttonStyle(KeyStyle(fill: out ? CRColor.Contact.beaten.opacity(0.85) : CRColor.accent.opacity(0.14),
+                                      stroke: out ? .clear : CRColor.accent.opacity(0.45)))
+                .accessibilityLabel(out ? "\(zone.title): out caught" : "\(zone.title): \(rule.out ? 0 : rule.runs) \(rule.runs == 1 ? "run" : "runs")")
+                .accessibilityIdentifier("scoring.key.wall.\(zone.rawValue)")
+                .accessibilityHint("Records the ball")
+                .accessibilityShowsLargeContentViewer()
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

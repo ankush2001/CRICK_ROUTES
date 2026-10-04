@@ -156,7 +156,7 @@ the main actor. Helpers are in `CrickRoutesTests/Support/TestSandbox.swift`:
 
 Covered today: box cricket and house rules (`HouseRulesAppTests`: the pad's wall keys, the
 over-limit message, standard-only careers by default, journal recovery, sync and the exports and
-share cards carrying the rules); `DataLocation` and the sandbox; editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
+share cards carrying the rules); `DataLocation` and the sandbox; tap-to-calibrate and the length strip (`CalibrationTests`: tap order, undo, nudging, a wrong tap named, the contract calibration, the flow sending none until calibrated, the copy; the engine side is in `CREnginesTests/CalibrationTapsTests`: overlay against `PitchCalibration`, zoning, reasons, skip → `NO_CALIBRATION`, an end-to-end rendered delivery); editing past balls (`MatchEditingTests`: saving, permissions, previews, the pad picking up an edit made elsewhere); `ScoringStore` (round trip, damaged files, the stats
 cache, example data); never losing a match (`NeverLoseAMatchTests`: journal recovery from a torn
 line, a missing, truncated or older match file; saves serialised across threads and between the pad
 and the edit sheet; a crash fuzz that kills the store at random points; backup rotation and restore;
@@ -203,7 +203,9 @@ final class MyUITests: SandboxedUITestCase {
   `matchSetup.lastManStanding`, `matchSetup.wall.<sideWall|backWall|roof>`, `scoring.key.wall.<sideWall|backWall|roof>`,
   `scoring.freeHit`, `scoring.lastManStanding`, `scorecard.houseRules`, `stats.filter.<standardOnly|houseRules|all>`, `goal.<batting|pitchMap|speed>`,
   `setupDiagram`, `setupCard.howToRecord`, `howToRecord.done`, `checklist.skip`,
-  `checklist.item.<id>`, `source.howToRecord`, `liveCheck.<kind>`, `onboarding.ourPromise`.
+  `checklist.item.<id>`, `source.howToRecord`, `liveCheck.<kind>`, `onboarding.ourPromise`,
+  `setupCard.calibrationNext`, `preview.calibrate`, `calibration.<frame|use|skip|undo|reset|verdict|progress>`,
+  `lengthStrip`, `lengthStrip.<median|measured|validation>`, `lengthStrip.reason.<reason>`.
   Don't put an identifier on a container (a card's `VStack`): SwiftUI hands it to every child and
   hides theirs. Sheets are found by their navigation title (`app.navigationBars["Wide"]`).
 - Cards and rows often combine their texts into one element: use `app.element(labelContaining:)`.
@@ -221,6 +223,10 @@ from Matches › Follow (`LiveFollowUITests`);
 a finished example match's scorecard › Export › Share card, picking a card and the Story size (`ShareCardUITests`, #14).
 New analysis › Pitch map goal › the behind-the-bowler setup card › How to record, then Me › Settings ›
 Help › Our promise, in one launch (`HowToRecordUITests`).
+A seeded length-only result (`-seedLengthSession -openSession ses_ondevice_pose_ball`) shows the length
+strip, its median and "Ball 3: Bounce not found"; and the calibration screen on a drawn pitch
+(`-calibrationDemo`) accepts six taps (`PitchMapLengthUITests`, Cycle 2 #1; screenshots with
+`TEST_RUNNER_CR_UI_SCREENSHOTS=1`).
 
 **Share card images for a PR.** `ShareCardTests.writeSnapshots` writes every card type as a JPG when
 run with `TEST_RUNNER_CR_SHARE_CARD_SNAPSHOTS=<folder>`, and

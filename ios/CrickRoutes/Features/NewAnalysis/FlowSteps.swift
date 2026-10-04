@@ -108,6 +108,7 @@ private struct SourceCard: View {
 struct PreviewStep: View {
     let flow: NewAnalysisFlow
     @State private var player: AVPlayer?
+    @State private var calibrating: CalibrationModel?
 
     var body: some View {
         if let video = flow.video {
@@ -140,7 +141,19 @@ struct PreviewStep: View {
                     }
 
                     VStack(spacing: CRSpacing.s) {
-                        if video.report.canAnalyse {
+                        if video.report.canAnalyse, flow.needsCalibration {
+                            // Pitch map: tap-to-calibrate on a still from this video, then analyse.
+                            Button { player?.pause(); calibrating = flow.makeCalibrationModel() } label: {
+                                Label("Next: calibrate the pitch", systemImage: "scope")
+                            }
+                            .buttonStyle(CRPrimaryButtonStyle())
+                            .accessibilityIdentifier("preview.calibrate")
+                            Text("Tap the stumps and creases at both ends so length can be measured. You can skip it.")
+                                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button("Choose a different video") { flow.discardVideo() }
+                                .buttonStyle(CRSecondaryButtonStyle())
+                        } else if video.report.canAnalyse {
                             Button { flow.startPipeline() } label: {
                                 Label("Analyse", systemImage: "sparkles")
                             }
@@ -160,6 +173,12 @@ struct PreviewStep: View {
             }
             .onAppear { player = AVPlayer(url: video.url) }
             .onDisappear { player?.pause() }
+            .fullScreenCover(item: $calibrating) { model in
+                CalibrationScreen(model: model) { outcome in
+                    calibrating = nil
+                    if let outcome { flow.finishCalibration(outcome) }
+                }
+            }
         }
     }
 }

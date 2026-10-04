@@ -43,6 +43,9 @@ struct SessionAnalysisRoute: View {
         .sheet(item: $exporting) { ExportSessionSheet(input: $0) }
         .photoSaveFeedback(photoJob)
         .task(id: sessionId) {
+            #if DEBUG
+            CalibrationDebug.seedIfAsked(store: env.store)
+            #endif
             do {
                 let r = try await env.sessions.result(for: sessionId)
                 result = r
@@ -188,11 +191,14 @@ struct AnalysisScreen: View {
     @ViewBuilder
     private var pitchPanel: some View {
         VStack(alignment: .leading, spacing: CRSpacing.s) {
-            filterBar
             if model.hasPitchData {
+                filterBar
                 PitchMapView(model: model)
                 legend
+            } else if let strip = model.lengthStrip {
+                LengthStripView(model: model, strip: strip)
             } else {
+                filterBar
                 ContentUnavailableView {
                     Label("Pitch map unavailable", systemImage: "scope")
                 } description: {
@@ -285,17 +291,21 @@ struct DeliveryList: View {
     let model: AnalysisModel
 
     var body: some View {
+        let strip = model.lengthStrip
         LazyVStack(spacing: 0) {
             ForEach(model.deliveries.filter(model.isVisible)) { d in
                 let c = ContactCategory(d)
                 let z = model.zones(of: d)
+                let length = strip?.marker(for: d.id).map { m in
+                    "Length \(CalibrationCopy.metres(m.metres))\(m.zone.map { " · \(Copy.length($0))" } ?? "") · line not measured"
+                }
                 Button { withAnimation(CRMotion.select) { model.select(d.id) } } label: {
                     HStack(spacing: CRSpacing.s) {
                         Text("\(d.index)").crNumberFont(15, weight: .bold).frame(width: 30, alignment: .leading)
                             .foregroundStyle(d.id == model.selectedID ? CRColor.accent : CRColor.textPrimary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(d.shot?.type.map { Copy.shot($0.value) } ?? "Unknown shot").font(CRFont.headline)
-                            Text(z.map { "\(Copy.length($0.length)) · \(Copy.line($0.line))" } ?? "Pitch not measured")
+                            Text(z.map { "\(Copy.length($0.length)) · \(Copy.line($0.line))" } ?? length ?? "Pitch not measured")
                                 .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
                         }
                         Spacer()

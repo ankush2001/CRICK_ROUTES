@@ -51,12 +51,15 @@ enum AnalysisEngineChoice: String, CaseIterable, Identifiable {
 /// Marks results from the on-device pose engine, which is real but not yet checked against
 /// labelled clips. Shown wherever the simulated engine would show `CRSimulatedTag`.
 struct OnDeviceBetaTag: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Label("On-device (beta)", systemImage: "figure.cricket")
             .font(CRFont.micro).tracking(0.4).textCase(.uppercase)
             .foregroundStyle(CRColor.accent)
-            .lineLimit(1)
-            .fixedSize()
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            // One line normally; at accessibility sizes it wraps instead of pushing the screen wider.
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(CRColor.accent.opacity(0.14), in: Capsule())
             .accessibilityLabel("On-device analysis, beta. Measured from your body movement; accuracy not yet checked.")

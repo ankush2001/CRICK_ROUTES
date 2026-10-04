@@ -64,15 +64,15 @@ struct HowToRecordGuide: View {
                     bullet("A tennis ball is fine. It's lighter and slows down more in the air, which matters for speed.")
                 }
 
-                section("7. Calibrate (coming with ball tracking)") {
-                    Label {
-                        Text("Calibration tells the app exactly where the pitch is, so it can turn the picture into metres. It arrives with ball tracking: you'll tap the stumps and creases once, then leave the phone alone.")
-                            .font(CRFont.callout).foregroundStyle(CRColor.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } icon: {
-                        Image(systemName: "clock").foregroundStyle(CRColor.textSecondary)
-                    }
-                    note("Until then: set up as above, and don't touch the phone once you start.")
+                section("7. Calibrate (pitch map)") {
+                    Text("Calibration tells the app exactly where the pitch is, so it can turn the picture into metres. After you record or pick a pitch map video, the app shows a still from it:")
+                        .font(CRFont.callout).foregroundStyle(CRColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    bullet("Tap the bottom of the middle stump at the near end (the bowler's end), then the left and right ends of the popping crease there.")
+                    bullet("Do the same at the far end (the batter's end).")
+                    bullet("Hold your finger down to see a magnifier, and drag a point to fix it. An outline of the pitch shows whether the taps fit.")
+                    bullet("If someone is standing in front of the stumps, pick another moment in the video.")
+                    note("Don't move the phone while it records: one calibration covers the whole video. You can skip this step; length then says \"not measurable\".")
                 }
 
                 section("8. Before you record") {

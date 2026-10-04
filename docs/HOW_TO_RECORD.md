@@ -167,23 +167,27 @@ phone, and stop recording between overs if you can.
 
 ## 7. Calibrate, then don't touch the phone
 
-Calibration tells the app exactly where the pitch is, so it can turn the picture into metres.
+Calibration tells the app exactly where the pitch is, so it can turn the picture into metres. It's
+needed for the pitch map (filmed from behind the bowler). Set up, keep the phone still, record;
+**after** you record (or pick the video), the app asks for the calibration:
 
-**On an iPhone Pro (LiDAR):**
-1. Tap **Calibrate**.
-2. Point the phone at the bowler's end for a few seconds until the pitch is outlined.
-3. Put it on the tripod. The app checks the view still matches.
+**On any iPhone (built, Cycle 2 #1):**
+1. The app shows a still from your video. If someone is in front of the stumps, slide to another moment.
+2. Tap the **bottom of the middle stump** at the near end (the bowler's end, nearest the phone),
+   then the **left and right ends of the popping crease** there.
+3. Do the same at the far end (the batter's end).
+4. Hold your finger down to see a magnifier; drag a point, or use the arrow buttons, to fix it.
+   An outline of the pitch shows whether the taps fit; the app says which point looks wrong.
+5. **Use these taps and analyse**, or **Skip calibration** (length then says "not measurable").
 
-**On any iPhone:**
-1. Tap **Calibrate**. The app shows a still picture.
-2. Tap the **bottom of the middle stump** at each end.
-3. Tap the **ends of the popping crease** at each end (or the tops of the stumps, if side-on).
-4. Drag to fix any tap; zoom in for precision.
+This step needs sight: if you can't see the stumps, ask someone to tap them, or skip it.
+
+**On an iPhone Pro (LiDAR), later:** point the phone at the pitch until it's outlined (not built yet).
 
 **Then:**
-- **Don't move the phone.** If it gets knocked, the app will say "The phone moved: calibrate
-  again". It takes 20 seconds.
-- Re-calibrate if you move to a different pitch or net.
+- **Don't move the phone while it records.** One calibration covers the whole video; if the phone
+  gets knocked, lengths after that are wrong. (A "the phone moved" check is a follow-up.)
+- Calibrate each video; it takes about 20 seconds.
 
 ---
 
@@ -239,8 +243,8 @@ That's the app being honest, not broken.
    are more accurate."
 3. **Checklist** (§8): ticks are optional; never block recording. Unticked items lower the
    expectation shown ("Some balls may not be measurable").
-4. **Calibration** (§7): AR on LiDAR phones, the tap flow on the rest (and as a fallback on Pro).
-   Both end with "Don't move the phone now".
+4. **Calibration** (§7): built as a step after recording (`Features/Calibration/`, DESIGN.md
+   "Calibration"); AR on LiDAR phones is later.
 5. **Camera view with live chips**, each green / amber / red with a one-line fix:
    | Chip | Green | Amber | Red | Source |
    |---|---|---|---|---|

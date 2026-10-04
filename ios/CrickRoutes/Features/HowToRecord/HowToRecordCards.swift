@@ -102,10 +102,13 @@ struct SetupCard: View {
             Button(action: openGuide) { Label("How to record", systemImage: "book") }
                 .buttonStyle(CRSecondaryButtonStyle())
                 .accessibilityIdentifier("setupCard.howToRecord")
-            // Next step, not built yet: calibration arrives with Ravi's ball tracker.
-            Label("Next: calibration, coming with ball tracking", systemImage: "scope")
-                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            // The calibration step itself runs after the video is recorded or picked (CalibrationScreen).
+            if setup == .behindBowler {
+                Label(CameraSetup.calibrationNext, systemImage: "scope")
+                    .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("setupCard.calibrationNext")
+            }
         }
         .crCard()
     }

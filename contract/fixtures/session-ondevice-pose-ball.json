@@ -15,7 +15,7 @@
     {
       "ball" : {
         "lengthM" : {
-          "confidence" : 0.8,
+          "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 6.2
         }
@@ -45,7 +45,7 @@
           "value" : "FORWARD"
         }
       },
-      "overallConfidence" : 0.8,
+      "overallConfidence" : 0.78,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 3.659,
@@ -57,7 +57,7 @@
     {
       "ball" : {
         "lengthM" : {
-          "confidence" : 0.8,
+          "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 8.4
         }
@@ -87,7 +87,7 @@
           "value" : "FORWARD"
         }
       },
-      "overallConfidence" : 0.8,
+      "overallConfidence" : 0.78,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 8.059,
@@ -128,7 +128,7 @@
     {
       "ball" : {
         "lengthM" : {
-          "confidence" : 0.8,
+          "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 3.1
         }
@@ -158,7 +158,7 @@
           "value" : "FORWARD"
         }
       },
-      "overallConfidence" : 0.8,
+      "overallConfidence" : 0.78,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 16.859,
@@ -471,7 +471,7 @@
     {
       "ball" : {
         "lengthM" : {
-          "confidence" : 0.8,
+          "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 5
         }
@@ -479,7 +479,7 @@
       "bowlerId" : "bwl_1",
       "id" : "d015",
       "index" : 15,
-      "overallConfidence" : 0.8,
+      "overallConfidence" : 0.75,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 64.225,
@@ -645,7 +645,7 @@
       "value" : 1
     },
     {
-      "confidence" : 0.8,
+      "confidence" : 0.75,
       "evidenceDeliveryIds" : [
         "d001",
         "d002",
@@ -658,7 +658,7 @@
       "value" : 5.6
     },
     {
-      "confidence" : 0.79,
+      "confidence" : 0.77,
       "evidenceDeliveryIds" : [
         "d001",
         "d002",
@@ -677,6 +677,14 @@
   "sessionId" : "ses_ondevice_pose_ball",
   "status" : "PARTIALLY_ANALYZED",
   "warnings" : [
+    {
+      "affects" : [
+        "PITCH_LOCATION",
+        "BALL_SPEED"
+      ],
+      "code" : "BALL_NOT_DETECTED",
+      "message" : "On-device analysis (beta) measures your body and how far down the pitch each ball bounced (its length). Line and speed are not measurable yet."
+    },
     {
       "affects" : [
         "PITCH_LOCATION"

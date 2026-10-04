@@ -255,7 +255,7 @@ struct BallLengthTests {
         let pace = try contractZones().pace
         let middle = BallAnalysis.reading(metres: 5.5, sigma: 0.2, config: pace)   // GOOD is 4–7 m
         #expect(middle.zone == .good)
-        #expect(middle.confidence == 0.8)   // capped until validated
+        #expect(middle.confidence == BallThresholds.unvalidatedLengthCap)   // capped until validated
         let edge = BallAnalysis.reading(metres: 7.02, sigma: 0.3, config: pace)
         #expect(edge.zone == .backOfLength)
         #expect(edge.confidence < 0.6)
@@ -263,6 +263,18 @@ struct BallLengthTests {
         #expect(loose.confidence < 0.3)
         // Spin zones are shorter: 5.5 m is back of a length for a spinner.
         #expect(BallAnalysis.reading(metres: 5.6, sigma: 0.2, config: try contractZones().spin).zone == .backOfLength)
+    }
+
+    /// Until the validation day (D5) no length may show "High" (single-value badge: 0.8 and up).
+    @Test func unvalidatedLengthTopsOutAtMedium() {
+        let highAtLeast = 0.8, mediumAtLeast = 0.6   // design/tokens.json → encoding.confidence
+        #expect(BallThresholds.unvalidatedLengthCap < highAtLeast)
+        #expect(BallThresholds.unvalidatedLengthCap >= mediumAtLeast)
+        #expect(LengthStrip.confidenceCap == BallThresholds.unvalidatedLengthCap, "the strip mirrors the engine")
+        // The tightest possible reading, with no zone to be unsure about, stops at the cap.
+        let tightest = BallAnalysis.reading(metres: 6, sigma: 0, config: nil)
+        #expect(tightest.confidence == BallThresholds.unvalidatedLengthCap)
+        #expect(tightest.confidence < highAtLeast)
     }
 
     @Test func gateExplainsWhyLengthIsNotMeasured() {
@@ -301,7 +313,8 @@ struct BallEndToEndTests {
         let l = try #require(d.length)
         #expect(abs(l.metres - 7.5) < 0.5)
         #expect(l.zone == .backOfLength)
-        #expect(l.confidence > 0.3 && l.confidence <= 0.8)
+        #expect(l.confidence > 0.3 && l.confidence <= BallThresholds.unvalidatedLengthCap)
+        #expect(d.trackConfidence <= BallThresholds.unvalidatedLengthCap)
     }
 
     @Test func combinedEngineAddsLengthToTheOnDeviceResult() async throws {
@@ -336,17 +349,23 @@ struct OnDeviceCombineTests {
         return BallDelivery(
             ball: TrackedBall(points: pts, extendedCount: 20, bounce: bounce, noBounce: length == nil ? .notSeen : nil),
             length: length.map { BallAnalysis.reading(metres: $0, sigma: 0.35, config: try? contractZones().pace) },
-            gap: length == nil ? (gap ?? .bounceNotFound) : nil, trackConfidence: 0.8)
+            gap: length == nil ? (gap ?? .bounceNotFound) : nil, trackConfidence: BallThresholds.unvalidatedLengthCap)
     }
 
     static func goldenResult() -> AnalysisResult {
+        combined { pose in
+            // Balls released 1.9 s into the first five pose deliveries, one more after the last (ball only).
+            let starts = pose.deliveries.map(\.timing.start)
+            return [ball(starts[0] + 1.9, length: 6.2), ball(starts[1] + 1.9, length: 8.4),
+                    ball(starts[2] + 1.9, length: nil), ball(starts[3] + 1.9, length: 3.1),
+                    ball(starts[4] + 1.9, length: nil, gap: .ballOutOfFrame),
+                    ball((pose.deliveries.last?.timing.end ?? 60) + 2, length: 5.0)]
+        }
+    }
+
+    /// The golden pose result combined with the balls `balls` makes from it.
+    static func combined(_ balls: (AnalysisResult) -> [BallDelivery]) -> AnalysisResult {
         let pose = PoseGoldenFixtureTests.goldenResult()
-        // Balls released 1.9 s into the first five pose deliveries, one more after the last (ball only).
-        let starts = pose.deliveries.map(\.timing.start)
-        var balls = [ball(starts[0] + 1.9, length: 6.2), ball(starts[1] + 1.9, length: 8.4),
-                     ball(starts[2] + 1.9, length: nil), ball(starts[3] + 1.9, length: 3.1),
-                     ball(starts[4] + 1.9, length: nil, gap: .ballOutOfFrame)]
-        balls.append(ball((pose.deliveries.last?.timing.end ?? 60) + 2, length: 5.0))
         var context = AnalysisContext(sessionId: "ses_ondevice_pose_ball", mode: .nets, battingHand: .right,
                                       captureProfile: .tripodNets, cameraPosition: .behindBowler,
                                       bowlers: [Bowler(id: "bwl_1", name: "Net bowler", type: .pace)],
@@ -356,7 +375,8 @@ struct OnDeviceCombineTests {
         p.sessionId = context.sessionId
         p.input.durationSeconds = 80
         p.input.calibration = context.calibration
-        return OnDeviceAnalysis.combine(pose: p, ball: BallSession(deliveries: balls, candidatesChecked: 8), context: context)
+        let found = balls(pose)
+        return OnDeviceAnalysis.combine(pose: p, ball: BallSession(deliveries: found, candidatesChecked: found.count + 2), context: context)
     }
 
     @Test func mergesBallsIntoPoseDeliveriesAndAddsBallOnlyOnes() {
@@ -369,13 +389,50 @@ struct OnDeviceCombineTests {
         #expect(r.deliveries.last?.movement == nil && r.deliveries.last?.timing.release != nil)
         #expect(r.warnings.contains { $0.code == .bounceNotFound && $0.message.hasPrefix("Ball 3:") })
         #expect(r.warnings.contains { $0.code == .ballOutOfFrame && $0.message.hasPrefix("Ball 5:") })
-        #expect(!r.warnings.contains { $0.code == .ballNotDetected })
         let share = r.metrics?.first { $0.id == "ball_length_measured_share" }
         #expect(share?.sampleSize == 6 && share?.value == 0.67)
         // Pose metric evidence still points at real deliveries.
         let ids = Set(r.deliveries.map(\.id))
         #expect(r.metrics?.allSatisfy { Set($0.evidenceDeliveryIds).isSubset(of: ids) } == true)
         for (a, b) in zip(r.deliveries, r.deliveries.dropFirst()) { #expect(a.timing.end <= b.timing.start) }
+    }
+
+    /// With lengths measured, the pose engine's "line and length … not measurable yet" would
+    /// contradict the length strip under it: the warning says line and speed only.
+    @Test func measuredLengthNarrowsTheBallWarningToLineAndSpeed() throws {
+        let pose = PoseGoldenFixtureTests.goldenResult()
+        #expect(pose.warnings.contains { $0.code == .ballNotDetected && $0.message.contains("line and length") })
+        let r = Self.goldenResult()
+        #expect(r.deliveries.contains { $0.ball?.lengthM != nil })
+        #expect(r.warnings.filter { $0.code == .ballNotDetected }.map(\.message) == [OnDeviceAnalysis.lineAndSpeedNotMeasured])
+        #expect(!r.warnings.contains { $0.message.contains("line and length") }, "no warning calls length unmeasurable")
+        let narrowed = OnDeviceAnalysis.lineAndSpeedNotMeasured.lowercased()
+        #expect(narrowed.contains("line and speed are not measurable yet"))
+        #expect(!narrowed.contains("length are not") && !narrowed.contains("length is not"))
+    }
+
+    /// With no length measured (the ball pass ran but no bounce was usable, or no ball was found),
+    /// the pose engine's full wording stays.
+    @Test func noMeasuredLengthKeepsTheFullWording() throws {
+        let full = try #require(PoseGoldenFixtureTests.goldenResult().warnings.first { $0.code == .ballNotDetected })
+        #expect(full.message.contains("its line and length, and its speed are not measurable yet"))
+
+        let r = Self.combined { pose in
+            let starts = pose.deliveries.map(\.timing.start)
+            return [Self.ball(starts[0] + 1.9, length: nil), Self.ball(starts[1] + 1.9, length: nil, gap: .ballOutOfFrame)]
+        }
+        #expect(r.deliveries.allSatisfy { $0.ball?.lengthM == nil })
+        #expect(r.warnings.contains(full))
+        #expect(!r.warnings.contains { $0.message == OnDeviceAnalysis.lineAndSpeedNotMeasured })
+        // The strip still gives each tracked ball its own reason, not "Ball not found" for the video.
+        let strip = try #require(LengthStrip.make(result: r, zones: try contractZones()))
+        #expect(strip.sessionReason == nil)
+        #expect(strip.reason(for: r.deliveries[0].id) == .bounceNotFound)
+        #expect(strip.reason(for: r.deliveries[1].id) == .ballOutOfFrame)
+
+        let none = Self.combined { _ in [] }
+        #expect(none.warnings.contains(full))
+        #expect(LengthStrip.make(result: none, zones: try contractZones())?.sessionReason == .ballNotFound)
     }
 
     @Test func skippedBallPassKeepsThePoseResultAndSaysWhy() {

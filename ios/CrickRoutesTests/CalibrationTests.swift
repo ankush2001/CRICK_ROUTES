@@ -3,6 +3,7 @@ import Testing
 import UIKit
 import CRContract
 import CRDomain
+import CRDesign
 import CREngines
 @testable import CrickRoutes
 
@@ -127,5 +128,20 @@ struct CalibrationTests {
         #expect(simulated.hasPitchData && simulated.lengthStrip == nil)
         let poseOnly = AnalysisModel(result: try Contract.result("session-ondevice-pose"), zones: zones, patterns: patterns)
         #expect(poseOnly.lengthStrip == nil)            // side-on: still "Pitch map unavailable"
+    }
+
+    /// Until the validation day (D5) no length badge may say "High", even for a result saved with
+    /// the old 0.8 cap or higher.
+    @Test func unvalidatedLengthBadgesTopOutAtMedium() throws {
+        #expect(ConfidenceBadge.Level(value: LengthStrip.confidenceCap) == .medium)
+        #expect(ConfidenceBadge.Level(value: BallThresholds.unvalidatedLengthCap) == .medium)
+        var result = try Contract.result("session-ondevice-pose-ball")
+        for i in result.deliveries.indices where result.deliveries[i].ball?.lengthM != nil {
+            result.deliveries[i].ball?.lengthM?.confidence = 0.8   // as saved before this cap
+        }
+        let strip = try #require(AnalysisModel(result: result, zones: try Contract.zones(), patterns: try Contract.patterns()).lengthStrip)
+        #expect(!strip.markers.isEmpty)
+        #expect(strip.markers.allSatisfy { ConfidenceBadge.Level(value: $0.confidence) == .medium })
+        #expect(strip.median.map { $0.level != .high } ?? true)
     }
 }

@@ -30,7 +30,9 @@ public enum OnDeviceAnalysis {
         }
         result.engine = engineInfo(ballRan: true)
         let poseFailed = pose.status == .failed
-        var warnings = pose.warnings.filter { $0.code != .ballNotDetected && $0.code != .insufficientDeliveries }
+        // The pose result's "ball not measured" warning stays; once a length is measured it is
+        // narrowed to line and speed below (`ballWarnings`).
+        var warnings = pose.warnings.filter { $0.code != .insufficientDeliveries }
         if ball.deliveries.isEmpty {
             warnings.append(AnalysisWarning(
                 code: .ballNotDetected,
@@ -133,7 +135,7 @@ public enum OnDeviceAnalysis {
                 message: "Only \(n) \(n == 1 ? "delivery was" : "deliveries were") found. Patterns need at least \(PoseAnalysis.sessionMinimumDeliveries): record a longer session.",
                 affects: []))
         }
-        result.warnings = warnings
+        result.warnings = ballWarnings(warnings, lengthMeasured: result.deliveries.contains { $0.ball?.lengthM != nil })
         if n < PoseAnalysis.sessionMinimumDeliveries {
             result.status = .insufficientData
         } else if result.overallConfidence < 0.45 {
@@ -142,6 +144,21 @@ public enum OnDeviceAnalysis {
             result.status = .partiallyAnalyzed   // line, speed, contact and shots are not measured
         }
         return result
+    }
+
+    /// Said instead of the pose engine's "…its line and length, and its speed are not measurable
+    /// yet" once the ball pass has measured a length: only line and speed are still unmeasured.
+    public static let lineAndSpeedNotMeasured = "On-device analysis (beta) measures your body and how far down the pitch each ball bounced (its length). Line and speed are not measurable yet."
+
+    /// The pose result's warning says nothing about the ball is measurable. With a length
+    /// measured that contradicts the length strip, so it says line and speed only; with no length
+    /// measured, the full wording stays.
+    static func ballWarnings(_ warnings: [AnalysisWarning], lengthMeasured: Bool) -> [AnalysisWarning] {
+        guard lengthMeasured else { return warnings }
+        return warnings.map { w in
+            guard w.code == .ballNotDetected else { return w }
+            return AnalysisWarning(code: .ballNotDetected, message: lineAndSpeedNotMeasured, affects: [.pitchLocation, .ballSpeed])
+        }
     }
 
     static func attach(_ b: BallDelivery, to d: inout Delivery) {

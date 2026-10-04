@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Info.plist keys that build settings can't express. Xcode merges the generated keys
+  (GENERATE_INFOPLIST_FILE, INFOPLIST_KEY_* in ios/tools/gen_pbxproj.py) into this file.
+  Kept outside the synchronized CrickRoutes/ folder so it isn't copied as a resource.
+
+  UILaunchScreen: the static launch screen, the LaunchMark tile (the app icon, "The Strip")
+  centred on LaunchBackground (the `background` token, light and dark). See docs/DESIGN.md.
+-->
+<plist version="1.0">
+<dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchMark</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
+</dict>
+</plist>

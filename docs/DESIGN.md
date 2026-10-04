@@ -134,6 +134,48 @@ first pipeline row is **Saving video on this phone**, the header **Analysing on 
 with the simulated engine the running header already carries `CRSimulatedTag` and says the
 deliveries will be example data.
 
+## Brand mark and opening
+
+Founder's picks, 2026-10-03: icon **2 · The Strip** and opening **C · Thumb-first** (following light
+or dark mode, with B's strip page indicator). Concepts and the reasoning: [`design/brainstorm/`](../design/brainstorm/README.md).
+Screenshots: [`docs/screenshots/opening/`](screenshots/opening/).
+
+**App icon.** The 22 yards from above on a mown, floodlit ground; the ball's route is a dotted volt
+line and the bounce is drawn as a selected pitch-map marker. Volt marks only the ball. One
+1024 universal image plus the iOS 18+ dark (the mark on clear) and tinted (greyscale) appearances
+in `AppIcon.appiconset`, all rendered by `design/app-icon/render.sh` (never edited by hand; the
+normal icon stays opaque RGB). `design/app-icon/small-sizes.jpg` checks it at 180 to 40 px: the
+creases go below 58 px, the pitch-with-a-ball shape carries it. It's a brand mark, not a feature
+claim: pitch maps are still "coming" in the app's words.
+
+**Launch screen.** `UILaunchScreen` (in `ios/Config/CrickRoutes-Info.plist`, merged with the
+generated keys): the `LaunchMark` tile (the icon at 120 pt) centred on `LaunchBackground` (the
+`background` token, light and dark). Static: no text, no animation.
+
+**Welcome pages** (`Features/Account/WelcomePager.swift`, words in `WelcomeText`):
+
+- Made for one hand at the nets: art on top, everything you touch in a bottom sheet
+  (`backgroundRaised`, `CRRadius.sheet` top corners). Skip, the strip indicator and Next share one
+  row in thumb reach; the hand-off has two full-width 54 pt buttons.
+- Three pages: **what it does** (the `CRStripMark` art; scoring, and net-session video with a
+  **Beta** chip, "Ball tracking and pitch maps are coming"), **the promise** (three big "0"
+  lines; the sheet repeats the approved promise points from `OurPromise` and links to the full
+  Our promise screen), and the **hand-off** (create a profile, continue as a guest, accounts already
+  on this phone, cloud sign-in). Skip goes to the hand-off, so the choice is never skipped for you.
+- First launch only (`WelcomeGate`, a flag in the app's settings): once someone leaves the first
+  two pages, later onboarding (after signing out) opens on the hand-off.
+- Follows light and dark mode through the tokens. The art is decorative and hidden from
+  VoiceOver: every fact is also in the sheet's text. At accessibility text sizes the art steps
+  aside, the sheet scrolls, and the controls stack (Next above Skip). Reduce Motion: pages fade
+  instead of sliding. Swipe left and right also pages.
+- Honesty: the copy test bans "accurate", "precise", "upload", "simulated", "%" and any number
+  but the promise's "0". When length (ball tracking) lands, keep "coming" until the
+  tap-calibration screen exists.
+
+`CRStripMark` and `CRStripProgress` (CRDesign, `StripMark.swift`): the brand mark drawn from the
+tokens, and a page indicator in which the ball travels down a little strip, one stop per page
+(VoiceOver: "Page, 2 of 3"). Use the indicator in place of page dots in any multi-page flow.
+
 ## Platform notes
 
 - **iOS:** SwiftUI, SF Pro Rounded numerals, native `TabView`, `.glassEffect` gated to iOS 26.

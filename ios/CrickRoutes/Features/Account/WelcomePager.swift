@@ -24,6 +24,8 @@ struct WelcomePager: View {
     var onGuest: () -> Void
     var onSignIn: (Account) -> Void
     var onCloudSignIn: () -> Void
+    /// Replay from Me › Settings › Help: only the two intro pages; "Close" and "Done" call this.
+    var onDone: (() -> Void)?
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -36,12 +38,27 @@ struct WelcomePager: View {
     init(showsIntro: Bool, startAt: WelcomePage? = nil,
          onCreateProfile: @escaping () -> Void, onGuest: @escaping () -> Void,
          onSignIn: @escaping (Account) -> Void, onCloudSignIn: @escaping () -> Void) {
-        let pages: [WelcomePage] = showsIntro ? WelcomePage.allCases : [.handoff]
+        self.init(pages: showsIntro ? WelcomePage.allCases : [.handoff], startAt: startAt,
+                  onCreateProfile: onCreateProfile, onGuest: onGuest, onSignIn: onSignIn,
+                  onCloudSignIn: onCloudSignIn, onDone: nil)
+    }
+
+    /// Shows the two intro pages again for someone already set up; no hand-off, nothing changes.
+    static func replay(onDone: @escaping () -> Void) -> WelcomePager {
+        WelcomePager(pages: [.what, .promise], startAt: nil, onCreateProfile: onDone, onGuest: onDone,
+                     onSignIn: { _ in onDone() }, onCloudSignIn: onDone, onDone: onDone)
+    }
+
+    private init(pages: [WelcomePage], startAt: WelcomePage?,
+                 onCreateProfile: @escaping () -> Void, onGuest: @escaping () -> Void,
+                 onSignIn: @escaping (Account) -> Void, onCloudSignIn: @escaping () -> Void,
+                 onDone: (() -> Void)?) {
         self.pages = pages
         self.onCreateProfile = onCreateProfile
         self.onGuest = onGuest
         self.onSignIn = onSignIn
         self.onCloudSignIn = onCloudSignIn
+        self.onDone = onDone
         _page = State(initialValue: startAt.flatMap { pages.contains($0) ? $0 : nil } ?? pages[0])
     }
 
@@ -265,18 +282,24 @@ struct WelcomePager: View {
 
     private var progress: some View { CRStripProgress(page: index, count: pages.count) }
 
+    private var isLastReplayPage: Bool { onDone != nil && page == pages.last }
+
     private var skipButton: some View {
-        Button(WelcomeText.skip) { go(to: .handoff) }
+        Button(onDone == nil ? WelcomeText.skip : WelcomeText.close) {
+            if let onDone { onDone() } else { go(to: .handoff) }
+        }
             .font(CRFont.headline)
             .foregroundStyle(CRColor.textSecondary)
             .frame(minWidth: 54, minHeight: 54)
             .contentShape(Rectangle())
-            .accessibilityHint("Goes to creating your profile or continuing as a guest")
+            .accessibilityHint(onDone == nil ? "Goes to creating your profile or continuing as a guest" : "Closes the welcome pages")
             .accessibilityIdentifier("welcome.skip")
     }
 
     private var nextButton: some View {
-        Button(WelcomeText.next) { go(by: 1) }
+        Button(isLastReplayPage ? WelcomeText.done : WelcomeText.next) {
+            if isLastReplayPage { onDone?() } else { go(by: 1) }
+        }
             .buttonStyle(CRPrimaryButtonStyle())
             .accessibilityIdentifier("welcome.next")
     }

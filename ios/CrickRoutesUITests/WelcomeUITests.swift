@@ -30,3 +30,33 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10), "into the app as a guest")
     }
 }
+
+/// Replaying the welcome pages from Settings, for someone already set up.
+final class WelcomeReplayUITests: SandboxedUITestCase {
+    /// Me › Settings › Help › Show the welcome pages: the two intro pages again, then back to
+    /// Settings with nothing changed (no hand-off, still signed in as before).
+    @MainActor
+    func testWelcomePagesReplayFromSettings() throws {
+        continueAfterFailure = false
+        let app = launch(["-tab", "me"])
+
+        let settings = app.buttons["me.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let replay = app.element("settings.showWelcome")
+        replay.scrollIntoView(in: app.collectionViews.firstMatch)
+        XCTAssertTrue(replay.exists, "Help › Show the welcome pages")
+        replay.tap()
+
+        XCTAssertTrue(app.buttons["welcome.next"].waitForExistence(timeout: 10), "page 1 opens")
+        XCTAssertTrue(app.element(labelContaining: "Ball-by-ball scoring").exists)
+        app.buttons["welcome.next"].tap()
+        XCTAssertTrue(app.element(labelContaining: "Our promise").waitForExistence(timeout: 15), "page 2 is the promise")
+        let done = app.buttons["welcome.next"]
+        XCTAssertEqual(done.label, "Done", "the last replay page ends with Done")
+        XCTAssertFalse(app.buttons["onboarding.guest"].exists, "no hand-off in a replay")
+        done.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "back in Settings")
+    }
+}

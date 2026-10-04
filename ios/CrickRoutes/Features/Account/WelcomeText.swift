@@ -68,6 +68,9 @@ enum WelcomeText {
 
     static let skip = "Skip"
     static let next = "Next"
+    static let close = "Close"
+    static let done = "Done"
+    static let replay = "Show the welcome pages"
 
     /// Every visible string, for the honesty test.
     static var all: [String] {

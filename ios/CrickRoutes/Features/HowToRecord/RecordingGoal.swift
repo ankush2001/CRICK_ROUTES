@@ -60,6 +60,9 @@ enum RecordingGoal: String, CaseIterable, Identifiable {
 enum CameraSetup: Equatable {
     case sideOn, behindBowler
 
+    /// The setup card's line about the step after recording (behind the bowler only).
+    static let calibrationNext = "Next, after you record: tap the stumps and creases at both ends on a still from the video (about 20 seconds), so length can be measured."
+
     var title: String {
         switch self {
         case .sideOn: "Side-on"

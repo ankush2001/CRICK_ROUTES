@@ -4,6 +4,7 @@ import UIKit
 import CRContract
 import CRDomain
 import CRScoring
+import CREngines
 
 /// Drives: setup → pick/record → preview → prepare → analysis → done. Nothing leaves the phone:
 /// the "prepare" stage (`VideoUploader`, simulated in this build) only hands the stored file to
@@ -59,6 +60,9 @@ final class NewAnalysisFlow {
     private(set) var photosCopy: PhotosCopy = .none
     /// "Before you record" (How to record). Optional ticks; never blocks recording or analysis.
     var checklist = RecordingChecklist()
+    /// The tap-to-calibrate step's result for the current video (Pitch map goal only); nil until
+    /// the user calibrates or skips. Cleared when the video changes.
+    private(set) var calibration: CalibrationOutcome?
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -119,6 +123,30 @@ final class NewAnalysisFlow {
         setup.cameraPosition = goal.cameraPosition
     }
 
+    /// Filmed from behind the bowler: the calibration step runs between the check and the analysis.
+    var needsCalibration: Bool { setup.cameraPosition == .behindBowler }
+
+    /// The calibration screen's model for the current video, keeping earlier taps.
+    func makeCalibrationModel() -> CalibrationModel? {
+        guard let video else { return nil }
+        var taps = PitchTapSequence()
+        if case .calibrated(let t, _, _) = calibration { taps = t }
+        return CalibrationModel(videoURL: video.url, metadata: video.metadata, taps: taps)
+    }
+
+    /// The calibration step finished (calibrated or skipped): analyse with it.
+    func finishCalibration(_ outcome: CalibrationOutcome) {
+        calibration = outcome
+        startPipeline()
+    }
+
+    /// What goes to the engine: the setup, plus the both-ends calibration when there is one.
+    func analysisContext(video: VideoMetadata) -> AnalysisContext {
+        var context = setup.context(sessionId: sessionId, video: video)
+        if needsCalibration { context.calibration = calibration?.contractCalibration(battingHand: setup.battingHand) }
+        return context
+    }
+
     /// Which engine new analyses use, so the screens can label simulated work as simulated.
     var engineChoice: AnalysisEngineChoice { AnalysisEngineChoice.current(in: defaults) }
 
@@ -164,6 +192,7 @@ final class NewAnalysisFlow {
             let metadata = try await VideoInspector.metadata(for: url)
             let thumbnail = await VideoInspector.thumbnail(for: url, at: min(2, metadata.durationSeconds / 2))
             if let old = video?.url, old != url { try? FileManager.default.removeItem(at: old) }
+            calibration = nil
             video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail, origin: origin)
             step = .preview
         } catch {
@@ -179,6 +208,7 @@ final class NewAnalysisFlow {
     func discardVideo() {
         if let url = video?.url { try? FileManager.default.removeItem(at: url) }
         video = nil
+        calibration = nil
         step = .source
     }
 
@@ -232,7 +262,7 @@ final class NewAnalysisFlow {
             rec.stage = .analysing
             try env.store.save(rec)
             let engine = env.engine
-            let job = try await engine.submit(videoURL: fileURL, context: setup.context(sessionId: sessionId, video: video.metadata))
+            let job = try await engine.submit(videoURL: fileURL, context: analysisContext(video: video.metadata))
             analysis = .running(AnalysisProgress(status: .queued, fraction: 0))
             for try await p in engine.progress(of: job) {
                 analysis = .running(p)
@@ -278,6 +308,7 @@ final class NewAnalysisFlow {
         cancel()
         photosCopy = .none
         video = nil
+        calibration = nil
         upload = .idle
         analysis = .idle
         record = nil

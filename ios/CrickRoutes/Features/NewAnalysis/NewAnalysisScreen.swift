@@ -44,7 +44,18 @@ struct NewAnalysisScreen: View {
             }
         }
         .onChange(of: env.pendingAnalysisBatter) { consumePendingBatter() }
+        #if DEBUG
+        .fullScreenCover(item: $calibrationDemo) { model in
+            CalibrationScreen(model: model) { _ in calibrationDemo = nil }
+        }
+        .onAppear { if CalibrationDebug.demoRequested, calibrationDemo == nil { calibrationDemo = CalibrationDebug.demoModel() } }
+        #endif
     }
+
+    #if DEBUG
+    /// `-calibrationDemo`: the calibration screen on a drawn pitch (UI tests).
+    @State private var calibrationDemo: CalibrationModel?
+    #endif
 
     /// A player profile asked for a new analysis of that player.
     private func consumePendingBatter() {

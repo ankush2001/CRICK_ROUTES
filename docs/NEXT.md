@@ -8,25 +8,25 @@ The user's direction on 2026-09-30:
 
 Read [HANDOFF.md](HANDOFF.md) first. Same workflow: an agent per stream in its own git worktree → PR → CI green → merge by hand → tag → `make run-device` for the user's iPhone.
 
-## ⏸ Paused on 2026-10-03: resume here
-**On main and on the founder's iPhone (tag m23):** app tests (m16), pose engine and confidence badges (m17), edit any past ball (m18), Firebase foundation (m19), never lose a match (m20), on-device engine by default plus cloud sync, live following and share cards (m21), keep your videos plus the speed prototype (m22), "Why I got out" (m23). Also merged: ball-tracking research (#23), marketing drafts (#25).
+## ⏸ Paused on 2026-10-05: resume here
+**On main (tag m26 plus #35), installed on the founder's iPhone:** everything through the pitch-map length strip, box cricket and the honesty fixes. There are no open PRs. A save point before Android is tagged `ios-save-2026-10-05`.
 
-**Open PRs waiting on the founder (nothing merges without a yes):**
-- **#26** Design brainstorm: 4 app icons, 3 opening-screen concepts. Mei recommends icon 2 "The Strip" and opening C "Thumb-first" (following light/dark mode). Founder to pick, and the DECISIONS row recording the name "Crick Routes" is in this PR.
-- **#27** How to record (goal picker, setup card, checklist, live chips), the "Our promise" screen and honest "Analyse on this phone" wording. Needs the founder's yes on the promise wording in `marketing/promise.md` before merging.
-- **#28** Ball tracking foundation and pitch-map length (Ravi, Kenji): the Swift tracker matches the Python prototype on the founder's clip (same 7 balls), and contract 1.2 adds `ball.lengthM`. It may conflict with #27 in `AppEnvironment.swift`. Dev and Maya need to approve contract 1.2. Length isn't shown in the app until a tap-calibration screen exists.
+**Three branches paused mid-work, all pushed to GitHub with WIP commits and no PR yet:**
+- **`feature/accuracy-eval`** (Nia and Ravi, Cycle 2 #1, "How accurate is this?"): one commit with the evaluation set, `make eval` and the accuracy card. It probably needs the local test run finished, a rebase on main (#35 changed the length cap and the pose warning), then a PR to `main`.
+- **`feature/android-scoring-core`** (Omar and Dev, Android Phase 0–1): the Gradle project, `android.yml` Linux CI and the start of the Kotlin scoring core. **The PR must target the `android` branch, not main.** Next: finish porting the core, run golden conformance on all 16 matches, port the fuzz test, add the round-trip tests and the docs. Omar flagged that `ci.yml` should also ignore `.github/workflows/android.yml` and filter on base branch.
+- **`camera-lab-research`** (Rohan, Camera Lab: Tara, Vikram): research on the founder's **DJI Osmo Nano** (phase 1, import-first: import watcher, auto-cut deliveries, lens correction) and GoPro (phase 2, Open GoPro and the AccessorySetupKit pop-up). The research was done; it was about to write `docs/CAMERA_LINK.md` and `docs/adr/0002-camera-link.md` and the team files. **The PR targets the `camera-link` branch.**
 
-**Next after the founder's picks:** Mei builds the chosen icon and opening screens (after #27). Then the tap-calibration screen and length-only pitch map display (Mei, Theo, Ravi), then line (D4 coarse zones), then speed (needs a tall tripod and a radar gun).
+**Long-lived branches:** `android` (Android app, ADR 0001) and `camera-link` (action cameras, premium). Both are based on main and merge to main only when ready.
 
-**Android (decided 2026-10-05):** native Kotlin + Compose app per [ADR 0001](adr/0001-platform-strategy.md), on the long-lived `android` branch (PRs target `android`; merge `main` into it for contract changes). Scoring first; video later; the Pixel test phone and Play Console account come later.
+**Next after these:** Phase 2 store-ready work (privacy manifest, encryption setting, privacy policy), junior-safe mode (#9), the Settings line still saying the pitch map isn't measurable, and the promise.md pitch-map wording.
 
-**Founder decisions open:** icon and opening (#26); promise wording (#27); D4 coarse line zones; D5 validation day; whether clips with other players can be used for evaluation; paid Apple account (TestFlight); Firebase console setup (docs/FIREBASE.md); spend; publishing.
+**Founder decisions open:** Firebase console setup; paid Apple account (when others need to install); Android test phone (Pixel a-series) and Play Console (later); validation day; D4 line zones; Camera Link pricing.
 
 **Working notes:**
-- Merge only through PRs. A direct push of merged code to main was blocked by the safety check.
-- Two or more agents at once keep hitting the usage limit. Save WIP, then resume with SendMessage.
-- Named agent types (`.claude/agents/`) load at session start.
-- CI runs about 10–12 min per PR; the UI tests are the slow part.
+- Merge only through PRs.
+- GitHub Actions minutes are out: verify locally, then merge (founder chose option 3). UI tests run only on request.
+- Build into `~/Developer/.crick-build/`, never `$TMPDIR` (macOS deletes Firebase artifacts there).
+- Two or three agents at once hit the usage limit: save WIP, then resume.
 
 ## 0. Done
 - **Stream K, app tests:** merged as `m16-app-tests` (PR #12). Every new stream must add unit and/or UI tests; see [TESTING.md](TESTING.md).

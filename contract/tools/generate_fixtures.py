@@ -47,6 +47,8 @@ class Scenario:
     status: str
     batting_hand: str = "RIGHT"
     capture_profile: str = "TRIPOD_NETS"
+    # Contract 1.3 (Camera Link): where the video came from. Present only on scenarios that set it.
+    capture: dict | None = None
     camera: str = "SIDE_ON_OFF"
     fps: float = 120.0
     width: int = 1920
@@ -333,7 +335,7 @@ def build(sc: Scenario) -> dict:
         }
 
     result = {
-        "analysisVersion": "1.0",
+        "analysisVersion": "1.3" if sc.capture else "1.0",
         "engine": {"id": "mock", "version": "0.1.0", "isSimulated": True, "capabilities": capabilities},
         "sessionId": sc.session_id,
         "createdAt": sc.created_at,
@@ -343,6 +345,7 @@ def build(sc: Scenario) -> dict:
             "fps": sc.fps, "width": sc.width, "height": sc.height,
             "durationSeconds": duration, "battingHand": sc.batting_hand,
             "calibration": calibration,
+            **({"capture": sc.capture} if sc.capture else {}),
         },
         "context": {"mode": sc.mode, "bowlers": sc.bowlers},
         "overallConfidence": overall,
@@ -369,7 +372,10 @@ SCENARIOS = [
     Scenario("session-machine-lhb.json", "ses_machine_lhb_03", seed=3303, deliveries=60,
              status="COMPLETED", batting_hand="LEFT", capture_profile="HIGH_FPS", fps=240.0,
              mode="BOWLING_MACHINE", bowlers=[MACHINE], pitch_conf=(0.82, 0.97),
-             created_at="2026-09-26T09:15:00Z"),
+             created_at="2026-09-26T09:15:00Z",
+             # Filmed on an Osmo Nano in 8x slow motion: the file says 30 fps, the camera recorded 240.
+             capture={"source": "IMPORT", "cameraModel": "Osmo Nano", "recordedFps": 240.0, "fileFps": 30.0,
+                      "lensMode": "STANDARD"}),
     Scenario("session-handheld-low-confidence.json", "ses_handheld_04", seed=4404, deliveries=38,
              status="LOW_CONFIDENCE", capture_profile="HANDHELD", camera="BEHIND_BATTER", fps=30.0,
              bowlers=[PACE_A], calibrated=False, pitch_conf=(0.25, 0.55), pose_conf=(0.45, 0.72),

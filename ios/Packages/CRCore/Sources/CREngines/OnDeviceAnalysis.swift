@@ -214,6 +214,10 @@ public enum OnDeviceAnalysis {
             return AnalysisWarning(code: .stumpsNotVisible,
                 message: "The taps at the two ends didn't fit the pitch, so length wasn't measured. Make sure both sets of stumps are in view and tap them again without moving the phone.",
                 affects: [.pitchLocation])
+        case .lensNotCorrected:
+            return AnalysisWarning(code: .lensNotCorrected,
+                message: "This was filmed with a wide (fisheye) view, which bends the pitch, and we don't have a checked lens profile for it yet, so length is not measurable. Film in the camera's Standard (Dewarp) view next time.",
+                affects: [.pitchLocation])
         }
     }
 }
@@ -283,7 +287,11 @@ public actor OnDeviceAnalyticsEngine: AnalyticsEngine {
             out.yield(AnalysisProgress(status: .queued, fraction: 0))
             try advance(id, to: .processing)
             out.yield(AnalysisProgress(status: .processing, stage: .preparingVideo, fraction: 0))
-            let ctx = job.context
+            // Conformed slow motion (Camera Link): analyse in real time, report in file seconds.
+            let factor = job.context.slowMotionFactor
+            let ctx = job.context.inRealTime()
+            let poseSource: any PoseSource = factor > 1 ? SlowMotionPoseSource(base: self.poseSource, factor: factor) : self.poseSource
+            let ballSource: any BallFrameSource = factor > 1 ? SlowMotionBallFrameSource(base: self.ballSource, factor: factor) : self.ballSource
             let ballMayRun = ctx.cameraPosition == .behindBowler && ctx.calibration?.method == .tapStumpsBothEnds
             let poseShare = ballMayRun ? 0.45 : 0.85
 
@@ -313,7 +321,9 @@ public actor OnDeviceAnalyticsEngine: AnalyticsEngine {
             }
             try advance(id, to: .processing)
             out.yield(AnalysisProgress(status: .processing, stage: .generatingInsights, fraction: 0.96))
-            let result = OnDeviceAnalysis.combine(pose: pose, ball: ball, context: ctx, thresholds: ballThresholds)
+            var result = OnDeviceAnalysis.combine(pose: pose, ball: ball, context: ctx, thresholds: ballThresholds)
+                .timingsInFileSeconds(factor: factor)
+            result.input.capture = job.context.capture
             jobs[id]?.result = result
             try advance(id, to: result.status)
             out.yield(AnalysisProgress(status: result.status, fraction: 1))

@@ -329,7 +329,8 @@ struct BallEndToEndTests {
         #expect(r.engine.id == "ondevice-pose")
         #expect(r.engine.isSimulated == false)
         #expect(r.engine.capabilities.contains(.pitchLocation))
-        #expect(r.analysisVersion == "1.2")
+        #expect(r.analysisVersion == AnalysisResult.currentVersion)
+        #expect(r.input.capture == nil)   // a phone clip with no capture info stays without one
         #expect(r.status == .insufficientData)
         #expect(r.deliveries.count == 1)
         let length = try #require(r.deliveries.first?.ball?.lengthM)

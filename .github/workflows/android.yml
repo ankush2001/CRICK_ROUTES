@@ -1,0 +1,60 @@
+# Android: the Kotlin scoring core's tests (golden matches from contract/scoring, replay fuzz,
+# JSON round trip) and a debug build of the app. Linux only: never macOS minutes (10x cost).
+# Runs on the long-lived `android` branch (docs/adr/0001-platform-strategy.md).
+name: Android
+
+on:
+  pull_request:
+    branches: [android]
+    paths:
+      - "android/**"
+      - "contract/**"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [android]
+    paths:
+      - "android/**"
+      - "contract/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Core tests and debug app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Caches the Gradle distribution, dependencies and build cache between runs.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Scoring core tests (golden matches, fuzz, round trip)
+        run: ./gradlew :core-scoring:test --stacktrace
+
+      # ubuntu-latest ships an Android SDK (ANDROID_HOME) with its licences accepted by GitHub.
+      - name: Debug app
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports
+          path: android/core-scoring/build/reports/tests/
+          retention-days: 7

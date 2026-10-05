@@ -48,7 +48,8 @@ struct SkillsSection: View {
                         model.playEvidence(metric.evidenceDeliveryIds, title: "\(metric.title): \(metric.evidenceTitle)")
                     }
                 },
-                onDrill: onDrill)
+                onDrill: onDrill,
+                accuracyLines: AccuracyCard.metric(forSkill: metric.metricId).flatMap { AccuracyCard.lines($0, for: model.result) })
         case .notMeasurable(let id, _), .insufficientSample(let id, _, _, _):
             if let def = catalog.config.definition(id) {
                 UnmeasuredMetricCard(title: def.title, category: def.category, outcome: outcome, config: catalog.config,

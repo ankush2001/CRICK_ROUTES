@@ -57,6 +57,7 @@ struct LengthStripView: View {
                     }
                     Spacer(minLength: 0)
                     ConfidenceBadge(.init(m.level), sampleSize: m.sampleSize, simulated: model.result.engine.isSimulated)
+                        .accuracy(.lengthBand, in: model.result)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("lengthStrip.median")

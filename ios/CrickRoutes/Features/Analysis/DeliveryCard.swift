@@ -37,15 +37,15 @@ struct DeliveryCard: View {
             let columns = typeSize.isAccessibilitySize ? 1 : 2
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: CRSpacing.m, alignment: .topLeading), count: columns),
                       alignment: .leading, spacing: CRSpacing.m) {
-                field("Length", lengthText(zones), zones?.confidence ?? lengthMarker?.confidence)
+                field("Length", lengthText(zones), zones?.confidence ?? lengthMarker?.confidence, accuracy: .lengthBand)
                 field("Line", zones.map { Copy.line($0.line) }, zones?.confidence)
                 field("Shot", delivery.shot?.type.map { Copy.shot($0.value) }, delivery.shot?.type?.confidence)
                 field("Contact", contactText, delivery.contact?.timing?.confidence ?? delivery.contact?.quality?.confidence)
-                field("Footwork", footworkText, delivery.movement?.initial?.confidence)
+                field("Footwork", footworkText, delivery.movement?.initial?.confidence, accuracy: .firstMovement)
                 field("Head", delivery.movement?.headStability.map { Copy.headStability($0.value) },
-                      delivery.movement?.headStability?.confidence)
+                      delivery.movement?.headStability?.confidence, accuracy: .headStability)
                 field("Balance", delivery.movement?.balanceAtContact.map { Copy.balance($0.value) },
-                      delivery.movement?.balanceAtContact?.confidence)
+                      delivery.movement?.balanceAtContact?.confidence, accuracy: .balance)
                 field("Runs", runsText, nil, measured: false, userLabelled: delivery.outcome?.runs?.source == .userLabeled)
             }
 
@@ -101,7 +101,7 @@ struct DeliveryCard: View {
     /// A measured field shows its value and badge, or only a "Not measurable" badge (no guess).
     /// Runs aren't measured: the user labels them.
     private func field(_ label: String, _ value: String?, _ confidence: Double?, measured: Bool = true,
-                       userLabelled: Bool = false) -> some View {
+                       userLabelled: Bool = false, accuracy: AccuracyMetricID? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             CRMicroLabel(label)
             if let value {
@@ -116,6 +116,7 @@ struct DeliveryCard: View {
                 Label("You labelled", systemImage: "hand.tap").font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
             } else if measured {
                 ConfidenceBadge(measurement: value == nil ? nil : (confidence ?? 0), simulated: simulated)
+                    .accuracy(accuracy, in: model.result)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

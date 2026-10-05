@@ -65,6 +65,13 @@ Teams) are records, not measurements, and don't get one.
 - **Tap for "What does this mean?"** A 44 pt target opens a short sheet: what the level means,
   how many balls, what "not measurable" means, and "Simulated" first when it is. Inside another
   button or link (Home's latest-session card) pass `explains: false`.
+- **"How accurate is this?" (Cycle 2 #1).** For on-device results, the sheet of the Head, Balance,
+  Footwork and Length badges (ball card), the matching skill cards and the length strip's median adds
+  a card with the measured accuracy from `contract/config/accuracy.v1.json`: "Head stability agreed
+  with a person on 5 of 7 labelled balls (one founder clip; small sample)", the 95 % range, and
+  whether the labels are still a first pass. A metric with no labelled data says "Not checked yet".
+  Simulated results never show an accuracy number. Words in `CRDomain.AccuracyCardText`; the card is
+  `ConfidenceBadge.accuracy(_:)`, identifier `confidenceBadge.accuracy`.
 - **Large text:** the text wraps inside the chip; the sheet opens full height at accessibility sizes.
 - **Words live in `ConfidenceBadgeText`** so they're unit-tested; app glue (from skills, insights,
   progress points, sessions, single measurements) is in `Features/Shared/ConfidenceBadge+Domain.swift`.

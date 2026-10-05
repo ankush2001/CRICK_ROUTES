@@ -169,14 +169,39 @@ def semantic_analytics_errors(config_dir: Path) -> list[str]:
     return errs
 
 
+def semantic_accuracy_errors(doc: dict) -> list[str]:
+    """accuracy.v1.json (written by `make eval`): counts add up and intervals hold the agreement."""
+    errs = []
+    ids = set()
+    for m in doc["metrics"]:
+        tag = f"metric {m['id']}"
+        if m["id"] in ids:
+            errs.append(f"{tag}: duplicate id")
+        ids.add(m["id"])
+        if m["agreed"] > m["n"]:
+            errs.append(f"{tag}: agreed {m['agreed']} > n {m['n']}")
+        if m["id"] != "delivery_precision" and m["n"] + m["labelCantTell"] + m["engineNotMeasurable"] > m["labelled"]:
+            errs.append(f"{tag}: n + can't tell + not measurable exceed labelled")
+        if m["n"] > 0:
+            if m.get("low") is None or m.get("high") is None:
+                errs.append(f"{tag}: n > 0 needs a 95% interval")
+            elif not m["low"] - 1e-9 <= m["agreed"] / m["n"] <= m["high"] + 1e-9:
+                errs.append(f"{tag}: agreement outside its interval")
+        elif m.get("low") is not None:
+            errs.append(f"{tag}: interval without data")
+    return errs
+
+
 def main() -> int:
     result_v = Draft202012Validator(load(ROOT / "schema/analysis-result.schema.json"), format_checker=FormatChecker())
     zone_v = Draft202012Validator(load(ROOT / "schema/zone-config.schema.json"))
+    accuracy_v = Draft202012Validator(load(ROOT / "schema/accuracy.schema.json"), format_checker=FormatChecker())
     failures = 0
 
     for path, validator, semantic in (
         *[(p, result_v, semantic_result_errors) for p in sorted((ROOT / "fixtures").glob("*.json"))],
         *[(p, zone_v, semantic_zone_errors) for p in sorted((ROOT / "config").glob("zones.*.json"))],
+        *[(p, accuracy_v, semantic_accuracy_errors) for p in sorted((ROOT / "config").glob("accuracy.*.json"))],
     ):
         doc = load(path)
         errs = [f"schema: {e.json_path}: {e.message}" for e in validator.iter_errors(doc)]

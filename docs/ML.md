@@ -6,6 +6,10 @@ Owner: Vision Lab (Ravi: engine; Nia: data, evaluation set and this register). S
 120+ fps with a both-ends calibration, the engine now also tracks the ball and measures **length
 only** (§1b). Line and speed are not measured. Length is not validated against ground truth yet.
 
+**Update 2026-10-05 (Cycle 2 #1):** the evaluation set exists (§5): a label format, a labelling tool,
+`make eval`, and the first numbers, on **one clip and seven balls** labelled by an agent, which the
+founder still has to review. The app's "How accurate is this?" card shows them. Caps are unchanged.
+
 **Short version:** the on-device engine measures the batter's body movement, not the ball. It has
 not yet been checked against labelled clips, so it is labelled "On-device (beta)" and no confidence it
 reports goes above 0.8 until the evaluation set says otherwise. Since 2026-10-01 it is the default for
@@ -182,22 +186,107 @@ public datasets whose licence permits ML training (and commercial use), and synt
 | Founder's own net recordings | Founder (Ankush), own clips | Founder's consent, 2026-09-30 ([DECISIONS.md](DECISIONS.md)) | Yes | Yes (own footage) | Evaluation set (idea #1) and training | Outside git, on the founder's machine; clips are never committed | ✅ consented |
 | Founder's ball-speed clip `ses_1790779986_fb09.mov` (2026-09-30, 283 s, 240 fps, behind the bowler, floodlights) | Founder (Ankush), own recording | Founder's own recording, consented (task brief 2026-10-01). Other players are visible (it looks like a match): Maya to confirm use for evaluation ([SPEED.md](SPEED.md) §12) | Not for training until Maya confirms | Not until confirmed | Ball-speed feasibility prototype (`ml/speed/`, [SPEED.md](SPEED.md)) | Outside git, on the founder's machine (`crick-routes-device-backup/2026-10-01/Videos/`); never committed. Only small blurred-background JPGs in `ml/speed/samples/` | ✅ consented (own recording) |
 | Founder's clip `ses_1790779986_fb09.mov`, used again 2026-10-02 | Same as above | As above | No training | — | Swift-vs-Python check of the ball engine (§1b). Only pixel coordinates of taps and the prototype's numbers are in git (`ml/ball/founder_clip_reference.json`); no frames or crops | Outside git | ✅ (Maya still to confirm evaluation use: other players visible) |
+| Founder's clip `ses_1790779986_fb09.mov`, evaluation set (2026-10-05) | Same as above | Founder's yes to labelling own clips, kept outside git (2026-09-30, [DECISIONS.md](DECISIONS.md)) | No training | — | First labelled clip of the evaluation set (§5): 7 deliveries, labelled by Nia (agent) as a first pass, **to be reviewed by the founder**. Only aggregate numbers are in git (`contract/config/accuracy.v1.json`, §5) | Clip and its `ses_1790779986_fb09.mov.labels.json` outside git, next to each other in the device backup; contact sheets made while labelling were deleted | ✅ (Maya still to confirm evaluation use: other players visible) |
+| Synthetic label example (`ml/eval/example.labels.json`) | Made up | Our own | n/a | n/a | Tests of the label format | In git | ✅ in use |
 | Synthetic ball flights (rendered discs on a flat pitch) | Generated in tests (`BallSynthetic.swift`) | Our own code | Yes | Yes | Unit and end-to-end tests of the ball engine | In git (code only) | ✅ in use |
 | Synthetic pose sequences | Generated in tests (`PoseSynthetic.swift`) | Our own code | Yes | Yes | Unit tests and the golden fixture | In git (code only) | ✅ in use |
 | Synthetic test videos (no people) | `ios/tools/make_test_clips.sh`, generated movies in tests | Our own code | n/a | n/a | End-to-end "it runs" checks | `$TMPDIR`, never committed | ✅ in use |
 
-## 5. Evaluation set plan (idea #1, next cycle)
+## 5. Evaluation set and measured accuracy (idea #1, Cycle 2)
 
-Goal: before any accuracy claim, know how often each metric agrees with a person.
+Goal: before any accuracy claim, know how often each metric agrees with a person. Built 2026-10-05
+(Nia, PR "How accurate is this?"). **The first numbers rest on one clip and seven balls, labelled by
+an agent: treat them as a smoke test of the tooling, not as the engine's accuracy.**
 
-1. **Clips.** 20–50 of the founder's own net-session clips (consented, above), filmed side-on from a tripod, a mix of pace and spin, forward and back play. Kept outside git in a folder `make eval` reads (`CR_EVAL_DIR`).
-2. **Labels (Nia).** A small labelling view built on the Review Deck: for each delivery, the onset time, the first movement (forward / back / none), front-foot landing, and "head moved: yes / no". Labels are saved as JSON next to the clips, not in git. A second pass by another person on 10 clips measures how much two humans agree (the ceiling for the engine).
-3. **Runner (`make eval`, local only).** Runs `PoseAnalyticsEngine` over every clip, matches engine deliveries to labelled ones (onset within 0.5 s), and reports:
-   - segmentation: recall and precision of deliveries;
-   - first movement: agreement and a confusion table (forward / back / none);
-   - stride: mean absolute error in leg lengths (and in metres for calibrated clips);
-   - head stability and balance: agreement with the yes / no labels at the 0.75 threshold the skill metrics use;
-   - each against confidence bands, to check that high confidence really means more agreement.
-   CI never runs it (idea #18 was rejected: real clips stay off GitHub).
-4. **Report here** per metric: "agreed with a person on N of M labelled deliveries", with the date and engine version.
-5. **Then:** tune `PoseThresholds`; raise the confidence cap only for metrics that clear the bar (proposed: 85% agreement on at least 40 deliveries); metrics below the bar stay "not measurable" in the app; the in-app "How accurate is this?" sheet shows these numbers; the owners' board decides when the "beta" label can go.
+**How it works**
+
+1. **Clips** stay on the founder's Mac, outside git, in any folder (`CR_EVAL_DIR`). Only our own,
+   consented recordings (§4).
+2. **Labels** go next to each clip as `<clip>.labels.json` (never committed). Format:
+   `ml/eval/labels.schema.json` (version 1), with a synthetic example in `ml/eval/example.labels.json`.
+   Per delivery: release frame; bounce frame and pixel (or `NOT_VISIBLE`); first movement
+   (forward / back / none); head moved (yes / no); balance at contact (balanced / falling away);
+   the person's length zone (until tape marks exist); `lengthM` from tape marks (validation day);
+   and `CANT_TELL` for any field. Per clip: how it was filmed, the both-ends calibration taps (one
+   set per stretch of the clip if the phone moved), and who labelled it, when, whether the founder
+   has reviewed it and whether the labeller was blind to the engine's output.
+3. **Labelling tool:** `ml/eval/label.py` on the Mac (Python, ffmpeg and Tkinter; no app build).
+   `gui` steps through the clip frame by frame (1 frame, 10 frames, 1 s), sets the release at the
+   current frame, takes the bounce from a click with a full-resolution zoom, and has a menu for each
+   label; it saves after every change. `sheet` makes contact sheets of frames (optionally the
+   difference from the frame before, so a small ball stands out); `add`, `set`, `bounce`, `check`
+   edit and validate from the command line. Chosen over an in-app view because the clips, the eval
+   and the labeller are all on the Mac already: no share-sheet round trip, a big screen for a 5-px
+   ball at the far end, and no app code, UI tests or simulator time.
+4. **`make eval`** builds the `cr-eval` command (`ios/Packages/CRCore/Sources/CREval`, Mac only, not
+   in the app) and runs the on-device engine exactly as the app does (`OnDeviceAnalyticsEngine`:
+   Vision pose plus the ball tracker) on every labelled clip. Engine deliveries are matched to
+   labelled ones by release time (within 0.5 s; a pose-only delivery matches when its window holds
+   the release). For each metric it reports the agreement (k of n), n, a 95 % Wilson interval, and
+   how often the person said "can't tell" or the engine had nothing ("not measurable"). Frame and
+   length errors also get the mean absolute error with a 95 % t interval, the median and the bias
+   (engine − person); within ±2 frames or ±0.5 m counts as agreeing. Head stability and balance are
+   compared at the skill metrics' 0.75 (head still, balanced). "Length from the bounce point" puts
+   the person's bounce pixel through the same calibration as the engine, so it measures the tracker
+   alone; real length accuracy needs tape marks (the validation day, D5). Output: this table and
+   `contract/config/accuracy.v1.json` (metric → agreed, n, interval, date). CI never runs it.
+5. **In the app:** the "What does this mean?" sheet of an on-device badge (Head, Balance, Footwork,
+   Length, and the matching skills) shows **"How accurate is this?"** from `accuracy.v1.json`, with
+   the sample size and "small sample" under 40 balls. A metric with no labelled data says it hasn't
+   been checked. Simulated data never shows an accuracy number. The confidence caps are unchanged:
+   raising one is an owners' board decision based on these numbers (proposed bar: 85 % agreement on
+   at least 40 deliveries).
+
+### Results
+
+<!-- eval:start -->
+Run **2026-10-05**, engine `ondevice-pose` 0.2.0, on 7 labelled deliveries from 1 clip (one founder clip). Labels: Nia (agent), first pass, **not yet reviewed by the founder**.
+
+| Metric | Agreed | n | 95% interval | Error (mean abs, 95% interval; median; bias) | Person: can't tell | Engine: not measurable |
+|---|---|---|---|---|---|---|
+| Deliveries found | 7 of 7 | 7 | 65%–100% | – | 0 | 0 |
+| Deliveries that were real | 7 of 20 | 20 | 18%–57% | – | 0 | 0 |
+| Release frame | 7 of 7 within ±2.0 frames | 7 | 65%–100% | 0.4 frames (0.0–0.8); 0.3 frames; +0.06 | 0 | 0 |
+| Bounce seen or not | 6 of 7 | 7 | 49%–97% | – | 0 | 0 |
+| Bounce frame | 5 of 5 within ±2.0 frames | 5 | 57%–100% | 0.5 frames (0.2–0.9); 0.5 frames; -0.07 | 0 | 1 |
+| Length from the bounce point | 6 of 6 within ±0.50 m | 6 | 61%–100% | 0.20 m (0.0–0.4); 0.23 m; +0.06 | 0 | 0 |
+| Length zone | 3 of 3 | 3 | 44%–100% | – | 4 | 0 |
+| Length against tape marks | – | 0 | no data | – | 0 | 0 |
+| First movement | – | 0 | no data | – | 7 | 0 |
+| Head stability | – | 0 | no data | – | 7 | 0 |
+| Balance at contact | 3 of 3 | 3 | 44%–100% | – | 0 | 4 |
+
+*Balance at contact:* All 3 balls were filmed from behind the bowler, where the app may be following the bowler or the non-striker rather than the batter, so this says little about how well it reads the batter.
+
+Agreement is out of the balls where both the person and the engine gave a value; error metrics count as agreeing within their tolerance. Generated by `make eval`; clips and labels stay outside git.
+<!-- eval:end -->
+
+**What the first numbers say (2026-10-05, one clip, 7 balls; read with care):**
+- **Ball tracker:** it found all 7 labelled deliveries, its release frame (the first tracked frame)
+  was within ±2 frames of the person's on all 7, its bounce frame within ±2 frames on 5 of 5, and the
+  length at its bounce point within 0.5 m of the length at the person's bounce point (same
+  calibration) on 6 of 6 (mean 0.20 m). The labeller had seen the prototype's times first (not
+  blind), so these agreements are probably optimistic.
+- **A real engine bug found:** on d4 the tracker found the bounce (its length matches the person's
+  bounce point to 0.02 m), but the merged delivery has **a length and no bounce time**: the pose
+  delivery it was attached to ended before the bounce, so `OnDeviceAnalysis.attach` dropped the bounce
+  time and kept the length (the contract validator calls that an error). Hence "bounce seen or not"
+  6 of 7. For Ravi.
+- **Extra deliveries:** 20 engine deliveries for 7 real balls (precision 7 of 20). From behind the
+  bowler the pose pass follows the largest person and turns run-ups and walks into "deliveries"
+  (BALL_TRACKING.md §10a): the pose part should be limited to the batter's end for these clips.
+- **Pose:** first movement and head can't be judged by a person from behind the bowler at this size
+  (all "can't tell"); balance agreed 3 of 3 but, as the note says, probably not on the batter.
+- **Length zone** 3 of 3, but the person's zone came from the same taps (not ground truth); no
+  tape-mark data yet. Run on main before PR #35 (length cap 0.75): the cap changes confidences, not
+  which values exist, so these counts are unaffected.
+
+### Next
+
+- **The founder reviews the agent's labels** (`label.py gui` on the clip) and sets
+  `reviewedByFounder`; then `make eval` again.
+- **More clips:** 20–50 side-on tripod net sessions (pose) and behind-the-bowler 240 fps clips
+  (ball), labelled blind (before looking at the engine's output). A second person on 10 clips gives
+  the human-vs-human ceiling.
+- **The validation day (D5)** adds `lengthM` from tape marks: the first real length accuracy.
+- Then tune `PoseThresholds` and `BallThresholds`, and bring per-metric results to the board.

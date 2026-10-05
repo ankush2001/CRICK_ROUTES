@@ -1,0 +1,26 @@
+{
+ "schema": "crickroutes.eval-labels",
+ "version": 1,
+ "clip": {"file": "synthetic_example.mov", "fps": 240, "width": 1080, "height": 1920},
+ "setup": {"cameraPosition": "BEHIND_BOWLER", "battingHand": "RIGHT", "bowlerType": "PACE", "captureProfile": "TRIPOD_NETS", "mode": "NETS"},
+ "calibrations": [
+  {
+   "fromSeconds": 0,
+   "taps": {
+    "nearStumps": [540, 1500], "nearCreaseLeft": [180, 1380], "nearCreaseRight": [900, 1380],
+    "farStumps": [540, 900], "farCreaseLeft": [465, 908], "farCreaseRight": [615, 908],
+    "nearStumpsTop": [540, 1250], "farStumpsTop": [540, 870]
+   },
+   "note": "made-up numbers: a synthetic example, not a real clip"
+  }
+ ],
+ "labelling": {"by": "example", "date": "2026-10-05", "reviewedByFounder": false, "blind": true, "notes": "Synthetic example of the format (ml/eval/labels.schema.json). Real label files live next to their clips and are never committed."},
+ "deliveries": [
+  {"id": "d1", "releaseFrame": 808, "bounce": {"frame": 878, "u": 530.5, "v": 1004}, "firstMovement": "FORWARD", "headMoved": "NO",
+   "balanceAtContact": "BALANCED", "lengthBand": "GOOD", "lengthM": null, "notes": ""},
+  {"id": "d2", "releaseFrame": 1864, "bounce": "NOT_VISIBLE", "firstMovement": "CANT_TELL", "headMoved": "YES",
+   "balanceAtContact": "FALLING_AWAY", "lengthBand": "CANT_TELL", "lengthM": null, "notes": "full toss"},
+  {"id": "d3", "releaseFrame": "CANT_TELL", "bounce": "CANT_TELL", "firstMovement": "BACK", "headMoved": "CANT_TELL",
+   "balanceAtContact": "CANT_TELL", "lengthBand": "SHORT", "lengthM": 9.6, "notes": "lengthM from tape marks (validation day)"}
+ ]
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crickroutes.eval-labels.v1",
+  "title": "Evaluation labels for one clip (version 1)",
+  "description": "Stored next to the clip as <clip>.labels.json, never in git. Frames: round(seconds x clip.fps) from presentation time. Pixels: the upright frame. CANT_TELL is allowed for every label. Read by CRDomain.EvalLabelFile (refuses other schema ids and newer versions) and written by ml/eval/label.py.",
+  "type": "object",
+  "required": ["schema", "version", "clip", "setup", "calibrations", "labelling", "deliveries"],
+  "properties": {
+    "schema": {"const": "crickroutes.eval-labels"},
+    "version": {"const": 1},
+    "clip": {
+      "type": "object",
+      "required": ["file", "fps", "width", "height"],
+      "properties": {
+        "file": {"type": "string", "description": "The clip's file name, in the same folder"},
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
+    },
+    "setup": {
+      "type": "object",
+      "required": ["cameraPosition", "battingHand", "bowlerType", "captureProfile", "mode"],
+      "properties": {
+        "cameraPosition": {"enum": ["SIDE_ON_OFF", "SIDE_ON_LEG", "BEHIND_BOWLER", "BEHIND_BATTER"]},
+        "battingHand": {"enum": ["RIGHT", "LEFT"]},
+        "bowlerType": {"enum": ["PACE", "SPIN", "MACHINE"]},
+        "captureProfile": {"enum": ["TRIPOD_NETS", "HANDHELD", "HIGH_FPS", "BROADCAST", "UNKNOWN"]},
+        "mode": {"enum": ["NETS", "BOWLING_MACHINE", "MATCH", "UNKNOWN"]}
+      }
+    },
+    "calibrations": {
+      "description": "Both-ends calibration taps (upright pixels), each used from fromSeconds until the next one: a phone that moved between balls needs a new set.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fromSeconds", "taps"],
+        "properties": {
+          "fromSeconds": {"type": "number", "minimum": 0},
+          "taps": {
+            "type": "object",
+            "required": ["nearStumps", "nearCreaseLeft", "nearCreaseRight", "farStumps", "farCreaseLeft", "farCreaseRight"],
+            "additionalProperties": {"$ref": "#/$defs/point"},
+            "properties": {
+              "nearStumps": {"$ref": "#/$defs/point"}, "nearCreaseLeft": {"$ref": "#/$defs/point"},
+              "nearCreaseRight": {"$ref": "#/$defs/point"}, "farStumps": {"$ref": "#/$defs/point"},
+              "farCreaseLeft": {"$ref": "#/$defs/point"}, "farCreaseRight": {"$ref": "#/$defs/point"},
+              "nearStumpsTop": {"$ref": "#/$defs/point"}, "farStumpsTop": {"$ref": "#/$defs/point"}
+            }
+          },
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "labelling": {
+      "type": "object",
+      "required": ["by", "date", "reviewedByFounder", "blind"],
+      "properties": {
+        "by": {"type": "string"},
+        "date": {"type": "string", "format": "date"},
+        "reviewedByFounder": {"type": "boolean"},
+        "blind": {"type": "boolean", "description": "True if the labeller had not seen any engine output for this clip"},
+        "notes": {"type": "string"}
+      }
+    },
+    "deliveries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "releaseFrame"],
+        "properties": {
+          "id": {"type": "string"},
+          "releaseFrame": {"oneOf": [{"type": "integer", "minimum": 0}, {"const": "CANT_TELL"}]},
+          "bounce": {
+            "oneOf": [
+              {"type": "object", "required": ["frame", "u", "v"],
+               "properties": {"frame": {"type": "integer"}, "u": {"type": "number"}, "v": {"type": "number"}}},
+              {"enum": ["NOT_VISIBLE", "CANT_TELL"]}
+            ]
+          },
+          "firstMovement": {"enum": ["FORWARD", "BACK", "NONE", "CANT_TELL"]},
+          "headMoved": {"enum": ["YES", "NO", "CANT_TELL"]},
+          "balanceAtContact": {"enum": ["BALANCED", "FALLING_AWAY", "CANT_TELL"]},
+          "lengthBand": {"enum": ["YORKER", "FULL", "GOOD", "BACK_OF_LENGTH", "SHORT", "CANT_TELL"],
+                         "description": "The person's estimate until tape-mark ground truth exists"},
+          "lengthM": {"type": ["number", "null"], "description": "Tape-mark ground truth (validation day), metres from the batter's stumps"},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+  }
+}

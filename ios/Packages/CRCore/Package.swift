@@ -26,6 +26,9 @@ let package = Package(
         .target(name: "CRPoseVision", dependencies: ["CREngines"]),
         // Ball tracking: AVFoundation frame reading behind CREngines' `BallFrameSource` (Apple-only, `#if canImport`).
         .target(name: "CRBallVision", dependencies: ["CREngines"]),
+        // `make eval` (docs/ML.md §5): the on-device engine over labelled clips, on the Mac only. Not linked by the app.
+        .executableTarget(name: "cr-eval", dependencies: ["CRPoseVision", "CRBallVision", "CREngines", "CRDomain", "CRContract"],
+                          path: "Sources/CREval"),
         .testTarget(name: "CRContractTests", dependencies: ["CRContract"]),
         .testTarget(name: "CRDomainTests", dependencies: ["CRDomain", "CRContract"]),
         .testTarget(name: "CREnginesTests", dependencies: ["CREngines", "CRDomain", "CRContract"]),

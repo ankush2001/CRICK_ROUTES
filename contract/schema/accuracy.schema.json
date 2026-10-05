@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crickroutes.app/schema/accuracy.v1.json",
+  "title": "Measured accuracy of the on-device engine (config/accuracy.v1.json)",
+  "description": "Written by `make eval` (docs/ML.md §5): per metric, how often the engine agreed with a person on labelled clips, with sample sizes and 95% intervals. Aggregates only: no video, frames or labels. Read by the app's 'How accurate is this?' card. It never sets confidence caps.",
+  "type": "object",
+  "required": ["configVersion", "id", "sample", "metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "configVersion": {"const": "1.0"},
+    "id": {"type": "string"},
+    "date": {"type": ["string", "null"], "format": "date"},
+    "engine": {
+      "type": ["object", "null"],
+      "required": ["id", "version"],
+      "properties": {"id": {"type": "string"}, "version": {"type": "string"}}
+    },
+    "sample": {
+      "type": "object",
+      "required": ["clips", "labelledDeliveries", "summary", "labelsReviewed"],
+      "properties": {
+        "clips": {"type": "integer", "minimum": 0},
+        "labelledDeliveries": {"type": "integer", "minimum": 0},
+        "summary": {"type": "string"},
+        "labelsReviewed": {"type": "boolean"},
+        "labelledBy": {"type": ["string", "null"]}
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "labelled", "n", "agreed", "labelCantTell", "engineNotMeasurable"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"enum": ["agreement", "error"]},
+          "labelled": {"type": "integer", "minimum": 0},
+          "n": {"type": "integer", "minimum": 0},
+          "agreed": {"type": "integer", "minimum": 0},
+          "low": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "high": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "labelCantTell": {"type": "integer", "minimum": 0},
+          "engineNotMeasurable": {"type": "integer", "minimum": 0},
+          "unit": {"type": ["string", "null"]},
+          "tolerance": {"type": ["number", "null"]},
+          "meanAbsError": {"type": ["number", "null"], "minimum": 0},
+          "meanAbsErrorLow": {"type": ["number", "null"], "minimum": 0},
+          "meanAbsErrorHigh": {"type": ["number", "null"], "minimum": 0},
+          "medianAbsError": {"type": ["number", "null"], "minimum": 0},
+          "bias": {"type": ["number", "null"]},
+          "caveat": {"type": ["string", "null"], "description": "A limit of this result that the app's card must show"}
+        }
+      }
+    },
+    "notes": {"type": ["string", "null"]}
+  }
+}

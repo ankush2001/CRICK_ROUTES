@@ -54,6 +54,18 @@ more accurate every release, and never claim more than it measures.
 | **Kenji** | Model training: shot classifier from pose sequences, then ball detection and tracking for the pitch map (Create ML / PyTorch → Core ML) | `ml/`, model files, accuracy reports |
 | **Sam** | AI coach: coaching summaries from structured facts only (Claude via a Firebase Cloud Function), with a validator that rejects any invented number | `firebase/functions/coach*`, coaching UI |
 
+### 📷 Camera Lab: external cameras (Camera Link, a Pro feature)
+The team's goal is to let an action camera or a second iPhone record while Crick Routes analyses,
+as seamlessly as the platform allows, and to be honest about what each camera can and can't do.
+Work lives on the long-lived `camera-link` branch. Design: [CAMERA_LINK.md](CAMERA_LINK.md),
+[ADR 0002](adr/0002-camera-link.md).
+
+| Member | Job | Owns |
+|---|---|---|
+| **Rohan** (lead) | Camera connectivity: the `CameraSource` abstraction, imports (Files, Photos, share), second-iPhone link, GoPro BLE/Wi-Fi later, the support matrix | [CAMERA_LINK.md](CAMERA_LINK.md), `camera-link/`, `Data/CameraLink*`, the planned `CRCamera` target |
+| **Tara** | Pairing and capture UX: the AccessorySetupKit sheet, camera setup cards, the import card, remote preview with framing chips, error states, Pro paywall copy (with Lena) | `Features/CameraLink/` |
+| **Vikram** | Video pipeline and lens correction: capture rate (conformed slow motion), lens profiles and point undistortion, auto-cut "keep only the deliveries", two-camera sync | `contract/lens/`, `ml/lens/`, the camera parts of the ball and pose pipelines (with Ravi's review) |
+
 ### 🏏 Match Squad: scoring, teams and stats
 The team's goal is scoring that never loses data, stats players trust, and the formats people
 actually play.

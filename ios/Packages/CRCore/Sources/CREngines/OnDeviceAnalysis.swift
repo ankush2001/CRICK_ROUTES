@@ -70,6 +70,26 @@ public enum OnDeviceAnalysis {
         items.sort { $0.delivery.timing.start < $1.delivery.timing.start }
         // Ball-only windows never overlap their neighbours.
         var merged: [(delivery: Delivery, poseId: String?)] = []
+        // A delivery whose ball bounces after the next delivery starts (a pose window stretched by
+        // `attach`, or a ball-only window) first pushes back the start of a following pose delivery with no ball (from behind the bowler those are often run-ups),
+        // as long as that one keeps a window. One that lies wholly inside the ball's flight can't be
+        // a delivery of its own (one ball at a time) and is dropped. Anything else is clamped below
+        // and the ball loses its bounce.
+        var k = 0
+        while k + 1 < items.count {
+            let a = items[k].delivery.timing, next = items[k + 1]
+            // A ball-only window needs to reach its bounce; a pose window was already stretched to it.
+            let need = items[k].poseId == nil ? (a.bounce.map { PoseAnalysis.round3($0 + 0.05) } ?? a.end) : a.end
+            if next.poseId != nil, next.delivery.timing.release == nil, a.release != nil, need > next.delivery.timing.start {
+                if need < next.delivery.timing.end {
+                    items[k + 1].delivery.timing.start = need
+                } else {
+                    items.remove(at: k + 1)
+                    continue
+                }
+            }
+            k += 1
+        }
         for (i, item) in items.enumerated() {
             var d = item.delivery
             if item.poseId == nil {

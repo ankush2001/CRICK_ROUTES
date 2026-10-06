@@ -513,6 +513,31 @@ struct OnDeviceCombineTests {
         for (a, b) in zip(r.deliveries, r.deliveries.dropFirst()) { #expect(a.timing.end <= b.timing.start) }
     }
 
+    /// The founder's d4: the next pose "delivery" (a run-up, no ball) starts right where the ball's
+    /// window ends. Its start moves back instead, so the ball keeps its bounce, length and speed.
+    @Test func aStretchedWindowPushesBackABalllessNeighbour() throws {
+        var pose = PoseGoldenFixtureTests.goldenResult()
+        pose.deliveries[1].timing.start = pose.deliveries[0].timing.end
+        var context = AnalysisContext(sessionId: "ses_stretch", mode: .nets, battingHand: .right, captureProfile: .tripodNets,
+                                      cameraPosition: .behindBowler, bowlers: [Bowler(id: "bwl_1", type: .pace)],
+                                      calibration: SyntheticPitch().contractCalibration())
+        context.video = VideoMetadata(durationSeconds: 80, width: 1080, height: 1920, fps: 240, fileSizeBytes: 1)
+        pose.input.durationSeconds = 80
+        let b = Self.ball(pose.deliveries[0].timing.end - 0.1, length: 6.0, speed: 99)
+        let r = OnDeviceAnalysis.combine(pose: pose, ball: BallSession(deliveries: [b], candidatesChecked: 1), context: context)
+        let d = try #require(r.deliveries.first)
+        #expect(d.timing.bounce != nil && d.ball?.lengthM?.value == 6.0 && d.ball?.speedKph?.value == 99)
+        for (a, c) in zip(r.deliveries, r.deliveries.dropFirst()) { #expect(a.timing.end <= c.timing.start && c.timing.start < c.timing.end) }
+
+        // A ball-less pose "delivery" wholly inside the ball's flight is dropped.
+        var inside = pose
+        inside.deliveries[1].timing.start = pose.deliveries[0].timing.end
+        inside.deliveries[1].timing.end = pose.deliveries[0].timing.end + 0.1
+        let r2 = OnDeviceAnalysis.combine(pose: inside, ball: BallSession(deliveries: [b], candidatesChecked: 1), context: context)
+        #expect(r2.deliveries.count == pose.deliveries.count - 1)
+        #expect(r2.deliveries.first?.ball?.speedKph?.value == 99 && r2.deliveries.first?.timing.bounce != nil)
+    }
+
     @Test func theSpeedSummaryReadsTheEngineResult() throws {
         let r = Self.goldenResult()
         let s = try #require(SpeedSummary.make(result: r))

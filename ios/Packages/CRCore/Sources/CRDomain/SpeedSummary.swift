@@ -23,6 +23,8 @@ public enum SpeedGapReason: String, Sendable, CaseIterable, Equatable {
     case lowFPS
     /// No ball was tracked for this delivery (or in the whole video).
     case ballNotFound
+    /// Live mode: the phone had moved and wasn't recalibrated when this ball was bowled (`CAMERA_MOVING`).
+    case phoneMoved
     /// Tracked, but no reason was given.
     case notMeasured
 
@@ -38,6 +40,7 @@ public enum SpeedGapReason: String, Sendable, CaseIterable, Equatable {
         case .calibrationFailed: "the calibration didn't fit, so speed is not measurable"
         case .lowFPS: "the frame rate is too low, so speed is not measurable"
         case .ballNotFound: "no ball was found, so speed is not measurable"
+        case .phoneMoved: "the phone had moved and wasn't recalibrated, so speed is not measurable"
         case .notMeasured: "speed is not measurable"
         }
     }

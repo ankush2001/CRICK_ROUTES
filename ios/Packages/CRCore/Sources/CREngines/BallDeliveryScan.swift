@@ -119,6 +119,25 @@ public struct BallDeliveryScan {
         return Double(best.0 * best.0 + best.1 * best.1).squareRoot()
     }
 
+    /// Live mode (docs/LIVE_SPEED.md §2): the same rule as `find`, judged on the last
+    /// `scanWindowSeconds` of samples up to `time` instead of a fixed grid of windows after the fact.
+    public func liveHit(at time: Double) -> Bool {
+        let recent = samples.filter { $0.time > time - t.scanWindowSeconds - 1e-9 && $0.time <= time + 1e-9 }
+        guard !recent.isEmpty, let nb = recent.first?.bands.count, nb > 0 else { return false }
+        func mean(_ row: [Double], _ r: Range<Int>) -> Double { r.isEmpty ? 0 : row[r].reduce(0, +) / Double(r.count) }
+        let bot = recent.map { mean($0.bands, Int(Double(nb) * 0.75)..<nb) }.max() ?? 0
+        let mid = recent.map { mean($0.bands, Int(Double(nb) * 0.375)..<Int(Double(nb) * 0.75)) }.max() ?? 0
+        let top = recent.map { mean($0.bands, 0..<Int(Double(nb) * 0.375)) }.max() ?? 0
+        return bot >= t.scanBottomMin && top < t.scanTopMax && mid < t.scanMiddleMax
+            && (ballMedian(recent.map(\.shift)) ?? 0) < t.scanMaxShift
+    }
+
+    /// Live mode: forgets samples older than `time` (the trigger only looks at the last half second).
+    public mutating func dropSamples(before time: Double) {
+        if let i = samples.firstIndex(where: { $0.time >= time }), i > 0 { samples.removeFirst(i) }
+        else if samples.last.map({ $0.time < time }) ?? false { samples.removeAll() }
+    }
+
     /// Candidate deliveries (rule per 0.5 s window, tuned on the founder's clip):
     /// bottom quarter changed ≥ 6 % of pixels, top 3/8 < 5 %, middle < 8 %, median shift < 2 px.
     /// Windows within 3 s merge.

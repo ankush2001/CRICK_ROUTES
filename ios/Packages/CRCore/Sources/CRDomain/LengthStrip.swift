@@ -17,6 +17,8 @@ public enum LengthGapReason: String, Sendable, CaseIterable, Equatable {
     case lowFPS
     /// The tracker found no ball for this delivery (or in the whole video, `BALL_NOT_DETECTED`).
     case ballNotFound
+    /// Live mode: the phone had moved and wasn't recalibrated (`CAMERA_MOVING` naming the ball).
+    case phoneMoved
     /// Tracked, but no reason was given.
     case notMeasured
 }
@@ -125,6 +127,7 @@ public struct LengthStrip: Sendable, Equatable {
                 if balls.isEmpty { whole.insert(.calibrationFailed) }
                 else { balls.forEach { named[$0] = named[$0] ?? .calibrationUncertain } }
             case .noCalibration: whole.insert(.noCalibration)
+            case .cameraMoving: balls.forEach { named[$0] = named[$0] ?? .phoneMoved }
             case .lowFPS where !ballPassRan: whole.insert(.lowFPS)
             // "Ball not detected" explains the whole video only when no ball was tracked at all;
             // once balls were (a release time), their own warnings say why each wasn't measured.

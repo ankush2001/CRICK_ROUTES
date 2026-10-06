@@ -1,8 +1,9 @@
 # Camera Link: action cameras with Crick Routes (research, design and plan)
 
 Owner: 📷 Camera Lab (Rohan: connectivity, lead; Tara: pairing and capture UX; Vikram: video
-pipeline and lens correction). State as of **2026-10-06**. Research and design only:
-**nothing here is in the app**. The decision record is [ADR 0002](adr/0002-camera-link.md).
+pipeline and lens correction). State as of **2026-10-06**. The founder approved **phase 1
+(Osmo Nano, import-first)**; its core is on the `camera-link` branch: see **§20** for what
+shipped and what's left. The decision record is [ADR 0002](adr/0002-camera-link.md).
 
 Sources are public pages, cited inline and listed in §19. **Unverified** marks anything we could
 not check ourselves. **(calc)** marks a number we worked out, not measured. **T1–T9** are the
@@ -358,6 +359,27 @@ would be rejected (taps worse than 8 px RMS) or, worse, accepted with biased len
 5. **Validate** on the validation day (BALL_TRACKING D5) with the Nano next to the phone. The
    confidence cap for unvalidated length (`BallThresholds.unvalidatedLengthCap`) stays until then.
 
+### 9a. Making the real Osmo Nano profile from T9 (not done: no numbers are invented)
+
+The app ships `LensProfile.identity` and a slot, `osmoNanoWidePlaceholder`
+(`dji.osmo-nano.1080p-16x9.wide`), with **zero distortion and status `unvalidated`**. Until it's
+replaced, a clip marked Wide gets **no length** (`LENS_NOT_CORRECTED`). To fill it:
+1. **Film T9** in exactly the mode to profile (1080p 16:9, Wide, EIS off, the same slow-motion
+   setting): a printed A4 checkerboard (for example 9×6 inner corners, squares measured with a
+   ruler) or one on a flat laptop screen, held still at 20+ positions covering **the corners and
+   edges** of the frame, tilted up to about 45°, for about 60 s. Keep the clip out of git.
+2. **Fit offline** with OpenCV (`ml/lens/` script to write): extract 1 frame in 15, detect corners
+   (`findChessboardCorners` + `cornerSubPix`), then `calibrateCamera` with the Brown–Conrady model
+   (k1, k2, p1, p2, k3). If the RMS reprojection error is above ~0.5 px, try
+   `cv2.fisheye.calibrate` instead; a Kannala–Brandt variant of `LensProfile` would then be needed.
+3. **Write the numbers** (fx, fy, cx, cy in pixels at 1920×1080, k1…p2, the RMS, the clip date and
+   firmware) into the profile as a JSON in `contract/lens/` and in `LensProfile`, still
+   `unvalidated`.
+4. **Check:** creases come out straight when the taps are undistorted, and a held-out third of the
+   frames reproject under 1 px.
+5. **Validate** on the validation day (BALL_TRACKING D5) next to the phone; only then set
+   `validated`, which lets lengths through. Publishing it to Gyroflow's database is F9.
+
 Pose: Apple Vision runs on the distorted frame. The batter is usually near the centre, where
 distortion is mild. Joint angles use undistorted joints. Accuracy near the edges is **untested**.
 
@@ -640,3 +662,49 @@ DJI file-name example: [Tenorshare on LRF files](https://4ddig.tenorshare.com/vi
 [Wi-Fi Aware](https://developer.apple.com/documentation/wifiaware) ·
 [ProcessInfo.thermalState](https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.property) ·
 [Apple forums: no UVC on iPhone](https://developer.apple.com/forums/thread/775883)
+
+---
+
+## 20. Phase 1: what shipped (2026-10-06) and what's left
+
+**Shipped (branch `camera-link-phase1`, PR against `camera-link`; all free in this build):**
+- **`CRCamera`** (new Foundation-only target in CRCore): the spike's file-name parser and grouping,
+  camera recognition from metadata then file name (Osmo Nano, Osmo Action, other DJI, GoPro,
+  iPhone), `CaptureRate` and `CaptureRateResolver`, per-camera `SlowMotionMemory`, the
+  `CameraSource` model (`phone`, `imported-file`, `osmo-nano-import`) and `CapturedClipInfo`,
+  `LensProfile` (Brown–Conrady on points) and `LensModeClassifier`, `ImportCardPlanner`,
+  `DeliveryCutPlanner`.
+- **Slow-motion timing:** a silent 24–30 fps DJI file asks "Was this filmed in slow motion?"
+  (8× / 4× / normal / not sure) unless the metadata gives the rate or the camera has a remembered
+  answer. The answer is saved with the session (`SessionRecord.camera`) and in the result
+  (`input.capture`). The on-device engine reads a conformed file through adapters that present it
+  in real time (`SlowMotionBallFrameSource`, `SlowMotionPoseSource`), then puts every timing back
+  in file seconds, so playback and the evidence reel still line up.
+- **Lens:** Dewarp is the default advice; Wide (from metadata words or a DJI gyro track) or unknown
+  is flagged on the check screen with a Field of view menu. A Wide clip gets no length
+  (`LENS_NOT_CORRECTED`). The lens hook ships with identity and an unvalidated Nano Wide slot
+  (§9a); it isn't wired into the tap/ball/pose geometry yet, since an empty profile would change
+  nothing.
+- **Import:** Analyse › Import from camera (Files with chunked copy-not-move, progress and a
+  free-space check; Photos), recognition on every library pick, then the question, then the check
+  (or the goal picker when coming from the card).
+- **Import card** on Home, opt-in from Me › Settings › Cameras (the only Photos access request;
+  limited access works; denied explains the manual route). Checked on app open and foreground.
+- **Auto-cut:** the planner (1 s before release, 2 s after, 1.5 s after the bounce, real time,
+  joined when close) and `DeliveryClipExporter` (passthrough clips, original untouched), both
+  tested. **The "Keep only the deliveries" UI is not built**: replacing a session's video with
+  cuts needs the evidence-reel timings remapped and a confirmed delete, a separate PR.
+- **Contract 1.3:** `input.capture {source, cameraModel, recordedFps, fileFps, lensMode}` and
+  warning `LENS_NOT_CORRECTED`; engines write 1.3.
+
+**Left:** the "Keep only the deliveries" screen (S6) and delete-original confirmation; the S0
+"Add your camera" card; fitting the real Nano lens profile (T9) and applying it to taps, ball
+centres and pose joints (with Ravi); re-tuning `BallDeliveryScan` for a raised Nano; detecting
+re-encoded or truncated copies; `BGContinuedProcessingTask` for long copies; batch import
+("Analyse all"); a share-sheet target; confirming the DJI file pattern, silent slow motion and
+any rate metadata on a real file (T1); Pro packaging (needs F3 and pricing).
+
+**Founder tests to run first:** **T1** (does an 8× file say 30 fps, is it silent, what's the
+name and metadata: decides whether the question appears at all), **T2** (cable to Files or
+Photos: the main route), **T5** (is Standard/Dewarp available at 240), then **T9** (checkerboard
+for the lens profile) and **T3** (Mimo copies vs originals, for the import card).

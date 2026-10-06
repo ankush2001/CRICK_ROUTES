@@ -23,6 +23,11 @@ public struct DeliveryCutPlan: Equatable, Sendable {
     /// Length of the original file, in file seconds.
     public var originalSeconds: Double
 
+    public init(segments: [ClipSegment], originalSeconds: Double) {
+        self.segments = segments
+        self.originalSeconds = originalSeconds
+    }
+
     public var keptSeconds: Double { segments.reduce(0) { $0 + $1.duration } }
     public var keptFraction: Double { originalSeconds > 0 ? min(1, keptSeconds / originalSeconds) : 0 }
 

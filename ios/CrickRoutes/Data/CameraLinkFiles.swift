@@ -59,7 +59,7 @@ enum CameraImportError: Error, Equatable {
 
 /// Copies (never moves) a picked file into the app's temporary folder in chunks, with progress.
 /// The original stays on the camera, card or drive.
-enum CameraClipCopier {
+nonisolated enum CameraClipCopier {
     static let chunkSize = 8 * 1024 * 1024
     /// Room kept free after the copy, so the analysis and the phone have space to work.
     static let spareBytes: Int64 = 500_000_000

@@ -152,6 +152,9 @@ public actor MockAnalyticsEngine: AnalyticsEngine {
         r.input.captureProfile = context.captureProfile
         r.input.cameraPosition = context.cameraPosition
         r.input.calibration = context.calibration
+        // The user's clip, not the fixture's camera. Capture is a 1.3 field.
+        r.input.capture = context.capture
+        if context.capture != nil { r.analysisVersion = AnalysisResult.currentVersion }
         r.context.mode = context.mode
 
         // Map fixture bowlers onto the user's bowlers, in order.

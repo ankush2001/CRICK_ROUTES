@@ -1,4 +1,10 @@
-# Analysis contract v1.2
+# Analysis contract v1.3
+
+**1.3** (additive, 2026-10-06, Camera Lab, Camera Link phase 1): `input.capture` with `source`
+(`PHONE`/`IMPORT`), `cameraModel`, `recordedFps` (the true rate), `fileFps` and `lensMode`
+(`STANDARD`/`WIDE`/`UNKNOWN`); warning `LENS_NOT_CORRECTED`. When `recordedFps` is set,
+`input.fps` equals it; delivery timings stay in file (playback) seconds. `session-machine-lhb`
+now carries an Osmo Nano 8× capture. Engines on this contract write `"1.3"`.
 
 **1.2** (additive, 2026-10-02, Vision Lab, pitch map phase 1): `deliveries[].ball.lengthM`, the
 bounce's distance from the batter's stumps (= `pitch.y`) for engines that measure length but not

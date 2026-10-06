@@ -7,13 +7,16 @@ import CRDomain
 /// A movie picked from Photos, copied to a temp file (never loaded into memory).
 struct PickedMovie: Transferable {
     let url: URL
+    /// The name Photos handed over (often the camera's original file name, e.g. `DJI_…_D.MP4`),
+    /// used to recognise camera clips.
+    var originalName: String?
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(contentType: .movie) { SentTransferredFile($0.url) } importing: { received in
             let dest = FileManager.default.temporaryDirectory
                 .appendingPathComponent("import-\(UUID().uuidString).\(received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension)")
             try FileManager.default.copyItem(at: received.file, to: dest)
-            return PickedMovie(url: dest)
+            return PickedMovie(url: dest, originalName: received.file.lastPathComponent)
         }
     }
 }

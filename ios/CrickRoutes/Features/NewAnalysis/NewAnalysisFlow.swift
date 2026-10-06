@@ -5,6 +5,7 @@ import CRContract
 import CRDomain
 import CRScoring
 import CREngines
+import CRCamera
 
 /// Drives: setup → pick/record → preview → prepare → analysis → done. Nothing leaves the phone:
 /// the "prepare" stage (`VideoUploader`, simulated in this build) only hands the stored file to
@@ -32,7 +33,22 @@ final class NewAnalysisFlow {
         var thumbnail: UIImage?
         /// Recorded in the app or picked from Photos (decides "Also save new recordings to Photos").
         var origin: VideoOrigin = .picked
+        /// Camera Link: the camera, true capture rate and lens mode (nil for in-app recordings).
+        /// When it's slow motion, `metadata.fps` is the true rate; `fileFPS` is what the file says.
+        var camera: CapturedClipInfo?
+        var fileFPS: Double?
     }
+
+    /// The one slow-motion question, asked when a camera file doesn't say (CAMERA_LINK.md §7 S5).
+    struct SlowMotionQuestion: Identifiable, Equatable {
+        var id: String { cameraName }
+        var cameraName: String
+        var fileFPS: Double
+    }
+
+    /// Where a camera clip was imported from: the Video step continues to the check, the Home
+    /// card continues to the session setup (the goal picker), since nothing was chosen yet.
+    enum CameraImportEntry { case sourceStep, importCard }
 
     /// The copy put in Photos when "Also save new recordings to Photos" is on (recorded videos only).
     enum PhotosCopy: Equatable {
@@ -63,6 +79,11 @@ final class NewAnalysisFlow {
     /// The tap-to-calibrate step's result for the current video (Pitch map goal only); nil until
     /// the user calibrates or skips. Cleared when the video changes.
     private(set) var calibration: CalibrationOutcome?
+    /// Set while the slow-motion question is waiting for an answer.
+    var slowMotionQuestion: SlowMotionQuestion?
+    /// 0...1 while a large camera file is being copied in; nil otherwise.
+    private(set) var copyProgress: Double?
+    @ObservationIgnored private var pendingEntry: CameraImportEntry = .sourceStep
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -144,7 +165,23 @@ final class NewAnalysisFlow {
     func analysisContext(video: VideoMetadata) -> AnalysisContext {
         var context = setup.context(sessionId: sessionId, video: video)
         if needsCalibration { context.calibration = calibration?.contractCalibration(battingHand: setup.battingHand) }
+        context.capture = captureInfo
         return context
+    }
+
+    /// Contract 1.3 `input.capture` for the current video: the camera clip's info, or this phone
+    /// for an in-app recording. Nil before a video is chosen.
+    var captureInfo: CaptureInfo? {
+        guard let video else { return nil }
+        if let camera = video.camera { return camera.contractCapture }
+        guard video.origin == .recorded else { return nil }
+        return CaptureInfo(source: .phone, cameraModel: "iPhone", recordedFps: video.metadata.fps,
+                           fileFps: video.metadata.fps, lensMode: .standard)
+    }
+
+    /// "Continue" on the setup step: to the check when the video is already in (import card).
+    func continueFromSetup() {
+        go(to: video == nil ? .source : .preview)
     }
 
     /// Which engine new analyses use, so the screens can label simulated work as simulated.
@@ -184,19 +221,125 @@ final class NewAnalysisFlow {
     // MARK: Video
 
     /// Takes ownership of a temp file from the picker or camera and inspects it.
-    func importVideo(at url: URL, origin: VideoOrigin = .picked) async {
+    func importVideo(at url: URL, origin: VideoOrigin = .picked, camera: CapturedClipInfo? = nil, advance: Bool = true) async {
         isImporting = true
         importError = nil
         defer { isImporting = false }
         do {
-            let metadata = try await VideoInspector.metadata(for: url)
+            let fileMetadata = try await VideoInspector.metadata(for: url)
+            var metadata = fileMetadata
+            // Conformed slow motion: judge and analyse at the true rate.
+            if let camera { metadata.fps = camera.recordedFPS }
             let thumbnail = await VideoInspector.thumbnail(for: url, at: min(2, metadata.durationSeconds / 2))
             if let old = video?.url, old != url { try? FileManager.default.removeItem(at: old) }
             calibration = nil
-            video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail, origin: origin)
-            step = .preview
+            video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail,
+                                  origin: origin, camera: camera, fileFPS: fileMetadata.fps)
+            if advance { step = .preview }
         } catch {
             importError = "We couldn't read that video. It may be damaged or in a format we don't support. Try another video, or record one with Capture Coach."
+        }
+    }
+
+    // MARK: Camera Link (phase 1: import)
+
+    /// Imports a picked file (Photos, Files, or the import card), recognises the camera from its
+    /// name and metadata, and decides its true capture rate, asking once when the file doesn't say.
+    /// A file from no known camera goes through exactly as before.
+    func importCameraClip(at url: URL, originalName: String?, entry: CameraImportEntry = .sourceStep) async {
+        isImporting = true
+        defer { isImporting = false }
+        let facts = await CameraClipInspector.facts(for: url, fileName: originalName)
+        let recognition = CameraRecognizer.recognize(facts)
+        let remembered = CameraLinkSettings.slowMotionMemory(in: defaults).answer(for: recognition.model)
+        let decision = CaptureRateResolver.resolve(facts, camera: recognition.model, remembered: remembered)
+        CameraLinkSettings.noteRecognised(recognition.model, in: defaults)
+
+        let (rate, source): (CaptureRate, CaptureRateSource)
+        switch decision {
+        case .known(let r, let s): (rate, source) = (r, s)
+        case .ask(let fps): (rate, source) = (CaptureRate(fileFPS: fps), .file)
+        }
+        let info = CapturedClipInfo.imported(facts: facts, recognition: recognition, rate: rate, rateSource: source)
+        pendingEntry = entry
+        await importVideo(at: url, origin: .picked, camera: info, advance: false)
+        guard video?.url == url else { return }   // unreadable: importError says so
+        if entry == .importCard, recognition.model.isDJI || recognition.model == .gopro {
+            // A clip clipped on a net post is filmed from behind the bowler (pitch map); the goal picker shows it.
+            if setup.cameraPosition != .behindBowler { chooseGoal(.pitchMap) }
+        }
+        if case .ask(let fps) = decision {
+            slowMotionQuestion = SlowMotionQuestion(cameraName: recognition.model.displayName, fileFPS: fps)
+        } else {
+            advanceAfterCameraImport()
+        }
+    }
+
+    /// The answer to "Was this filmed in slow motion?". Definite answers are remembered for the camera.
+    func answerSlowMotion(_ answer: SlowMotionAnswer) {
+        slowMotionQuestion = nil
+        guard var v = video, var camera = v.camera else { return }
+        let fileFPS = v.fileFPS ?? camera.captureRate.fileFPS
+        camera.captureRate = CaptureRateResolver.rate(fileFPS: fileFPS, answer: answer)
+        camera.rateSource = .userAnswer
+        var memory = CameraLinkSettings.slowMotionMemory(in: defaults)
+        memory.remember(answer, for: camera.camera)
+        CameraLinkSettings.setSlowMotionMemory(memory, in: defaults)
+        v.camera = camera
+        v.metadata.fps = camera.recordedFPS
+        v.report = VideoQualityChecker.check(v.metadata)
+        video = v
+        if step < .preview { advanceAfterCameraImport() }
+    }
+
+    /// "Change" on the check screen: ask the slow-motion question again.
+    func changeSlowMotion() {
+        guard let v = video, let camera = v.camera else { return }
+        slowMotionQuestion = SlowMotionQuestion(cameraName: camera.camera.displayName, fileFPS: v.fileFPS ?? camera.captureRate.fileFPS)
+    }
+
+    /// The person says which field of view they filmed in (the file usually can't tell us).
+    func setLensMode(_ lens: LensMode) {
+        guard var v = video, v.camera != nil else { return }
+        v.camera?.lensMode = lens
+        video = v
+    }
+
+    private func advanceAfterCameraImport() {
+        step = pendingEntry == .importCard ? .setup : .preview
+    }
+
+    /// Copies a file picked in Files (USB-C drive, SD card reader) into the app, then imports it.
+    func importFromFiles(_ picked: URL) async {
+        importError = nil
+        copyProgress = 0
+        let progress: @Sendable (Double) -> Void = { [weak self] p in Task { @MainActor in self?.copyProgress = p } }
+        do {
+            let copy = try await Task.detached { try CameraClipCopier.copy(picked, progress: progress) }.value
+            copyProgress = nil
+            await importCameraClip(at: copy, originalName: picked.lastPathComponent)
+        } catch {
+            copyProgress = nil
+            importError = (error as? CameraImportError)?.message ?? CameraImportError.unreadable.message
+        }
+    }
+
+    /// Copies a clip from the photo library (the import card's "Analyse"), then imports it.
+    func importFromLibrary(_ clip: CameraClipCandidate, library: any CameraClipLibrary) async {
+        guard !isBusy else { return }
+        if step == .pipeline { startOver() }
+        importError = nil
+        copyProgress = 0
+        do {
+            let url = try await library.export(clip, into: FileManager.default.temporaryDirectory) { [weak self] p in
+                Task { @MainActor in self?.copyProgress = p }
+            }
+            copyProgress = nil
+            await importCameraClip(at: url, originalName: clip.fileName, entry: .importCard)
+        } catch {
+            copyProgress = nil
+            step = .source
+            importError = "Photos couldn't hand over that clip. If it's stored in iCloud, check you're online so it can download, then try again."
         }
     }
 
@@ -240,7 +383,7 @@ final class NewAnalysisFlow {
                 let fileName = try env.store.adoptVideo(at: video.url, sessionId: sessionId)
                 let rec = SessionRecord(id: sessionId, createdAt: .now, setup: setup, video: video.metadata,
                                         videoFileName: fileName, stage: .uploading, result: nil,
-                                        accountID: env.currentAccountID)
+                                        accountID: env.currentAccountID, camera: video.camera)
                 try env.store.save(rec)
                 record = rec
                 self.video?.url = env.store.videoURL(for: rec)

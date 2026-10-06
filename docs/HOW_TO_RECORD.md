@@ -142,6 +142,28 @@ tripod **[to test]**.
 **Space and battery:** 240 fps video uses about **0.5 GB a minute**. Free up a few GB, charge the
 phone, and stop recording between overs if you can.
 
+### 4a. Filming with a DJI Osmo Nano (Camera Link phase 1)
+
+The Nano can't be controlled by any app (DJI publishes no API for it), so it records on its own
+and you bring the clip in with **Analyse › Import from camera** (cable or card reader) or from
+Photos after DJI Mimo. Set it up once:
+
+- **Slow Motion · 1080p · 8×** (240 fps). The Nano saves slow motion slowed down, as a 30 fps
+  file. Crick Routes asks once "Was this filmed in slow motion?" and remembers your answer for
+  the camera; the check screen shows "Slow motion 8× → 240 fps" with **Change** if it's wrong.
+- **Field of view: Standard (Dewarp).** The Wide view bends the pitch near the edges; with it the
+  calibration may be less accurate and **length is shown as not measurable** until we have a
+  checked lens profile for the Nano. **[to test: T5, is Dewarp allowed at 240?]**
+- **Stabilisation (EIS) off**: it warps the picture between frames.
+- **Mount it 2–2.5 m high, behind the bowler's stumps**, on a net post or light stand, both sets
+  of stumps in view (the magnetic clip or a clamp). Higher halves the length error
+  ([BALL_TRACKING.md](BALL_TRACKING.md) §4.1). Don't move it between clips.
+- **Heat:** the Nano is rated to **45 °C** and DJI says it gets warm at high frame rates. In
+  strong sun keep it shaded, stop between overs, and expect it may stop on a very hot day
+  **[to test: T7]**. It isn't heat-proof; the gain is that your phone stays in the shade.
+- Space: about 0.9 GB a minute at the top bitrate (calc). "Keep only the deliveries" is coming
+  ([CAMERA_LINK.md](CAMERA_LINK.md) §20).
+
 ---
 
 ## 5. Light

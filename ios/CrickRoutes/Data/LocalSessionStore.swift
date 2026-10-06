@@ -1,6 +1,7 @@
 import Foundation
 import CRContract
 import CRDomain
+import CRCamera
 
 // `SessionSetup` lives in CRDomain so its backward-compatible decoding is tested.
 
@@ -18,6 +19,9 @@ struct SessionRecord: Codable, Identifiable {
     /// The account that created the session (an `AccountID` raw value), `nil` for a guest or
     /// a session saved before accounts existed. Optional, so older files decode unchanged.
     var accountID: String? = nil
+    /// Camera Link: where the clip came from, its true capture rate (and how we know it, e.g. the
+    /// person's slow-motion answer) and lens mode. Optional, so older files decode unchanged.
+    var camera: CapturedClipInfo? = nil
 
     static func newID() -> String {
         "ses_\(Int(Date().timeIntervalSince1970))_\(String(UInt16.random(in: .min ... .max), radix: 16))"

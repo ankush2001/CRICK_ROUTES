@@ -14,6 +14,7 @@
 		75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A6105A2CFD4E39E758B86EC2 /* CRDesign */; };
 		1FA8EECC06EEEAD75EBE4089 /* CRPoseVision in Frameworks */ = {isa = PBXBuildFile; productRef = 5B3CAFCFC346D30C47431166 /* CRPoseVision */; };
 		CDC86F58722C648EDC6C74A0 /* CRBallVision in Frameworks */ = {isa = PBXBuildFile; productRef = 4F5760F9AE24B715886F4440 /* CRBallVision */; };
+		C4A3E1A10000000000CA0001 /* CRCamera in Frameworks */ = {isa = PBXBuildFile; productRef = C4A3E1A10000000000CA0002 /* CRCamera */; };
 		EE34FA6B1270703ADD9AC0D1 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 736B527DFDDF140962D289A7 /* FirebaseCore */; };
 		25A5392A17CDC25D4569E93B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = CA619F9D83F0906A64C95170 /* FirebaseAuth */; };
 		B549266A47E06C1BF737549C /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 49E32C8016604737A058B52A /* FirebaseFirestore */; };
@@ -61,6 +62,7 @@
 				75A12B159ABB2A6B27A4775F /* CRDesign in Frameworks */,
 				1FA8EECC06EEEAD75EBE4089 /* CRPoseVision in Frameworks */,
 				CDC86F58722C648EDC6C74A0 /* CRBallVision in Frameworks */,
+				C4A3E1A10000000000CA0001 /* CRCamera in Frameworks */,
 				EE34FA6B1270703ADD9AC0D1 /* FirebaseCore in Frameworks */,
 				25A5392A17CDC25D4569E93B /* FirebaseAuth in Frameworks */,
 				B549266A47E06C1BF737549C /* FirebaseFirestore in Frameworks */,
@@ -134,6 +136,7 @@
 				A6105A2CFD4E39E758B86EC2 /* CRDesign */,
 				5B3CAFCFC346D30C47431166 /* CRPoseVision */,
 				4F5760F9AE24B715886F4440 /* CRBallVision */,
+				C4A3E1A10000000000CA0002 /* CRCamera */,
 				736B527DFDDF140962D289A7 /* FirebaseCore */,
 				CA619F9D83F0906A64C95170 /* FirebaseAuth */,
 				49E32C8016604737A058B52A /* FirebaseFirestore */,
@@ -412,6 +415,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Crick Routes";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Record your batting so Crick Routes can analyse each delivery, and scan Crick Routes QR codes to add teams and matches. Video stays private to you.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Crick Routes saves your batting videos to Photos only when you ask it to. It can add videos but can't see your other photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Only if you turn on \"Look for new camera clips\": Crick Routes checks the file names and dates of new videos to spot clips from your action camera. Choose Limit Access to share only some videos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -441,6 +445,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Crick Routes";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Record your batting so Crick Routes can analyse each delivery, and scan Crick Routes QR codes to add teams and matches. Video stays private to you.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Crick Routes saves your batting videos to Photos only when you ask it to. It can add videos but can't see your other photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Only if you turn on \"Look for new camera clips\": Crick Routes checks the file names and dates of new videos to spot clips from your action camera. Choose Limit Access to share only some videos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -623,6 +628,10 @@
 		4F5760F9AE24B715886F4440 /* CRBallVision */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CRBallVision;
+		};
+		C4A3E1A10000000000CA0002 /* CRCamera */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CRCamera;
 		};
 		736B527DFDDF140962D289A7 /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;

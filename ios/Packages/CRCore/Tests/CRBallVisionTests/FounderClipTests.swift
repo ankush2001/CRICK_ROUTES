@@ -20,7 +20,9 @@ struct FounderClipTests {
         struct Delivery: Decodable {
             struct Python: Decodable { var first_t: Double; var track_frames: Int; var bounce: [Double]?; var length_m: Double? }
             struct Camera: Decodable { var f_px: Double; var rvec: [Double]; var C: [Double] }
+            struct Documented: Decodable { var speed_kmh: Double?; var speed_range_kmh: [Double]? }
             var window: [Double]
+            var documented: Documented?
             var taps: [String: AnyCodable]
             var python: Python
             var python_camera: Camera
@@ -125,7 +127,7 @@ struct FounderClipTests {
                                       "focal_px": round2(cal.camera.focalPx), "python_first_t": r.python.first_t,
                                       "python_bounce": r.python.bounce as Any, "python_length_m": r.python.length_m as Any]
             if let tb = tracked {
-                let m = BallAnalysis.measure(tb, calibration: cal, bowlerType: .pace, zones: zones, thresholds: t)
+                let m = BallAnalysis.measure(tb, calibration: cal, bowlerType: .pace, zones: zones, fps: info.fps, thresholds: t)
                 row["swift_first_t"] = tb.release
                 row["swift_frames"] = tb.points.count
                 if let b = tb.bounce {
@@ -140,6 +142,32 @@ struct FounderClipTests {
                 }
                 if let pb = r.python.bounce {
                     row["python_bounce_swift_calibration_m"] = cal.lengthFromBatterStumps(bounce: ImagePoint(pb[1], pb[2])).map(round2) as Any
+                }
+                // Speed (docs/SPEED.md): the engine as shipped (both-ends calibration), and the same
+                // Swift fit through the prototype's own camera (bowler's end only), like for like.
+                row["python_speed_kmh"] = r.documented?.speed_kmh as Any
+                row["python_speed_range_kmh"] = r.documented?.speed_range_kmh as Any
+                if let s = m.speed {
+                    row["swift_speed_kmh"] = s.kph
+                    row["swift_speed_range_kmh"] = [s.lowKph, s.highKph]
+                    row["swift_speed_confidence"] = s.confidence
+                    row["swift_vertical_accel"] = s.verticalAccel
+                    row["swift_speed_budget"] = ["fit": s.budget.fit, "calibration": s.budget.calibration, "ball": s.budget.ballType,
+                                                 "start": s.budget.trackStart, "bounce": s.budget.bounceFrame]
+                    row["swift_speed_frames"] = s.frames
+                    row["swift_speed_rms_px"] = s.rmsPx
+                } else {
+                    row["swift_speed_gap"] = String(describing: m.speedGap)
+                }
+                var wide = t
+                wide.maxSpeedHalfWidthKph = 1000
+                if case .success(let s) = BallSpeed.measure(tb, calibration: cal, fps: info.fps, thresholds: wide), m.speed == nil {
+                    row["swift_speed_unshown_kmh"] = [s.kph, s.lowKph, s.highKph]
+                }
+                let pyCal = PitchCalibration(camera: pyCam, rmsErrorPx: 0, covariance: [Double](repeating: 0, count: 49), usedGravity: false)
+                if case .success(let s) = BallSpeed.measure(tb, calibration: pyCal, fps: info.fps, thresholds: wide) {
+                    row["swift_speed_python_camera_kmh"] = s.kph
+                    row["swift_vertical_accel_python_camera"] = s.verticalAccel
                 }
             } else {
                 row["swift_first_t"] = "not tracked"

@@ -14,13 +14,16 @@ import Foundation
 // Air drag is modelled for a leather ball; a tennis ball is part of the error budget.
 //
 // Every speed comes with a 95 % range from an error budget (as the prototype):
-//   half-width = √((1.96 fit)² + (1.96 calibration)² + ball type² + track start² + bounce frame²)
+//   half-width = √((1.96 fit)² + (1.96 calibration)² + ball type² + track start² + bounce frame² + (1.96 model)²)
 // - fit: the speed's standard deviation from the fit's covariance and the pixel noise;
 // - calibration: the camera's 7×7 covariance (focal length, tilt, position) propagated through
 //   the fit (the prototype moved focal length and tilt only);
 // - ball type: leather vs tennis-ball drag;
 // - track start: refit without the first 5 frames (hand and arm blur near release);
-// - bounce frame: the true bounce can be up to one frame either side.
+// - bounce frame: the true bounce can be up to one frame either side;
+// - model: unmodelled error (rolling shutter, lens distortion, the calibration model). Not in the
+//   prototype: added because two calibrations of the founder's clip (both ends vs the bowler's end)
+//   disagreed by 3–8 km/h, more than the other terms allow (docs/SPEED.md §13).
 // Timing uses the video's own frame times; `timeScale` turns file seconds into real seconds for
 // slow motion written at a lower rate (contract 1.3 `input.capture.recordedFps`, Camera Link).
 
@@ -43,6 +46,9 @@ public struct SpeedBudget: Sendable, Equatable, Codable {
     public var ballType: Double
     public var trackStart: Double
     public var bounceFrame: Double
+    /// Unmodelled error (`BallThresholds.speedModelSigmaKph` at 95 %): rolling shutter, lens
+    /// distortion, the calibration model itself.
+    public var model: Double = 0
 }
 
 /// One delivery's speed: the estimate at the first tracked point (0.3–0.6 m out of the hand,
@@ -151,8 +157,8 @@ public enum BallSpeed {
         let frame = 1 / max(fps, 1)   // one capture frame, real seconds
         let bounceShift = [-1.0, 1.0].compactMap { s in refit(tb: tb + s * frame).map { abs($0.speed - sp) } }.max() ?? 0
         let budget = SpeedBudget(fit: 1.96 * base.speedSD * 3.6, calibration: 1.96 * calibSD * 3.6, ballType: abs(ballShift) * 3.6,
-                                 trackStart: abs(skipShift) * 3.6, bounceFrame: bounceShift * 3.6)
-        let half = [budget.fit, budget.calibration, budget.ballType, budget.trackStart, budget.bounceFrame]
+                                 trackStart: abs(skipShift) * 3.6, bounceFrame: bounceShift * 3.6, model: 1.96 * t.speedModelSigmaKph)
+        let half = [budget.fit, budget.calibration, budget.ballType, budget.trackStart, budget.bounceFrame, budget.model]
             .reduce(0) { $0 + $1 * $1 }.squareRoot()
         guard half <= t.maxSpeedHalfWidthKph else { return .failure(.rangeTooWide(halfWidthKph: round1(half))) }
         func r1(_ v: Double) -> Double { round1(v) }
@@ -160,7 +166,7 @@ public enum BallSpeed {
             kph: r1(kph), lowKph: r1(kph - half), highKph: r1(kph + half), confidence: confidence(halfWidthKph: half, thresholds: t),
             verticalAccel: (base.params[6] * 100).rounded() / 100,
             budget: SpeedBudget(fit: r1(budget.fit), calibration: r1(budget.calibration), ballType: r1(budget.ballType),
-                                trackStart: r1(budget.trackStart), bounceFrame: r1(budget.bounceFrame)),
+                                trackStart: r1(budget.trackStart), bounceFrame: r1(budget.bounceFrame), model: r1(budget.model)),
             frames: base.kept.count, rmsPx: (base.rmsPx * 100).rounded() / 100))
     }
 

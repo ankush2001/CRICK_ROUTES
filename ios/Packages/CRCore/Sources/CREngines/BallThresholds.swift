@@ -90,6 +90,11 @@ public struct BallThresholds: Sendable, Equatable {
     /// Fitted vertical acceleration (m/s²): gravity minus spin lift. The founder's clip gave −7.0
     /// to −10.7; outside this the fit has found something a ball doesn't do.
     public var plausibleVerticalAccel: ClosedRange<Double> = -18.0 ... -3.0
+    /// Unmodelled speed error, km/h (one standard deviation): rolling shutter, lens distortion and
+    /// the calibration model. Set so the founder's clip's two calibrations (both ends vs bowler's
+    /// end, 3–8 km/h apart) sit inside each other's ranges; the radar session replaces it with a
+    /// measured spread (docs/SPEED.md §13).
+    public var speedModelSigmaKph = 3.0
     /// A 95 % half-width this tight or tighter earns full confidence (before the cap).
     public var speedFullConfidenceHalfKph = 3.0
     /// Wider than this 95 % half-width a speed is "not measurable"; at it, confidence is the floor (0.3).

@@ -140,7 +140,7 @@ struct CaptureTimingTests {
         #expect(why == .lensNotCorrected)
         let w = OnDeviceAnalysis.skippedWarning(why, .standard)
         #expect(w?.code == .lensNotCorrected)
-        #expect(w?.affects == [.pitchLocation])
+        #expect(w?.affects == [.pitchLocation, .ballSpeed])   // no length means no bounce-fit speed either
         // Standard (Dewarp) and unknown lenses still run.
         c.capture?.lensMode = .standard
         if case .failure(let other) = BallAnalysis.gate(context: c, fps: 240, width: smallPitch.width, height: smallPitch.height) {

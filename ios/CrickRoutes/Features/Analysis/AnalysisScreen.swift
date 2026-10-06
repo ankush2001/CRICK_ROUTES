@@ -197,6 +197,9 @@ struct AnalysisScreen: View {
                 legend
             } else if let strip = model.lengthStrip {
                 LengthStripView(model: model, strip: strip)
+                if let speed = model.speedSummary { SpeedSummaryView(model: model, summary: speed) }
+            } else if let speed = model.speedSummary {
+                SpeedSummaryView(model: model, summary: speed)
             } else {
                 filterBar
                 ContentUnavailableView {

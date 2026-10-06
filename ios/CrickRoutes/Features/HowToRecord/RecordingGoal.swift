@@ -20,7 +20,7 @@ enum RecordingGoal: String, CaseIterable, Identifiable {
         switch self {
         case .batting: "Footwork, head and balance. Film side-on."
         case .pitchMap: "Where the ball pitches. Film from behind the bowler."
-        case .speed: "How fast the ball is. Coming soon."
+        case .speed: "How fast the ball is (beta). Film from behind the bowler at 240 fps."
         }
     }
 
@@ -32,19 +32,29 @@ enum RecordingGoal: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Speed waits for the ball tracker and pitch map (BALL_TRACKING.md D1): not selectable yet.
-    var isAvailable: Bool { self != .speed }
+    /// Every goal can be picked (speed opened 2026-10-06 as beta). Kept for goals still to come.
+    var isAvailable: Bool { true }
 
-    /// The camera position the goal asks for. Speed's best view is side-on (§1), kept for when it opens.
+    /// The camera position the goal asks for. Speed is measured behind the bowler for now (the
+    /// pitch map's view and calibration); side-on speed is designed but not built (docs/SPEED.md).
     var cameraPosition: CameraPosition {
         switch self {
-        case .batting, .speed: .sideOnOff
-        case .pitchMap: .behindBowler
+        case .batting: .sideOnOff
+        case .pitchMap, .speed: .behindBowler
         }
     }
 
-    /// The goal a camera position belongs to, or `nil` for positions no goal asks for
-    /// (behind the batter, not sure). Speed never comes back: it can't be picked yet.
+    /// What this goal needs on top of its camera setup (speed only).
+    var setupNote: String? {
+        switch self {
+        case .speed: "Speed is beta. Record in Slo-mo at 240 fps, on a tripod (2–2.5 m high if you can), with the ball in view from the bowler's hand to where it lands. Then tap the stumps and creases at both ends. Each speed comes with a likely range and isn't checked against a radar gun yet. Side-on speed is coming."
+        default: nil
+        }
+    }
+
+    /// The goal a camera position belongs to, or `nil` for positions no goal asks for (behind the
+    /// batter, not sure). Behind the bowler reads back as Pitch map: Speed uses the same view, so
+    /// the flow remembers which of the two was picked (`NewAnalysisFlow.goal`).
     init?(cameraPosition: CameraPosition) {
         switch cameraPosition {
         case .sideOnOff, .sideOnLeg: self = .batting

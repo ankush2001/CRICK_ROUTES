@@ -11,7 +11,10 @@ struct HowToRecordTests {
     @Test func eachGoalSetsItsCameraPosition() {
         #expect(RecordingGoal.batting.cameraPosition == .sideOnOff)
         #expect(RecordingGoal.pitchMap.cameraPosition == .behindBowler)
-        #expect(RecordingGoal.speed.cameraPosition == .sideOnOff)
+        #expect(RecordingGoal.speed.cameraPosition == .behindBowler, "speed is measured behind the bowler for now")
+        #expect(RecordingGoal.speed.setup == .behindBowler)
+        #expect(RecordingGoal.speed.setupNote?.contains("240 fps") == true)
+        #expect(RecordingGoal.pitchMap.setupNote == nil && RecordingGoal.batting.setupNote == nil)
         #expect(RecordingGoal.pitchMap.setup == .behindBowler)
         #expect(RecordingGoal.batting.setup == .sideOn)
     }
@@ -24,12 +27,13 @@ struct HowToRecordTests {
         #expect(RecordingGoal(cameraPosition: .unknown) == nil)
     }
 
-    @Test func onlySpeedIsComingSoon() {
-        #expect(RecordingGoal.allCases.filter { !$0.isAvailable } == [.speed])
-        #expect(RecordingGoal.speed.subtitle.contains("Coming soon"))
+    @Test func speedIsOpenAsBeta() {
+        #expect(RecordingGoal.allCases.filter { !$0.isAvailable }.isEmpty)
+        #expect(!RecordingGoal.speed.subtitle.contains("Coming soon"))
+        #expect(RecordingGoal.speed.subtitle.contains("beta") && RecordingGoal.speed.subtitle.contains("240 fps"))
     }
 
-    @Test func choosingAGoalInTheFlowSetsTheSetupAndSpeedIsIgnored() throws {
+    @Test func choosingAGoalInTheFlowSetsTheSetupAndSpeedSharesTheBehindBowlerView() throws {
         try withSandbox { sb in
             let env = try sb.environment()
             let flow = sb.withGlobals { NewAnalysisFlow(env: env) }
@@ -38,7 +42,9 @@ struct HowToRecordTests {
             #expect(flow.setup.cameraPosition == .behindBowler)
             #expect(flow.goal == .pitchMap)
             flow.chooseGoal(.speed)
-            #expect(flow.setup.cameraPosition == .behindBowler, "speed can't be picked yet")
+            #expect(flow.setup.cameraPosition == .behindBowler)
+            #expect(flow.goal == .speed, "the flow remembers Speed, not Pitch map, for the same view")
+            #expect(flow.needsCalibration, "speed needs the both-ends calibration too")
             flow.setup.cameraPosition = .behindBatter
             #expect(flow.goal == nil)
             flow.chooseGoal(.batting)

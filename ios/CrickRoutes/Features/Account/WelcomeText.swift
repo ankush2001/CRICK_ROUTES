@@ -26,7 +26,7 @@ enum WelcomeText {
                 body: "Footwork, head and balance, measured on your iPhone.", beta: true),
         // Shown as "Pitch map (length) · Beta": the title with the Beta chip.
         Feature(id: "pitchMap", symbol: "scope", title: "Pitch map (length)",
-                body: "How far down the pitch each ball bounces, filmed from behind the bowler. Needs a quick calibration (you tap the stumps), and accuracy isn't checked yet. Line and speed are coming.", beta: true),
+                body: "How far down the pitch each ball bounces, filmed from behind the bowler. Needs a quick calibration (you tap the stumps), and accuracy isn't checked yet. Speed comes from the same video as a likely range (beta); line is coming.", beta: true),
     ]
 
     static let betaChip = "Beta"

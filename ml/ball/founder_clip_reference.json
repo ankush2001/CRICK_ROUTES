@@ -1,5 +1,5 @@
 {
- "_about": "Founder's clip ses_1790779986_fb09.mov (never committed). Taps: near end from the snapped crease lines of ml/speed/setups.json, far end tapped by eye on 6x crops (Ravi, 2026-10-02); upright 1080x1920 px. python: the prototype re-run on 2026-10-02 (track_ball + extend_track + speed_fit, shared-f calibration from the bowler's end only). documented: docs/SPEED.md section 11.",
+ "_about": "Founder's clip ses_1790779986_fb09.mov (never committed). Taps: near end from the snapped crease lines of ml/speed/setups.json, far end tapped by eye on 6x crops (Ravi, 2026-10-02); upright 1080x1920 px. python: the prototype re-run on 2026-10-02 (track_ball + extend_track + speed_fit, shared-f calibration from the bowler's end only). documented: docs/SPEED.md section 11. documented.speed_kmh / speed_range_kmh: the prototype's bounce-anchored speeds and 95% ranges (docs/SPEED.md section 11); null = not measurable (no bounce found).",
  "candidates_python": [
   [
    9.53,
@@ -103,7 +103,12 @@
    },
    "documented": {
     "bounce_t": 57.04,
-    "length_m": 8.3
+    "length_m": 8.3,
+    "speed_kmh": 87,
+    "speed_range_kmh": [
+     77,
+     96
+    ]
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -171,7 +176,12 @@
    },
    "documented": {
     "bounce_t": 99.83,
-    "length_m": 9.5
+    "length_m": 9.5,
+    "speed_kmh": 91,
+    "speed_range_kmh": [
+     81,
+     102
+    ]
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -239,7 +249,12 @@
    },
    "documented": {
     "bounce_t": 141.84,
-    "length_m": 8.4
+    "length_m": 8.4,
+    "speed_kmh": 89,
+    "speed_range_kmh": [
+     79,
+     100
+    ]
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -303,7 +318,9 @@
    },
    "documented": {
     "bounce_t": null,
-    "length_m": null
+    "length_m": null,
+    "speed_kmh": null,
+    "speed_range_kmh": null
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -371,7 +388,12 @@
    },
    "documented": {
     "bounce_t": 212.43,
-    "length_m": 9.9
+    "length_m": 9.9,
+    "speed_kmh": 95,
+    "speed_range_kmh": [
+     83,
+     106
+    ]
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -439,7 +461,12 @@
    },
    "documented": {
     "bounce_t": 247.45,
-    "length_m": 8.2
+    "length_m": 8.2,
+    "speed_kmh": 103,
+    "speed_range_kmh": [
+     89,
+     117
+    ]
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -503,7 +530,9 @@
    },
    "documented": {
     "bounce_t": null,
-    "length_m": null
+    "length_m": null,
+    "speed_kmh": null,
+    "speed_range_kmh": null
    },
    "python_camera": {
     "f_px": 1282.3,
@@ -519,5 +548,6 @@
     ]
    }
   }
- }
+ },
+ "clip": "ses_1790779986_fb09.mov"
 }

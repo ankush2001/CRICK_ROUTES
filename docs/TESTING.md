@@ -5,8 +5,8 @@ Three layers, from fastest to slowest. All of them run in CI; the UI tests only 
 
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
-| Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~25 s (291 tests) |
-| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~50 s incl. build (about 235 tests) |
+| Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~35 s (495 tests, 2026-10-06) |
+| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~50 s incl. build (302 tests, 2026-10-06) |
 | UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~7 min (13 tests, 2 screenshot-only skipped) |
 
 Engine accuracy on real, labelled clips: `make eval CR_EVAL_DIR=…` on the Mac only (never CI: the
@@ -213,7 +213,9 @@ final class MyUITests: SandboxedUITestCase {
   `setupDiagram`, `setupCard.howToRecord`, `howToRecord.done`, `checklist.skip`,
   `checklist.item.<id>`, `source.howToRecord`, `liveCheck.<kind>`, `onboarding.ourPromise`,
   `setupCard.calibrationNext`, `preview.calibrate`, `calibration.<frame|use|skip|undo|reset|verdict|progress>`,
-  `lengthStrip`, `lengthStrip.<median|measured|validation>`, `lengthStrip.reason.<reason>`.
+  `lengthStrip`, `lengthStrip.<median|measured|validation>`, `lengthStrip.reason.<reason>`,
+  `speedSummary.<median|fastest|measured|validation>`, `speedSummary.reason.<reason>`, `deliveryCard.speed`,
+  `setupCard.goalNote`.
   Don't put an identifier on a container (a card's `VStack`): SwiftUI hands it to every child and
   hides theirs. Sheets are found by their navigation title (`app.navigationBars["Wide"]`).
 - Cards and rows often combine their texts into one element: use `app.element(labelContaining:)`.
@@ -235,6 +237,16 @@ A seeded length-only result (`-seedLengthSession -openSession ses_ondevice_pose_
 strip, its median and "Ball 3: Bounce not found"; and the calibration screen on a drawn pitch
 (`-calibrationDemo`) accepts six taps (`PitchMapLengthUITests`, Cycle 2 #1; screenshots with
 `TEST_RUNNER_CR_UI_SCREENSHOTS=1`).
+The same seeded session (contract 1.3 golden, three speeds) shows the speed summary's median and
+fastest as ranges with their sample size, the ball card's "… · Beta" speed, a "No bounce seen"
+reason with its fix and the "radar gun" note (`SpeedUITests`, ball speed beta).
+
+**Ball speed tests.** `CREnginesTests/BallSpeedTests` fly synthetic balls with known speed and spin
+(drag, a constant vertical acceleration) through the synthetic behind-the-bowler camera at 240 fps
+with 0.5 px noise: the fit recovers the speed within 2 km/h and the spin lift within 2 m/s², the 95 %
+range holds the truth (also with the bounce between frames), slow motion is rescaled, and no
+bounce, too few frames, a random track and a too-wide range are "not measurable". The founder's
+clip comparison is local only (`CRBallVisionTests/FounderClipTests`, `CR_FOUNDER_CLIP=…`).
 
 **Share card images for a PR.** `ShareCardTests.writeSnapshots` writes every card type as a JPG when
 run with `TEST_RUNNER_CR_SHARE_CARD_SNAPSHOTS=<folder>`, and

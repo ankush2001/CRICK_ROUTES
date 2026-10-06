@@ -92,6 +92,10 @@ final class AnalysisModel {
     /// the pitch map. Nil when the result has line, is simulated, or no ball pass was asked for.
     var lengthStrip: LengthStrip? { hasPitchData ? nil : LengthStrip.make(result: result, zones: zones) }
 
+    /// Ball speed with ranges (contract 1.3, on-device): nil for simulated results and for side-on
+    /// pose-only sessions.
+    var speedSummary: SpeedSummary? { SpeedSummary.make(result: result) }
+
     /// Deliveries passing the active filters (evidence reel overrides category filters).
     func isVisible(_ d: Delivery) -> Bool {
         if let evidence { return evidence.deliveryIds.contains(d.id) }

@@ -128,6 +128,44 @@ func pitchTaps(_ s: EvalLabelFile.CalibrationSegment) -> PitchTaps? {
                      batterCreaseLeft: fl, batterCreaseRight: fr, bowlerStumpsTop: p(.nearStumpsTop), batterStumpsTop: p(.farStumpsTop))
 }
 
+/// The prototype's speeds for a clip (`ml/ball/founder_clip_reference.json`), by first tracked time.
+/// A sanity check only: the prototype is not ground truth (docs/SPEED.md §7 needs a radar gun).
+func prototypeSpeeds(_ root: URL, clip: String) -> [(time: Double, kph: Double, range: [Double])] {
+    struct Ref: Decodable {
+        struct D: Decodable {
+            struct P: Decodable { var first_t: Double }
+            struct Doc: Decodable { var speed_kmh: Double?; var speed_range_kmh: [Double]? }
+            var python: P
+            var documented: Doc?
+        }
+        var clip: String?
+        var deliveries: [String: D]
+    }
+    let url = root.appendingPathComponent("ml/ball/founder_clip_reference.json")
+    guard let ref = try? JSONDecoder().decode(Ref.self, from: Data(contentsOf: url)), ref.clip == clip else { return [] }
+    return ref.deliveries.values.compactMap { d in
+        guard let v = d.documented?.speed_kmh, let r = d.documented?.speed_range_kmh else { return nil }
+        return (d.python.first_t, v, r)
+    }.sorted { $0.time < $1.time }
+}
+
+/// Engine speed vs the prototype: (engine, engine range, prototype) for each ball both measured.
+struct PrototypeAgreement {
+    var pairs: [(engine: Double, low: Double, high: Double, prototype: Double)] = []
+    var prototypeOnly = 0
+
+    var note: String {
+        guard !pairs.isEmpty else { return "Ball speed: no ground truth yet (no radar-gun readings in the labels)." }
+        let diffs = pairs.map { $0.engine - $0.prototype }
+        let mean = diffs.reduce(0, +) / Double(diffs.count)
+        let inside = pairs.filter { $0.low <= $0.prototype && $0.prototype <= $0.high }.count
+        let lo = diffs.min() ?? 0, hi = diffs.max() ?? 0
+        return String(format: "Ball speed: no ground truth yet (no radar-gun readings in the labels). As a sanity check only, against the Python prototype on %d %@: the engine read %+.1f km/h on average (%+.1f to %+.1f), and the prototype's estimate was inside the engine's 95%% range on %d of %d%@. The two use different calibrations (both ends vs the bowler's end), so this is not an accuracy figure.",
+                      pairs.count, pairs.count == 1 ? "ball" : "balls", mean, lo, hi, inside, pairs.count,
+                      prototypeOnly > 0 ? "; \(prototypeOnly) more had a prototype speed but none from the engine" : "")
+    }
+}
+
 func labelFiles(in dir: URL) -> [URL] {
     let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: nil)
     var out: [URL] = []
@@ -154,6 +192,7 @@ func run() async throws {
     var engine: AccuracyReport.Engine?
     var reviewed = true
     var labellers = Set<String>()
+    var agreement = PrototypeAgreement()
 
     for file in files {
         let labels = try EvalLabelFile.decode(Data(contentsOf: file))
@@ -194,6 +233,31 @@ func run() async throws {
         }
         for r in comparison.rows { print("   \(r.labelId) → \(r.engineId ?? "not found")  \(r.notes.joined(separator: "; "))") }
         total.merge(comparison)
+
+        // Speed: engine vs the prototype (sanity only), and the engine's speeds for the terminal.
+        let engineSpeeds = runs.flatMap { run in run.result.deliveries.filter { run.range.contains($0.timing.release ?? -1) } }
+            .compactMap { d -> (Double, Double, ClosedRange<Double>)? in
+                guard let r = d.timing.release, let s = d.ball?.speedKph, let range = d.ball?.speedRange else { return nil }
+                return (r, s.value, range)
+            }
+        for run in runs {
+            for d in run.result.deliveries where d.timing.release.map(run.range.contains) == true {
+                print(String(format: "   %@ %.2f–%.2f release %.2f bounce %@ length %@ speed %@", d.id, d.timing.start, d.timing.end,
+                             d.timing.release ?? -1, d.timing.bounce.map { String(format: "%.2f", $0) } ?? "–",
+                             d.ball?.lengthM.map { String(format: "%.2f", $0.value) } ?? "–",
+                             d.ball?.speedKph.map { String(format: "%.1f", $0.value) } ?? "–"))
+            }
+            for w in run.result.warnings where w.code == .speedNotMeasurable { print("   \(w.message)") }
+        }
+        for (t, v, range) in engineSpeeds { print(String(format: "   speed at %.2f s: %.1f km/h (%.1f–%.1f)", t, v, range.lowerBound, range.upperBound)) }
+        for p in prototypeSpeeds(root, clip: labels.clip.file) {
+            if let e = engineSpeeds.first(where: { abs($0.0 - p.time) < 0.5 }) {
+                agreement.pairs.append((e.1, e.2.lowerBound, e.2.upperBound, p.kph))
+                print(String(format: "   prototype at %.2f s: %.0f km/h, engine %.1f", p.time, p.kph, e.1))
+            } else {
+                agreement.prototypeOnly += 1
+            }
+        }
     }
 
     let date = opts.date ?? {
@@ -206,7 +270,8 @@ func run() async throws {
     let report = AccuracyReport.make(
         from: total, date: date, engine: engine, summary: summary, labelsReviewed: reviewed,
         labelledBy: labellers.sorted().joined(separator: "; "),
-        notes: "Agreement is out of the balls where both the person and the engine gave a value; error metrics count as agreeing within their tolerance. Generated by `make eval`; clips and labels stay outside git.")
+        notes: "Agreement is out of the balls where both the person and the engine gave a value; error metrics count as agreeing within their tolerance. "
+            + agreement.note + " Generated by `make eval`; clips and labels stay outside git.")
     print("\n" + report.markdown())
 
     let json = opts.json ?? root.appendingPathComponent("contract/config/accuracy.v1.json")

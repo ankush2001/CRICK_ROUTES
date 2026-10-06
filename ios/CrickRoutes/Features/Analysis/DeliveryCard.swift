@@ -46,6 +46,13 @@ struct DeliveryCard: View {
                       delivery.movement?.headStability?.confidence, accuracy: .headStability)
                 field("Balance", delivery.movement?.balanceAtContact.map { Copy.balance($0.value) },
                       delivery.movement?.balanceAtContact?.confidence, accuracy: .balance)
+                if let speed = model.speedSummary {
+                    // Never a bare number: the estimate, its range and Beta, or "not measurable".
+                    let r = speed.reading(for: delivery.id)
+                    field("Speed", r.map(SpeedCopy.cardText), r?.confidence, accuracy: .ballSpeed,
+                          spoken: r.map { "\(SpeedCopy.spoken($0.kph, $0.lowKph, $0.highKph)). Beta" })
+                        .accessibilityIdentifier("deliveryCard.speed")
+                }
                 field("Runs", runsText, nil, measured: false, userLabelled: delivery.outcome?.runs?.source == .userLabeled)
             }
 
@@ -101,14 +108,15 @@ struct DeliveryCard: View {
     /// A measured field shows its value and badge, or only a "Not measurable" badge (no guess).
     /// Runs aren't measured: the user labels them.
     private func field(_ label: String, _ value: String?, _ confidence: Double?, measured: Bool = true,
-                       userLabelled: Bool = false, accuracy: AccuracyMetricID? = nil) -> some View {
+                       userLabelled: Bool = false, accuracy: AccuracyMetricID? = nil, spoken: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             CRMicroLabel(label)
             if let value {
                 Text(value)
                     .font(CRFont.headline)
                     .foregroundStyle(CRColor.textPrimary)
-                    .lineLimit(2).minimumScaleFactor(0.8)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8)
+                    .accessibilityLabel(spoken ?? value)
             } else if !measured {
                 Text("Not labelled").font(CRFont.headline).foregroundStyle(CRColor.textSecondary)
             }

@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["analysisVersion", "engine", "sessionId", "createdAt", "status", "input", "context", "overallConfidence", "deliveries", "warnings"],
   "properties": {
-    "analysisVersion": { "enum": ["1.0", "1.1", "1.2", "1.3"], "description": "Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE. 1.3 adds input.capture (where the video came from, its true capture rate and lens mode) and warning LENS_NOT_CORRECTED." },
+    "analysisVersion": { "enum": ["1.0", "1.1", "1.2", "1.3"], "description": "Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE. 1.3 adds input.capture (where the video came from, its true capture rate and lens mode) and warning LENS_NOT_CORRECTED. 1.3 (ball speed) adds ball.speedRangeKph, ball.speedMethod and warning SPEED_NOT_MEASURABLE." },
     "engine": { "$ref": "#/$defs/Engine" },
     "sessionId": { "$ref": "#/$defs/Id" },
     "createdAt": { "type": "string", "format": "date-time" },
@@ -148,8 +148,8 @@
       "required": ["code", "message"],
       "properties": {
         "code": {
-          "enum": ["SIMULATED_DATA", "LOW_FPS", "CAMERA_MOVING", "NO_CALIBRATION", "MULTIPLE_BATTERS", "BALL_NOT_DETECTED", "POOR_LIGHTING", "INSUFFICIENT_DELIVERIES", "LOW_RESOLUTION", "BOUNCE_NOT_FOUND", "BALL_OUT_OF_FRAME", "STUMPS_NOT_VISIBLE", "LENS_NOT_CORRECTED"],
-          "description": "Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used). Since 1.3: LENS_NOT_CORRECTED (filmed with a wide lens and no validated lens profile, so lengths are not measurable)."
+          "enum": ["SIMULATED_DATA", "LOW_FPS", "CAMERA_MOVING", "NO_CALIBRATION", "MULTIPLE_BATTERS", "BALL_NOT_DETECTED", "POOR_LIGHTING", "INSUFFICIENT_DELIVERIES", "LOW_RESOLUTION", "BOUNCE_NOT_FOUND", "BALL_OUT_OF_FRAME", "STUMPS_NOT_VISIBLE", "LENS_NOT_CORRECTED", "SPEED_NOT_MEASURABLE"],
+          "description": "Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used). Since 1.3: LENS_NOT_CORRECTED (filmed with a wide lens and no validated lens profile, so lengths are not measurable). Since 1.3: SPEED_NOT_MEASURABLE (the balls named before the colon, or the whole video, have no speed; the message says why)."
         },
         "message": { "type": "string" },
         "affects": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/Capability" } }
@@ -226,7 +226,12 @@
           "type": "object", "additionalProperties": false,
           "properties": {
             "pitch": { "$ref": "#/$defs/MeasuredPitchPoint", "description": "Where the ball bounced. Absent for full tosses or when not detectable." },
-            "speedKph": { "$ref": "#/$defs/MeasuredNumber" },
+            "speedKph": { "$ref": "#/$defs/MeasuredNumber", "description": "Release speed, km/h. From 1.3 a non-simulated engine always gives speedRangeKph with it." },
+            "speedRangeKph": {
+              "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 },
+              "description": "Since 1.3. The 95 % range of speedKph, [low, high] km/h, from the engine's error budget (calibration, frame timing, fit). Apps never show a measured speed without it."
+            },
+            "speedMethod": { "enum": ["BOUNCE_FIT", "SIDE_ON_TIMING"], "description": "Since 1.3. BOUNCE_FIT: behind the bowler, a flight fit from release to the bounce anchored on the calibrated pitch (docs/SPEED.md). SIDE_ON_TIMING: side-on, time over a known stretch of pitch (designed, not built)." },
             "lengthM": { "$ref": "#/$defs/MeasuredNumber", "description": "Since 1.2. Where the ball bounced as its distance from the batter's stumps along the pitch, metres (equals pitch.y). Engines that measure length but not line report this and omit pitch. Clients derive the length zone from it." }
           }
         },

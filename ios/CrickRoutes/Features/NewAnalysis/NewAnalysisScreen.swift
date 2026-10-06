@@ -180,7 +180,7 @@ private struct SetupStep: View {
                         withAnimation(CRMotion.select) { flow.chooseGoal(goal) }
                     }
                     if let goal = flow.goal {
-                        SetupCard(setup: goal.setup) { showingGuide = true }
+                        SetupCard(setup: goal.setup, note: goal.setupNote) { showingGuide = true }
                     } else {
                         otherAngleNote
                     }

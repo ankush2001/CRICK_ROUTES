@@ -28,6 +28,7 @@ public struct PitchPoint: Codable, Sendable, Equatable, Hashable {
 /// 1.2 (additive): `ball.lengthM`, `calibration.extraImagePoints`, calibration method
 /// `TAP_STUMPS_BOTH_ENDS` and warnings `BOUNCE_NOT_FOUND`, `BALL_OUT_OF_FRAME`, `STUMPS_NOT_VISIBLE`.
 /// 1.3 (additive): `input.capture` (`CaptureInfo`) and warning `LENS_NOT_CORRECTED`.
+/// 1.3 (additive, ball speed): `ball.speedRangeKph`, `ball.speedMethod` and warning `SPEED_NOT_MEASURABLE`.
 public struct AnalysisResult: Codable, Sendable, Equatable {
     public var analysisVersion: String
     public var engine: EngineInfo
@@ -276,11 +277,25 @@ public struct Delivery: Codable, Sendable, Equatable, Identifiable {
         /// pitch in metres (the same as `pitch.y`). Engines that measure length but not line report
         /// this and leave `pitch` out.
         public var lengthM: Measured<Double>?
+        /// Contract 1.3: the 95 % range of `speedKph`, `[low, high]` km/h. A measured (not
+        /// simulated) speed always has one: the app never shows a speed without its range.
+        public var speedRangeKph: [Double]?
+        /// Contract 1.3: how `speedKph` was measured.
+        public var speedMethod: SpeedMethod?
 
-        public init(pitch: Measured<PitchPoint>? = nil, speedKph: Measured<Double>? = nil, lengthM: Measured<Double>? = nil) {
+        public init(pitch: Measured<PitchPoint>? = nil, speedKph: Measured<Double>? = nil, lengthM: Measured<Double>? = nil,
+                    speedRangeKph: [Double]? = nil, speedMethod: SpeedMethod? = nil) {
             self.pitch = pitch
             self.speedKph = speedKph
             self.lengthM = lengthM
+            self.speedRangeKph = speedRangeKph
+            self.speedMethod = speedMethod
+        }
+
+        /// `speedRangeKph` as a range, when it is well formed.
+        public var speedRange: ClosedRange<Double>? {
+            guard let r = speedRangeKph, r.count == 2, r[0] <= r[1] else { return nil }
+            return r[0]...r[1]
         }
 
         /// The bounce's distance from the batter's stumps, from whichever field the engine filled.

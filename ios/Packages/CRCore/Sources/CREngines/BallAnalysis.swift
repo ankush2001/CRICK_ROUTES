@@ -28,6 +28,9 @@ public struct BallDelivery: Sendable, Equatable {
     public var gap: LengthGap?
     /// How sure we are this is a bowled ball (track length), capped like everything else.
     public var trackConfidence: Double
+    /// Release speed with its 95 % range (`BallSpeed`), or nil with `speedGap` saying why.
+    public var speed: SpeedReading? = nil
+    public var speedGap: SpeedGap? = nil
 }
 
 /// The ball side of an on-device analysis: either why it didn't run, or what it found.
@@ -104,7 +107,8 @@ public enum BallAnalysis {
                 guard let tracked = try await track(url: url, window: window, region: region,
                                                     calibration: calibration, fps: fps, source: source, thresholds: t) else { continue }
                 if found.contains(where: { abs($0.ball.release - tracked.release) < 0.5 }) { continue }
-                found.append(measure(tracked, calibration: calibration, bowlerType: bowlerType(context), zones: zones, thresholds: t))
+                found.append(measure(tracked, calibration: calibration, bowlerType: bowlerType(context), zones: zones,
+                                     fps: fps, thresholds: t))
             }
         }
         progress(1)
@@ -215,9 +219,20 @@ public enum BallAnalysis {
     static let maxClutterPerFrame = 8.0
     static let maxHeadingDegrees = 30.0
 
-    /// Length and its confidence for a tracked ball.
+    /// Length and speed, each with its confidence, for a tracked ball. `fps` is the true capture
+    /// rate (`input.fps`; `capture.recordedFps` once Camera Link's contract fields land).
     static func measure(_ ball: TrackedBall, calibration: PitchCalibration, bowlerType: BowlerType?, zones: ZoneClassifier?,
-                        thresholds t: BallThresholds) -> BallDelivery {
+                        fps: Double = 240, thresholds t: BallThresholds) -> BallDelivery {
+        var d = measureLength(ball, calibration: calibration, bowlerType: bowlerType, zones: zones, thresholds: t)
+        switch BallSpeed.measure(ball, calibration: calibration, fps: fps, thresholds: t) {
+        case .success(let s): d.speed = s
+        case .failure(let gap): d.speedGap = gap
+        }
+        return d
+    }
+
+    static func measureLength(_ ball: TrackedBall, calibration: PitchCalibration, bowlerType: BowlerType?, zones: ZoneClassifier?,
+                              thresholds t: BallThresholds) -> BallDelivery {
         let trackConfidence = PoseConfidence.round(min(BallThresholds.unvalidatedLengthCap, Double(ball.points.count) / 60))
         guard let b = ball.bounce else {
             return BallDelivery(ball: ball, length: nil, gap: ball.noBounce == .outOfFrame ? .ballOutOfFrame : .bounceNotFound,

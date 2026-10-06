@@ -79,16 +79,24 @@ struct ContractFixtureTests {
     }
 
     @Test func onDevicePoseAndBallSessionShape() throws {
-        // Written by the combined engine (CREnginesTests/OnDeviceCombineTests): length only (1.2 fields, written as 1.3).
+        // Written by the combined engine (CREnginesTests/OnDeviceCombineTests): contract 1.3, length and speed.
         let r = try loadFixture("session-ondevice-pose-ball")
         #expect(r.analysisVersion == "1.3")
         #expect(r.engine.id == "ondevice-pose" && !r.engine.isSimulated)
-        #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation, .pitchLocation])
+        #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation, .pitchLocation, .ballSpeed])
         #expect(r.input.calibration?.method == .tapStumpsBothEnds)
         #expect(r.input.calibration?.extraImagePoints?.count == 4)
         let lengths = r.deliveries.compactMap { $0.ball?.lengthM }
         #expect(lengths.count == 4 && lengths.allSatisfy { $0.source == .estimated && $0.confidence <= 0.8 })
-        #expect(r.deliveries.allSatisfy { $0.ball?.pitch == nil && $0.ball?.speedKph == nil })   // no line, no speed yet
+        #expect(r.deliveries.allSatisfy { $0.ball?.pitch == nil })   // no line
+        // Speed (1.3): never without its range and method, never above Medium.
+        let speeds = r.deliveries.compactMap(\.ball).filter { $0.speedKph != nil }
+        #expect(speeds.count == 3)
+        #expect(speeds.allSatisfy { b in
+            b.speedMethod == .bounceFit && b.speedKph!.source == .estimated && b.speedKph!.confidence <= 0.75
+                && b.speedRange.map { $0.contains(b.speedKph!.value) } == true
+        })
+        #expect(r.warnings.contains { $0.code == .speedNotMeasurable })
         #expect(r.deliveries.allSatisfy { d in d.ball?.lengthM == nil || d.timing.bounce != nil })
         #expect(Set(r.warnings.map(\.code)).isSuperset(of: [.bounceNotFound, .ballOutOfFrame]))
         // `length` reads lengthM, or pitch.y for older results.
@@ -188,5 +196,28 @@ struct ForwardCompatibilityTests {
     @Test func knownCasesExcludeUnknown() {
         #expect(!ShotType.knownCases.contains(.unknown))
         #expect(ShotType.knownCases.count == ShotType.allCases.count - 1)
+    }
+}
+
+
+@Suite("Contract 1.3: ball speed round trip")
+struct SpeedContractTests {
+    @Test func speedFieldsRoundTripAndOlderResultsStillDecode() throws {
+        let ball = Delivery.Ball(speedKph: Measured(112.4, confidence: 0.62, source: .estimated),
+                                 speedRangeKph: [103.9, 120.9], speedMethod: .bounceFit)
+        let data = try AnalysisResult.makeEncoder().encode(ball)
+        let json = try #require(String(data: data, encoding: .utf8))
+        #expect(json.contains("\"speedMethod\":\"BOUNCE_FIT\"") && json.contains("\"speedRangeKph\":[103.9,120.9]"))
+        let back = try AnalysisResult.makeDecoder().decode(Delivery.Ball.self, from: data)
+        #expect(back == ball)
+        #expect(back.speedRange == 103.9...120.9)
+        // A 1.2 ball (no range, no method) decodes with both nil; an unknown method decodes as UNKNOWN.
+        let old = try AnalysisResult.makeDecoder().decode(Delivery.Ball.self, from: Data(#"{"speedKph":{"value":90,"confidence":0.5,"source":"SIMULATED"}}"#.utf8))
+        #expect(old.speedRangeKph == nil && old.speedMethod == nil && old.speedRange == nil)
+        let future = try AnalysisResult.makeDecoder().decode(Delivery.Ball.self, from: Data(#"{"speedMethod":"DOPPLER"}"#.utf8))
+        #expect(future.speedMethod == .unknown)
+        #expect(Delivery.Ball(speedRangeKph: [120, 100]).speedRange == nil, "a reversed range is not a range")
+        #expect(WarningCode(rawValue: "SPEED_NOT_MEASURABLE") == .speedNotMeasurable)
+        #expect(AnalysisResult.currentVersion == "1.3")
     }
 }

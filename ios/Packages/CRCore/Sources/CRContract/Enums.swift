@@ -105,6 +105,8 @@ public enum WarningCode: String, ContractEnum {
     case stumpsNotVisible = "STUMPS_NOT_VISIBLE"
     /// Contract 1.3: filmed with a wide lens and no validated lens profile, so length is not measurable.
     case lensNotCorrected = "LENS_NOT_CORRECTED"
+    /// Contract 1.3: the named balls (or the whole video) have no speed; the message says why.
+    case speedNotMeasurable = "SPEED_NOT_MEASURABLE"
     case unknown = "UNKNOWN"
 }
 
@@ -120,6 +122,16 @@ public enum CaptureSource: String, ContractEnum {
 public enum LensMode: String, ContractEnum {
     case standard = "STANDARD"
     case wide = "WIDE"
+    case unknown = "UNKNOWN"
+}
+
+/// Contract 1.3 `ball.speedMethod`: how a speed was measured.
+public enum SpeedMethod: String, ContractEnum {
+    /// Behind the bowler: a flight fit from release to the bounce, anchored by the bounce on the
+    /// calibrated pitch (docs/SPEED.md §2).
+    case bounceFit = "BOUNCE_FIT"
+    /// Side-on: the time the ball takes to cross a known stretch of pitch (designed, not built yet).
+    case sideOnTiming = "SIDE_ON_TIMING"
     case unknown = "UNKNOWN"
 }
 

@@ -64,6 +64,7 @@ def semantic_result_errors(doc: dict) -> list[str]:
                 errs.append(f"{tag}: lengthM disagrees with pitch.y")
             if "bounce" not in t:
                 errs.append(f"{tag}: lengthM without a bounce time")
+        errs += speed_errors(doc, d, tag)
         if not doc["engine"]["isSimulated"]:
             simulated = [path for path, src in sources(d) if src == "SIMULATED"]
             if simulated:
@@ -82,10 +83,36 @@ def semantic_result_errors(doc: dict) -> list[str]:
     if "extraImagePoints" in cal and cal.get("method") != "TAP_STUMPS_BOTH_ENDS":
         errs.append("extraImagePoints is only for TAP_STUMPS_BOTH_ENDS")
     errs += capture_errors(doc)
+    if not v13(doc) and any(w["code"] == "SPEED_NOT_MEASURABLE" for w in doc["warnings"]):
+        errs.append("warning SPEED_NOT_MEASURABLE needs analysisVersion 1.3")
     for m in doc.get("metrics", []):
         unknown = set(m["evidenceDeliveryIds"]) - ids
         if unknown:
             errs.append(f"metric {m['id']}: unknown evidence deliveries {sorted(unknown)}")
+    return errs
+
+
+def v13(doc: dict) -> bool:
+    return doc["analysisVersion"] not in ("1.0", "1.1", "1.2")
+
+
+def speed_errors(doc: dict, d: dict, tag: str) -> list[str]:
+    """1.3: speed ranges and methods. A measured speed is never a bare number."""
+    errs = []
+    ball, t = d.get("ball", {}), d["timing"]
+    rng, method = ball.get("speedRangeKph"), ball.get("speedMethod")
+    if (rng is not None or method is not None) and not v13(doc):
+        errs.append(f"{tag}: speedRangeKph / speedMethod need analysisVersion 1.3")
+    if (rng is not None or method is not None) and "speedKph" not in ball:
+        errs.append(f"{tag}: speedRangeKph / speedMethod without speedKph")
+    if rng is not None and "speedKph" in ball:
+        lo, hi = rng
+        if not lo <= ball["speedKph"]["value"] <= hi:
+            errs.append(f"{tag}: speedKph {ball['speedKph']['value']} outside its range {rng}")
+    if "speedKph" in ball and v13(doc) and not doc["engine"]["isSimulated"] and rng is None:
+        errs.append(f"{tag}: a measured speedKph needs speedRangeKph (never a bare number)")
+    if method == "BOUNCE_FIT" and ("bounce" not in t or "release" not in t):
+        errs.append(f"{tag}: a BOUNCE_FIT speed needs release and bounce times")
     return errs
 
 

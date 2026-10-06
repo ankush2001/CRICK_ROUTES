@@ -135,12 +135,20 @@ final class NewAnalysisFlow {
 
     // MARK: How to record
 
+    /// The goal the user picked, while the camera position still matches it (Pitch map and Speed
+    /// share the view behind the bowler).
+    private var pickedGoal: RecordingGoal?
+
     /// The goal that matches the camera position, if any (behind the batter and "not sure" have none).
-    var goal: RecordingGoal? { RecordingGoal(cameraPosition: setup.cameraPosition) }
+    var goal: RecordingGoal? {
+        if let pickedGoal, pickedGoal.cameraPosition == setup.cameraPosition { return pickedGoal }
+        return RecordingGoal(cameraPosition: setup.cameraPosition)
+    }
 
     /// Picks a goal, which sets the camera position. Goals that aren't available yet are ignored.
     func chooseGoal(_ goal: RecordingGoal) {
         guard goal.isAvailable else { return }
+        pickedGoal = goal
         setup.cameraPosition = goal.cameraPosition
     }
 

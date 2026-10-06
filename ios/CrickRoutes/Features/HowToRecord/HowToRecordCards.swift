@@ -2,8 +2,8 @@ import SwiftUI
 import CRContract
 import CRDesign
 
-/// "What do you want to measure?": three cards, one per goal. Speed shows "Coming soon" and
-/// can't be picked yet. Picking a goal sets the session's camera position.
+/// "What do you want to measure?": three cards, one per goal. A goal that isn't ready shows
+/// "Coming soon" and can't be picked (none today). Picking a goal sets the session's camera position.
 struct GoalPicker: View {
     let selected: RecordingGoal?
     let onPick: (RecordingGoal) -> Void
@@ -64,6 +64,8 @@ struct GoalPicker: View {
 /// Where the phone goes for the chosen goal: the diagram, the numbers, and a way into the guide.
 struct SetupCard: View {
     let setup: CameraSetup
+    /// The goal's own needs on top of the setup (Speed: 240 fps, the ball in view to the bounce).
+    var note: String? = nil
     let openGuide: () -> Void
     @State private var showWhy = false
 
@@ -98,6 +100,12 @@ struct SetupCard: View {
                     Text(why).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+            if let note {
+                Label(note, systemImage: "speedometer")
+                    .font(CRFont.callout).foregroundStyle(CRColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("setupCard.goalNote")
             }
             Button(action: openGuide) { Label("How to record", systemImage: "book") }
                 .buttonStyle(CRSecondaryButtonStyle())

@@ -315,6 +315,10 @@ struct BallEndToEndTests {
         #expect(l.zone == .backOfLength)
         #expect(l.confidence > 0.3 && l.confidence <= BallThresholds.unvalidatedLengthCap)
         #expect(d.trackConfidence <= BallThresholds.unvalidatedLengthCap)
+        // Speed from the same rendered video (120 fps, a 270 × 480 picture): the range holds the truth.
+        let s = try #require(d.speed, "speed: \(String(describing: d.speedGap))")
+        #expect(s.lowKph <= flight.speedKph && flight.speedKph <= s.highKph, "\(s.lowKph)–\(s.highKph)")
+        #expect(s.confidence <= BallThresholds.unvalidatedSpeedCap)
     }
 
     @Test func combinedEngineAddsLengthToTheOnDeviceResult() async throws {
@@ -344,23 +348,30 @@ struct BallEndToEndTests {
 
 @Suite("Ball engine: combined result")
 struct OnDeviceCombineTests {
-    static func ball(_ release: Double, length: Double?, gap: LengthGap? = nil) -> BallDelivery {
+    static func ball(_ release: Double, length: Double?, gap: LengthGap? = nil, speed: Double? = nil,
+                     speedGap: SpeedGap? = nil) -> BallDelivery {
         let pts = (0..<80).map { BallTrackPoint(time: release + Double($0) / 240, u: 300, v: 900 + Double($0), diameter: 10, contrast: 50) }
         let bounce = length == nil ? nil : pts[70]
+        let reading = speed.map { v in
+            SpeedReading(kph: v, lowKph: v - 8.5, highKph: v + 8.5, confidence: BallSpeed.confidence(halfWidthKph: 8.5),
+                         verticalAccel: -8.4, budget: SpeedBudget(fit: 3, calibration: 7, ballType: 3.5, trackStart: 0.5, bounceFrame: 1.8),
+                         frames: 70, rmsPx: 0.7)
+        }
         return BallDelivery(
             ball: TrackedBall(points: pts, extendedCount: 20, bounce: bounce, noBounce: length == nil ? .notSeen : nil),
             length: length.map { BallAnalysis.reading(metres: $0, sigma: 0.35, config: try? contractZones().pace) },
-            gap: length == nil ? (gap ?? .bounceNotFound) : nil, trackConfidence: BallThresholds.unvalidatedLengthCap)
+            gap: length == nil ? (gap ?? .bounceNotFound) : nil, trackConfidence: BallThresholds.unvalidatedLengthCap,
+            speed: reading, speedGap: reading != nil ? nil : (speedGap ?? (length == nil ? (gap == .ballOutOfFrame ? .ballOutOfFrame : .bounceNotFound) : .fitFailed)))
     }
 
     static func goldenResult() -> AnalysisResult {
         combined { pose in
             // Balls released 1.9 s into the first five pose deliveries, one more after the last (ball only).
             let starts = pose.deliveries.map(\.timing.start)
-            return [ball(starts[0] + 1.9, length: 6.2), ball(starts[1] + 1.9, length: 8.4),
-                    ball(starts[2] + 1.9, length: nil), ball(starts[3] + 1.9, length: 3.1),
+            return [ball(starts[0] + 1.9, length: 6.2, speed: 112.4), ball(starts[1] + 1.9, length: 8.4, speed: 96.1),
+                    ball(starts[2] + 1.9, length: nil), ball(starts[3] + 1.9, length: 3.1, speedGap: .rangeTooWide(halfWidthKph: 18.2)),
                     ball(starts[4] + 1.9, length: nil, gap: .ballOutOfFrame),
-                    ball((pose.deliveries.last?.timing.end ?? 60) + 2, length: 5.0)]
+                    ball((pose.deliveries.last?.timing.end ?? 60) + 2, length: 5.0, speed: 88.0)]
         }
     }
 
@@ -403,9 +414,15 @@ struct OnDeviceCombineTests {
     @Test func measuredLengthNarrowsTheBallWarningToLineAndSpeed() throws {
         let pose = PoseGoldenFixtureTests.goldenResult()
         #expect(pose.warnings.contains { $0.code == .ballNotDetected && $0.message.contains("line and length") })
-        let r = Self.goldenResult()
+        // Lengths but no speed: line and speed are still unmeasured.
+        let r = Self.combined { pose in
+            pose.deliveries.prefix(3).map { Self.ball($0.timing.start + 1.9, length: 7.0) }
+        }
         #expect(r.deliveries.contains { $0.ball?.lengthM != nil })
         #expect(r.warnings.filter { $0.code == .ballNotDetected }.map(\.message) == [OnDeviceAnalysis.lineAndSpeedNotMeasured])
+        // With speeds too (the golden result), only line is.
+        #expect(Self.goldenResult().warnings.filter { $0.code == .ballNotDetected }.map(\.message) == [OnDeviceAnalysis.lineNotMeasured])
+        #expect(!OnDeviceAnalysis.lineNotMeasured.lowercased().contains("speed is not") && OnDeviceAnalysis.lineNotMeasured.contains("Line is not measurable yet"))
         #expect(!r.warnings.contains { $0.message.contains("line and length") }, "no warning calls length unmeasurable")
         let narrowed = OnDeviceAnalysis.lineAndSpeedNotMeasured.lowercased()
         #expect(narrowed.contains("line and speed are not measurable yet"))
@@ -442,9 +459,111 @@ struct OnDeviceCombineTests {
         let r = OnDeviceAnalysis.combine(pose: pose, ball: BallSession(skipped: .noCalibration), context: ctx)
         #expect(r.deliveries == pose.deliveries)
         #expect(!r.engine.capabilities.contains(.pitchLocation))
-        #expect(r.warnings.contains { $0.code == .noCalibration && $0.affects == [.pitchLocation] })
+        #expect(r.warnings.contains { $0.code == .noCalibration && $0.affects == [.pitchLocation, .ballSpeed] })
         let side = OnDeviceAnalysis.combine(pose: pose, ball: BallSession(skipped: .notBehindBowler), context: ctx)
         #expect(side.warnings == pose.warnings)
+    }
+
+    // MARK: Speed (contract 1.3)
+
+    @Test func speedsComeWithTheirRangeMethodAndCapability() throws {
+        let r = Self.goldenResult()
+        #expect(r.analysisVersion == "1.3")
+        #expect(r.engine.version == "0.3.0")
+        #expect(r.engine.capabilities.contains(.ballSpeed), "BALL_SPEED once a speed is measured")
+        let first = try #require(r.deliveries.first?.ball)
+        #expect(first.speedKph?.value == 112.4 && first.speedKph?.source == .estimated)
+        #expect(first.speedRangeKph == [103.9, 120.9])
+        #expect(first.speedMethod == .bounceFit)
+        #expect((first.speedKph?.confidence ?? 1) <= BallThresholds.unvalidatedSpeedCap)
+        // Every speed has its range; none without a bounce time.
+        for d in r.deliveries where d.ball?.speedKph != nil {
+            #expect(d.ball?.speedRange != nil && d.timing.bounce != nil)
+        }
+        let gaps = r.warnings.filter { $0.code == .speedNotMeasurable }
+        #expect(gaps.contains { $0.message.hasPrefix("Ball 3: ") && SpeedGapReason.from(warning: $0.message) == .bounceNotFound })
+        #expect(gaps.contains { $0.message.hasPrefix("Ball 4: ") && SpeedGapReason.from(warning: $0.message) == .rangeTooWide })
+        #expect(gaps.contains { $0.message.hasPrefix("Ball 5: ") && SpeedGapReason.from(warning: $0.message) == .ballOutOfFrame })
+        #expect(gaps.allSatisfy { $0.affects == [.ballSpeed] })
+        let median = try #require(r.metrics?.first { $0.id == "ball_speed_kph_median" })
+        #expect(median.sampleSize == 3 && median.value == 96.1 && median.unit == "km/h")
+        #expect(r.metrics?.first { $0.id == "ball_speed_measured_share" }?.value == 0.5)
+        #expect(r.warnings.filter { $0.code == .ballNotDetected }.map(\.message) == [OnDeviceAnalysis.lineNotMeasured])
+    }
+
+    @Test func noSpeedMeansNoSpeedCapability() {
+        let r = Self.combined { pose in [Self.ball(pose.deliveries[0].timing.start + 1.9, length: 6.0)] }
+        #expect(r.deliveries.allSatisfy { $0.ball?.speedKph == nil })
+        #expect(!r.engine.capabilities.contains(.ballSpeed))
+        #expect(r.warnings.contains { $0.code == .speedNotMeasurable && $0.message.hasPrefix("Ball 1: ") })
+        #expect(r.warnings.filter { $0.code == .ballNotDetected }.map(\.message) == [OnDeviceAnalysis.lineAndSpeedNotMeasured])
+    }
+
+    /// ML.md §5 found a length without a bounce time (d4 of the founder's clip): the pose window
+    /// ended before the ball bounced. The window now stretches to the bounce.
+    @Test func aBounceAfterThePoseWindowStretchesIt() throws {
+        let r = Self.combined { pose in
+            let d = pose.deliveries[0]
+            // Released just before the window ends, so the bounce (70 frames later) falls after it.
+            return [Self.ball(d.timing.end - 0.1, length: 6.0, speed: 101)]
+        }
+        let d = try #require(r.deliveries.first { $0.ball?.lengthM != nil })
+        let bounce = try #require(d.timing.bounce)
+        #expect(bounce <= d.timing.end)
+        #expect(d.ball?.speedKph?.value == 101)
+        for (a, b) in zip(r.deliveries, r.deliveries.dropFirst()) { #expect(a.timing.end <= b.timing.start) }
+    }
+
+    /// The founder's d4: the next pose "delivery" (a run-up, no ball) starts right where the ball's
+    /// window ends. Its start moves back instead, so the ball keeps its bounce, length and speed.
+    @Test func aStretchedWindowPushesBackABalllessNeighbour() throws {
+        var pose = PoseGoldenFixtureTests.goldenResult()
+        pose.deliveries[1].timing.start = pose.deliveries[0].timing.end
+        var context = AnalysisContext(sessionId: "ses_stretch", mode: .nets, battingHand: .right, captureProfile: .tripodNets,
+                                      cameraPosition: .behindBowler, bowlers: [Bowler(id: "bwl_1", type: .pace)],
+                                      calibration: SyntheticPitch().contractCalibration())
+        context.video = VideoMetadata(durationSeconds: 80, width: 1080, height: 1920, fps: 240, fileSizeBytes: 1)
+        pose.input.durationSeconds = 80
+        let b = Self.ball(pose.deliveries[0].timing.end - 0.1, length: 6.0, speed: 99)
+        let r = OnDeviceAnalysis.combine(pose: pose, ball: BallSession(deliveries: [b], candidatesChecked: 1), context: context)
+        let d = try #require(r.deliveries.first)
+        #expect(d.timing.bounce != nil && d.ball?.lengthM?.value == 6.0 && d.ball?.speedKph?.value == 99)
+        for (a, c) in zip(r.deliveries, r.deliveries.dropFirst()) { #expect(a.timing.end <= c.timing.start && c.timing.start < c.timing.end) }
+
+        // A ball-less pose "delivery" wholly inside the ball's flight is dropped.
+        var inside = pose
+        inside.deliveries[1].timing.start = pose.deliveries[0].timing.end
+        inside.deliveries[1].timing.end = pose.deliveries[0].timing.end + 0.1
+        let r2 = OnDeviceAnalysis.combine(pose: inside, ball: BallSession(deliveries: [b], candidatesChecked: 1), context: context)
+        #expect(r2.deliveries.count == pose.deliveries.count - 1)
+        #expect(r2.deliveries.first?.ball?.speedKph?.value == 99 && r2.deliveries.first?.timing.bounce != nil)
+    }
+
+    @Test func theSpeedSummaryReadsTheEngineResult() throws {
+        let r = Self.goldenResult()
+        let s = try #require(SpeedSummary.make(result: r))
+        #expect(s.measuredCount == 3)
+        #expect(s.fastest?.kph == 112.4 && s.fastest?.index == 1)
+        #expect(s.median?.kph == 96.1 && s.median?.sampleSize == 3)
+        #expect(s.median.map { $0.lowKph < 96.1 && 96.1 < $0.highKph } == true)
+        #expect(s.sessionReason == nil)
+        #expect(s.reason(for: r.deliveries[2].id) == .bounceNotFound)
+        #expect(s.reason(for: r.deliveries[3].id) == .rangeTooWide)
+        #expect(s.reason(for: r.deliveries[4].id) == .ballOutOfFrame)
+        #expect(s.readings.allSatisfy { $0.confidence <= SpeedSummary.confidenceCap && $0.lowKph < $0.kph && $0.kph < $0.highKph })
+        // Pose-only deliveries (no ball tracked) say so.
+        #expect(s.unmeasured.contains { $0.reason == .ballNotFound })
+    }
+
+    @Test func skippedBallPassGivesTheSpeedSummaryItsReason() throws {
+        let pose = PoseGoldenFixtureTests.goldenResult()
+        let r = OnDeviceAnalysis.combine(pose: pose, ball: BallSession(skipped: .noCalibration), context: ballContext(calibration: nil))
+        var behind = r
+        behind.input.cameraPosition = .behindBowler
+        #expect(SpeedSummary.make(result: behind)?.sessionReason == .noCalibration)
+        var side = r
+        side.input.cameraPosition = .sideOnOff
+        #expect(SpeedSummary.make(result: side) == nil, "side-on pose sessions don't get a speed section")
     }
 
     /// Regenerate after an intended change: `CR_WRITE_BALL_FIXTURE=1 swift test --filter combinedGoldenFixture`.

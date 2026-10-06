@@ -103,9 +103,12 @@ Images of a match, one innings or a player's best knock, shared from the scoreca
 Content: [HOW_TO_RECORD.md](HOW_TO_RECORD.md). Code: `Features/HowToRecord/`, wired into `Features/NewAnalysis/`.
 
 - **Goal picker first.** The setup step opens with "What do you want to measure?": Batting technique
-  (side-on), Pitch map (behind the bowler), Speed (**Coming soon**, disabled, D1). The goal *is*
-  the camera position (`RecordingGoal.cameraPosition`); behind the batter and "not sure" stay
-  available under "Already filmed from another angle?" for imported videos.
+  (side-on), Pitch map (behind the bowler), Speed (**beta** since 2026-10-06: behind the bowler,
+  240 fps). The goal *is* the camera position (`RecordingGoal.cameraPosition`); Pitch map and Speed
+  share the view behind the bowler, so the flow remembers which was picked. Speed's setup card adds
+  a one-paragraph note (`RecordingGoal.setupNote`: 240 fps, the ball in view to the bounce, the
+  taps, beta and no radar check yet). Behind the batter and "not sure" stay available under
+  "Already filmed from another angle?" for imported videos.
 - **Setup card.** A diagram drawn with `Canvas` (turf, pitch, chalk stumps and creases, volt
   phone and dashed distance line), then the facts as Dynamic Type text (the diagram's own labels
   are fixed size, so the numbers are always repeated beside it and in its VoiceOver label).
@@ -120,7 +123,8 @@ Content: [HOW_TO_RECORD.md](HOW_TO_RECORD.md). Code: `Features/HowToRecord/`, wi
   amber). One line under them gives the fix for the worst chip. **Advisory only, never blocks
   recording.** The light chip waits for thresholds from test clips.
 - **Guide** (`HowToRecordGuide`): §1–8 as cards, from the setup card, the Video step and
-  Me › Settings › Help. Pitch map and speed are described as coming; no accuracy promises.
+  Me › Settings › Help. Pitch map (length) and speed are described as beta, line as coming; a
+  "Speed (beta)" card gives the speed setup; no accuracy promises.
 
 `CRStatusChip` (CRDesign): good / fair / poor / unknown, each with its own symbol
 (checkmark, triangle, octagon, dashed circle) so colour is never alone; VoiceOver reads
@@ -185,6 +189,35 @@ on-device results whose ball pass couldn't run.
   is this?" is mentioned as text only.
 - The ball card's Length field and the Deliveries list show the length too ("Good length · 6.2 m");
   Line stays "Not measurable".
+
+## Speed summary and the ball card's speed (ball speed beta, 2026-10-06)
+
+`Features/Analysis/SpeedSummaryView.swift`, model `CRDomain/SpeedSummary.swift`, engine
+`CREngines/BallSpeed.swift` (docs/SPEED.md). A card under the length strip for real (not simulated)
+results with a speed or a behind-the-bowler ball pass. Simulated demo speeds have no range and are
+never shown as speeds.
+
+- **Never a bare number.** Every speed reads **"≈ 112 km/h · 104–120"**: the estimate, then its
+  95 % range, whole km/h. VoiceOver: "About 112 kilometres per hour, likely between 104 and 120".
+- Header: "Ball speed" + **Beta** chip; "Speed measured for 3 of 15 balls. Each speed is a likely
+  range (95 %)."
+- **Median** with its sample size and a badge (domain level from n and mean confidence), shown with
+  a *typical* range (the median of each ball's half-width: the balls share the calibration error,
+  so the median's range does not shrink with more balls). The badge's "What does this mean?" sheet
+  carries "How accurate is this?": **"Not checked against a radar gun yet"**, how the range is made,
+  and the ship bar (30 radar balls, 9 in 10 within 5 km/h).
+- **Fastest** (a button that selects the ball) with its own range and badge.
+- Each measured ball as a 44 pt row ("Ball 2 · ≈ 96 km/h · 88–105") with its badge. Confidence is
+  capped at 0.75 (`BallThresholds.unvalidatedSpeedCap`, mirrored by `SpeedSummary.confidenceCap`),
+  so at most **Medium** until the radar session.
+- **Speed not measurable** grouped by reason ("Ball 3: No bounce seen"), each with a "Next time"
+  fix (HOW_TO_RECORD.md §9). When the ball pass didn't run, one block with the reason.
+- Footer: "Not checked against a radar gun yet. Each speed is an estimate with its likely range…".
+- **Ball card:** a "Speed" field, "≈ 112 km/h · 104–120 · Beta", with the ball's badge (and the same
+  accuracy card); "Not measurable" when the ball has none. At accessibility text sizes the field
+  wraps instead of truncating.
+- Identifiers: `speedSummary.<median|fastest|measured|validation|beta>`, `speedSummary.reason.<reason>`,
+  `deliveryCard.speed`, `setupCard.goalNote`.
 
 ## Our promise (#13)
 

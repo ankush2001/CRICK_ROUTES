@@ -130,7 +130,7 @@ public struct AccuracyReport: Codable, Sendable, Equatable {
                 m.medianAbsError = EvalStats.median(abs).map(round3)
                 m.bias = EvalStats.mean(t.errors).map(round3)
             }
-            m.caveat = behindBowlerCaveat(t)
+            m.caveat = id == .ballSpeed ? (t.compared == 0 ? AccuracyCardText.noRadar + "." : nil) : behindBowlerCaveat(t)
             return m
         }
         return AccuracyReport(date: date, engine: engine,
@@ -212,6 +212,9 @@ public enum AccuracyCardText {
     /// an accuracy number.
     public static func lines(_ metric: AccuracyMetricID, report: AccuracyReport?, simulated: Bool) -> [String]? {
         guard !simulated else { return nil }
+        if metric == .ballSpeed, (report?.metric(.ballSpeed)?.n ?? 0) == 0 {
+            return speedNotChecked
+        }
         let name = metric.cardName
         guard let report, let m = report.metric(metric), m.labelled > 0 else {
             return ["Not checked yet: we haven't compared \(name) with a person's labels, so we can't say how often it's right."]
@@ -241,6 +244,16 @@ public enum AccuracyCardText {
         return out
     }
 
+    /// Speed has no ground truth until a radar-gun session (docs/SPEED.md §7).
+    public static let noRadar = "Not checked against a radar gun yet"
+
+    /// The speed card before the radar session.
+    public static let speedNotChecked = [
+        noRadar + ": no speed here has been compared with a measured one, so we can't say how often it's right.",
+        "Each speed is an estimate with its likely range (95 %), worked out from how well the pitch was calibrated, the frame rate and how well the ball's flight fitted. The true speed should usually be inside it.",
+        "Before speed loses its Beta label, we'll time at least 30 balls with a radar gun and need 9 in 10 within 5 km/h.",
+    ]
+
     static func balls(_ n: Int) -> String { "\(n) \(n == 1 ? "ball" : "balls")" }
     static func percent(_ v: Double) -> String { "\(Int((v * 100).rounded()))%" }
 
@@ -264,6 +277,7 @@ extension AccuracyMetricID {
         case .balance: "balance at contact"
         case .firstMovement: "first movement"
         case .lengthBand: "the length zone"
+        case .ballSpeed: "ball speed"
         default: title.lowercased()
         }
     }

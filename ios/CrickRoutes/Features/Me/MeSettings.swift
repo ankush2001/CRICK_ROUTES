@@ -48,7 +48,7 @@ struct MeSettingsScreen: View {
                 .accessibilityIdentifier("settings.engine")
             } footer: {
                 Text(engineChoice == AnalysisEngineChoice.onDevice.rawValue
-                     ? "New analyses track your body on this phone: first movement, stride, head stability and balance, each with how sure it is. The ball isn't tracked yet, so the pitch map, line and length and speed say \"not measurable\". Accuracy hasn't been checked against labelled clips yet."
+                     ? "New analyses track your body on this phone: first movement, stride, head stability and balance, each with how sure it is. Filmed from behind the bowler with the pitch calibrated, they also estimate each ball's length and its speed as a likely range (both beta). Line isn't measured yet. Accuracy is still being checked."
                      : "New analyses use example data, not your video. Choose On-device (beta) to measure your own movement.")
             }
 

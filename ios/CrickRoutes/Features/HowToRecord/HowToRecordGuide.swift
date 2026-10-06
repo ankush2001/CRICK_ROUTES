@@ -2,9 +2,9 @@ import SwiftUI
 import CRDesign
 
 /// The "How to record" guide (docs/HOW_TO_RECORD.md §1–8), reachable from the new-analysis flow
-/// and from Me › Settings › Help. Plain English, one idea per line. The pitch map's length is beta
-/// (needs the tap calibration, not validated yet); line and speed are labelled as coming, and
-/// nothing promises accuracy.
+/// and from Me › Settings › Help. Plain English, one idea per line. The pitch map's length and
+/// speed are beta (they need the tap calibration and aren't validated yet); line is labelled as
+/// coming, and nothing promises accuracy.
 struct HowToRecordGuide: View {
     var body: some View {
         ScrollView {
@@ -13,14 +13,14 @@ struct HowToRecordGuide: View {
                     Text("Film it right once and every ball counts.")
                         .font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Pitch map (length) is in beta: it needs a quick calibration, and its accuracy isn't checked yet. Line and speed are still being built. Setting up this way now means your clips are ready for them.")
+                    Text("Pitch map (length) and speed are in beta: they need a quick calibration, and their accuracy isn't checked yet. Line is still being built. Setting up this way now means your clips are ready for it.")
                         .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 section("1. Choose what you want to measure") {
                     bullet("Where your balls pitch (line and length): film from behind the bowler.")
-                    bullet("How fast the ball is (coming soon): side-on is best, behind the bowler also works.")
+                    bullet("How fast the ball is (beta): film from behind the bowler, as for the pitch map, at 240 fps. Side-on speed is coming.")
                     bullet("Your batting (footwork, head, balance): film side-on.")
                     note("One phone films one view. If you can only do one, choose what matters most today.")
                 }
@@ -65,7 +65,16 @@ struct HowToRecordGuide: View {
                     bullet("A tennis ball is fine. It's lighter and slows down more in the air, which matters for speed.")
                 }
 
-                section("7. Calibrate (pitch map)") {
+                section("Speed (beta)") {
+                    bullet("Same place as the pitch map: tripod 3–4 m behind the bowler's stumps, 2–2.5 m high if you can.")
+                    bullet("Record in Slo-mo at 240 fps. Speed needs the ball from the bowler's hand to where it lands.")
+                    bullet("A ball that doesn't bounce (a full toss, a yorker into the batter) has no speed: the bounce tells the app how far the ball travelled.")
+                    bullet("Every speed shows as a likely range, for example \"≈ 112 km/h · 104–120\". A higher phone and careful taps make the range narrower.")
+                    note("Not checked against a radar gun yet, so treat speeds as estimates.")
+                }
+                .accessibilityIdentifier("guide.speed")
+
+                section("7. Calibrate (pitch map and speed)") {
                     Text("Calibration tells the app exactly where the pitch is, so it can turn the picture into metres. After you record or pick a pitch map video, the app shows a still from it:")
                         .font(CRFont.callout).foregroundStyle(CRColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -1,5 +1,5 @@
 {
-  "analysisVersion" : "1.2",
+  "analysisVersion" : "1.3",
   "context" : {
     "bowlers" : [
       {
@@ -18,7 +18,17 @@
           "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 6.2
-        }
+        },
+        "speedKph" : {
+          "confidence" : 0.68,
+          "source" : "ESTIMATED",
+          "value" : 112.4
+        },
+        "speedMethod" : "BOUNCE_FIT",
+        "speedRangeKph" : [
+          103.9,
+          120.9
+        ]
       },
       "bowlerId" : "bwl_1",
       "id" : "d001",
@@ -45,7 +55,7 @@
           "value" : "FORWARD"
         }
       },
-      "overallConfidence" : 0.78,
+      "overallConfidence" : 0.74,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 3.659,
@@ -60,7 +70,17 @@
           "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 8.4
-        }
+        },
+        "speedKph" : {
+          "confidence" : 0.68,
+          "source" : "ESTIMATED",
+          "value" : 96.1
+        },
+        "speedMethod" : "BOUNCE_FIT",
+        "speedRangeKph" : [
+          87.6,
+          104.6
+        ]
       },
       "bowlerId" : "bwl_1",
       "id" : "d002",
@@ -87,7 +107,7 @@
           "value" : "FORWARD"
         }
       },
-      "overallConfidence" : 0.78,
+      "overallConfidence" : 0.74,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 8.059,
@@ -474,12 +494,22 @@
           "confidence" : 0.75,
           "source" : "ESTIMATED",
           "value" : 5
-        }
+        },
+        "speedKph" : {
+          "confidence" : 0.68,
+          "source" : "ESTIMATED",
+          "value" : 88
+        },
+        "speedMethod" : "BOUNCE_FIT",
+        "speedRangeKph" : [
+          79.5,
+          96.5
+        ]
       },
       "bowlerId" : "bwl_1",
       "id" : "d015",
       "index" : 15,
-      "overallConfidence" : 0.75,
+      "overallConfidence" : 0.73,
       "reviewState" : "UNREVIEWED",
       "timing" : {
         "bounce" : 64.225,
@@ -493,11 +523,12 @@
     "capabilities" : [
       "DELIVERY_SEGMENTATION",
       "POSE",
-      "PITCH_LOCATION"
+      "PITCH_LOCATION",
+      "BALL_SPEED"
     ],
     "id" : "ondevice-pose",
     "isSimulated" : false,
-    "version" : "0.2.0"
+    "version" : "0.3.0"
   },
   "input" : {
     "battingHand" : "RIGHT",
@@ -658,7 +689,7 @@
       "value" : 5.6
     },
     {
-      "confidence" : 0.77,
+      "confidence" : 0.76,
       "evidenceDeliveryIds" : [
         "d001",
         "d002",
@@ -671,19 +702,45 @@
       "sampleSize" : 6,
       "unit" : "share",
       "value" : 0.67
+    },
+    {
+      "confidence" : 0.68,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d015"
+      ],
+      "id" : "ball_speed_kph_median",
+      "sampleSize" : 3,
+      "unit" : "km/h",
+      "value" : 96.1
+    },
+    {
+      "confidence" : 0.76,
+      "evidenceDeliveryIds" : [
+        "d001",
+        "d002",
+        "d003",
+        "d004",
+        "d005",
+        "d015"
+      ],
+      "id" : "ball_speed_measured_share",
+      "sampleSize" : 6,
+      "unit" : "share",
+      "value" : 0.5
     }
   ],
-  "overallConfidence" : 0.79,
+  "overallConfidence" : 0.78,
   "sessionId" : "ses_ondevice_pose_ball",
   "status" : "PARTIALLY_ANALYZED",
   "warnings" : [
     {
       "affects" : [
-        "PITCH_LOCATION",
-        "BALL_SPEED"
+        "PITCH_LOCATION"
       ],
       "code" : "BALL_NOT_DETECTED",
-      "message" : "On-device analysis (beta) measures your body and how far down the pitch each ball bounced (its length). Line and speed are not measurable yet."
+      "message" : "On-device analysis (beta) measures your body, how far down the pitch each ball bounced (its length) and, as an estimate with a range, how fast it was bowled. Line is not measurable yet."
     },
     {
       "affects" : [
@@ -698,6 +755,27 @@
       ],
       "code" : "BALL_OUT_OF_FRAME",
       "message" : "Ball 5: the ball left the picture before it bounced, so length is not measurable. Keep the whole pitch in view."
+    },
+    {
+      "affects" : [
+        "BALL_SPEED"
+      ],
+      "code" : "SPEED_NOT_MEASURABLE",
+      "message" : "Ball 3: no bounce was seen, so speed is not measurable (the bounce fixes how far the ball travelled)."
+    },
+    {
+      "affects" : [
+        "BALL_SPEED"
+      ],
+      "code" : "SPEED_NOT_MEASURABLE",
+      "message" : "Ball 4: the speed's likely range was too wide to be useful, so it is not shown."
+    },
+    {
+      "affects" : [
+        "BALL_SPEED"
+      ],
+      "code" : "SPEED_NOT_MEASURABLE",
+      "message" : "Ball 5: the ball left the picture before it bounced, so speed is not measurable."
     }
   ]
 }

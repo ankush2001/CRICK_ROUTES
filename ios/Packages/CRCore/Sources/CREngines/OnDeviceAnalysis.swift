@@ -7,16 +7,17 @@ import CRDomain
 /// Pose deliveries (found from the batter's body) and ball deliveries (found from the ball's
 /// flight) are matched by time: a ball released inside a pose delivery's window belongs to it.
 /// Balls with no matching pose delivery become deliveries of their own (from behind the bowler
-/// the batter is often too small for pose). Only length is added from the ball: line and speed
-/// stay "not measurable" until they are validated (docs/BALL_TRACKING.md §6).
+/// the batter is often too small for pose). Length and, since 0.3.0, speed (beta, with a 95 %
+/// range, docs/SPEED.md) come from the ball; line stays "not measurable" (docs/BALL_TRACKING.md §6).
 public enum OnDeviceAnalysis {
     /// Kept as the pose engine's id: the app labels results with this id "On-device (beta)".
     public static let engineID = PoseAnalysis.engineID
-    public static let engineVersion = "0.2.0"
+    public static let engineVersion = "0.3.0"
 
-    public static func engineInfo(ballRan: Bool) -> EngineInfo {
+    /// `BALL_SPEED` only when at least one speed was really measured.
+    public static func engineInfo(ballRan: Bool, speedMeasured: Bool = false) -> EngineInfo {
         EngineInfo(id: engineID, version: engineVersion, isSimulated: false,
-                   capabilities: PoseAnalysis.capabilities + (ballRan ? [.pitchLocation] : []))
+                   capabilities: PoseAnalysis.capabilities + (ballRan ? [.pitchLocation] : []) + (speedMeasured ? [.ballSpeed] : []))
     }
 
     public static func combine(pose: AnalysisResult, ball: BallSession, context: AnalysisContext,
@@ -69,6 +70,26 @@ public enum OnDeviceAnalysis {
         items.sort { $0.delivery.timing.start < $1.delivery.timing.start }
         // Ball-only windows never overlap their neighbours.
         var merged: [(delivery: Delivery, poseId: String?)] = []
+        // A delivery whose ball bounces after the next delivery starts (a pose window stretched by
+        // `attach`, or a ball-only window) first pushes back the start of a following pose delivery with no ball (from behind the bowler those are often run-ups),
+        // as long as that one keeps a window. One that lies wholly inside the ball's flight can't be
+        // a delivery of its own (one ball at a time) and is dropped. Anything else is clamped below
+        // and the ball loses its bounce.
+        var k = 0
+        while k + 1 < items.count {
+            let a = items[k].delivery.timing, next = items[k + 1]
+            // A ball-only window needs to reach its bounce; a pose window was already stretched to it.
+            let need = items[k].poseId == nil ? (a.bounce.map { PoseAnalysis.round3($0 + 0.05) } ?? a.end) : a.end
+            if next.poseId != nil, next.delivery.timing.release == nil, a.release != nil, need > next.delivery.timing.start {
+                if need < next.delivery.timing.end {
+                    items[k + 1].delivery.timing.start = need
+                } else {
+                    items.remove(at: k + 1)
+                    continue
+                }
+            }
+            k += 1
+        }
         for (i, item) in items.enumerated() {
             var d = item.delivery
             if item.poseId == nil {
@@ -76,6 +97,15 @@ public enum OnDeviceAnalysis {
                 if i + 1 < items.count { d.timing.end = min(d.timing.end, items[i + 1].delivery.timing.start) }
                 if let r = d.timing.release, r < d.timing.start || r > d.timing.end { continue }
                 if let bnc = d.timing.bounce, bnc > d.timing.end { d.timing.bounce = nil }
+            } else if i + 1 < items.count, d.timing.end > items[i + 1].delivery.timing.start {
+                // A pose delivery stretched to its ball's bounce (`attach`) must not overlap the next one.
+                d.timing.end = max(d.timing.start, items[i + 1].delivery.timing.start)
+            }
+            // A bounce outside the window is dropped, and with it everything measured from it.
+            if let bnc = d.timing.bounce, bnc > d.timing.end { d.timing.bounce = nil }
+            if d.timing.bounce == nil, var b = d.ball, b.lengthM != nil || b.speedKph != nil {
+                b.lengthM = nil; b.speedKph = nil; b.speedRangeKph = nil; b.speedMethod = nil
+                d.ball = b.pitch == nil ? nil : b
             }
             merged.append((d, item.poseId))
         }
@@ -114,6 +144,22 @@ public enum OnDeviceAnalysis {
                 message: "\(ballList(uncertain)): the pitch calibration was too uncertain where the ball bounced, so length is not shown. A higher phone and clear taps on both sets of stumps help.",
                 affects: [.pitchLocation]))
         }
+        // Speed: one warning per reason, naming the tracked balls that have no speed.
+        var speedGaps: [(reason: SpeedGapReason, balls: [Int])] = []
+        func addGap(_ reason: SpeedGapReason, _ n: Int) {
+            if let i = speedGaps.firstIndex(where: { $0.reason == reason }) { speedGaps[i].balls.append(n) } else { speedGaps.append((reason, [n])) }
+        }
+        for d in result.deliveries where d.timing.release != nil && d.ball?.speedKph == nil {
+            let b = ball.deliveries.first { abs(PoseAnalysis.round3($0.ball.release) - (d.timing.release ?? -1)) < 1e-6 }
+            // A speed dropped with its bounce (outside the delivery's window) has no gap of its own.
+            addGap(b?.speed == nil ? speedReason(b?.speedGap) : .notMeasured, d.index)
+        }
+        for g in speedGaps {
+            warnings.append(AnalysisWarning(code: .speedNotMeasurable,
+                message: "\(ballList(g.balls.sorted())): \(g.reason.warningText).", affects: [.ballSpeed]))
+        }
+        let speedMeasured = result.deliveries.contains { $0.ball?.speedKph != nil }
+        result.engine = engineInfo(ballRan: true, speedMeasured: speedMeasured)
 
         if result.deliveries.isEmpty {
             result.warnings = warnings
@@ -135,7 +181,8 @@ public enum OnDeviceAnalysis {
                 message: "Only \(n) \(n == 1 ? "delivery was" : "deliveries were") found. Patterns need at least \(PoseAnalysis.sessionMinimumDeliveries): record a longer session.",
                 affects: []))
         }
-        result.warnings = ballWarnings(warnings, lengthMeasured: result.deliveries.contains { $0.ball?.lengthM != nil })
+        result.warnings = ballWarnings(warnings, lengthMeasured: result.deliveries.contains { $0.ball?.lengthM != nil },
+                                       speedMeasured: speedMeasured)
         if n < PoseAnalysis.sessionMinimumDeliveries {
             result.status = .insufficientData
         } else if result.overallConfidence < 0.45 {
@@ -149,27 +196,58 @@ public enum OnDeviceAnalysis {
     /// Said instead of the pose engine's "…its line and length, and its speed are not measurable
     /// yet" once the ball pass has measured a length: only line and speed are still unmeasured.
     public static let lineAndSpeedNotMeasured = "On-device analysis (beta) measures your body and how far down the pitch each ball bounced (its length). Line and speed are not measurable yet."
+    /// Speeds measured but no length (every bounce too uncertain to place on the pitch).
+    public static let lineAndLengthNotMeasured = "On-device analysis (beta) measures your body and, as an estimate with a range, how fast each ball was bowled. Line is not measurable yet, and length couldn't be measured on these balls."
+    /// Said once speeds are measured too: only line is still unmeasured.
+    public static let lineNotMeasured = "On-device analysis (beta) measures your body, how far down the pitch each ball bounced (its length) and, as an estimate with a range, how fast it was bowled. Line is not measurable yet."
 
     /// The pose result's warning says nothing about the ball is measurable. With a length
     /// measured that contradicts the length strip, so it says line and speed only; with no length
     /// measured, the full wording stays.
-    static func ballWarnings(_ warnings: [AnalysisWarning], lengthMeasured: Bool) -> [AnalysisWarning] {
-        guard lengthMeasured else { return warnings }
+    static func ballWarnings(_ warnings: [AnalysisWarning], lengthMeasured: Bool, speedMeasured: Bool = false) -> [AnalysisWarning] {
+        guard lengthMeasured || speedMeasured else { return warnings }
         return warnings.map { w in
             guard w.code == .ballNotDetected else { return w }
+            if speedMeasured { return AnalysisWarning(code: .ballNotDetected, message: lengthMeasured ? lineNotMeasured : lineAndLengthNotMeasured, affects: [.pitchLocation]) }
             return AnalysisWarning(code: .ballNotDetected, message: lineAndSpeedNotMeasured, affects: [.pitchLocation, .ballSpeed])
+        }
+    }
+
+    /// The words for a ball's missing speed.
+    static func speedReason(_ gap: SpeedGap?) -> SpeedGapReason {
+        switch gap {
+        case .bounceNotFound: .bounceNotFound
+        case .ballOutOfFrame: .ballOutOfFrame
+        case .tooFewFrames: .tooFewFrames
+        case .fitFailed, .implausible: .fitFailed
+        case .rangeTooWide: .rangeTooWide
+        case nil: .notMeasured
         }
     }
 
     static func attach(_ b: BallDelivery, to d: inout Delivery) {
         let release = PoseAnalysis.round3(b.ball.release)
         d.timing.release = release
-        if let bounce = b.ball.bounce?.time, bounce <= d.timing.end { d.timing.bounce = PoseAnalysis.round3(bounce) }
+        if let bounce = b.ball.bounce?.time {
+            // A pose window can end before its ball bounces (the batter is still again): stretch it
+            // to the bounce, so a length or speed never comes without its bounce time (the merge
+            // then keeps windows from overlapping). ML.md §5 found this on the founder's d4.
+            if bounce > d.timing.end, b.length != nil || b.speed != nil { d.timing.end = PoseAnalysis.round3(bounce + 0.05) }
+            if bounce <= d.timing.end { d.timing.bounce = PoseAnalysis.round3(bounce) }
+        }
         var confidences = [d.overallConfidence]
+        var ball = Delivery.Ball()
         if let l = b.length {
-            d.ball = Delivery.Ball(lengthM: Measured(l.metres, confidence: l.confidence, source: .estimated))
+            ball.lengthM = Measured(l.metres, confidence: l.confidence, source: .estimated)
             confidences.append(l.confidence)
         }
+        if let s = b.speed {
+            ball.speedKph = Measured(s.kph, confidence: s.confidence, source: .estimated)
+            ball.speedRangeKph = [s.lowKph, s.highKph]
+            ball.speedMethod = .bounceFit
+            confidences.append(s.confidence)
+        }
+        if ball.lengthM != nil || ball.speedKph != nil { d.ball = ball }
         d.overallConfidence = PoseConfidence.round(confidences.reduce(0, +) / Double(confidences.count))
     }
 
@@ -178,6 +256,19 @@ public enum OnDeviceAnalysis {
     static func ballMetrics(_ deliveries: [Delivery]) -> [EngineMetric] {
         let tracked = deliveries.filter { $0.timing.release != nil }
         guard !tracked.isEmpty else { return [] }
+        let speeds = tracked.compactMap { d in d.ball?.speedKph.map { (d.id, $0) } }
+        var speedMetrics: [EngineMetric] = []
+        if let median = ballMedian(speeds.map(\.1.value)) {
+            speedMetrics.append(EngineMetric(
+                id: "ball_speed_kph_median", value: (median * 10).rounded() / 10, unit: "km/h", sampleSize: speeds.count,
+                confidence: PoseConfidence.round(speeds.map(\.1.confidence).reduce(0, +) / Double(speeds.count)),
+                evidenceDeliveryIds: speeds.map(\.0)))
+            speedMetrics.append(EngineMetric(
+                id: "ball_speed_measured_share", value: (Double(speeds.count) / Double(tracked.count) * 100).rounded() / 100,
+                unit: "share", sampleSize: tracked.count,
+                confidence: PoseConfidence.round(tracked.map(\.overallConfidence).reduce(0, +) / Double(tracked.count)),
+                evidenceDeliveryIds: tracked.map(\.id)))
+        }
         let measured = tracked.compactMap { d in d.ball?.lengthM.map { (d.id, $0) } }
         var out: [EngineMetric] = []
         if let median = ballMedian(measured.map(\.1.value)) {
@@ -191,7 +282,7 @@ public enum OnDeviceAnalysis {
             unit: "share", sampleSize: tracked.count,
             confidence: PoseConfidence.round(tracked.map(\.overallConfidence).reduce(0, +) / Double(tracked.count)),
             evidenceDeliveryIds: tracked.map(\.id)))
-        return out
+        return out + speedMetrics
     }
 
     static func ballList(_ n: [Int]) -> String {
@@ -204,16 +295,16 @@ public enum OnDeviceAnalysis {
             return nil   // the pose result already says where the ball pitched isn't measured
         case .lowFPS(let fps):
             return AnalysisWarning(code: .lowFPS,
-                message: "The pitch map needs \(Int(t.minFPS)) frames a second or more (240 is best); this video is \(Int(fps.rounded())).",
-                affects: [.pitchLocation])
+                message: "The pitch map and speed need \(Int(t.minFPS)) frames a second or more (240 is best); this video is \(Int(fps.rounded())).",
+                affects: [.pitchLocation, .ballSpeed])
         case .noCalibration:
             return AnalysisWarning(code: .noCalibration,
-                message: "To measure where each ball pitched, tap the stumps and crease ends at both ends before recording.",
-                affects: [.pitchLocation])
+                message: "To measure where each ball pitched and how fast it was, tap the stumps and crease ends at both ends before recording.",
+                affects: [.pitchLocation, .ballSpeed])
         case .calibrationFailed:
             return AnalysisWarning(code: .stumpsNotVisible,
-                message: "The taps at the two ends didn't fit the pitch, so length wasn't measured. Make sure both sets of stumps are in view and tap them again without moving the phone.",
-                affects: [.pitchLocation])
+                message: "The taps at the two ends didn't fit the pitch, so length and speed weren't measured. Make sure both sets of stumps are in view and tap them again without moving the phone.",
+                affects: [.pitchLocation, .ballSpeed])
         }
     }
 }

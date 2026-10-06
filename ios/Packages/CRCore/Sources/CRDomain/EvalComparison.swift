@@ -20,6 +20,8 @@ public enum AccuracyMetricID: String, Codable, Sendable, CaseIterable {
     case firstMovement = "first_movement"
     case headStability = "head_stability"
     case balance = "balance"
+    /// Engine speed vs a radar gun (km/h). No labels carry a radar reading yet: "no ground truth".
+    case ballSpeed = "ball_speed_kph"
 
     public var title: String {
         switch self {
@@ -34,6 +36,7 @@ public enum AccuracyMetricID: String, Codable, Sendable, CaseIterable {
         case .firstMovement: "First movement"
         case .headStability: "Head stability"
         case .balance: "Balance at contact"
+        case .ballSpeed: "Ball speed against a radar gun"
         }
     }
 
@@ -42,6 +45,7 @@ public enum AccuracyMetricID: String, Codable, Sendable, CaseIterable {
         switch self {
         case .releaseFrame, .bounceFrame: 2
         case .bouncePointLength, .lengthTape: 0.5
+        case .ballSpeed: 5
         default: nil
         }
     }
@@ -50,6 +54,7 @@ public enum AccuracyMetricID: String, Codable, Sendable, CaseIterable {
         switch self {
         case .releaseFrame, .bounceFrame: "frames"
         case .bouncePointLength, .lengthTape: "m"
+        case .ballSpeed: "km/h"
         default: nil
         }
     }

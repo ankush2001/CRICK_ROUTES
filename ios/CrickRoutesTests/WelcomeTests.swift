@@ -29,15 +29,16 @@ struct WelcomeTests {
     }
 
     /// "Pitch map (length) · Beta": length only, with its calibration and no validation yet said
-    /// plainly; line and speed are still coming.
-    @Test func pitchMapIsLengthOnlyBetaAndLineAndSpeedAreComing() throws {
+    /// plainly; speed is a beta range from the same video, and line is still coming.
+    @Test func pitchMapIsLengthOnlyBetaSpeedIsABetaRangeAndLineIsComing() throws {
         let map = try #require(WelcomeText.features.first { $0.id == "pitchMap" })
         #expect(map.title == "Pitch map (length)")
         #expect(map.beta, "the pitch map carries the Beta chip")
         let body = map.body.lowercased()
         #expect(body.contains("calibration"), "length needs the tap calibration")
         #expect(body.contains("accuracy isn't checked yet"), "length isn't validated yet")
-        #expect(body.contains("line and speed are coming"))
+        #expect(body.contains("line is coming"))
+        #expect(body.contains("speed") && body.contains("range") && body.contains("beta"), "speed is a beta range, never a bare number")
         // Nothing else on the page says the pitch map is still coming, or that it has line or speed.
         let rest = WelcomeText.features.filter { $0.id != "pitchMap" }.map(\.body).joined(separator: " ").lowercased()
         #expect(!rest.contains("pitch map") && !rest.contains("ball tracking"))

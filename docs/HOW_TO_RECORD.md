@@ -4,8 +4,9 @@ Owner: Vision Lab (Kenji) for the content; Design Studio (Mei, Theo) for the scr
 **2026-10-02**. This is the text and diagrams for an in-app **"How to record"** guide. The
 reasoning behind each rule is in [BALL_TRACKING.md](BALL_TRACKING.md) and [SPEED.md](SPEED.md).
 
-The pitch map's **length** is in the app as **beta** (it needs the tap calibration and isn't validated
-yet); **line and speed are not in the app yet**. Until they are validated, the guide
+The pitch map's **length** and **ball speed** (from behind the bowler, since 2026-10-06) are in
+the app as **beta** (they need the tap calibration and aren't validated yet; speed always shows
+as a likely range); **line is not in the app yet**, nor is side-on speed. Until they are validated, the guide
 should say these features are "coming soon" or "beta" and never promise accuracy we haven't
 measured. Lines marked **[to test]** are our best advice but not yet checked at the nets; keep
 them in the app, and update them after the validation day.
@@ -20,7 +21,8 @@ holds the notes for Mei and Theo.
 > **What do you want from this session?**
 >
 > - **Where my balls pitch** (pitch map, line and length): film from **behind the bowler**.
-> - **How fast the ball is** (ball speed): film **side-on** (best) or from **behind the bowler**.
+> - **How fast the ball is** (ball speed, beta): film from **behind the bowler**, as for the pitch
+>   map, in Slo-mo at 240 fps. (Side-on speed is coming.)
 > - **My batting** (footwork, head, balance): film **side-on**.
 >
 > One phone films one view. If you can only do one, choose the one for what matters most today.
@@ -29,7 +31,7 @@ holds the notes for Mei and Theo.
 |---|---|---|
 | Pitch map (length) | Behind the bowler, up high | Side-on |
 | Line (off stump, leg stump…) | Behind the bowler, up high | — |
-| Ball speed | Side-on, far back | Behind the bowler, up high |
+| Ball speed (beta) | Behind the bowler, up high (in the app now) | Side-on, far back (coming: designed, not built) |
 | How high it bounced | Side-on | — |
 | Swing and turn (coming later) | Behind the bowler, up high | — |
 | Batting technique | Side-on | — |
@@ -82,7 +84,25 @@ in a match, decide if you're happy to take the risk, or film side-on instead.
 
 ---
 
-## 3. Setup B: side-on (ball speed, batting, bounce height)
+### 2b. Ball speed (beta): the same setup, plus three things
+
+Speed uses the behind-the-bowler setup above and the same calibration taps. On top of that:
+
+1. **Slo-mo at 240 fps.** Recording in Crick Routes does it for you; in the Camera app choose
+   Slo-mo 1080p at 240 fps. Below 120 fps speed says "not measurable".
+2. **The ball in view from the bowler's hand to where it lands.** Speed is worked out from the
+   flight between the hand and the bounce, so a ball that doesn't bounce in view (a full toss,
+   a yorker into the pads) has no speed.
+3. **Raise the phone (2–2.5 m) and tap carefully at both ends.** The likely range of each speed
+   comes mostly from the calibration; a higher phone and careful taps make it narrower.
+
+What you see: each ball as **"≈ 112 km/h · 104–120 · Beta"** (the estimate and its likely 95 %
+range), the median and the fastest with how many balls they're from, and every ball with no
+speed and why. Speeds aren't checked against a radar gun yet.
+
+---
+
+## 3. Setup B: side-on (batting, bounce height; speed coming)
 
 ```
    BOWLER'S END                                       BATTER'S END
@@ -106,7 +126,7 @@ in a match, decide if you're happy to take the risk, or film side-on instead.
 4. Keep the phone straight: the creases should look like vertical lines, the pitch flat across
    the picture.
 5. **Can't get that far back?** Film the batter side-on from closer. Batting analysis still
-   works, but ball speed will show **"not measurable"**.
+   works. (Side-on ball speed isn't in the app yet: [SPEED.md](SPEED.md) §14 has the plan.)
 
 **In the nets** **[to test]**: put the lens right up against the side netting (or through a gap
 in the mesh). Mesh a little way in front of the lens blurs and can hide the ball.
@@ -227,7 +247,10 @@ and tells you why. Most reasons are easy to fix next time:
 | **Too dark** | The picture was grainy or dark | More light, or record in daylight |
 | **Hand-held** | The phone was moving | Use a tripod |
 | **Line not measurable from side-on** | Side-on can't see left-right across the pitch | Film from behind the bowler for line |
-| **Speed not measurable** (with a wide range) | The measurement wasn't sure enough to show | Side-on, far back, both stumps in view |
+| **Speed: no bounce seen** | Speed needs the bounce to know how far the ball went | Whole pitch in view; raise the phone. Full balls often have none |
+| **Speed: too few frames of the ball** | The ball was seen for too short a time before it landed | Record at 240 fps with the bowler's hand in the picture |
+| **Speed: flight couldn't be fitted** | The ball's path didn't look like a bowled ball's | Tripod, weighed down; good light |
+| **Speed: range too wide to show** | The likely range was more than ±15 km/h, usually from the calibration | Raise the phone (2–2.5 m); tap the stumps and creases carefully at both ends |
 
 Some balls will always be "not measurable" (for example a yorker hidden by the batter's pads).
 That's the app being honest, not broken.

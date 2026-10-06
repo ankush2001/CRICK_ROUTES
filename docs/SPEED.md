@@ -1,8 +1,11 @@
 # Ball speed: feasibility, design and plan
 
 Owner: Vision Lab (Kenji: prototype and models; Ravi: engine; Nia: evaluation data). State as of
-**2026-10-02**: Mac prototype in [`ml/speed/`](../ml/speed/README.md), tried on one clip. **Speed is not
-in the app** and stays out until it passes the accuracy plan in §7.
+**2026-10-06**: **behind-the-bowler speed is in the app as beta** (founder decision 2026-10-06: ship
+it now, validate later), always as an estimate with its 95 % range, capped at Medium confidence,
+and labelled "not checked against a radar gun yet". What shipped and how it compares with the
+prototype: §13. Side-on speed: designed, not built (§14). The "Beta" label comes off only when the
+radar session in §7 clears the ship bar. The prototype is in [`ml/speed/`](../ml/speed/README.md).
 
 ## 1. Short answer
 
@@ -115,7 +118,7 @@ Both work on any iPhone that records 240 fps; Pro phones make calibration quicke
 | Then | Switch from the AR session to a 240 fps capture **without moving the tripod**; the first video frame is checked against the calibration (creases re-fit; if they moved more than a few px, warn "camera moved"). ARKit itself records at 60 fps at most, so it cannot be the recorder | Record at 240 fps |
 | Expected accuracy | Best; to be measured (§7) | Close to Pro on a steady tripod; to be measured |
 
-## 7. Accuracy plan (before speed appears in the app)
+## 7. Accuracy plan (before the Beta label comes off)
 
 - **Reference:** a radar gun (sports radar, ±1–2 km/h) behind the bowler, or a bowling machine
   with a known setting checked by the radar. Note: buying or hiring a radar gun or machine time
@@ -132,7 +135,7 @@ Both work on any iPhone that records 240 fps; Pro phones make calibration quicke
   measurable" on no more than 20 % of balls. A setup that misses the bar stays out of the app.
 - **Owners' board** reviews the report; Maya checks the wording and the confidence rules.
 
-## 8. How it would appear in the app (after validation; no UI change now)
+## 8. How it would appear in the app (the original plan; what shipped is in §13)
 
 - Per delivery: **"91 km/h"** with the range under it, **"80–102 km/h"**, and a confidence badge:
   **High** when the 95 % half-width is 5 km/h or less, **Medium** up to 10 km/h. Wider than
@@ -219,8 +222,8 @@ right).
 
 ## 12. Decisions needed
 
-1. **Radar gun or bowling-machine session** (costs money): founder's yes to buy or hire one for
-   phase 1.
+1. **Radar gun or bowling-machine session** (costs money): founder's yes to buy or hire one. Speed
+   is now in the app as beta (2026-10-06), so this is what lifts the label (§15).
 2. **Which setup to build first:** side-on (best accuracy, same camera as batting analysis) or
    behind-bowler raised (what rivals use, works in matches). Kenji's recommendation: test both in
    phase 1, build side-on first if it clears the bar.
@@ -231,3 +234,116 @@ right).
    register records the founder's consent for his own recordings; Maya to confirm whether clips
    with other identifiable players can be used for evaluation (samples are blurred; clips never
    leave the founder's machine).
+
+## 13. What shipped (2026-10-06, engine 0.3.0, contract 1.3)
+
+**Engine** (`CREngines/BallSpeed.swift`, Ravi with Kenji): a Swift port of `speed_fit.py`, run on
+every tracked ball of the on-device ball pass (behind the bowler, 120 fps or more, both-ends tap
+calibration), reusing the existing tracker, bounce finder and `PitchCalibration`.
+
+- **Fit:** 7 unknowns (position and velocity at the first tracked point, and the vertical
+  acceleration), RK4 flight with leather-ball drag, projected through the calibrated camera;
+  the ball's centre pinned one radius above the pitch at the bounce frame (σ 2 cm). The vertical
+  acceleration is **fitted, not assumed** (spin lift). Levenberg–Marquardt; a soft-L1 first pass
+  and outliers beyond 4 robust σ removed, as the prototype. Speed is read at the first tracked
+  point (release speed, as a radar gun reads it).
+- **Range (95 %):** √ of the sum of squares of: fit (1.96 × σ from the fit's covariance and the pixel
+  noise); calibration (1.96 × the camera's 7×7 covariance propagated through the fit, so focal
+  length, tilt and **height** all count; the prototype moved focal length and tilt only); ball type
+  (leather vs tennis drag); track start (refit without the first 5 frames); bounce frame (±1 capture
+  frame); and a new **model** term (1.96 × 3 km/h: rolling shutter, lens distortion, the calibration
+  model; see the comparison below for why).
+- **Not measurable, with a reason** (`SPEED_NOT_MEASURABLE`, one warning per reason naming the
+  balls): no bounce seen; ball out of frame; under 20 frames before the bounce; the fit failed or
+  fitted worse than 3 px; an implausible fit (outside 30–170 km/h, or vertical acceleration outside
+  −18 to −3 m/s²); a 95 % half-width over **15 km/h**. Whole video: no calibration, the taps didn't
+  fit, or under 120 fps.
+- **Confidence:** 1 at a half-width of 3 km/h or less, falling to 0.3 at 15 km/h, then capped at
+  **0.75** (`BallThresholds.unvalidatedSpeedCap`, the same as length): Medium at most, never High.
+- **Timing:** the video's own frame times; the "±1 frame" term uses `input.fps`. When Camera Link's
+  `capture.recordedFps` lands (contract 1.3 on that branch), pass it as `fps` and
+  `fileFps / recordedFps` as `timeScale` (`BallSpeed.measure` already takes both; a unit test checks
+  8× slow motion).
+- Also fixed: a pose delivery that ended before its ball bounced dropped the bounce time but kept
+  the length (ML.md §5, d4); the window now stretches to the bounce.
+
+**Contract 1.3 (additive):** `ball.speedRangeKph` `[low, high]`, `ball.speedMethod` (`BOUNCE_FIT`,
+`SIDE_ON_TIMING`), warning `SPEED_NOT_MEASURABLE`; `BALL_SPEED` in `engine.capabilities` only when a
+speed was measured; the validator rejects a non-simulated speed without its range. Camera Link's
+branch also bumps to 1.3 with disjoint, additive fields: merge the two into one 1.3.
+
+**App:** the Speed goal in How to record (behind the bowler, 240 fps, setup note), the ball card's
+"≈ 112 km/h · 104–120 · Beta" with a badge, a Ball speed card under the length strip (median and
+fastest with sample sizes, each ball, not-measurable reasons with fixes) and "How accurate is
+this?" saying "Not checked against a radar gun yet" (DESIGN.md "Speed summary").
+
+### Swift vs Python on the founder's clip (2026-10-06)
+
+`ses_1790779986_fb09.mov` (240 fps, behind the bowler at about 1.45 m, floodlights; never
+committed). Same tracks as the length comparison (ML.md §1b); local-only test
+`CRBallVisionTests/FounderClipTests` (`CR_FOUNDER_CLIP=…`). km/h, 95 % range in brackets.
+
+| Ball | Python prototype (bowler's-end calibration) | Swift fit, **prototype's camera** | Swift engine as shipped (both-ends calibration) | Fitted vertical accel. (Swift, shipped) |
+|---|---|---|---|---|
+| d1 | 87 (77–96) | 87.2 | **94** (86–103) | −7.8 m/s² |
+| d2 | 91 (81–102) | 91.4 | **97** (89–106) | −8.7 m/s² |
+| d3 | 89 (79–100) | 89.1 | **97** (88–107) | −10.0 m/s² |
+| d4 | not measurable (no bounce found) | 92.1 | **94** (86–102) | −7.0 m/s² |
+| d5 | 95 (83–106) | 95.4 | **98** (90–107) | −11.3 m/s² |
+| d6 | 103 (89–117) | 102.6 | **106** (97–114) | −10.7 m/s² |
+| d7 | not measurable (no bounce) | – | **not measurable** (no bounce seen) | – |
+
+Confidence (shipped): 0.63–0.71, all Medium. Error budget per ball (95 %, km/h): fit 2.7–3.1,
+calibration 2.7–4.6, ball type 3.2–4.5, bounce frame 1.8–2.3, track start 0.4–0.9, model 5.9.
+
+- **The port is faithful.** Through the prototype's own camera, the Swift fit gives the prototype's
+  speed within **0.4 km/h** on all five balls both measured, and similar spin lift (−7.0 to −10.9 m/s²).
+- **It measures one more ball (d4)**, because the Swift tracker finds d4's bounce (checked by eye,
+  ML.md §1b).
+- **The shipped calibration reads 3–8 km/h faster** (mean +5.3 km/h). The both-ends calibration puts
+  every bounce 0.4–1.6 m further from the bowler than the bowler's-end calibration (ML.md §1b), so
+  the ball covers more ground in the same time. **We can't say which is right without a radar gun.**
+- **Ranges.** Before the model term, the both-ends ranges (±5–7 km/h) did not hold the prototype's
+  d1 and d3 values: the two calibrations disagreed by more than either range allowed, so the ranges
+  were too narrow. The 3 km/h (1σ) model term makes them ±8–9.5 km/h, and every prototype value now
+  sits inside the shipped range. The radar session replaces this term with a measured spread.
+- Not ground truth: none of these numbers is checked against a radar gun.
+
+## 14. Side-on speed: design (not built; the capability stays off)
+
+Not in this release: it needs a side-on calibration step and a different tracker setup, and there
+is no side-on 240 fps clip to check it on yet. `SIDE_ON_TIMING` is reserved in the contract; the
+engine never writes it.
+
+1. **Calibrate:** on a still, tap the bases of both middle stumps and the four popping-crease ends
+   (as the both-ends taps). Side-on these lie along one image line, so they give a 1-D map from the
+   image's x to metres along the pitch: a homography of the line (pitch length 20.12 m, creases
+   1.22 m in from the stumps), checked by the 6-point fit residual. Camera roll from Core Motion or
+   the crease lines.
+2. **Track:** the same detector (brighter than both neighbours, white, round), but the ball crosses
+   the picture instead of shrinking, so the confirmation rules change: travel along the pitch line,
+   size roughly constant, heading from the bowler's stumps to the batter's.
+3. **Time over a known stretch:** fit x(t) (metres along the pitch) with a quadratic (drag) from
+   release to the bounce or the batter's crease, over at least 8 m; speed at the release point.
+   The parallax of a ball 0.3–1 m off the stumps line (towards or away from the camera at 12–15 m) is
+   ±3–8 % of the speed: bounded with the bowler's arm (over or round the wicket) and part of the range.
+4. **Range:** 1.96 × fit σ, the calibration (tap σ through the line map), ±1 frame at each end, the
+   parallax term. Expected ±3–5 km/h at 240 fps from geometry (BALL_TRACKING.md §4.2): a
+   calculation until the radar session measures it.
+5. **Ship:** behind the same beta label and cap; `speedMethod = SIDE_ON_TIMING`; the Speed goal gets a
+   "side-on" option. Effort: about a week, plus a side-on 240 fps clip of real deliveries.
+
+## 15. Validation plan (to lift "Beta")
+
+As §7, for each setup we ship (behind the bowler first, side-on when built):
+
+- **A radar session of at least 30 balls** (founder's yes needed: a radar gun or bowling machine
+  costs money), mixed pace, leather and tennis, behind-the-bowler at the usual height and at 2–2.5 m.
+  Nia logs each ball's radar reading with its clip time; a new optional label (`radarKph`) feeds
+  `make eval`'s `ball_speed_kph` metric (today: "no ground truth").
+- **Ship bar:** within **±5 km/h on at least 90 %** of the balls with a speed, bias under 2 km/h,
+  the radar value inside our 95 % range at least 90 % of the time, and "not measurable" on no more
+  than 20 % of balls. It also settles which calibration (both ends or bowler's end) is right, and
+  replaces the 3 km/h model term with the measured spread.
+- Until then: Beta label, the 0.75 cap, and "Not checked against a radar gun yet" everywhere a
+  speed appears.

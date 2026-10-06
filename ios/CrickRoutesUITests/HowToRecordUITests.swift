@@ -9,7 +9,7 @@ final class HowToRecordUITests: SandboxedUITestCase {
 
         let pitchMap = app.element("goal.pitchMap")
         XCTAssertTrue(pitchMap.waitForExistence(timeout: 10), "the goal picker")
-        XCTAssertFalse(app.element("goal.speed").isEnabled, "speed is coming soon")
+        XCTAssertTrue(app.element("goal.speed").isEnabled, "speed can be picked (beta)")
         pitchMap.tap()
 
         let diagram = app.element("setupDiagram")

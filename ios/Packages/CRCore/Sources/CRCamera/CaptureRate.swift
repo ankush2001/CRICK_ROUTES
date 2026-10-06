@@ -115,6 +115,16 @@ public enum CaptureRateResolver {
         CaptureRate(fileFPS: fileFPS, slowMotionFactor: answer.factor)
     }
 
+    /// A capture rate written as text in the metadata ("240fps", "120 FPS"), if any of the texts
+    /// has one of 100 fps or more. Whether DJI writes one at all is unknown until T1.
+    public static func fpsHint(in texts: [String]) -> Double? {
+        let pattern = /(?i)\b(\d{3})(?:\.\d+)?\s?fps\b/
+        for text in texts {
+            if let m = text.firstMatch(of: pattern), let fps = Double(m.1), fps >= 100, fps <= 1000 { return fps }
+        }
+        return nil
+    }
+
     /// Snaps a measured factor to DJI's 4× or 8× when it's within 10 %; otherwise keeps it.
     static func snap(_ factor: Double) -> Double {
         for f in [4.0, 8.0] where abs(factor - f) / f < 0.1 { return f }

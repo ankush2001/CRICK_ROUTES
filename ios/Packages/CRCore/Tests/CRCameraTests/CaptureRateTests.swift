@@ -58,6 +58,13 @@ struct CaptureRateTests {
         #expect(CaptureRateResolver.resolve(dji(30, audio: false, hint: 30), camera: .osmoNano, remembered: nil) == .ask(fileFPS: 30))
     }
 
+    @Test func fpsHintFromMetadataText() {
+        #expect(CaptureRateResolver.fpsHint(in: ["Slow Motion 8x", "1080p 240fps"]) == 240)
+        #expect(CaptureRateResolver.fpsHint(in: ["120 FPS"]) == 120)
+        #expect(CaptureRateResolver.fpsHint(in: ["30fps", "60 fps", "2400fps", "abc240fpsx"]) == nil)
+        #expect(CaptureRateResolver.fpsHint(in: []) == nil)
+    }
+
     @Test func phonesGoProAndUnknownFilesAreNeverAsked() {
         let silent30 = ClipFacts(fileFPS: 30, hasAudio: false)
         for camera in [CameraModel.iPhone, .gopro, .unknown] {

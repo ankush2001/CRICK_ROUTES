@@ -103,6 +103,18 @@ public enum WarningCode: String, ContractEnum {
     case ballOutOfFrame = "BALL_OUT_OF_FRAME"
     /// Contract 1.2: the stumps or creases at one end couldn't be used, so the pitch isn't calibrated.
     case stumpsNotVisible = "STUMPS_NOT_VISIBLE"
+    /// Contract 1.3: the named balls (or the whole video) have no speed; the message says why.
+    case speedNotMeasurable = "SPEED_NOT_MEASURABLE"
+    case unknown = "UNKNOWN"
+}
+
+/// Contract 1.3 `ball.speedMethod`: how a speed was measured.
+public enum SpeedMethod: String, ContractEnum {
+    /// Behind the bowler: a flight fit from release to the bounce, anchored by the bounce on the
+    /// calibrated pitch (docs/SPEED.md §2).
+    case bounceFit = "BOUNCE_FIT"
+    /// Side-on: the time the ball takes to cross a known stretch of pitch (designed, not built yet).
+    case sideOnTiming = "SIDE_ON_TIMING"
     case unknown = "UNKNOWN"
 }
 

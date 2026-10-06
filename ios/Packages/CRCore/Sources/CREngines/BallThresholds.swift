@@ -80,6 +80,26 @@ public struct BallThresholds: Sendable, Equatable {
     /// `LengthStrip.confidenceCap` mirrors it for results saved before this cap.
     public static let unvalidatedLengthCap = 0.75
 
+    // MARK: Speed (speed_fit.py, docs/SPEED.md)
+    /// Tracked frames needed between release and bounce for a flight fit.
+    public var minSpeedFrames = 20
+    /// A fit worse than this (root-mean-square pixels) is "not measurable".
+    public var maxSpeedFitRmsPx = 3.0
+    /// Speeds outside this are a fit gone wrong, not a bowled ball.
+    public var plausibleSpeedKph: ClosedRange<Double> = 30...170
+    /// Fitted vertical acceleration (m/s²): gravity minus spin lift. The founder's clip gave −7.0
+    /// to −10.7; outside this the fit has found something a ball doesn't do.
+    public var plausibleVerticalAccel: ClosedRange<Double> = -18.0 ... -3.0
+    /// A 95 % half-width this tight or tighter earns full confidence (before the cap).
+    public var speedFullConfidenceHalfKph = 3.0
+    /// Wider than this 95 % half-width a speed is "not measurable"; at it, confidence is the floor (0.3).
+    public var maxSpeedHalfWidthKph = 15.0
+    /// No speed confidence goes above this until a radar-gun session (at least 30 balls, docs/SPEED.md §7,
+    /// ship bar ±5 km/h on 90 % of balls) has measured real accuracy. Same value as
+    /// `unvalidatedLengthCap`: inside "Medium" (0.6 to under 0.8), so an unvalidated speed never
+    /// shows "High". `SpeedSummary.confidenceCap` mirrors it. Raise it only with the radar results.
+    public static let unvalidatedSpeedCap = 0.75
+
     public init() {}
 
     public static let standard = BallThresholds()

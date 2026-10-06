@@ -8,29 +8,87 @@ Persona codes (P1–P6) and complaint codes (C1–C11) come from [MARKET.md](MAR
 
 | # | Idea | Team | Persona | Problem it solves | Impact (1–5) | Effort (1–5) | Priority | Unique? | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Ground-truth evaluation set + "How accurate is this?" card | Vision Lab (Ravi, Nia) | P2, P4 | Nobody trusts AI numbers (C10) | 4 | 3 | 12 | **Yes**: no rival shows its own measured accuracy in the app | ✅ approved · Cycle 2 (after pose phase 1) |
+| 1 | Ground-truth evaluation set + "How accurate is this?" card | Vision Lab (Ravi, Nia) | P2, P4 | Nobody trusts AI numbers (C10) | 4 | 3 | 12 | **Yes**: no rival shows its own measured accuracy in the app | 🚀 shipped (m27, PR #37) |
 | 2 | Consent-to-contribute flow + dataset licence register | Vision Lab (Nia) | P1, P3 | We need training data we have the rights to; parents worry about video (C11) | 3 | 2 | 12 | Part | ✅ approved · Cycle 2 · founder yes before collecting |
 | 3 | Shot classifier from pose sequences | Vision Lab (Kenji) | P1, P2, P4 | "What shot was I playing when it went wrong?" | 4 | 4 | 8 | Part | 🔁 needs changes: wait for #1 and #2 |
-| 4 | Edit any past ball, with a visible change log | Match Squad (Omar) | P5, P1 | Mistakes can't be fixed once play moves on (C4) | 5 | 2 | 20 | Part (Stumps edits scorecards) | ✅ approved · **Cycle 1** |
-| 5 | Never lose a match: crash-safe journal, auto backup, PDF/CSV export | Match Squad (Omar, Priya) | P5 | Lost matches, blank overs, crashes (C3, C5, C7) | 5 | 2 | 20 | Part | ✅ approved · **Cycle 1** |
-| 6 | Box cricket and house-rule formats | Match Squad (Omar) | P1, P5 | Turf and office cricket can't be scored properly | 4 | 2 | 16 | Part (Gully Crix) | ✅ approved · Cycle 2 |
-| 7 | No-install web link for live following | Platform (Zara, Leo) | P6, P3 | Fans must install, log in, refresh (C6) | 5 | 3 | 15 | Part | ✅ approved · with stream M · founder yes (publishes data) |
+| 4 | Edit any past ball, with a visible change log | Match Squad (Omar) | P5, P1 | Mistakes can't be fixed once play moves on (C4) | 5 | 2 | 20 | Part (Stumps edits scorecards) | 🚀 shipped (m18, PR #15) |
+| 5 | Never lose a match: crash-safe journal, auto backup, PDF/CSV export | Match Squad (Omar, Priya) | P5 | Lost matches, blank overs, crashes (C3, C5, C7) | 5 | 2 | 20 | Part | 🚀 shipped (m20, PR #17) |
+| 6 | Box cricket and house-rule formats | Match Squad (Omar) | P1, P5 | Turf and office cricket can't be scored properly | 4 | 2 | 16 | Part (Gully Crix) | 🚀 shipped (m25, PR #32) |
+| 7 | No-install web link for live following | Platform (Zara, Leo) | P6, P3 | Fans must install, log in, refresh (C6) | 5 | 3 | 15 | Part | 🚀 built (m21, PR #19); off until the founder's Firebase setup |
 | 8 | Live Activity for followers, updated by push | Platform (Zara) | P6 | Score on the lock screen | 3 | 3 | 9 | No (CricHeroes has it) | ❌ rejected for now (needs paid Apple account) |
 | 9 | Consent and junior-safe mode | Platform (Zara) with Maya | P3, P4 | Players added without consent; child video safety (C8, C11, DPDP, ECB) | 4 | 3 | 12 | **Yes** (unmet need 3) | ✅ approved with change: local part first · Cycle 2 |
-| 10 | Confidence badge on every measured number | Design Studio (Mei) | P2, P4 | Bare numbers look more precise than they are (C10) | 3 | 1 | 15 | **Yes** (gap G2) | ✅ approved · **Cycle 1** |
+| 10 | Confidence badge on every measured number | Design Studio (Mei) | P2, P4 | Bare numbers look more precise than they are (C10) | 3 | 1 | 15 | **Yes** (gap G2) | 🚀 shipped (m17, PR #13) |
 | 11 | Outdoor scoring mode: big buttons, high contrast, one hand | Design Studio (Mei) | P5 | Scoring in sun, with a ball in the other hand | 3 | 2 | 12 | Part | ✅ approved · low priority · Cycle 2+ |
 | 12 | Small-gaps sweep (NEXT.md §4 list) | Design Studio (Ivy) | P1–P4 | Cramped Review Deck at big text, VoiceOver, dense QR, etc. | 2 | 2 | 8 | No (hygiene) | ✅ approved · Cycle 2 |
-| 13 | No-ads promise and free personal stats forever | Growth (Kabir, Lena) | P1, P2, P3 | Ads and paywalled own stats (C1), the top complaint | 5 | 1 | 25 | Part (Gully Crix says "no ads") | ✅ approved · **Cycle 1** · founder said yes 2026-09-30 (store copy not published) |
-| 14 | Share cards (scorecard, innings, best knock) | Growth (Kabir) → Priya | P1, P6 | Sharing a good innings to WhatsApp; growth loop | 4 | 1 | 20 | No | ✅ approved · **Cycle 1** |
+| 13 | No-ads promise and free personal stats forever | Growth (Kabir, Lena) | P1, P2, P3 | Ads and paywalled own stats (C1), the top complaint | 5 | 1 | 25 | Part (Gully Crix says "no ads") | 🚀 shipped (in-app promise, PR #27); store copy not published |
+| 14 | Share cards (scorecard, innings, best knock) | Growth (Kabir) → Priya | P1, P6 | Sharing a good innings to WhatsApp; growth loop | 4 | 1 | 20 | No | 🚀 shipped (m21, PR #20) |
 | 15 | Public player pages for search engines | Growth (Kabir) | P1, P6 | Discovery and installs | 3 | 3 | 9 | No | ❌ rejected (Maya veto: privacy) |
 | 16 | Scoring replay fuzz tests (random event sequences) | Quality (Quinn) | P5 | Edits must never corrupt a match | — | — | — | — | ➡️ merged into #4 |
 | 17 | Kill-mid-over relaunch UI test | Quality (Quinn) | P5 | Proves "never lose a match" | — | — | — | — | ➡️ merged into #5 |
 | 18 | Pose accuracy check in CI on real clips | Quality (Quinn) | P2 | Catch accuracy drops automatically | 3 | 3 | 9 | No | ❌ rejected (Maya veto + Dev); local `make eval` goes into #1 instead |
-| 19 | "Why I got out": dismissal evidence linking match wickets to net clips | Jai (bold) | P1, P2, P4 | "Show me *why* I got out" (job #1 for batters) | 5 | 2 | 20 | **Yes** (gap G1, nobody does it) | ✅ approved · **Cycle 1** |
-| 20 | Match-to-nets plan: next net session built from real match facts | Jai (bold) | P1, P3, P4 | Turning a match into one thing to fix | 4 | 3 | 12 | **Yes** | ✅ approved with change · Cycle 2 (after #19) |
+| 19 | "Why I got out": dismissal evidence linking match wickets to net clips | Jai (bold) | P1, P2, P4 | "Show me *why* I got out" (job #1 for batters) | 5 | 2 | 20 | **Yes** (gap G1, nobody does it) | 🚀 shipped (m23, PR #24) |
+| 20 | Match-to-nets plan: next net session built from real match facts | Jai (bold) | P1, P3, P4 | Turning a match into one thing to fix | 4 | 3 | 12 | **Yes** | ✅ approved with change · not built yet; stage 1 proposed in Cycle 3 item 4 (with #25) |
 | 21 | Own-clip highlight reel synced to scored balls, on device, free | Jai (bold) | P1, P6 | Highlights are paid and need a stream (C2) | 4 | 4 | 8 | **Yes** | 🔁 needs changes: later, after pose and #19 |
+| 22 | Session goals ("10 balls on a good length"), counting measured balls only | Jai (Cycle 3) | P1, P3, P4, P7 | Nets are aimless; nothing says if the session did its job | 4 | 2 | 16 | Part (yes with #25) | 💡 proposed · Cycle 3 item 4 |
+| 23 | Bowling on the player profile: per-bowler length and speed from net sessions | Jai (Cycle 3) | P7, P3, P4 | A bowler's net numbers go nowhere | 4 | 2 | 16 | **Yes** (joins nets to match bowling) | 💡 proposed · Cycle 3 item 3 (after seam S2) |
+| 24 | Speed gun mode for bowlers (live) | Jai (Cycle 3) | P7, P1, P3 | "How fast was that?" after each ball | 4 | 2 | 16 | Part (rivals meter it) | 💡 proposed · Cycle 3 item 5 (needs live speed) |
+| 25 | Two-ended net plan: the batter's dismissals set the bowler's goal (extends #20) | Jai (Cycle 3) | P1, P4, P7 | Match facts and practice never meet | 4 | 2 | 16 | **Yes** | 💡 proposed · stage 1 in Cycle 3 item 4 |
+| 26 | "Practise this": drills from every weakness (Home, Me, Dismissals) | Jai (Cycle 3) | P1, P3 | Drills open only on the result screen | 3 | 1 | 15 | No | 💡 proposed · Cycle 3 item 4 |
+| 27 | Net-session share card with the fastest ball (range and Beta on the image) | Jai (Cycle 3) | P7, P1, P6 | Bowlers screenshot speeds without context | 3 | 1 | 15 | No | 💡 proposed · Cycle 3 item 6 |
+| 28 | Bowling-machine consistency check (our spread at one machine setting) | Jai (Cycle 3) | P1, P2 | Users can't tell how repeatable our speeds are | 3 | 1 | 15 | **Yes** | 💡 proposed · next if there's room |
+| 29 | Voice call-outs after each ball ("About one-eighteen") | Jai (Cycle 3) | P7, P3 | The bowler can't see the phone | 3 | 2 | 12 | Part | 💡 proposed · Cycle 3 item 5 (needs live speed) |
+| 30 | Nets display on a second phone or iPad, local network, no internet | Jai (Cycle 3) | P4, P7, P3 | The recording phone is out of sight | 4 | 3 | 12 | **Yes** | 💡 proposed · later (live speed, Camera Link pairing) |
+| 31 | Coach view comparing two sessions | Jai (Cycle 3) | P4, P3 | "Before and after" for one player | 3 | 2 | 12 | Part | 💡 proposed · next if there's room |
+| 32 | Progress report for parents (weekly or monthly, made on the phone) | Jai (Cycle 3) | P3, P4 | Parents can't see progress (backlog #10) | 4 | 3 | 12 | Part | 💡 proposed · after #9 |
+| 33 | Speed on scored match balls when the match is filmed | Jai (Cycle 3) | P1, P7, P5 | Match speeds are what bowlers want | 4 | 4 | 8 | **Yes** | 💡 proposed · later (needs timestamps on scored balls) |
+| 34 | Live Activity with the last ball's speed at the nets | Jai (Cycle 3) | P7 | Speed at a glance | 1 | 2 | 4 | No | ❌ not now: works without push, but nobody can see it (INTEGRATION.md §3) |
+| 35 | Apple Watch glance with the last ball's speed | Jai (Cycle 3) | P7 | Speed on the wrist | 2 | 4 | 4 | Part | 🔁 parked: after #24 and #29 show use |
 
 Status: 💡 proposed · ✅ approved · 🔁 needs changes · ❌ rejected · ➡️ merged · 🚀 shipped
+
+P7 (a club or academy pace bowler) is a **proposed** persona, not yet in MARKET.md: see [INTEGRATION.md](INTEGRATION.md) §3.
+
+---
+
+## Cycle 3 (2026-10-06): integration and improvisation (proposed)
+
+Run by **Jai** after the founder asked us to "improvise the features we are doing and integrate
+correctly". The full audit (17 seams, S1–S17), the ranked ideas (#22–#35) with Maya's honesty
+checks, and the dependencies on Ravi's live speed PR are in **[INTEGRATION.md](INTEGRATION.md)**.
+Scores are drafts in Kabir's method; owners' votes and the founder's yes are pending in
+[DECISIONS.md](DECISIONS.md).
+
+*Cycle 2 ran without a brainstorm.* It shipped #1 (accuracy card) and #6 (box cricket), plus
+founder-led work: ball tracking, length, ball speed (beta) and Camera Link (on its own branch).
+
+**What the audit found:** length and speed stop at the result screen; bowlers in a net session
+aren't roster players, so no bowler owns their speeds; the profile joins video and matches for
+batting only; and the Beta labels and names differ from screen to screen.
+
+**Proposed plan.** At most 6 items and 2 agents at once. Lane A: Ravi's live speed, then item 5.
+Lane B: items 1 → 2 → 3 → 4 → 6.
+
+| Order | Item | Includes | Owner | Effort | Needs live speed? |
+|---|---|---|---|---|---|
+| 1 | One honest summary everywhere | Seams S1 (Home card), S6 (fixes open the guide), S7 (one `CRBetaChip`), S8 (one behind-the-bowler goal, one name per thing) | Mei (Ivy reviews) | 2 | No |
+| 2 | Who's bowling, and with what ball | S2 (bowlers as roster players, per-ball tagging, edit batter or bowler after analysis), S10 (leather or tennis), contract 1.4 | Theo (Dev: contract; Ravi: engine review) | 2–3 | Camera-screen chips after Ravi's PR |
+| 3 | Bowling on the profile; length and speed in Me | #23, S3, S12 | Priya | 2 | No |
+| 4 | Session goals and "Practise this" | #22, #26, S9, stage 1 of #25 | Mei | 2 | Live counter after |
+| 5 | Speed gun mode with voice call-outs | #24, #29 | Theo with Ravi | 2–3 | **Yes** |
+| 6 | "Why I got out" from the scorecard; net-session share card | S5, #27 | Priya | 2 | No |
+
+- **Housekeeping (integrator):** CHANGELOG m21–m28, HANDOFF and TEAM.md (seam S13).
+- **Next if there's room:** #28, #31, then #30 and #32.
+- **Not now:** #34 (Live Activity at the nets), #35 (Watch), #33 (needs timestamps on scored balls).
+
+### Needs the founder's yes (Cycle 3)
+1. The Cycle 3 plan above.
+2. Contract 1.4 (additive): bowlers linked to roster players, and the ball type.
+3. Maya's honest-speed rules for every new surface (INTEGRATION.md §3): no leaderboards of
+   unvalidated speeds; range and Beta everywhere, including share images and voice.
+4. Record live per-ball speed as a change to D7 ("after recording, not live").
+5. Camera Link: merge its free parts to `main` now, or keep everything on the branch.
+6. A bowler persona (P7) in MARKET.md and two bowlers in the user interviews.
 
 ---
 

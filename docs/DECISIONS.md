@@ -5,6 +5,7 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 
 | Date | Decision | Aria | Dev | Maya | Founder | Notes |
 |---|---|---|---|---|---|---|
+| 2026-10-06 | **Live per-ball results while recording (revises D7).** Ball speed (and length) shown after each ball during in-app 240 fps recording ("Live mode", beta); the full analysis after recording stays authoritative and replaces a live value that differs, marked "updated". Design: docs/LIVE_SPEED.md | — | — | — | ✅ | Founder request 2026-10-06 ("ball speed should show after each ball when we are doing live recording"). PR "Live mode: per-ball speed and length while recording (beta)" |
 | 2026-10-05 | Platform strategy (ADR 0001, PR #34): no rewrite. Keep the SwiftUI iPhone app; build a native Kotlin + Jetpack Compose Android app on the shared `contract/` and golden fixtures; Android scoring first, video later. Android work lives on a separate long-lived `android` branch until it's ready to merge | — | — | — | ✅ | `main` tagged `ios-save-2026-10-05` as a save point |
 | 2026-10-04 | CI trimmed (PR #31); UI tests run only on request, not on main; while Actions minutes are out, verify locally and merge (option 3) | — | — | — | ✅ | No spending limit raised |
 | 2026-10-04 | Welcome Skip goes to the profile/guest hand-off (not straight in as a guest); "0 videos leave your phone unless you share them" wording | — | — | — | ✅ | PR #29 (Mei); founder said go ahead |

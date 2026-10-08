@@ -59,6 +59,11 @@ judges 0.5 s windows of the scan after the fact; live mode arms on the first sca
 bowler at the bottom of the picture and stays armed until 1.5 s after the strides stop (the
 post-analysis's own tail), at most 4 s.
 
+**Capture settings.** 4:2:0 full range (what the encoder takes and the tap reads), late frames
+kept rather than dropped, **video stabilisation off** (it would shift the picture against the
+taps), the recording's orientation taken from gravity when it starts, so the file, the copies and
+the gravity prior agree. The format chip shows the real rate the camera was set to.
+
 **Memory is bounded.** The flight region on the founder's clip is 1080 × 691 px: about 1.1 MB a
 frame as YUV, 1.5 MB converted. Pending copies are capped at 0.5 s (120 frames); converted frames
 are kept for 48 frames (the extender starts up to ~25 frames behind the newest). Worst case about
@@ -189,4 +194,27 @@ Filled in below from `CRBallVisionTests/LiveReplayTests` (local only; the clip i
     CR_FOUNDER_CLIP=/path/ses_1790779986_fb09.mov swift test -c release -Xswiftc -enable-testing \
         --scratch-path <build>/pkg-release --filter LiveReplay
 
-(results pending)
+**Founder's clip, whole 283 s at real-time pacing** (`CR_LIVE_REPLAY_FULL=1`, Apple M1, release
+build, 2026-10-06), recalibrating 5 s before each delivery as a player would after the phone moved
+(it moved between balls in this clip):
+
+| Ball | Live (km/h, 95 % range) | Offline engine | Live − offline | Length live / offline | Armed before release | Bounce → result |
+|---|---|---|---|---|---|---|
+| d1 | 94.1 (85.5–102.7) | 94.1 (85.5–102.7) | 0.0 | 6.91 / 6.91 m | 0.76 s | 86 ms |
+| d2 | 97.2 (88.7–105.6) | 97.1 (88.6–105.6) | +0.1 | 8.53 / 8.52 m | 0.30 s | 69 ms |
+| d3 | 97.3 (87.9–106.7) | 97.3 (87.9–106.8) | 0.0 | 6.83 / 6.83 m | 0.76 s | 85 ms |
+| d4 | 93.8 (85.8–101.8) | 93.8 (85.8–101.8) | 0.0 | 6.99 / 6.99 m | 2.00 s | 70 ms |
+| d5 | 98.4 (89.9–106.9) | 98.2 (89.7–106.7) | +0.2 | 9.41 / 9.41 m | 2.80 s | 80 ms |
+| d6 | 105.5 (96.8–114.3) | 105.5 (96.8–114.3) | 0.0 | 7.81 / 7.81 m | 0.32 s | 73 ms |
+| d7 | not measurable (no bounce seen) | not measurable (no bounce) | – | – | 0.30 s | – |
+
+- **Live = offline**: the same 7 balls, the same release and bounce frames, speeds within
+  0.2 km/h (the camera's YUV vs the decoder's RGB moves a pixel here and there), lengths within 1 cm.
+- **Latency: 69–86 ms from the bounce to the result** (median 76 ms), far inside the 1–3 s target.
+  Of that, about 40–55 ms is video the extender needs after the bounce; the rest is the fit.
+- **Kept up**: 0 deliveries dropped; at most 16 camera copies waiting (67 ms); the analysis queue
+  was busy 67 s of the 283 s, with 11,227 frames (16.5 % of the clip) analysed while armed.
+- **False triggers**: the scan armed 23 times for 7 balls (people walking past, the bowler walking
+  back); the tracker's checks rejected all 16: **no false ball shown**.
+- The release always came after arming (0.30–2.80 s), so no pre-recording buffer is needed on this
+  clip. Not ground truth: no radar gun yet (SPEED.md §15). The phone is not an M1: T2 measures it.

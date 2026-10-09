@@ -171,6 +171,7 @@ enum SpeedCopy {
         case .calibrationFailed: "Calibration didn't fit"
         case .lowFPS: "Frame rate too low"
         case .ballNotFound: "Ball not found"
+        case .phoneMoved: "Phone moved"
         case .notMeasured: "Not measured"
         }
     }
@@ -186,6 +187,7 @@ enum SpeedCopy {
         case .calibrationFailed: "Tap the stumps and creases again, with both ends in view and the phone still."
         case .lowFPS: "Record in Slo-mo at 240 fps."
         case .ballNotFound: "Film from behind the bowler with the phone still, and the ball in view from the hand to the bounce."
+        case .phoneMoved: "Weigh the tripod down, and recalibrate in live mode as soon as it says the phone moved."
         case .notMeasured: "Film from behind the bowler at 240 fps with both ends in view."
         }
     }

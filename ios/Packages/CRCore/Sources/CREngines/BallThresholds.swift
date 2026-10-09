@@ -95,6 +95,11 @@ public struct BallThresholds: Sendable, Equatable {
     /// end, 3–8 km/h apart) sit inside each other's ranges; the radar session replaces it with a
     /// measured spread (docs/SPEED.md §13).
     public var speedModelSigmaKph = 3.0
+    /// When the player says which ball it is (docs/LIVE_SPEED.md §6), the "ball type" term of the
+    /// range is that ball's own drag uncertainty instead of leather vs tennis: its drag ±20 %
+    /// (the drag coefficient of a seamed or fuzzy ball varies with seam angle, wear and speed by
+    /// about ±10–15 %, and air density with heat and altitude by about ±5 %).
+    public var knownBallDragUncertainty = 0.2
     /// A 95 % half-width this tight or tighter earns full confidence (before the cap).
     public var speedFullConfidenceHalfKph = 3.0
     /// Wider than this 95 % half-width a speed is "not measurable"; at it, confidence is the floor (0.3).

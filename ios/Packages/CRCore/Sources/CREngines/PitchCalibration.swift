@@ -233,6 +233,30 @@ public struct PitchCalibration: Sendable {
         return cal
     }
 
+    /// The fit with Core Motion's gravity (live mode records it at the taps), but only when it agrees
+    /// with them: the camera and the motion sensor may not be perfectly aligned, and a wrong tilt
+    /// prior would bend every length and speed. If adding gravity makes the taps fit worse by more
+    /// than `maxGravityCostPx`, the fit without it is used (`usedGravity` says which).
+    /// - Parameter gravity: a vector in the upright picture's camera axes (x right, y down, z forward).
+    public static func fit(_ taps: PitchTaps, width: Int, height: Int, checkedGravity gravity: [Double]?,
+                           maxRmsPx: Double = 8) throws -> PitchCalibration {
+        let plain = try fit(taps, width: width, height: height, maxRmsPx: maxRmsPx)
+        guard let g = gravity, g.count == 3, g.allSatisfy(\.isFinite),
+              (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]).squareRoot() > 0.5,
+              let with = try? fit(taps, width: width, height: height, gravity: (g[0], g[1], g[2]), maxRmsPx: maxRmsPx),
+              with.rmsErrorPx <= plain.rmsErrorPx + maxGravityCostPx else { return plain }
+        return with
+    }
+
+    /// How much worse (pixels, root-mean-square) the taps may fit once gravity is added before it is dropped.
+    public static let maxGravityCostPx = 1.0
+
+    /// The camera's height above the pitch is under this (metres): the player is asked to raise the
+    /// phone (the calibration error, the largest term in a speed's range, shrinks with height).
+    public static let raiseThePhoneBelowM = 1.8
+
+    public var shouldRaiseThePhone: Bool { camera.heightM < Self.raiseThePhoneBelowM }
+
     // MARK: Homography
 
     /// Direct linear transform with Hartley normalisation: plane (x, y) → pixels. Needs ≥ 4 points.

@@ -154,6 +154,21 @@ public enum OnDeviceAnalysis {
             // A speed dropped with its bounce (outside the delivery's window) has no gap of its own.
             addGap(b?.speed == nil ? speedReason(b?.speedGap) : .notMeasured, d.index)
         }
+        // Live mode's calibration segments: a stretch after the phone moved (and before a
+        // recalibration), or whose taps didn't fit, measured nothing. Say so, naming its balls.
+        for s in ball.uncalibrated {
+            // Deliveries pose found there (no ball could be tracked without a calibration).
+            let inside = result.deliveries.filter { $0.timing.release == nil && $0.ball == nil && s.range.contains($0.timing.start) }.map(\.index)
+            let moved = s.reason != .calibrationFailed
+            let when = "between \(clock(s.range.lowerBound)) and \(s.range.upperBound.isFinite ? clock(s.range.upperBound) : "the end")"
+            let why = moved ? "the phone had moved and wasn't recalibrated" : "the taps for that stretch didn't fit the pitch"
+            warnings.append(AnalysisWarning(code: .cameraMoving,
+                message: inside.isEmpty
+                    ? "\(when.prefix(1).uppercased() + when.dropFirst()) \(why), so no ball there was measured. Recalibrate after the phone moves."
+                    : "\(ballList(inside)): \(why) (\(when)), so length and speed weren't measured. Recalibrate after the phone moves.",
+                affects: [.pitchLocation, .ballSpeed]))
+            inside.forEach { addGap(moved ? .phoneMoved : .calibrationFailed, $0) }
+        }
         for g in speedGaps {
             warnings.append(AnalysisWarning(code: .speedNotMeasurable,
                 message: "\(ballList(g.balls.sorted())): \(g.reason.warningText).", affects: [.ballSpeed]))
@@ -285,6 +300,12 @@ public enum OnDeviceAnalysis {
         return out + speedMetrics
     }
 
+    /// "1:05" for 65 s into the video.
+    static func clock(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds.rounded(.down)))
+        return "\(s / 60):" + String(format: "%02d", s % 60)
+    }
+
     static func ballList(_ n: [Int]) -> String {
         n.count == 1 ? "Ball \(n[0])" : "Balls " + n.dropLast().map(String.init).joined(separator: ", ") + " and \(n.last!)"
     }
@@ -375,7 +396,9 @@ public actor OnDeviceAnalyticsEngine: AnalyticsEngine {
             try advance(id, to: .processing)
             out.yield(AnalysisProgress(status: .processing, stage: .preparingVideo, fraction: 0))
             let ctx = job.context
-            let ballMayRun = ctx.cameraPosition == .behindBowler && ctx.calibration?.method == .tapStumpsBothEnds
+            let ballMayRun = ctx.cameraPosition == .behindBowler
+                && (ctx.calibration?.method == .tapStumpsBothEnds
+                    || ctx.calibrationSegments.contains { $0.calibration?.method == .tapStumpsBothEnds })
             let poseShare = ballMayRun ? 0.45 : 0.85
 
             let pose: AnalysisResult

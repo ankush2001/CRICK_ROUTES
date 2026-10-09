@@ -94,6 +94,7 @@ enum CalibrationCopy {
         case .calibrationFailed: "Stumps not visible"
         case .lowFPS: "Frame rate too low"
         case .ballNotFound: "Ball not found"
+        case .phoneMoved: "Phone moved"
         case .notMeasured: "Not measured"
         }
     }
@@ -108,6 +109,7 @@ enum CalibrationCopy {
         case .calibrationFailed: "Re-frame so both ends are in, keep the phone still, and tap them again."
         case .lowFPS: "Record at 240 fps, and import the original file (messaging apps lower the frame rate)."
         case .ballNotFound: "More light; a white or pink ball at night; check the lens is clean and not behind net mesh."
+        case .phoneMoved: "Weigh the tripod down, and recalibrate in live mode as soon as it says the phone moved."
         case .notMeasured: "Keep the phone still behind the bowler with the whole pitch in view."
         }
     }

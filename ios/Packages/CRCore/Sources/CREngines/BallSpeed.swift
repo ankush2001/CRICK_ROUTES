@@ -1,4 +1,5 @@
 import Foundation
+import CRDomain
 
 // Ball speed from one camera behind the bowler: the Swift port of the prototype's bounce-anchored
 // flight fit (`ml/speed/speed_fit.py`, docs/SPEED.md §2).
@@ -31,10 +32,25 @@ import Foundation
 public enum BallKind: String, Sendable, CaseIterable {
     case leather, tennis
 
+    public init(_ type: BallType) {
+        switch type {
+        case .leather: self = .leather
+        case .tennis: self = .tennis
+        }
+    }
+
     public var dragK: Double {
         switch self {
         case .leather: 1.2 * 0.45 * 0.004015 / (2 * 0.156)
         case .tennis: 1.2 * 0.55 * 0.003526 / (2 * 0.057)
+        }
+    }
+
+    /// At the bounce the ball's centre is this far above the pitch (a tennis ball is a little smaller).
+    public var radiusM: Double {
+        switch self {
+        case .leather: PitchDimensions.ballRadiusM
+        case .tennis: 0.0335
         }
     }
 }
@@ -99,8 +115,12 @@ public enum BallSpeed {
     ///     Camera Link it becomes `capture.recordedFps`.
     ///   - timeScale: real seconds per file second (1, or fileFps ÷ recordedFps for slow motion
     ///     written at a lower rate).
+    ///   - ballType: the ball the player said was bowled (docs/LIVE_SPEED.md §6). Known: its drag
+    ///     and radius, and the "ball type" term is that ball's drag uncertainty
+    ///     (`BallThresholds.knownBallDragUncertainty`). nil (not sure): leather drag, and the term is
+    ///     the leather-vs-tennis difference, as before.
     public static func measure(_ ball: TrackedBall, calibration: PitchCalibration, fps: Double, timeScale: Double = 1,
-                               ballKind: BallKind = .leather, thresholds t: BallThresholds = .standard) -> Result<SpeedReading, SpeedGap> {
+                               ballType: BallType? = nil, thresholds t: BallThresholds = .standard) -> Result<SpeedReading, SpeedGap> {
         guard let bounce = ball.bounce else { return .failure(ball.noBounce == .outOfFrame ? .ballOutOfFrame : .bounceNotFound) }
         let pre = ball.points.filter { $0.time <= bounce.time + 1e-6 }
         guard pre.count >= t.minSpeedFrames else { return .failure(.tooFewFrames(pre.count)) }
@@ -108,10 +128,11 @@ public enum BallSpeed {
         let rel = pre.map { ($0.time - t0) * timeScale }
         let uv = pre.map { ImagePoint($0.u, $0.v) }
         let tb = (bounce.time - t0) * timeScale
-        let k = ballKind.dragK
+        let ballKind = ballType.map(BallKind.init) ?? .leather
+        let k = ballKind.dragK, radius = ballKind.radiusM
         let cam = calibration.camera
 
-        guard let base = fit(cam, rel, uv, k: k, bounce: tb, robust: true) else { return .failure(.fitFailed) }
+        guard let base = fit(cam, rel, uv, k: k, bounce: tb, radius: radius, robust: true) else { return .failure(.fitFailed) }
         guard base.rmsPx <= t.maxSpeedFitRmsPx else { return .failure(.fitFailed) }
         let sp = base.speed
         let kph = sp * 3.6
@@ -128,7 +149,7 @@ public enum BallSpeed {
                 let s = fly(base.params, [0, keptRel[skip]], k: kk)
                 start = [s.pos[1].x, s.pos[1].y, s.pos[1].z, s.vel.x, s.vel.y, s.vel.z, base.params[6]]
             }
-            return fit(c, r, Array(keptUV.dropFirst(skip)), k: kk, bounce: b - keptRel[skip], robust: false, start: start)
+            return fit(c, r, Array(keptUV.dropFirst(skip)), k: kk, bounce: b - keptRel[skip], radius: radius, robust: false, start: start)
         }
 
         // Calibration: the camera's covariance propagated through the fit (gradient by refits at
@@ -148,8 +169,9 @@ public enum BallSpeed {
         for a in 0..<7 { for b in 0..<7 { calibVar += grad[a] * cov[a * 7 + b] * grad[b] } }
         let calibSD = max(calibVar, 0).squareRoot()
 
-        let other = ballKind == .leather ? BallKind.tennis : .leather
-        let ballShift = refit(k: other.dragK).map { $0.speed - sp } ?? 0
+        // Ball type: not sure → what the other ball's drag would give; known → that ball's own drag uncertainty.
+        let otherK = ballType == nil ? (ballKind == .leather ? BallKind.tennis : .leather).dragK : k * (1 + t.knownBallDragUncertainty)
+        let ballShift = refit(k: otherK).map { $0.speed - sp } ?? 0
         // Without the first frames the speed is read later, after drag took about k v² Δt off it: add that back.
         let skip = min(5, max(0, keptRel.count - t.minSpeedFrames))
         var skipShift = 0.0
@@ -227,7 +249,7 @@ public enum BallSpeed {
     /// after the first point. `robust`: a soft-L1 first pass and outlier removal (beyond 4 robust
     /// standard deviations), as the prototype; refits for the error budget skip it.
     static func fit(_ cam: PitchCamera, _ rel: [Double], _ uv: [ImagePoint], k: Double, bounce tb: Double,
-                    robust: Bool, start: [Double]? = nil) -> FlightFit? {
+                    radius: Double = PitchDimensions.ballRadiusM, robust: Bool, start: [Double]? = nil) -> FlightFit? {
         guard rel.count >= 8, rel.count == uv.count else { return nil }
         var x: [Double]
         if let start { x = start } else {
@@ -258,7 +280,7 @@ public enum BallSpeed {
                     // tb at or before the last point: integrate to it directly.
                     zb = fly(p, [0, tb], k: k).pos[1].z
                 }
-                r.append((zb - PitchDimensions.ballRadiusM) / bounceSigmaM)
+                r.append((zb - radius) / bounceSigmaM)
                 return r
             }
         }

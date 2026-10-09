@@ -168,6 +168,9 @@ private struct SetupStep: View {
                     Text("This decides which measurements we can trust.").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 }
 
+                // Cycle 3 #5: bowlers go straight into live mode with the speed goal.
+                SpeedGunEntryCard()
+
                 section("What do you want to measure?") {
                     GoalPicker(selected: flow.goal) { goal in
                         withAnimation(CRMotion.select) { flow.chooseGoal(goal) }

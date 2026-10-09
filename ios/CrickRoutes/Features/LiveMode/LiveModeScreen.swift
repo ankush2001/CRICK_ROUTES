@@ -17,9 +17,13 @@ struct LiveModeScreen: View {
     @State private var timer: Timer?
     @State private var freezing = false
     private let demo: Bool
+    /// Speed gun mode (Features/SpeedGun): the bowler's HUD and voice instead of the ball card.
+    private let speedGun: SpeedGunOptions?
 
-    init(setup: SessionSetup, zones: ZoneClassifier?, demo: Bool = false, onFinish: @escaping (LiveSessionOutcome?) -> Void) {
-        _model = State(initialValue: LiveModeModel(setup: setup, zones: zones))
+    init(setup: SessionSetup, zones: ZoneClassifier?, speedGun: SpeedGunOptions? = nil, demo: Bool = false,
+         onFinish: @escaping (LiveSessionOutcome?) -> Void) {
+        _model = State(initialValue: LiveModeModel(setup: setup, zones: zones, voice: speedGun.map(LiveVoice.speedGun) ?? .standard))
+        self.speedGun = speedGun
         self.demo = demo
         self.onFinish = onFinish
     }
@@ -100,7 +104,10 @@ struct LiveModeScreen: View {
             if let detail = model.heatChip?.detail { note(detail) }
             if let notice = model.notice { note(notice) }
             Spacer(minLength: 0)
-            if let latest = model.latest {
+            if speedGun != nil, model.latest != nil {
+                SpeedGunHUDView(hud: SpeedGunHUD(results: model.results, skipped: model.skippedCount),
+                                wide: model.orientation == .up || model.orientation == .down)
+            } else if let latest = model.latest {
                 LiveBallCard(result: latest, animates: model.animates)
                     .animation(model.animates ? CRMotion.markerDrop : nil, value: latest.number)
                 if model.results.count > 1 { LiveRunningList(summary: model.summary) }

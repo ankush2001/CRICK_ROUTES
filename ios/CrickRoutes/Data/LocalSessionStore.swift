@@ -34,6 +34,8 @@ final class LocalSessionStore {
     private let root: URL
     private var sessionsDir: URL { root.appendingPathComponent("Sessions", isDirectory: true) }
     private var videosDir: URL { root.appendingPathComponent("Videos", isDirectory: true) }
+    /// Live mode's logs (`LiveResultStore`), deleted with their sessions.
+    var liveFolder: URL { root.appendingPathComponent("Live", isDirectory: true) }
     private let fm = FileManager.default
 
     init(root: URL? = nil) {
@@ -93,6 +95,7 @@ final class LocalSessionStore {
     func delete(_ id: String) {
         if let r = record(id) { try? fm.removeItem(at: videoURL(for: r)) }
         try? fm.removeItem(at: sessionsDir.appendingPathComponent("\(id).json"))
+        try? fm.removeItem(at: liveFolder.appendingPathComponent("\(id).json"))
     }
 
     // MARK: Storage (Me › Settings)
@@ -112,7 +115,7 @@ final class LocalSessionStore {
 
     /// Deletes every session and video the user created. Bundled examples are unaffected.
     func deleteAll() {
-        for dir in [sessionsDir, videosDir] {
+        for dir in [sessionsDir, videosDir, liveFolder] {
             for file in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [] {
                 try? fm.removeItem(at: file)
             }

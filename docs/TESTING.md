@@ -5,8 +5,8 @@ Three layers, from fastest to slowest. All of them run in CI; the UI tests only 
 
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |
 |---|---|---|---|---|
-| Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~35 s (495 tests, 2026-10-06) |
-| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~50 s incl. build (302 tests, 2026-10-06) |
+| Contract + packages | `contract/`, `ios/Packages/CRCore/Tests` | Swift Testing | `make test` | ~80 s (534 tests, 2026-10-09) |
+| App unit tests | `ios/CrickRoutesTests/` (hosted in the app) | Swift Testing | `make test-app` | ~50 s incl. build (309 tests, 2026-10-09) |
 | UI tests | `ios/CrickRoutesUITests/` (drive the real app) | XCTest / `XCUIApplication` | `make test-ui` | ~7 min (13 tests, 2 screenshot-only skipped) |
 
 Engine accuracy on real, labelled clips: `make eval CR_EVAL_DIR=…` on the Mac only (never CI: the
@@ -247,6 +247,23 @@ with 0.5 px noise: the fit recovers the speed within 2 km/h and the spin lift wi
 range holds the truth (also with the bounce between frames), slow motion is rescaled, and no
 bounce, too few frames, a random track and a too-wide range are "not measurable". The founder's
 clip comparison is local only (`CRBallVisionTests/FounderClipTests`, `CR_FOUNDER_CLIP=…`).
+
+**Live mode tests** (docs/LIVE_SPEED.md). Packages: `CREnginesTests/LiveModeTests` stream rendered
+deliveries through `LiveDeliveryDetector` as the camera would and check it finds the ball the
+offline pass finds (same frames, same speed), batching on several cores changes nothing, no
+calibration / a moved phone / a hot phone means no live result, a warm phone does every other ball,
+a dropped window says "measured after recording", and the pipeline drops a delivery rather than
+queue more than its limit; plus the ring and queue, YUV-to-frame conversion in every orientation,
+gravity in camera axes, the heat policy, the phone-moved detector with fake motion (still, a tilt
+that stays, a knock that settles, a turn on the tripod), the ball type, the gravity check, the
+raise-the-phone height and calibration segments in the full analysis. `CRDomainTests/LiveBallTests`:
+the HUD, VoiceOver and voice words, the running list and reconciliation. App:
+`LiveModeAppTests` (calibrating, moved → uncalibrated segment → recalibrated, voice, heat, the live
+log saved and deleted with the session, the flow handing segments and ball type to the engine);
+`LiveModeUITests` (`-liveDemo`: a seeded stream shows the card, a no-speed reason, median and
+fastest). The replay harness on the founder's clip is local only:
+`CRBallVisionTests/LiveReplayTests` (`CR_FOUNDER_CLIP=…`, real-time pacing, `CR_LIVE_REPLAY_FULL=1`
+for the whole clip).
 
 **Share card images for a PR.** `ShareCardTests.writeSnapshots` writes every card type as a JPG when
 run with `TEST_RUNNER_CR_SHARE_CARD_SNAPSHOTS=<folder>`, and

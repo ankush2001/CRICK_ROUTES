@@ -84,6 +84,11 @@ final class NewAnalysisFlow {
     /// 0...1 while a large camera file is being copied in; nil otherwise.
     private(set) var copyProgress: Double?
     @ObservationIgnored private var pendingEntry: CameraImportEntry = .sourceStep
+    /// Live mode's log for this video (what was shown after each ball, the calibration segments);
+    /// nil for a video picked or recorded without live mode. Saved next to the session.
+    private(set) var live: LiveSessionLog?
+    /// Live balls against the full analysis, once it has finished (the full analysis wins).
+    private(set) var reconciliation: LiveReconciliation?
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -169,10 +174,15 @@ final class NewAnalysisFlow {
         startPipeline()
     }
 
-    /// What goes to the engine: the setup, plus the both-ends calibration when there is one.
+    /// What goes to the engine: the setup, plus the both-ends calibration when there is one, and
+    /// live mode's calibration segments (each ball measured with the taps in force when it was bowled).
     func analysisContext(video: VideoMetadata) -> AnalysisContext {
         var context = setup.context(sessionId: sessionId, video: video)
         if needsCalibration { context.calibration = calibration?.contractCalibration(battingHand: setup.battingHand) }
+        if needsCalibration, let segments = live?.segments, !segments.isEmpty {
+            context.calibrationSegments = segments
+            context.calibration = context.calibration ?? segments.first { $0.calibration != nil }?.calibration
+        }
         context.capture = captureInfo
         return context
     }
@@ -190,6 +200,41 @@ final class NewAnalysisFlow {
     /// "Continue" on the setup step: to the check when the video is already in (import card).
     func continueFromSetup() {
         go(to: video == nil ? .source : .preview)
+    }
+
+    var zones: ZoneClassifier { env.zones }
+
+    // MARK: Live mode
+
+    /// Live mode stopped recording: take its video, its taps (calibrated before recording, so no
+    /// calibration step) and its log, and analyse straight away. The full analysis is authoritative.
+    func finishLive(_ outcome: LiveSessionOutcome) async {
+        await importVideo(at: outcome.videoURL, origin: .recorded)
+        guard video != nil else { return }
+        adoptLive(outcome)
+        startPipeline()
+    }
+
+    /// Keeps live mode's state for the current video (split out for tests).
+    func adoptLive(_ outcome: LiveSessionOutcome) {
+        live = outcome.log
+        reconciliation = nil
+        calibration = outcome.calibration ?? .skipped
+    }
+
+    /// After the full analysis: compare it with what was shown live and keep the log with the session.
+    private func reconcileLive(with result: AnalysisResult) {
+        guard var log = live else { return }
+        log.sessionId = sessionId
+        // Only a measured result can confirm or update a live ball (simulated deliveries are examples).
+        if !result.engine.isSimulated {
+            let r = LiveReconciliation.make(live: log.results, post: result, zones: env.zones)
+            reconciliation = r
+            log.reconciled = r.rows.map { .init(liveNumber: $0.live.number, deliveryId: $0.deliveryId, updated: $0.isUpdated,
+                                                text: LiveReconciliation.text($0)) }
+        }
+        live = log
+        try? LiveResultStore(folder: env.store.liveFolder).save(log, sessionId: sessionId)
     }
 
     /// Which engine new analyses use, so the screens can label simulated work as simulated.
@@ -241,6 +286,8 @@ final class NewAnalysisFlow {
             let thumbnail = await VideoInspector.thumbnail(for: url, at: min(2, metadata.durationSeconds / 2))
             if let old = video?.url, old != url { try? FileManager.default.removeItem(at: old) }
             calibration = nil
+            live = nil
+            reconciliation = nil
             video = ImportedVideo(url: url, metadata: metadata, report: VideoQualityChecker.check(metadata), thumbnail: thumbnail,
                                   origin: origin, camera: camera, fileFPS: fileMetadata.fps)
             if advance { step = .preview }
@@ -360,6 +407,8 @@ final class NewAnalysisFlow {
         if let url = video?.url { try? FileManager.default.removeItem(at: url) }
         video = nil
         calibration = nil
+        live = nil
+        reconciliation = nil
         step = .source
     }
 
@@ -424,6 +473,7 @@ final class NewAnalysisFlow {
             try env.store.save(rec)
             record = rec
             analysis = .finished(result)
+            reconcileLive(with: result)
             env.sessionsDidChange()
         } catch is CancellationError {
             // User cancelled; states already reset in cancel().
@@ -460,6 +510,8 @@ final class NewAnalysisFlow {
         photosCopy = .none
         video = nil
         calibration = nil
+        live = nil
+        reconciliation = nil
         upload = .idle
         analysis = .idle
         record = nil

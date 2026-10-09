@@ -31,6 +31,8 @@ public struct BallDelivery: Sendable, Equatable {
     /// Release speed with its 95 % range (`BallSpeed`), or nil with `speedGap` saying why.
     public var speed: SpeedReading? = nil
     public var speedGap: SpeedGap? = nil
+    /// The calibration segment it was measured with (0 without segments).
+    public var segment = 0
 }
 
 /// The ball side of an on-device analysis: either why it didn't run, or what it found.
@@ -53,41 +55,84 @@ public struct BallSession: Sendable {
     public var deliveries: [BallDelivery] = []
     /// Motion candidates the tracker looked at (each one is a possible delivery).
     public var candidatesChecked = 0
+    /// Live mode's calibration segments: stretches with no usable calibration (the phone moved
+    /// and wasn't recalibrated, or the taps didn't fit), where no ball could be measured.
+    public var uncalibrated: [UncalibratedStretch] = []
 
-    public init(skipped: Skipped? = nil, calibration: PitchCalibration? = nil, deliveries: [BallDelivery] = [], candidatesChecked: Int = 0) {
+    public struct UncalibratedStretch: Sendable, Equatable {
+        public var range: Range<Double>
+        /// `.noCalibration` (the phone moved, no recalibration) or `.calibrationFailed`.
+        public var reason: Skipped
+    }
+
+    public init(skipped: Skipped? = nil, calibration: PitchCalibration? = nil, deliveries: [BallDelivery] = [], candidatesChecked: Int = 0,
+                uncalibrated: [UncalibratedStretch] = []) {
         self.skipped = skipped
         self.calibration = calibration
         self.deliveries = deliveries
         self.candidatesChecked = candidatesChecked
+        self.uncalibrated = uncalibrated
     }
 }
 
-/// Runs the ball tracker on a video after recording (decision D7: not live) and measures length.
+/// Runs the ball tracker on a video after recording and measures length and speed. Live mode
+/// (docs/LIVE_SPEED.md) runs the same steps on frames from memory (`LiveDeliveryDetector`); this
+/// pass stays authoritative.
 public enum BallAnalysis {
     /// Whether ball tracking should run for this video, and with what calibration.
-    public static func gate(context: AnalysisContext, fps: Double, width: Int, height: Int,
+    /// - Parameter gravity: Core Motion's gravity when the taps were made, in the upright picture's
+    ///   camera axes (live mode); used when it agrees with the taps (`PitchCalibration.fit(_:width:height:checkedGravity:)`).
+    public static func gate(context: AnalysisContext, fps: Double, width: Int, height: Int, gravity: [Double]? = nil,
                             thresholds t: BallThresholds = .standard) -> Result<PitchCalibration, BallSession.Skipped> {
         guard context.cameraPosition == .behindBowler else { return .failure(.notBehindBowler) }
         guard fps >= t.minFPS else { return .failure(.lowFPS(fps)) }
         guard context.capture?.lensMode != .wide else { return .failure(.lensNotCorrected) }
         guard let cal = context.calibration, cal.method == .tapStumpsBothEnds else { return .failure(.noCalibration) }
         guard let taps = PitchTaps.from(cal, battingHand: context.battingHand, width: width, height: height),
-              let fitted = try? PitchCalibration.fit(taps, width: width, height: height) else {
+              let fitted = try? PitchCalibration.fit(taps, width: width, height: height, checkedGravity: gravity) else {
             return .failure(.calibrationFailed)
         }
         return .success(fitted)
     }
 
-    /// The whole pass: scan for deliveries, track each one, find its bounce, measure its length.
+    /// One stretch of the video and the calibration for it (or why it has none).
+    struct Plan {
+        var index: Int
+        var range: Range<Double>
+        var calibration: Result<PitchCalibration, BallSession.Skipped>
+    }
+
+    /// The whole video with `context.calibration`, or one plan per calibration segment (live mode).
+    static func plans(context: AnalysisContext, fps: Double, width: Int, height: Int, thresholds t: BallThresholds) -> [Plan] {
+        guard !context.calibrationSegments.isEmpty else {
+            return [Plan(index: 0, range: 0..<Double.infinity, calibration: gate(context: context, fps: fps, width: width, height: height, thresholds: t))]
+        }
+        return CalibrationSegment.ranges(context.calibrationSegments).enumerated().map { i, s in
+            var c = context
+            c.calibration = s.segment.calibration
+            return Plan(index: i, range: s.range,
+                        calibration: gate(context: c, fps: fps, width: width, height: height, gravity: s.segment.gravity, thresholds: t))
+        }
+    }
+
+    /// The whole pass: scan for deliveries, track each one, find its bounce, measure its length and speed.
     public static func run(url: URL, context: AnalysisContext, source: any BallFrameSource, zones: ZoneClassifier?,
                            thresholds t: BallThresholds = .standard,
                            progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> BallSession {
         let info = try await source.info(of: url)
         let fps = context.video?.fps ?? info.fps
-        let calibration: PitchCalibration
-        switch gate(context: context, fps: fps, width: info.width, height: info.height, thresholds: t) {
-        case .failure(let why): return BallSession(skipped: why)
-        case .success(let c): calibration = c
+        let all = plans(context: context, fps: fps, width: info.width, height: info.height, thresholds: t)
+        let usable: [(index: Int, range: Range<Double>, calibration: PitchCalibration)] = all.compactMap { p in
+            if case .success(let c) = p.calibration { (p.index, p.range, c) } else { nil }
+        }
+        guard !usable.isEmpty else {
+            if case .failure(let why) = all[0].calibration { return BallSession(skipped: why) }
+            return BallSession(skipped: .noCalibration)
+        }
+        let end = info.durationSeconds > 0 ? info.durationSeconds : .infinity
+        let uncalibrated: [BallSession.UncalibratedStretch] = all.compactMap { p in
+            guard case .failure(let why) = p.calibration, p.range.lowerBound < end else { return nil }
+            return .init(range: p.range.lowerBound..<min(p.range.upperBound, end), reason: why)
         }
 
         // 1. Candidates from motion (about two thirds of the time: the whole clip is decoded once, small).
@@ -97,23 +142,36 @@ public enum BallAnalysis {
         }
         let candidates = scan.candidates()
 
-        // 2. Track the ball in each candidate's window, inside the region the flight can occupy.
-        let region = calibration.flightRegion()
+        // 2. Track the ball in each candidate's window, inside the region the flight can occupy, with
+        // the calibration in force when the ball was released.
         var found: [BallDelivery] = []
         for (i, c) in candidates.enumerated() {
             for window in trackWindows(c) {
                 try Task.checkCancellation()
                 progress(0.6 + 0.4 * Double(i) / Double(max(candidates.count, 1)))
-                guard let tracked = try await track(url: url, window: window, region: region,
-                                                    calibration: calibration, fps: fps, source: source, thresholds: t) else { continue }
+                guard var plan = usable.first(where: { $0.range.contains(window.lowerBound) })
+                        ?? usable.first(where: { $0.range.overlaps(window) }) else { continue }
+                guard var tracked = try await track(url: url, window: window, region: plan.calibration.flightRegion(),
+                                                    calibration: plan.calibration, fps: fps, source: source, thresholds: t) else { continue }
+                if !plan.range.contains(tracked.release) {
+                    // Released under another calibration: track again with that one (none: the phone had moved).
+                    guard let other = usable.first(where: { $0.range.contains(tracked.release) }),
+                          let again = try await track(url: url, window: window, region: other.calibration.flightRegion(),
+                                                      calibration: other.calibration, fps: fps, source: source, thresholds: t),
+                          other.range.contains(again.release) else { continue }
+                    plan = other
+                    tracked = again
+                }
                 if found.contains(where: { abs($0.ball.release - tracked.release) < 0.5 }) { continue }
-                found.append(measure(tracked, calibration: calibration, bowlerType: bowlerType(context), zones: zones,
-                                     fps: fps, thresholds: t))
+                var d = measure(tracked, calibration: plan.calibration, bowlerType: bowlerType(context), zones: zones,
+                                fps: fps, ballType: context.ballType, thresholds: t)
+                d.segment = plan.index
+                found.append(d)
             }
         }
         progress(1)
-        return BallSession(calibration: calibration, deliveries: found.sorted { $0.ball.release < $1.ball.release },
-                           candidatesChecked: candidates.count)
+        return BallSession(calibration: usable[0].calibration, deliveries: found.sorted { $0.ball.release < $1.ball.release },
+                           candidatesChecked: candidates.count, uncalibrated: uncalibrated)
     }
 
     /// The windows the tracker searches for one candidate: the prototype's 2 s window, or for a
@@ -221,10 +279,10 @@ public enum BallAnalysis {
 
     /// Length and speed, each with its confidence, for a tracked ball. `fps` is the true capture
     /// rate (`input.fps`; `capture.recordedFps` once Camera Link's contract fields land).
-    static func measure(_ ball: TrackedBall, calibration: PitchCalibration, bowlerType: BowlerType?, zones: ZoneClassifier?,
-                        fps: Double = 240, thresholds t: BallThresholds) -> BallDelivery {
+    public static func measure(_ ball: TrackedBall, calibration: PitchCalibration, bowlerType: BowlerType?, zones: ZoneClassifier?,
+                               fps: Double = 240, timeScale: Double = 1, ballType: BallType? = nil, thresholds t: BallThresholds) -> BallDelivery {
         var d = measureLength(ball, calibration: calibration, bowlerType: bowlerType, zones: zones, thresholds: t)
-        switch BallSpeed.measure(ball, calibration: calibration, fps: fps, thresholds: t) {
+        switch BallSpeed.measure(ball, calibration: calibration, fps: fps, timeScale: timeScale, ballType: ballType, thresholds: t) {
         case .success(let s): d.speed = s
         case .failure(let gap): d.speedGap = gap
         }

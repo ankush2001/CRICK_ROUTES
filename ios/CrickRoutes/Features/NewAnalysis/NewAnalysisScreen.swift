@@ -1,5 +1,6 @@
 import SwiftUI
 import CRContract
+import CRDomain
 import CRDesign
 
 /// The "Analyse" tab: a four-step flow in one screen, with a stepper the user can tap back through.
@@ -52,12 +53,20 @@ struct NewAnalysisScreen: View {
             CalibrationScreen(model: model) { _ in calibrationDemo = nil }
         }
         .onAppear { if CalibrationDebug.demoRequested, calibrationDemo == nil { calibrationDemo = CalibrationDebug.demoModel() } }
+        .fullScreenCover(isPresented: $liveDemo) {
+            LiveModeScreen(setup: SessionSetup(battingHand: .right, cameraPosition: .behindBowler), zones: env.zones, demo: true) { _ in
+                liveDemo = false
+            }
+        }
+        .onAppear { if LiveModeDebug.demoRequested { liveDemo = true } }
         #endif
     }
 
     #if DEBUG
     /// `-calibrationDemo`: the calibration screen on a drawn pitch (UI tests).
     @State private var calibrationDemo: CalibrationModel?
+    /// `-liveDemo`: live mode with a seeded stream of balls and no camera (UI tests).
+    @State private var liveDemo = false
     #endif
 
     /// The Home import card asked for a camera clip: copy it in, then the slow-motion question and setup.
@@ -185,6 +194,7 @@ private struct SetupStep: View {
                         otherAngleNote
                     }
                     otherAngleMenu
+                    if flow.setup.cameraPosition == .behindBowler { BallTypePicker(ballType: $flow.setup.ballType) }
                     Toggle(isOn: $flow.setup.onTripod) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Phone was on a tripod or fixed").font(CRFont.body).foregroundStyle(CRColor.textPrimary)
@@ -301,6 +311,27 @@ private struct SetupStep: View {
             CRMicroLabel(title)
             content()
         }
+    }
+}
+
+/// Leather, tennis or not sure: the speed fit uses the ball's air drag (docs/LIVE_SPEED.md §6).
+private struct BallTypePicker: View {
+    @Binding var ballType: BallType?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CRSpacing.xxs) {
+            Picker("Ball", selection: $ballType) {
+                Text("Leather").tag(BallType?.some(.leather))
+                Text("Tennis").tag(BallType?.some(.tennis))
+                Text("Not sure").tag(BallType?.none)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("setup.ballType")
+            Text("Ball speed allows for the ball's air drag. Not sure: each speed's range is a little wider.")
+                .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, CRSpacing.xs)
     }
 }
 

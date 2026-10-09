@@ -15,23 +15,27 @@ public struct SessionSetup: Codable, Equatable, Sendable {
     /// The roster player batting in this video (a `PlayerID` raw string), or `nil` when not set.
     /// Added after the first release: sessions saved before it decode as `nil`.
     public var batterID: String?
+    /// The ball being bowled, for the speed fit's drag (docs/LIVE_SPEED.md §6); `nil` = not sure.
+    /// Added for live mode: sessions saved before it decode as `nil`.
+    public var ballType: BallType?
 
     /// - Parameter battingHand: the app passes the user's default (`defaultBattingHand(stored:)`).
     public init(mode: SessionMode = .nets, battingHand: BattingHand = .right,
                 cameraPosition: CameraPosition = .sideOnOff, onTripod: Bool = true,
-                bowlers: [Bowler] = [SessionSetup.defaultBowler], batterID: String? = nil) {
+                bowlers: [Bowler] = [SessionSetup.defaultBowler], batterID: String? = nil, ballType: BallType? = nil) {
         self.mode = mode
         self.battingHand = battingHand
         self.cameraPosition = cameraPosition
         self.onTripod = onTripod
         self.bowlers = bowlers
         self.batterID = batterID
+        self.ballType = ballType
     }
 
     public static let defaultBowler = Bowler(id: "bwl_1", type: .pace, arm: .right, angle: .over)
 
     enum CodingKeys: String, CodingKey {
-        case mode, battingHand, cameraPosition, onTripod, bowlers, batterID
+        case mode, battingHand, cameraPosition, onTripod, bowlers, batterID, ballType
     }
 
     public init(from decoder: Decoder) throws {
@@ -44,13 +48,17 @@ public struct SessionSetup: Codable, Equatable, Sendable {
         bowlers = try c.decodeIfPresent([Bowler].self, forKey: .bowlers) ?? []
         // An empty string would be a link to nobody; treat it as "not set".
         batterID = try c.decodeIfPresent(String.self, forKey: .batterID).flatMap { $0.isEmpty ? nil : $0 }
+        // An unknown value (a newer app's ball) reads as "not sure" instead of failing the session.
+        ballType = (try? c.decodeIfPresent(BallType.self, forKey: .ballType)) ?? nil
     }
 
     public func context(sessionId: String, video: VideoMetadata) -> AnalysisContext {
-        AnalysisContext(
+        var context = AnalysisContext(
             sessionId: sessionId, mode: mode, battingHand: battingHand,
             captureProfile: VideoQualityChecker.captureProfile(for: video, onTripod: onTripod),
             cameraPosition: cameraPosition, bowlers: bowlers, video: video)
+        context.ballType = ballType
+        return context
     }
 
     /// Settings key for the batting hand new analyses start with (set in Me › Settings). The app

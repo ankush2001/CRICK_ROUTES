@@ -12,6 +12,7 @@ struct SourceStep: View {
     @Bindable var flow: NewAnalysisFlow
     @State private var pickerItem: PhotosPickerItem?
     @State private var recording = false
+    @State private var recordingLive = false
     @State private var showingGuide = false
     @State private var importingFromCamera = false
     @State private var pickingFile = false
@@ -33,6 +34,17 @@ struct SourceStep: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!CaptureCoachView.isCameraAvailable)
+
+                if flow.setup.cameraPosition == .behindBowler {
+                    Button { recordingLive = true } label: {
+                        SourceCard(title: "Live mode (beta)", subtitle: "Speed and length after each ball while you record at 240 fps. Calibrate first; the full analysis runs when you stop.",
+                                   symbol: "gauge.with.dots.needle.67percent", available: LiveCaptureController.isCameraAvailable,
+                                   unavailableNote: "No camera on this device")
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!LiveCaptureController.isCameraAvailable)
+                    .accessibilityIdentifier("source.liveMode")
+                }
 
                 PhotosPicker(selection: $pickerItem, matching: .videos, preferredItemEncoding: .current) {
                     SourceCard(title: "Choose from library", subtitle: "Pick a video you've already filmed.",
@@ -95,6 +107,12 @@ struct SourceStep: View {
         }
         .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.movie]) { result in
             if case .success(let url) = result { Task { await flow.importFromFiles(url) } }
+        }
+        .fullScreenCover(isPresented: $recordingLive) {
+            LiveModeScreen(setup: flow.setup, zones: flow.zones) { outcome in
+                recordingLive = false
+                if let outcome { Task { await flow.finishLive(outcome) } }
+            }
         }
         .fullScreenCover(isPresented: $recording) {
             CaptureCoachView(cameraPosition: flow.setup.cameraPosition) { url in
@@ -267,6 +285,7 @@ struct PipelineStep: View {
                 }
                 .crCard(padding: CRSpacing.s)
 
+                if let r = flow.reconciliation { LiveReconciliationCard(reconciliation: r) }
                 photosCopyNote
                 footer
             }
@@ -480,5 +499,36 @@ struct PipelineStep: View {
             guard let current = p.stage else { return .pending }
             return stage < current ? .done : (stage == current ? .active : .pending)
         }
+    }
+}
+
+/// After live mode: how the full analysis compares with what was shown after each ball. The full
+/// analysis is the one kept; a ball whose value changed is marked "updated" with the new value.
+struct LiveReconciliationCard: View {
+    let reconciliation: LiveReconciliation
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CRSpacing.xs) {
+            HStack(spacing: CRSpacing.xs) {
+                Text("Live vs full analysis").font(CRFont.headline).foregroundStyle(CRColor.textPrimary)
+                BetaChip()
+            }
+            let confirmed = reconciliation.rows.filter { !$0.isUpdated }.count
+            Text("\(confirmed) of \(reconciliation.rows.count) live \(reconciliation.rows.count == 1 ? "ball" : "balls") confirmed. The full analysis is the one kept.")
+                .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(reconciliation.updated) { row in
+                Label(LiveReconciliation.text(row), systemImage: "arrow.triangle.2.circlepath")
+                    .font(CRFont.callout).foregroundStyle(CRColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if reconciliation.postOnlyBallCount > 0 {
+                Text("The full analysis found \(reconciliation.postOnlyBallCount) more \(reconciliation.postOnlyBallCount == 1 ? "ball" : "balls") than live mode showed.")
+                    .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+            }
+        }
+        .crCard()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("pipeline.liveReconciliation")
     }
 }

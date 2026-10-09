@@ -219,6 +219,34 @@ never shown as speeds.
 - Identifiers: `speedSummary.<median|fastest|measured|validation|beta>`, `speedSummary.reason.<reason>`,
   `deliveryCard.speed`, `setupCard.goalNote`.
 
+## Live mode (beta, docs/LIVE_SPEED.md)
+
+`Features/LiveMode/`: Speed or Pitch map goal › Video › **Live mode (beta)**. Owner: Vision Lab
+(Ravi) with Tara (capture UX).
+
+- **Calibrate first**: "Calibrate" freezes the camera picture and opens the same six-tap screen
+  (Calibration, above). Then "Don't move the phone", or "Raise the phone if you can: it's about
+  1.4 m up" under 1.8 m. Recording without the taps works; it says live speed needs them.
+- **The card** (`LiveBallCard`): "Ball 4", then the speed in `SpeedCopy`'s words
+  ("≈ 112 km/h · 104–120") in volt at 40 pt, the Beta chip and the ball's badge (Medium at most),
+  the length ("Good length · 6.4 m"); with no speed, "Speed not measurable" and a one-line fix in
+  warning colour ("Bounce not seen: raise the phone"). Solid black at 86 % behind white, heavy
+  type: readable in sun. VoiceOver reads the whole ball (`LiveBallText.accessibility`).
+- **Running list** under it: median and fastest (with ranges and n), then the previous three
+  balls; at accessibility text sizes only the median and fastest.
+- **Orientation**: the app stays portrait; on a tripod in landscape the overlay turns with the
+  phone (`OrientedOverlay`, as the Camera app's controls), the preview stays level.
+- **Chips**: Calibrated / Not calibrated / Phone moved; heat ("Phone warm", "Phone hot") with one
+  line saying what it changed. A haptic per ball (success, or warning with no speed). Voice off by
+  default (speaker button): "Ball 4, about 112", silenced by the silent switch; VoiceOver users get
+  an announcement instead.
+- **Phone moved**: "Phone moved: recalibrate. Live results are paused; recording carries on."
+- **After stop**: the analysis runs at once (no calibration step); the pipeline step shows
+  "Live vs full analysis" (`LiveReconciliationCard`): how many live balls were confirmed, and each
+  updated one with the full analysis's value, which is the one kept.
+- Identifiers: `source.liveMode`, `setup.ballType`, `liveHUD.<card|median|fastest>`,
+  `liveMode.<calibration|heat|guidance|voice|calibrate|record>`, `pipeline.liveReconciliation`.
+
 ## Our promise (#13)
 
 `Features/Me/OurPromiseScreen.swift`, words from `marketing/promise.md` (Lena, Maya). Plain text on

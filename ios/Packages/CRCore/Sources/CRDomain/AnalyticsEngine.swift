@@ -16,6 +16,13 @@ public struct AnalysisContext: Sendable, Equatable {
     /// For conformed slow motion, `video.fps` is already the true rate and `video.durationSeconds`
     /// the file's own duration; engines convert to real time with `capture.slowMotionFactor`.
     public var capture: CaptureInfo?
+    /// The ball being bowled, for the speed fit (docs/LIVE_SPEED.md §6); `nil` = not sure.
+    /// Not in the contract: set by the app, read by the on-device engine.
+    public var ballType: BallType? = nil
+    /// Live mode: which stretch of the video belongs to which calibration (a recalibration after
+    /// the phone moved starts a new one; a segment without a calibration is a stretch after a
+    /// move). Empty: `calibration` applies to the whole video, as before.
+    public var calibrationSegments: [CalibrationSegment] = []
 
     public init(sessionId: String, mode: SessionMode, battingHand: BattingHand, captureProfile: CaptureProfile,
                 cameraPosition: CameraPosition, bowlers: [Bowler], calibration: Calibration? = nil,

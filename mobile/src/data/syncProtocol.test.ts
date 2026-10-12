@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import fixture from "../../../contract/scoring/fixtures/correction-ball-edit.json";
 import { decodeMatch } from "@crick-routes/core/src/scoring/match";
 import {
+  rosterDocumentID,
   diffEvents,
   applyOperation,
   eventPayload,
@@ -76,4 +77,14 @@ describe("cloud protocol", () => {
       rebuildCloudMatch(d, [], [{ seq: 2, type: "undo", payload: {} }]),
     ).toThrow("incomplete");
   });
+});
+it("does not collapse distinct local roster IDs into the same cloud document", () => {
+  expect(rosterDocumentID("uid", "a/b")).not.toBe(
+    rosterDocumentID("uid", "a-b"),
+  );
+  expect(rosterDocumentID("uid", "a/b")).not.toBe(
+    rosterDocumentID("uid", "a%2Fb"),
+  );
+  expect(rosterDocumentID("uid", "a/b")).not.toContain("/");
+  expect(() => rosterDocumentID("uid", "")).toThrow();
 });

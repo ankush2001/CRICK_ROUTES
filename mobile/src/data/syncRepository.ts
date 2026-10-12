@@ -123,6 +123,13 @@ export function syncRepository(db: SqlDriver) {
       );
     },
     get,
+    async accountStatus(uid: string) {
+      const [row] = await db.all<{ status: string }>(
+        "SELECT status FROM mobile_sync_accounts WHERE uid=?",
+        uid,
+      );
+      return row?.status ?? "active";
+    },
     write,
     enqueue,
     async list(uid: string): Promise<SyncRecord[]> {

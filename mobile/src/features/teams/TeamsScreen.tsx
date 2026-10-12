@@ -165,6 +165,15 @@ export default function TeamsScreen() {
                     {stats.skippedMatchIds.length} unreadable matches excluded.
                   </Body>
                 )}
+                <Button
+                  title="Dismissals & practice clips"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/dismissals",
+                      params: { playerId: selected.id, format: filter },
+                    })
+                  }
+                />
                 {roster.players.some((p) => p.id === profile) && (
                   <Button
                     title="Edit player"

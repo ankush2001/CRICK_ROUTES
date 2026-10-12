@@ -10,6 +10,7 @@ export interface Session {
   result: AnalysisResult;
   videoUri?: string;
   batterId?: string;
+  ownerAccountId?: string;
 }
 export function sessionRepository(db: SqlDriver) {
   const decode = (row: { payload: string; revision: number }): Session => {
@@ -38,6 +39,7 @@ export function sessionRepository(db: SqlDriver) {
       result,
       videoUri: s.videoUri,
       batterId: s.batterId,
+      ownerAccountId: s.ownerAccountId,
     };
     const rows =
       s.revision === 0
@@ -77,11 +79,15 @@ export function sessionRepository(db: SqlDriver) {
             Date.parse(b.result.createdAt) - Date.parse(a.result.createdAt),
         );
     },
-    async importResult(input: unknown): Promise<Session> {
+    async importResult(
+      input: unknown,
+      ownerAccountId?: string,
+    ): Promise<Session> {
       const result = decodeAnalysis(input);
       return save({
         id: result.sessionId,
         revision: 0,
+        ownerAccountId,
         title: `${result.context.mode} · ${new Date(result.createdAt).toLocaleDateString()}`,
         result,
       });

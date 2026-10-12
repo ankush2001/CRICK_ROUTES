@@ -1,21 +1,36 @@
-# Migration checkpoint validation — 2026-10-12
+# Migration validation — 2026-10-12
 
-Status: foundation checkpoint, not a completed replacement. No native release/device verification and no merge authorization inferred from passing JavaScript checks.
+This is an in-progress mobile migration and source consolidation, not a claim of release or analytics accuracy parity. The user explicitly deferred iPhone build/testing on 2026-10-12 and requested Android work and main consolidation continue. Original native clients remain preserved.
 
-- Remote default HEAD matched source baseline 4b31ed3 before implementation.
-- Existing Swift package `swift test` completed successfully with command-line tools and a writable scratch/cache location. Optional founder-clip tests were skipped and generated make-clips inputs were absent. This does not establish native app or real-camera correctness.
-- `pnpm install --frozen-lockfile`: passed.
-- `pnpm typecheck`: passed for core and mobile.
-- `pnpm test`: 33 core tests and 6 mobile helper/database tests passed. These are not rendered screen or device tests.
-- `pnpm --filter @crick-routes/mobile lint`: passed.
-- Expo Doctor: 21/21 checks passed, using an isolated npm executable because npm was absent from the normal PATH.
-- `expo export --platform all`: iOS and Android JavaScript/Hermes bundles generated. This is not a native compilation.
-- Full Xcode and Android SDK were not found on this machine. No installed simulator/device UI, native binary, signing, upgrade or real-video parity check has passed.
+## Verified evidence
 
-## Work remaining
+- Original merged Swift core: **620 tests passed**. Optional founder-clip inputs were absent/skipped; these tests do not establish camera accuracy.
+- Shared TypeScript checkpoint: **125 core +93 mobile tests passed**, with additional review regressions added afterwards. Final totals are recorded below when the final suite completes.
+- Rendered scoring UI: **6 tests passed**, including account switching, stale access, durable-save failure and double-tap prevention.
+- Firebase Firestore rules emulator: **63 tests passed**. No production deployment or provider login is implied.
+- Android native debug app: **ARM64 APK built and installed**, Expo UI loaded on API36 ARM64 emulator.
+- Android native unit/instrumented checkpoint: **16 JVM +5 emulator tests passed**, covering actual H.264 variable presentation timestamps and rotation, slow-motion seek, cancellation/reopen, bundled ML Kit inference on a no-person video, and YUV recording/decoding. Emulator inputs are synthetic fixtures, not a labelled cricket accuracy corpus.
+- Manual Android UI smoke: created two teams and a match, selected toss/openers, recorded4runs, force-stopped/reopened app and observed4/0 after0.1overs; undo returned0/0 after0.0overs. No user data was used.
+- Swift adapter/export: **14 tests passed** at the native checkpoint, including actual AVFoundation trimming of a generated3-second H.264 source to a1-second playable file, original unchanged. UIKit/Expo iOS linkage is not tested by this host-only suite.
+- Independent integration review found scoring-identity, handover/snapshot, normal-video setup and Swift actor-boundary defects; fixes and regression evidence are tracked in execution.md.
 
-Scoring reducer/corrections/undo/statistics, legacy data migration/recovery, accounts/Firebase sync, full evidence UI, exports and real video/pose/ball/live-camera adapters remain to implement. See parity.md and the approved implementation plan. The sample screen and team storage cannot replace the original app.
+## Explicit remaining validation / dependencies
 
-## Next execution point
+- iPhone Expo development/release build, signing and device flows: deferred by user; full Xcode is absent and Expo CLI is not signed in.
+- Expo Go cannot run the custom analysis, live-camera, backup and export native modules. Use development or standalone builds.
+- Firebase provisioning and Google/phone authentication: pending owner Google sign-in. Configuration script and adapters exist; cloud services have not been created/deployed by this migration.
+- GitHub Actions jobs were not started due repository account billing/spending-limit failure. This is not a passing CI result. Local checks are used as evidence, with the remote failure visible.
+- Paired labelled cricket videos, physical120/240fps cameras, movement/heat/low-storage interruption tests, accessibility and full device end-to-end coverage remain.
+- The separate `app.crickroutes.migration` identity preserves originals. Automatic original-account/session/journal/video migration is not complete; CRBK scoring and explicit analysis/video imports work. Do not switch release identity and claim seamless upgrade until this is implemented and tested.
+- Account deletion has a documented remote-Auth/local-tombstone crash recovery edge case; queued writes stay suspended. See firebase/EXPO_SETUP.md.
 
-Establish a native build environment (local Xcode plus Android SDK, or an authenticated cloud build service), validate Task 1 foundation on both platforms, then continue the scoring port against all 16 golden fixtures. Do not mark schema validation as scoring conformance. No existing native app or production Firebase service has been replaced or deployed.
+The user’s main-branch consolidation request is separate from replacing or shipping the original native clients. Keep these limitations visible after a source merge.
+
+## Final source-consolidation check
+
+- Full shared suite: **132 core +100 mobile =232 tests passed**; scoring screen suite **6/6 passed**.
+- Core/mobile TypeScript and mobile lint passed with no reported errors/warnings.
+- Expo Doctor **21/21 passed** when its required npm executable was supplied in an isolated tool environment. The earlier missing-npm tool error was environmental.
+- Contract validator passed all fixtures/config cross-references with0errors; both-platform Hermes exports passed.
+- Standalone Android release-variant APK built, installed and launched with Metro stopped and adb port8081 forwarding removed. Existing local emulator test data survived upgrading from the development APK. It is ARM64 and locally debug-key signed for testing, not a store-signing/release approval.
+- Independent targeted re-review:40tests passed and no new P0/P1 in the reviewed fixes. The final P2 sender-handover gap was then fixed with a persistence/CAS regression: explicit completion disables further sender scoring and rejects a match changed since preparation.

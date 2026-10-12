@@ -1,3 +1,4 @@
+import ballFixture from "../../../packages/core/tests/fixtures/swift-ball-conformance.json";
 import { describe, it, expect, vi } from "vitest";
 import {
   createAnalysisEngine,
@@ -144,4 +145,104 @@ describe("real analysis boundary", () => {
     expect(result.deliveries).toEqual([]);
     expect(n.analyze).not.toHaveBeenCalled();
   });
+  it("uses real pose-only results with explicit low-frame-rate ball gaps", async () => {
+    const n = native();
+    n.extractPoses = vi.fn(async () =>
+      JSON.stringify({
+        frames: [],
+        sampleRate: 15,
+        videoFPS: 30,
+        width: 1280,
+        height: 720,
+        durationSeconds: 25,
+      }),
+    );
+    n.extractBalls = vi.fn(async () => {
+      throw Error("must not extract");
+    });
+    const result = await createAnalysisEngine(n).analyze({
+      ...request,
+      cameraPosition: "BEHIND_BOWLER",
+    });
+    expect(n.extractBalls).not.toHaveBeenCalled();
+    expect(result.warnings.some((w) => w.code === "LOW_FPS")).toBe(true);
+    expect(result.deliveries).toEqual([]);
+  });
+
+  it("merges real Android tracks through the same calibrated Swift conformance case", async () => {
+    const n = native();
+    n.extractPoses = vi.fn(async () =>
+      JSON.stringify({
+        frames: [],
+        sampleRate: 15,
+        videoFPS: 240,
+        width: 1080,
+        height: 1920,
+        durationSeconds: 20,
+      }),
+    );
+    n.extractBalls = vi.fn(async () =>
+      JSON.stringify({
+        timeBase: "realSeconds",
+        width: 1080,
+        height: 1920,
+        videoFPS: 240,
+        durationSeconds: 20,
+        candidatesChecked: 1,
+        tracks: [
+          {
+            points: ballFixture.points,
+            extendedCount: 0,
+            bounce: ballFixture.points.at(-1),
+            noBounce: null,
+          },
+        ],
+      }),
+    );
+    const point = (i: number): [number, number] => [
+      ballFixture.taps[i].image[0] / 1080,
+      ballFixture.taps[i].image[1] / 1920,
+    ];
+    const result = await createAnalysisEngine(n).analyze({
+      ...request,
+      cameraPosition: "BEHIND_BOWLER",
+      calibration: {
+        method: "TAP_STUMPS_BOTH_ENDS",
+        imagePoints: [point(3), point(0), point(4), point(5)],
+        extraImagePoints: [point(1), point(2), point(7), point(6)],
+        homography: ballFixture.homography as [
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+        ],
+      },
+      ballType: "LEATHER",
+    });
+    expect(n.extractBalls).toHaveBeenCalledOnce();
+    expect(result.engine.isSimulated).toBe(false);
+    expect(result.deliveries).toHaveLength(1);
+    expect(result.deliveries[0].ball?.speedKph?.value).toBeGreaterThan(0);
+    expect(result.deliveries[0].ball?.speedKph?.confidence).toBeLessThanOrEqual(
+      0.75,
+    );
+  });
+  it('preserves calibrated segments and movement gaps when checking a live recording',async()=>{
+    const n=native();n.extractPoses=vi.fn(async()=>JSON.stringify({frames:[],sampleRate:15,videoFPS:240,width:1080,height:1920,durationSeconds:20}));
+    const first=ballFixture.points,second=first.map(p=>({...p,time:p.time+4}));
+    n.extractBalls=vi.fn(async()=>JSON.stringify({timeBase:'realSeconds',width:1080,height:1920,videoFPS:240,durationSeconds:20,candidatesChecked:2,tracks:[first,second].map(points=>({points,extendedCount:0,bounce:points.at(-1),noBounce:null}))}));
+    const point=(i:number):[number,number]=>[ballFixture.taps[i].image[0]/1080,ballFixture.taps[i].image[1]/1920];
+    const calibration:NonNullable<import('./analysisEngine').AnalysisRequest['calibration']>={method:'TAP_STUMPS_BOTH_ENDS',imagePoints:[point(3),point(0),point(4),point(5)],extraImagePoints:[point(1),point(2),point(7),point(6)],homography:ballFixture.homography as [number,number,number,number,number,number,number,number,number]};
+    const result=await createAnalysisEngine(n).analyze({...request,cameraPosition:'BEHIND_BOWLER',calibrationSegments:[{start:0,calibration},{start:2,calibration:null},{start:4,calibration}],ballType:'LEATHER'});
+    expect(n.extractBalls).toHaveBeenCalledOnce();
+    expect(result.deliveries).toHaveLength(2);
+    expect(result.deliveries.every(d=>(d.ball?.speedKph?.value??0)>0)).toBe(true);
+    expect(result.warnings.some(w=>w.code==='CAMERA_MOVING'&&w.message.includes('2s to 4s'))).toBe(true);
+  });
+
 });

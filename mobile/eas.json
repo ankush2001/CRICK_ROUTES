@@ -1,0 +1,22 @@
+{
+  "cli": { "appVersionSource": "local" },
+  "build": {
+    "base": { "node": "24.19.0", "pnpm": "11.25.0" },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "development-simulator": {
+      "extends": "development",
+      "ios": { "simulator": true }
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "production": { "extends": "base" }
+  }
+}

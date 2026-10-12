@@ -1,3 +1,7 @@
+import { MatchRules, defaultRules } from "./MatchRules";
+import { auth } from "../../data/auth";
+import type { Account } from "../../data/authService";
+import { canScore } from "@crick-routes/core/src/scoring/access";
 import { queueMatchForSync } from "../../data/cloudSync";
 import { CorrectionPanel, MatchCorrections } from "./CorrectionPanel";
 import { useCallback, useRef, useState } from "react";
@@ -124,6 +128,8 @@ const message = (e: unknown) =>
       ? e.message
       : "Unable to save. Your last accepted score is unchanged.";
 export default function MatchScreen() {
+  const [rules, setRules] = useState(defaultRules);
+  const [account, setAccount] = useState<Account | null>(null);
   const { matchId } = useLocalSearchParams<{ matchId?: string }>();
   const [saved, setSaved] = useState<StoredMatch[]>([]),
     [teams, setTeams] = useState<ScoringTeam[]>([]),
@@ -147,9 +153,14 @@ export default function MatchScreen() {
         .then(async (db) => ({
           matches: await db.matches.list(),
           roster: await db.roster.get(),
+          book: await auth.get(),
         }))
         .then((data) => {
           if (live) {
+            setAccount(
+              data.book.accounts.find((a) => a.id === data.book.currentId) ??
+                null,
+            );
             setSaved(data.matches);
             if (matchId)
               setActive(
@@ -177,7 +188,22 @@ export default function MatchScreen() {
     setBusy(true);
     setError("");
     try {
+      const book = await auth.get(),
+        current = book.accounts.find((a) => a.id === book.currentId);
+      if (!canScore(next, current))
+        throw new Error(
+          "Only the match owner or an assigned scorer can change this match.",
+        );
+      if (revision === 0 && current)
+        next = {
+          ...next,
+          config: { ...next.config, ownerAccountID: current.id },
+        };
       const db = await database();
+      if ((await db.matches.get(next.config.id))?.access === "snapshot")
+        throw Error(
+          "This shared scorecard is read only. Request a scorer handover to edit it.",
+        );
       const version = await db.matches.save(next, revision),
         value = { match: next, revision: version };
       setActive(value);
@@ -220,6 +246,19 @@ export default function MatchScreen() {
           overs: Number(overs),
           playersPerSide: Number(players),
           format,
+          ballsPerOver: Number(rules.ballsPerOver),
+          wideRuns: Number(rules.wideRuns),
+          noBallRuns: Number(rules.noBallRuns),
+          venue: rules.venue,
+          maxOversPerBowler: rules.maxOversPerBowler.trim()
+            ? Number(rules.maxOversPerBowler)
+            : undefined,
+          houseRules: {
+            ...rules.houseRules,
+            retireAt: rules.retireAt.trim()
+              ? Number(rules.retireAt)
+              : undefined,
+          },
           ...(selected.every((t) => t && t.playerIDs.length >= Number(players))
             ? {
                 lineups: selected.map((t) =>
@@ -274,15 +313,31 @@ export default function MatchScreen() {
                 })
               }
             />
+            {(active.access === "snapshot" ||
+              !canScore(active.match, account)) && (
+              <Text style={s.muted}>
+                Read only · Sign in as the owner or an assigned scorer to change
+                this match.
+              </Text>
+            )}
             <Scorer
               key={active.match.config.id}
               stored={active}
-              busy={busy}
+              busy={
+                busy ||
+                active.access === "snapshot" ||
+                !canScore(active.match, account)
+              }
               onEvent={event}
             />
             <Button
               title="Undo last event"
-              disabled={busy || !active.match.events.length}
+              disabled={
+                busy ||
+                active.access === "snapshot" ||
+                !canScore(active.match, account) ||
+                !active.match.events.length
+              }
               onPress={() =>
                 Alert.alert(
                   "Undo last event?",
@@ -356,7 +411,7 @@ export default function MatchScreen() {
                 />
                 <Choices
                   label="Format"
-                  values={["standard", "box", "gully"].map((id) => ({
+                  values={["standard", "box", "gully", "custom"].map((id) => ({
                     id,
                     name: id,
                   }))}
@@ -368,6 +423,11 @@ export default function MatchScreen() {
                   label="Players per side"
                   value={players}
                   set={setPlayers}
+                />
+                <MatchRules
+                  value={rules}
+                  onChange={setRules}
+                  house={format === "custom"}
                 />
                 <Text style={s.muted}>
                   Saved rosters are used in batting order when both teams have

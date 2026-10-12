@@ -29,9 +29,61 @@ export async function retainRecordedVideo(uri: string): Promise<string> {
         "The video copy did not finish. The original recording was kept.",
       );
     await excludeVideoFromBackup(destination.uri);
+    saveVideoSourceInfo(destination.uri, {
+      source: "phone",
+      fileName: source.name,
+    });
     return destination.uri;
   } catch (e) {
     if (destination.exists) destination.delete();
     throw e;
   }
+}
+
+export interface VideoSourceInfo {
+  source: "phone" | "imported-file";
+  fileName?: string;
+}
+export function saveVideoSourceInfo(uri: string, value: VideoSourceInfo) {
+  new File(uri + ".source.json").write(JSON.stringify(value));
+}
+export async function readVideoSourceInfo(
+  uri: string,
+): Promise<VideoSourceInfo | null> {
+  const file = new File(uri + ".source.json");
+  if (!file.exists) return null;
+  if (file.size > 4096) throw new Error("Invalid video source metadata.");
+  const value = JSON.parse(await file.text());
+  if (!["phone", "imported-file"].includes(value.source))
+    throw new Error("Invalid video source.");
+  return value;
+}
+export function deleteVideoSourceInfo(uri: string) {
+  const file = new File(uri + ".source.json");
+  if (file.exists) file.delete();
+  const live = new File(uri + ".live.json");
+  if (live.exists) live.delete();
+}
+
+export async function readLiveVideoInfo(
+  uri: string,
+): Promise<{
+  calibrationSegments: NonNullable<
+    import("./analysisEngine").AnalysisRequest["calibrationSegments"]
+  >;
+} | null> {
+  const file = new File(uri + ".live.json");
+  if (!file.exists) return null;
+  if (file.size > 25 * 1024 * 1024)
+    throw Error("Live recording metadata is too large.");
+  const data = JSON.parse(await file.text());
+  if (
+    !Array.isArray(data.calibrationSegments) ||
+    data.calibrationSegments.length > 10000 ||
+    data.calibrationSegments.some(
+      (s: { start: number }) => !Number.isFinite(s.start) || s.start < 0,
+    )
+  )
+    throw Error("Invalid live calibration history.");
+  return data;
 }

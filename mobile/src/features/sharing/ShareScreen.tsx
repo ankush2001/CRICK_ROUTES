@@ -1,3 +1,6 @@
+import { auth } from "../../data/auth";
+import { canScore } from "@crick-routes/core/src/scoring/access";
+import { receiveSharedMatch } from "../../data/shareAccess";
 import { useCallback, useRef, useState } from "react";
 import { Share, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -24,7 +27,8 @@ import {
 import { database } from "../../data/database";
 import { pickJSON, shareJSON } from "../../data/portableFiles";
 import type { Roster } from "../../data/rosterRepository";
-import { shareScorecard } from "./shareScorecard";
+import { matchCSV } from "@crick-routes/core/src/scoring/csv";
+import { shareScorecard, shareCSV } from "./shareScorecard";
 export default function ShareScreen() {
   const { matchId, teamId } = useLocalSearchParams<{
     matchId?: string;
@@ -167,6 +171,15 @@ export default function ShareScreen() {
           {payload.kind !== "team" && (
             <>
               <Button
+                title="Share CSV scorecard"
+                disabled={busy}
+                onPress={() =>
+                  void run(() =>
+                    shareCSV(payload.match.config.id, matchCSV(payload.match)),
+                  )
+                }
+              />
+              <Button
                 title="Share PDF scorecard"
                 disabled={busy}
                 onPress={() => void run(() => shareScorecard(payload.match))}
@@ -175,18 +188,60 @@ export default function ShareScreen() {
                 title="Prepare scorer handover copy"
                 disabled={busy}
                 onPress={() =>
-                  setPayload({
-                    kind: "handover",
-                    match: payload.match,
-                    info: { issuedAt: new Date().toISOString() },
+                  void run(async () => {
+                    const book = await auth.get(),
+                      account = book.accounts.find(
+                        (a) => a.id === book.currentId,
+                      ),
+                      stored = await (
+                        await database()
+                      ).matches.get(payload.match.config.id);
+                    if (
+                      stored?.access === "snapshot" ||
+                      !canScore(payload.match, account)
+                    )
+                      throw Error(
+                        "Only the owner or an assigned scorer can hand over scoring.",
+                      );
+                    setPayload({
+                      kind: "handover",
+                      match: payload.match,
+                      info: {
+                        issuedAt: new Date().toISOString(),
+                        fromAccountID: account?.id,
+                      },
+                    });
                   })
                 }
               />
               {payload.kind === "handover" && (
-                <Body>
-                  This transfers a local scoring copy. Manage cloud scorer
-                  access separately in Cloud & following.
-                </Body>
+                <>
+                  <Button
+                    title="Handover complete · stop scoring here"
+                    disabled={busy}
+                    onPress={() =>
+                      void run(async () => {
+                        const db = await database(),
+                          current = await db.matches.get(
+                            payload.match.config.id,
+                          );
+                        if (!current) throw Error("Match not found.");
+                        await db.matches.completeHandover(
+                          payload.match,
+                          current.revision,
+                        );
+                        setPayload({ kind: "match", match: payload.match });
+                        setNotice(
+                          "Scoring stopped on this phone. Your saved scorecard remains available to view.",
+                        );
+                      })
+                    }
+                  />
+                  <Body>
+                    This transfers a local scoring copy. Manage cloud scorer
+                    access separately in Cloud & following.
+                  </Body>
+                </>
               )}
             </>
           )}
@@ -301,7 +356,18 @@ export default function ShareScreen() {
                   setRoster(await db.roster.get());
                   setNotice("Team and players imported.");
                 } else {
-                  const result = await db.matches.importMatch(incoming.match);
+                  const book = await auth.get();
+                  const received = receiveSharedMatch(incoming, book.currentId);
+                  const result =
+                    incoming.kind === "handover"
+                      ? await db.matches.receiveHandover(
+                          received.match,
+                          incoming.match,
+                        )
+                      : await db.matches.importMatch(
+                          received.match,
+                          received.access,
+                        );
                   if (result === "conflict")
                     throw new Error(
                       "This match already exists with different scoring. The saved match was preserved. Use Cloud & following to resolve a cloud conflict.",
@@ -309,7 +375,9 @@ export default function ShareScreen() {
                   setNotice(
                     result === "skipped"
                       ? "This exact match is already saved."
-                      : "Match imported. Open Matches to continue scoring.",
+                      : incoming.kind === "handover"
+                        ? "Scoring handover imported. Open Matches to continue."
+                        : "Read-only scorecard imported. Open Matches to view it.",
                   );
                 }
                 setIncoming(null);

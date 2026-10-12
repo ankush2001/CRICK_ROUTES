@@ -25,9 +25,10 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.abs
 
-internal data class VideoFacts(val file: File, val duration:Double, val width:Int, val height:Int, val fps:Double, val hasAudio:Boolean) {
+internal data class VideoFacts(val file: File, val duration:Double, val width:Int, val height:Int, val fps:Double, val hasAudio:Boolean, val captureFPSHint:Double?, val hasTimedMetadata:Boolean) {
   fun json() = JSONObject().put("durationSeconds",duration).put("width",width).put("height",height)
     .put("fps",fps).put("fileSizeBytes",file.length()).put("hasVideoTrack",true).put("hasAudio",hasAudio)
+    .put("fileName",file.name).put("captureFPSHint",captureFPSHint).put("hasTimedMetadataTrack",hasTimedMetadata)
 }
 
 internal object NativePoseVideo {
@@ -71,7 +72,9 @@ internal object NativePoseVideo {
       }
       require(duration.isFinite() && duration>0 && width>0 && height>0 && fps.isFinite() && fps>0) { "Video metadata cannot be read." }
       val audio=(0 until extractor.trackCount).any { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/")==true }
-      return VideoFacts(file,duration,width,height,fps,audio)
+      val captureHint=retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
+      val timedMetadata=(0 until extractor.trackCount).any { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("application/")==true }
+      return VideoFacts(file,duration,width,height,fps,audio,captureHint,timedMetadata)
     } finally { extractor.release();retriever.release() }
   }
 
@@ -133,6 +136,8 @@ internal object NativePoseVideo {
             if(result.isSuccessful)continuation.resume(toPeople(result.result,bitmap.width,bitmap.height))
             else continuation.resumeWithException(result.exception ?: IllegalStateException("Pose model failed."))
           }
+        } catch(error:Exception) {
+          if(continuation.isActive)continuation.resumeWithException(error)
         } finally {
           // ML Kit may finish after cancellation; it retains the bitmap until this callback.
           bitmap.recycle()

@@ -1,3 +1,5 @@
+import {isOwnedVideo} from "./videoOwnership";
+import {saveVideoSourceInfo,deleteVideoSourceInfo} from "./videoRepository";
 import * as Picker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -55,6 +57,7 @@ export async function pickVideo(): Promise<string | null> {
       throw new Error("Not enough free space to keep this video.");
     source.copy(dest);
     await excludeVideoFromBackup(dest.uri);
+    saveVideoSourceInfo(dest.uri,{source:"imported-file",fileName:result.assets[0].name});
     return dest.uri;
   } catch (e) {
     if (dest.exists) dest.delete();
@@ -65,8 +68,9 @@ export async function pickVideo(): Promise<string | null> {
 }
 export function deleteOwnedVideo(uri: string) {
   const root = new Directory(Paths.document, "Videos").uri;
-  if (!uri.startsWith(root + "/"))
+  if (!isOwnedVideo(uri,root))
     throw new Error("The video is outside this app’s video folder.");
   const file = new File(uri);
   if (file.exists) file.delete();
+  deleteVideoSourceInfo(uri);
 }

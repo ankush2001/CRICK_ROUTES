@@ -1,3 +1,6 @@
+import { Directory, Paths } from "expo-file-system";
+import { contacts } from "../../data/cloudContactsNative";
+import { deleteOwnedVideo, shareJSON } from "../../data/portableFiles";
 import { pickBackup } from "../../data/legacyBackup";
 import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -21,8 +24,8 @@ import {
   beginPhoneSignIn,
   signOutCloud,
   signInGoogle,
+  deleteCloudAccount,
 } from "../../data/firebaseAuth";
-import { shareJSON } from "../../data/portableFiles";
 import type { Session } from "../../data/sessionRepository";
 export default function MeScreen() {
   const [book, setBook] = useState<AccountBook | null>(null),
@@ -183,6 +186,90 @@ export default function MeScreen() {
                     }),
                   );
                 })
+              }
+            />
+            <Field
+              label="Updated profile name"
+              value={name}
+              onChangeText={setName}
+              maxLength={80}
+            />
+            <Button
+              title="Save profile name"
+              disabled={busy || !name.trim()}
+              onPress={() =>
+                void run(async () => {
+                  setBook(
+                    await auth.edit(current.id, {
+                      displayName: name,
+                      playerId: current.playerId,
+                    }),
+                  );
+                  setName("");
+                })
+              }
+            />
+            <Button
+              title="Delete account and data"
+              disabled={busy}
+              onPress={() =>
+                Alert.alert(
+                  "Delete this account and its data?",
+                  book!.accounts.length === 1
+                    ? "This is the last profile. Its cloud account (if linked), all app matches, teams, sessions, backups and videos will be deleted. Export a backup first."
+                    : "This profile, its cloud account (if linked), contacts and owned sessions will be deleted. Shared matches, teams and other profiles remain.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Delete",
+                      style: "destructive",
+                      onPress: () =>
+                        void run(async () => {
+                          const latest = await auth.get();
+                          if (latest.currentId !== current.id)
+                            throw new Error(
+                              "The active account changed. Review before deleting.",
+                            );
+                          const db = await database();
+                          if (current.firebaseUID) {
+                            const state = await db.sync.accountStatus(
+                              current.firebaseUID,
+                            );
+                            if (state !== "deleted")
+                              await deleteCloudAccount(current.id);
+                          } else await signOutCloud();
+                          const last = latest.accounts.length === 1;
+                          const videos = await db.removeAccountData(
+                            current.id,
+                            last,
+                          );
+                          if (last) {
+                            const folder = new Directory(
+                              Paths.document,
+                              "Videos",
+                            );
+                            if (folder.exists) folder.delete();
+                            for (const uri of videos)
+                              await db.completeVideoDeletion(uri);
+                            await contacts.clear();
+                          } else {
+                            for (const uri of videos) {
+                              deleteOwnedVideo(uri);
+                              await db.completeVideoDeletion(uri);
+                            }
+                            await contacts.removeFor(current.id);
+                          }
+                          setBook(await auth.remove(current.id));
+                          setSessions(await db.sessions.list());
+                          setPlayers((await db.roster.get()).players);
+                          setBackups(await db.backups.list());
+                          verify.current = null;
+                          setAwaitingCode(false);
+                          setNotice("Account deleted.");
+                        }),
+                    },
+                  ],
+                )
               }
             />
             <Button

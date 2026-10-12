@@ -1,3 +1,5 @@
+> **Shared mobile development:** The React Native + Expo app is in [`mobile/`](mobile/README.md). Android native verification is recorded in [`docs/migration/validation.md`](docs/migration/validation.md); iPhone testing is deferred by the owner. Original native directories remain as preserved sources during migration. Standard Expo Go cannot load the custom native analysis modules.
+
 # Crick Routes
 
 An incomplete shared Expo mobile migration is in `mobile/`. See [mobile setup](mobile/README.md), [parity status](docs/migration/parity.md) and [future ideas](future.md). The existing native app remains the supported client until replacement validation passes.

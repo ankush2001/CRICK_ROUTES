@@ -35,6 +35,9 @@ export default function Layout() {
         <Tabs.Screen name="analysis" options={{ title: "Analysis" }} />
         <Tabs.Screen name="matches" options={{ title: "Matches" }} />
         <Tabs.Screen name="teams" options={{ title: "Teams" }} />
+        <Tabs.Screen name="dismissals" options={{ href: null }} />
+        <Tabs.Screen name="live-capture" options={{ href: null }} />
+        <Tabs.Screen name="speed-gun" options={{ href: null }} />
         <Tabs.Screen name="contacts" options={{ href: null }} />
         <Tabs.Screen name="settings" options={{ href: null }} />
         <Tabs.Screen name="share" options={{ href: null }} />

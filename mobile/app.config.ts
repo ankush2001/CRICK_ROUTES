@@ -25,7 +25,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             "Allow Crick Routes to access selected cricket videos.",
           savePhotosPermission:
             "Allow Crick Routes to save your recordings to Photos.",
-          granularPermissions: [],
+          granularPermissions: ["video"],
         },
       ],
       [

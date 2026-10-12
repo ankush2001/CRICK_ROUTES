@@ -11,7 +11,13 @@ export interface Setup {
   teams: Team[];
   overs: number;
   playersPerSide: number;
-  format: "standard" | "box" | "gully";
+  format: "standard" | "box" | "gully" | "custom";
+  ballsPerOver?: number;
+  maxOversPerBowler?: number;
+  wideRuns?: number;
+  noBallRuns?: number;
+  venue?: string;
+  houseRules?: HouseRules;
   names?: [string[], string[]];
   lineups?: readonly (readonly ScoringPlayer[])[];
 }
@@ -39,6 +45,20 @@ export function createMatch(input: Setup): Match {
     throw new Error(
       "Select different players for each side, matching the number of players per side.",
     );
+  for (const [label, n, min, max] of [
+    ["Balls per over", input.ballsPerOver ?? 6, 1, 12],
+    ["Wide runs", input.wideRuns ?? 1, 0, 10],
+    ["No-ball runs", input.noBallRuns ?? 1, 0, 10],
+    [
+      "Bowler over limit",
+      input.maxOversPerBowler ?? input.overs,
+      1,
+      input.overs,
+    ],
+    ["Retirement limit", input.houseRules?.retireAt ?? 1, 1, 1000],
+  ] as const)
+    if (!Number.isInteger(n) || n < min || n > max)
+      throw new Error(`${label} must be a whole number from ${min} to ${max}.`);
   const teams = input.teams.map((t, i) => ({
     ...t,
     colorHex: i ? "#2563EB" : "#F97316",
@@ -69,18 +89,24 @@ export function createMatch(input: Setup): Match {
         }
       : input.format === "gully"
         ? { lastManStanding: true, retireAt: 25, retiredCanReturn: true }
-        : undefined;
+        : input.format === "custom"
+          ? input.houseRules
+          : undefined;
   return decodeMatch({
     config: {
       id: input.id,
       teamA: teams[0].id,
       teamB: teams[1].id,
       oversPerInnings: input.overs,
-      ballsPerOver: 6,
+      ballsPerOver: input.ballsPerOver ?? 6,
       playersPerSide: input.playersPerSide,
-      wideRuns: 1,
-      noBallRuns: 1,
+      wideRuns: input.wideRuns ?? 1,
+      noBallRuns: input.noBallRuns ?? 1,
       date: input.date,
+      ...(input.venue?.trim() ? { venue: input.venue.trim() } : {}),
+      ...(input.maxOversPerBowler
+        ? { maxOversPerBowler: input.maxOversPerBowler }
+        : {}),
       format: input.format,
       ...(houseRules ? { houseRules } : {}),
     },

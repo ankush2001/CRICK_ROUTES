@@ -1,4 +1,10 @@
 import {
+  prepareBallPlans,
+  finishSegmentedBallAnalysis,
+  type BallPlan,
+  type BallOutput,
+} from "@crick-routes/core/src/analysis/ballAnalysis";
+import {
   poseAnalysis,
   type PoseSequence,
 } from "@crick-routes/core/src/analysis/pose";
@@ -14,6 +20,13 @@ export interface VideoMetadata {
   fileSizeBytes: number;
   hasVideoTrack: boolean;
   hasAudio: boolean;
+  fileName?: string;
+  make?: string;
+  model?: string;
+  software?: string;
+  otherMetadata?: string[];
+  hasTimedMetadataTrack?: boolean;
+  captureFPSHint?: number;
 }
 export interface Capabilities {
   available: boolean;
@@ -32,6 +45,12 @@ export interface AnalysisRequest {
   cameraPosition: AnalysisResult["input"]["cameraPosition"];
   bowlers: AnalysisResult["context"]["bowlers"];
   calibration?: AnalysisResult["input"]["calibration"];
+  capture?: AnalysisResult["input"]["capture"];
+  calibrationSegments?: {
+    start: number;
+    calibration: AnalysisResult["input"]["calibration"] | null;
+    gravity?: number[] | null;
+  }[];
   slowMotionFactor: number;
   ballType?: "LEATHER" | "TENNIS";
 }
@@ -41,8 +60,11 @@ export interface NativeAnalysisModule {
   metadata(uri: string): Promise<string>;
   excludeVideoFromBackup?(uri: string): Promise<void>;
   readLegacyBackup?(uri: string): Promise<string>;
+  exportVideo?(id: string, uri: string, json: string): Promise<string>;
+  cancelExport?(id: string): Promise<void>;
   analyze?(requestID: string, json: string): Promise<string>;
   extractPoses?(requestID: string, json: string): Promise<string>;
+  extractBalls?(requestID: string, json: string): Promise<string>;
   cancel(requestID: string): Promise<void>;
 }
 const missing =
@@ -138,8 +160,9 @@ export function createAnalysisEngine(native: NativeAnalysisModule | null) {
       if (!caps.available) throw new AnalysisError("UNAVAILABLE", caps.reason);
       if (signal?.aborted) throw abortError();
       const id = `${request.sessionId}_${Date.now()}_${++sequence}`;
+      let activeID = id;
       const cancel = () => {
-        void native.cancel(id).catch(() => {});
+        void native.cancel(activeID).catch(() => {});
       };
       signal?.addEventListener("abort", cancel, { once: true });
       try {
@@ -161,15 +184,32 @@ export function createAnalysisEngine(native: NativeAnalysisModule | null) {
             "The native engine returned invalid JSON.",
           );
         }
-        const result = decodeAnalysis(
-          extract
-            ? poseAnalysis(
-                parsed as PoseSequence,
-                request,
-                new Date().toISOString(),
-              )
-            : parsed,
-        );
+        let analysis = extract
+          ? poseAnalysis(
+              parsed as PoseSequence,
+              request,
+              new Date().toISOString(),
+            )
+          : parsed;
+        if (extract && native.extractBalls) {
+          const sequence = parsed as PoseSequence;
+          const plans=prepareBallPlans(request,{width:sequence.width,height:sequence.height,fps:sequence.videoFPS,durationSeconds:sequence.durationSeconds});
+          const parts:{plan:BallPlan;output:BallOutput|null}[]=[],cached=new Map<string,BallOutput>();
+          for(const [index,plan] of plans.entries()){
+            if(signal?.aborted)throw abortError();
+            const prepared=plan.prepared;
+            let output:BallOutput|null=null;
+            if(!('skipped' in prepared)){
+              const geometry=JSON.stringify({region:prepared.region,target:prepared.target});
+              output=cached.get(geometry)??null;
+              if(!output){activeID=id+'_ball_'+index;output=JSON.parse(await native.extractBalls(activeID,JSON.stringify({videoUri:request.videoUri,slowMotionFactor:request.slowMotionFactor,region:prepared.region,target:prepared.target}))) as BallOutput;cached.set(geometry,output);}
+              if(signal?.aborted)throw abortError();
+            }
+            parts.push({plan,output});
+          }
+          analysis=finishSegmentedBallAnalysis(parts,analysis as AnalysisResult,request);
+        }
+        const result = decodeAnalysis(analysis);
         if (result.engine.isSimulated)
           throw new AnalysisError(
             "INVALID_RESULT",

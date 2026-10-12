@@ -1,5 +1,6 @@
+import { hydrateAnalysisSetup } from "./analysisResources";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, View, Text } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import {
@@ -19,6 +20,20 @@ import type {
 import { checkVideo } from "@crick-routes/core/src/videoQuality";
 import type { AnalysisResult } from "@crick-routes/core/src/analysis";
 import { calibrationFromTaps, fitVideoPoint, tapLabels } from "./captureTiming";
+import { CameraImportReview } from "../cameraLink/CameraImportReview";
+import {
+  contractCapture,
+  fpsHint,
+  allowsGeometry,
+  type CapturedClipInfo,
+  type ClipFacts,
+} from "@crick-routes/core/src/camera";
+import {
+  readVideoSourceInfo,
+  readLiveVideoInfo,
+  type VideoSourceInfo,
+} from "../../data/videoRepository";
+import { database } from "../../data/database";
 type Props = {
   sessionId: string;
   videoUri: string;
@@ -46,7 +61,10 @@ function AnalysisSetupSession({
     [mode, setMode] = useState<AnalysisRequest["mode"]>("NETS"),
     [profile, setProfile] =
       useState<AnalysisRequest["captureProfile"]>("TRIPOD_NETS"),
-    [factor, setFactor] = useState("1"),
+    [capture, setCapture] = useState<CapturedClipInfo | null>(null),
+    [sourceInfo, setSourceInfo] = useState<VideoSourceInfo | null>(null),
+    [liveSegments, setLiveSegments] =
+      useState<AnalysisRequest["calibrationSegments"]>(undefined),
     [bowler, setBowler] = useState("Bowler 1"),
     [bowlerType, setBowlerType] = useState("PACE"),
     [ballType, setBallType] = useState("UNKNOWN"),
@@ -65,25 +83,34 @@ function AnalysisSetupSession({
     ),
   );
   const quality = metadata
-    ? checkVideo({ ...metadata, fps: metadata.fps * Number(factor) })
+    ? checkVideo({
+        ...metadata,
+        fps: metadata.fps * (capture?.captureRate.factor ?? 1),
+      })
     : null;
   useEffect(() => {
-    let live = true;
-    Promise.all([
-      analysisEngine.metadata(videoUri),
-      analysisEngine.capabilities(),
-    ])
-      .then(([m, c]) => {
-        if (live) {
-          setMetadata(m);
-          setCapabilities(c);
-        }
-      })
-      .catch((e) => {
-        if (live) setError(e.message);
-      });
+    let active = true;
+    void hydrateAnalysisSetup(
+      {
+        metadata: () => analysisEngine.metadata(videoUri),
+        capabilities: () => analysisEngine.capabilities(),
+        source: () => readVideoSourceInfo(videoUri),
+        liveInfo: () => readLiveVideoInfo(videoUri),
+      },
+      () => active,
+      (resources) => {
+        setMetadata(resources.metadata);
+        setCapabilities(resources.capabilities);
+        setSourceInfo(resources.source);
+        setLiveSegments(resources.liveInfo?.calibrationSegments);
+        if (resources.liveInfo?.calibrationSegments.length)
+          setPosition("BEHIND_BOWLER");
+      },
+    ).catch((e) => {
+      if (active) setError(e.message);
+    });
     return () => {
-      live = false;
+      active = false;
       abort.current?.abort();
     };
   }, [videoUri]);
@@ -94,7 +121,7 @@ function AnalysisSetupSession({
     return () => subscription.remove();
   }, []);
   async function analyze() {
-    if (lock.current || !metadata || !quality?.canAnalyse) return;
+    if (lock.current || !metadata || !capture || !quality?.canAnalyse) return;
     lock.current = true;
     setBusy(true);
     onBusyChange?.(true);
@@ -102,14 +129,17 @@ function AnalysisSetupSession({
     const controller = new AbortController();
     abort.current = controller;
     try {
+      await (await database()).cameraLink.saveClip(sessionId, capture);
       const request: AnalysisRequest = {
+        capture: contractCapture(capture),
+        calibrationSegments: points.length ? undefined : liveSegments,
         sessionId,
         videoUri,
         mode,
         battingHand: hand,
         captureProfile: profile,
         cameraPosition: position,
-        slowMotionFactor: Number(factor),
+        slowMotionFactor: capture?.captureRate.factor ?? 1,
         bowlers: [
           {
             id: "bwl_1",
@@ -120,7 +150,7 @@ function AnalysisSetupSession({
         ...(ballType === "UNKNOWN"
           ? {}
           : { ballType: ballType as "LEATHER" | "TENNIS" }),
-        ...(points.length
+        ...(points.length && allowsGeometry(capture.camera, capture.lensMode)
           ? { calibration: calibrationFromTaps(points, hand) }
           : {}),
       };
@@ -135,6 +165,27 @@ function AnalysisSetupSession({
       abort.current = null;
     }
   }
+  const facts = useMemo<ClipFacts | null>(
+    () =>
+      metadata
+        ? {
+            fileName: sourceInfo?.fileName ?? metadata.fileName,
+            make: metadata.make,
+            model: metadata.model,
+            software: metadata.software,
+            otherMetadata: metadata.otherMetadata ?? [],
+            fileFPS: metadata.fps,
+            hasAudio: metadata.hasAudio,
+            hasTimedMetadataTrack: metadata.hasTimedMetadataTrack ?? false,
+            width: metadata.width,
+            height: metadata.height,
+            durationSeconds: metadata.durationSeconds,
+            captureFPSHint:
+              metadata.captureFPSHint ?? fpsHint(metadata.otherMetadata ?? []),
+          }
+        : null,
+    [metadata, sourceInfo],
+  );
   return (
     <Card title="Analyse this video">
       <ErrorText message={error} />
@@ -147,6 +198,13 @@ function AnalysisSetupSession({
         </Body>
       )}
       {capabilities && <Body>{capabilities.reason}</Body>}
+      {!!liveSegments?.length && (
+        <Body>
+          Saved live calibration history will be used, including intervals
+          paused because the phone moved. Adding new taps below replaces that
+          history for this analysis.
+        </Body>
+      )}
       {quality?.issues.map((issue) => (
         <Body key={issue.code}>{issue.message}</Body>
       ))}
@@ -205,21 +263,15 @@ function AnalysisSetupSession({
         }}
         disabled={busy}
       />
-      <Choices
-        label="Playback speed (check the camera recording mode)"
-        values={[
-          { id: "1", name: "Normal / not sure" },
-          { id: "4", name: "4× slow motion" },
-          { id: "8", name: "8× slow motion" },
-        ]}
-        selected={factor}
-        onSelect={setFactor}
-        disabled={busy}
-      />
-      <Body>
-        Choose slow motion only when confirmed by the recording mode. An
-        incorrect factor changes measured speed.
-      </Body>
+      {facts && (
+        <CameraImportReview
+          facts={facts}
+          sessionId={sessionId}
+          source={sourceInfo?.source ?? "imported-file"}
+          disabled={busy}
+          onResolved={setCapture}
+        />
+      )}
       <Field label="Bowler name" value={bowler} onChangeText={setBowler} />
       <Choices
         label="Bowler type"
@@ -243,100 +295,103 @@ function AnalysisSetupSession({
         onSelect={setBallType}
         disabled={busy}
       />
-      {position === "BEHIND_BOWLER" && metadata && (
-        <>
-          <Body>
-            Pause on a clear frame. Tap six pitch points for length and speed;
-            skip this for body movement only. Native analysis checks whether the
-            points fit a real pitch.
-          </Body>
-          <View
-            style={{ height: 250 }}
-            onLayout={(e) => setSize(e.nativeEvent.layout)}
-          >
-            <VideoView
-              player={player}
-              style={{ width: "100%", height: 250 }}
-              contentFit="contain"
-              nativeControls={!calibrating}
-            />
-            {calibrating && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  tapLabels[points.length] ?? "Calibration complete"
-                }
-                style={{ position: "absolute", inset: 0 }}
-                onPress={(e) => {
-                  if (points.length >= 6) return;
-                  const p = fitVideoPoint(
-                    e.nativeEvent.locationX,
-                    e.nativeEvent.locationY,
-                    size.width,
-                    size.height,
-                    metadata.width,
-                    metadata.height,
-                  );
-                  if (p) setPoints([...points, p]);
-                }}
+      {position === "BEHIND_BOWLER" &&
+        metadata &&
+        capture &&
+        allowsGeometry(capture.camera, capture.lensMode) && (
+          <>
+            <Body>
+              Pause on a clear frame. Tap six pitch points for length and speed;
+              skip this for body movement only. Native analysis checks whether
+              the points fit a real pitch.
+            </Body>
+            <View
+              style={{ height: 250 }}
+              onLayout={(e) => setSize(e.nativeEvent.layout)}
+            >
+              <VideoView
+                player={player}
+                style={{ width: "100%", height: 250 }}
+                contentFit="contain"
+                nativeControls={!calibrating}
               />
-            )}
-            {points.map((point, index) => {
-              const scale = Math.min(
-                  size.width / metadata.width,
-                  size.height / metadata.height,
-                ),
-                w = metadata.width * scale,
-                h = metadata.height * scale;
-              return (
-                <View
-                  key={index}
-                  pointerEvents="none"
-                  style={{
-                    position: "absolute",
-                    left: (size.width - w) / 2 + point[0] * w - 10,
-                    top: (size.height - h) / 2 + point[1] * h - 10,
-                    width: 20,
-                    height: 20,
-                    borderRadius: 10,
-                    backgroundColor: "#C3F953",
-                    borderWidth: 1,
-                    borderColor: "#101820",
+              {calibrating && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    tapLabels[points.length] ?? "Calibration complete"
+                  }
+                  style={{ position: "absolute", inset: 0 }}
+                  onPress={(e) => {
+                    if (points.length >= 6) return;
+                    const p = fitVideoPoint(
+                      e.nativeEvent.locationX,
+                      e.nativeEvent.locationY,
+                      size.width,
+                      size.height,
+                      metadata.width,
+                      metadata.height,
+                    );
+                    if (p) setPoints([...points, p]);
                   }}
-                >
-                  <Text style={{ textAlign: "center", color: "#101820" }}>
-                    {index + 1}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-          <Body>
-            {points.length}/6 ·{" "}
-            {tapLabels[points.length] ?? "All taps collected"}
-          </Body>
-          <Button
-            title={
-              calibrating ? "Finish tapping" : "Pause and tap pitch points"
-            }
-            disabled={busy}
-            onPress={() => {
-              player.pause();
-              setCalibrating(!calibrating);
-            }}
-          />
-          <Button
-            title="Undo last tap"
-            disabled={busy || !points.length}
-            onPress={() => setPoints(points.slice(0, -1))}
-          />
-          <Button
-            title="Clear calibration"
-            disabled={busy || !points.length}
-            onPress={() => setPoints([])}
-          />
-        </>
-      )}
+                />
+              )}
+              {points.map((point, index) => {
+                const scale = Math.min(
+                    size.width / metadata.width,
+                    size.height / metadata.height,
+                  ),
+                  w = metadata.width * scale,
+                  h = metadata.height * scale;
+                return (
+                  <View
+                    key={index}
+                    pointerEvents="none"
+                    style={{
+                      position: "absolute",
+                      left: (size.width - w) / 2 + point[0] * w - 10,
+                      top: (size.height - h) / 2 + point[1] * h - 10,
+                      width: 20,
+                      height: 20,
+                      borderRadius: 10,
+                      backgroundColor: "#C3F953",
+                      borderWidth: 1,
+                      borderColor: "#101820",
+                    }}
+                  >
+                    <Text style={{ textAlign: "center", color: "#101820" }}>
+                      {index + 1}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+            <Body>
+              {points.length}/6 ·{" "}
+              {tapLabels[points.length] ?? "All taps collected"}
+            </Body>
+            <Button
+              title={
+                calibrating ? "Finish tapping" : "Pause and tap pitch points"
+              }
+              disabled={busy}
+              onPress={() => {
+                player.pause();
+                setCalibrating(!calibrating);
+              }}
+            />
+            <Button
+              title="Undo last tap"
+              disabled={busy || !points.length}
+              onPress={() => setPoints(points.slice(0, -1))}
+            />
+            <Button
+              title="Clear calibration"
+              disabled={busy || !points.length}
+              onPress={() => setPoints([])}
+            />
+          </>
+        )}
       {busy ? (
         <>
           <Body>Analysing on this phone…</Body>
@@ -350,6 +405,7 @@ function AnalysisSetupSession({
           title="Run on-device analysis"
           disabled={
             !metadata ||
+            !capture ||
             !capabilities?.available ||
             !quality?.canAnalyse ||
             (points.length > 0 && points.length !== 6)

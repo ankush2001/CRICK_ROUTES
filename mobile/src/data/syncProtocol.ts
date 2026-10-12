@@ -246,3 +246,12 @@ export function rebuildCloudMatch(
     events,
   });
 }
+/** Escaping is injective: imported IDs containing slashes must not overwrite other roster rows. */
+export function rosterDocumentID(uid: string, localId: string): string {
+  if (!uid || uid.includes("/") || !localId)
+    throw new Error("Invalid roster identity.");
+  const id = `${uid}_${encodeURIComponent(localId)}`;
+  if (id.length > 1500)
+    throw new Error("This imported roster ID is too long for cloud storage.");
+  return id;
+}

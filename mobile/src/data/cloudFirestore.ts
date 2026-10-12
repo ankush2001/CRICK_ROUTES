@@ -3,6 +3,7 @@ import { database } from "./database";
 import { cloudAuth, cloudConfigured } from "./firebaseAuth";
 import { auth } from "./auth";
 import {
+  rosterDocumentID,
   eventPayload,
   lineup,
   matchDetails,
@@ -273,7 +274,7 @@ export async function firestoreRemote(
           },
         ],
         ...teams.map((t): [string, Fields] => [
-          `teams/${identity.uid}_${t.id.replaceAll("/", "-")}`,
+          `teams/${rosterDocumentID(identity.uid, t.id)}`,
           {
             ownerAccountID: identity.uid,
             memberAccountIDs: [],
@@ -286,7 +287,7 @@ export async function firestoreRemote(
           },
         ]),
         ...players.map((p): [string, Fields] => [
-          `players/${identity.uid}_${p.id.replaceAll("/", "-")}`,
+          `players/${rosterDocumentID(identity.uid, p.id)}`,
           {
             ownerAccountID: identity.uid,
             displayName: p.name.slice(0, 60),

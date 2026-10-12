@@ -54,6 +54,10 @@ export default function HomeScreen() {
           onPress={() => router.navigate("/analysis")}
         />
       </Card>
+      <Button
+        title="Bowling speed & spells"
+        onPress={() => router.push("/speed-gun")}
+      />
       <Card title="Unfinished matches">
         {active.length ? (
           active.map((m) => {

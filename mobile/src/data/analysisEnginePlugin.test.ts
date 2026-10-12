@@ -46,3 +46,23 @@ it("generates exact original Swift sources and an idempotent local Podfile integ
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+it("retains the authoritative native high-frame-rate capture implementation exactly", async () => {
+  const root = resolve(import.meta.dirname, "../../..");
+  const copied = await readFile(
+    join(root, "mobile/modules/cr-analysis/ios/LiveCaptureSupport.swift"),
+    "utf8",
+  );
+  const original = await readFile(
+    join(root, "ios/CrickRoutes/Features/LiveMode/LiveCapture.swift"),
+    "utf8",
+  );
+  expect(copied).toBe(
+    "// Exact original capture implementation; checked by analysisEnginePlugin.test.ts.\n#if os(iOS)\n" +
+      original.replace(
+        "@Observable\nfinal class LiveCaptureController",
+        "@MainActor @Observable\nfinal class LiveCaptureController",
+      ) +
+      "\n#endif\n",
+  );
+});

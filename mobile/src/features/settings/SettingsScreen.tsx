@@ -1,3 +1,5 @@
+import { CameraLinkPanel } from "../cameraLink/CameraLinkPanel";
+import { auth } from "../../data/auth";
 import { useCallback, useState, useRef } from "react";
 import { Alert } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -34,7 +36,13 @@ export default function SettingsScreen() {
       videos: folder.exists
         ? folder
             .list()
-            .filter((f): f is File => f instanceof File)
+            .filter(
+              (f): f is File =>
+                f instanceof File &&
+                [".mp4", ".mov", ".m4v", ".webm"].includes(
+                  f.extension.toLowerCase(),
+                ),
+            )
             .map((f) => ({
               uri: f.uri,
               name: sessions.find((s) => s.videoUri === f.uri)?.title ?? f.name,
@@ -173,6 +181,7 @@ export default function SettingsScreen() {
                       id: randomUUID(),
                       videoUri: v.uri,
                       createdAt: new Date().toISOString(),
+                      ownerAccountId: (await auth.get()).currentId ?? undefined,
                     });
                     setNotice("Recovered video is available in Analysis.");
                   })
@@ -213,6 +222,7 @@ export default function SettingsScreen() {
           </Card>
         ))}
       </Card>
+      <CameraLinkPanel />
       <Card title="How to record">
         <Body>
           Use a stable tripod and good light. Keep the batter’s full body

@@ -1,3 +1,7 @@
+import { dismissalRepository } from "../features/dismissals/repository";
+import { speedGunRepository } from "../features/speedGun/repository";
+import { cameraLinkRepository } from "../features/cameraLink/repository";
+import { removeAccountData } from "./accountData";
 import { preferencesRepository } from "./preferencesRepository";
 import { openDatabaseAsync } from "expo-sqlite";
 import { matchRepository } from "./matchRepository";
@@ -73,7 +77,21 @@ async function initialize() {
       db.getAllAsync<T>(sql, ...p),
   });
   await preferences.initialize();
+  const extraDriver = {
+    run: (sql: string, ...p: (string | number)[]) => db.runAsync(sql, ...p),
+    all: <T>(sql: string, ...p: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...p),
+  };
+  const dismissals = dismissalRepository(extraDriver, transaction);
+  await dismissals.initialize();
+  const spells = speedGunRepository(extraDriver),
+    cameraLink = cameraLinkRepository(extraDriver);
+  await spells.initialize();
+  await cameraLink.initialize();
   return {
+    dismissals,
+    spells,
+    cameraLink,
     teams,
     matches,
     roster,
@@ -82,6 +100,19 @@ async function initialize() {
     sync,
     videoDrafts,
     preferences,
+    async completeVideoDeletion(uri: string) {
+      await db.runAsync(
+        "DELETE FROM mobile_video_deletion_queue WHERE uri=?",
+        uri,
+      );
+    },
+    async removeAccountData(accountId: string, last: boolean) {
+      const uris = await transaction((d) =>
+        removeAccountData(d, accountId, last),
+      );
+      if (last) await roster.initialize();
+      return uris;
+    },
   };
 }
 export function database() {

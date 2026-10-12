@@ -32,6 +32,7 @@ export interface PoseRequest {
   captureProfile: AnalysisResult["input"]["captureProfile"];
   cameraPosition: AnalysisResult["input"]["cameraPosition"];
   calibration?: Calibration | null;
+  capture?: AnalysisResult["input"]["capture"];
   slowMotionFactor: number;
 }
 const joints = [
@@ -671,12 +672,13 @@ export function poseAnalysis(
     input: {
       captureProfile: request.captureProfile,
       cameraPosition: request.cameraPosition,
-      fps: sequence.videoFPS,
+      fps: sequence.videoFPS * request.slowMotionFactor,
       width: sequence.width,
       height: sequence.height,
       durationSeconds: sequence.durationSeconds,
       battingHand: request.battingHand,
       ...(request.calibration ? { calibration: request.calibration } : {}),
+      ...(request.capture ? { capture: request.capture } : {}),
     },
     context: { mode: request.mode, bowlers: request.bowlers },
     overallConfidence: 0,

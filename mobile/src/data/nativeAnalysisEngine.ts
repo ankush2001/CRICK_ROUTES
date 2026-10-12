@@ -22,3 +22,38 @@ export async function readNativeLegacyBackup(uri: string): Promise<string> {
     );
   return native.readLegacyBackup(uri);
 }
+
+export async function exportDeliveryVideo(
+  uri: string,
+  segments: readonly { start: number; end: number }[],
+  signal?: AbortSignal,
+): Promise<{ uri: string; durationSeconds: number; fileSizeBytes: number }> {
+  if (!native?.exportVideo || !native.cancelExport)
+    throw Error("Video export needs the latest native development build.");
+  if (!uri.startsWith("file://") || !segments.length)
+    throw Error("Choose a saved video with delivery windows.");
+  if (signal?.aborted) throw Error("Video export cancelled.");
+  const id = "export_" + Date.now() + "_" + Math.random().toString(36).slice(2),
+    cancel = () => {
+      void native.cancelExport!(id).catch(() => {});
+    };
+  signal?.addEventListener("abort", cancel, { once: true });
+  try {
+    const result = JSON.parse(
+      await native.exportVideo(id, uri, JSON.stringify(segments)),
+    );
+    if (
+      typeof result.uri !== "string" ||
+      !result.uri.startsWith("file://") ||
+      result.uri === uri ||
+      !Number.isFinite(result.durationSeconds) ||
+      result.durationSeconds <= 0 ||
+      !Number.isFinite(result.fileSizeBytes) ||
+      result.fileSizeBytes <= 0
+    )
+      throw Error("The native export result is invalid.");
+    return result;
+  } finally {
+    signal?.removeEventListener("abort", cancel);
+  }
+}

@@ -127,6 +127,7 @@ export default function CloudScreen() {
     };
   }, [watch]);
   async function syncMatch(stored: StoredMatch) {
+    if(stored.access==="snapshot")throw Error("Shared scorecard snapshots are read only and cannot be published as your match.");
     const identity = await cloudIdentity(),
       d = await database(),
       remote = await firestoreRemote(identity);

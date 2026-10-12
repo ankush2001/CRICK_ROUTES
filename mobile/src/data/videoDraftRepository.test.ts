@@ -15,6 +15,7 @@ it("keeps an unanalyzed recording across repository restarts and never replaces 
     const first = videoDraftRepository(driver);
     await first.initialize();
     const draft = {
+      ownerAccountId: "alice",
       id: "session_1",
       videoUri: "file:///Documents/Videos/one.mp4",
       createdAt: "2026-10-12T00:00:00Z",

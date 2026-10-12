@@ -1,3 +1,6 @@
+import { DeliveryCutPreview } from "../cameraLink/DeliveryCutPreview";
+import { CameraLinkPanel } from "../cameraLink/CameraLinkPanel";
+import { auth } from "../../data/auth";
 import { saveVideoToPhotos, exportVideo } from "../../data/photoExport";
 import { randomUUID } from "expo-crypto";
 import { CapturePanel } from "../capture/CapturePanel";
@@ -5,7 +8,7 @@ import { AnalysisSetup } from "../capture/AnalysisSetup";
 import type { VideoDraft } from "../../data/videoDraftRepository";
 import { useCallback, useRef, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import {
@@ -35,6 +38,11 @@ import {
 } from "../../data/portableFiles";
 import sample from "../../../../contract/fixtures/session-nets-pace-rhb.json";
 export default function AnalysisScreen() {
+  const { sessionId, deliveryId, batterId } = useLocalSearchParams<{
+    sessionId?: string;
+    deliveryId?: string;
+    batterId?: string;
+  }>();
   const [defaultHand, setDefaultHand] = useState<"RIGHT" | "LEFT">("RIGHT");
   const [analyzing, setAnalyzing] = useState(false);
   const [drafts, setDrafts] = useState<VideoDraft[]>([]),
@@ -60,6 +68,16 @@ export default function AnalysisScreen() {
       .then((v) => {
         if (live) {
           setSessions(v.sessions);
+          if (sessionId) {
+            const selected = v.sessions.find((s) => s.id === sessionId);
+            if (selected) {
+              setActive(selected);
+              setDelivery(deliveryId ?? null);
+            } else
+              setError(
+                "This linked practice session is no longer available on this phone.",
+              );
+          }
           setDefaultHand(v.preferences.defaultHand);
           setDrafts(
             v.drafts.filter((d) => !v.sessions.some((s) => s.id === d.id)),
@@ -76,7 +94,7 @@ export default function AnalysisScreen() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [sessionId, deliveryId]);
   useFocusEffect(refresh);
   async function run(work: () => Promise<void>) {
     if (lock.current) return;
@@ -105,15 +123,21 @@ export default function AnalysisScreen() {
         ? value.result
         : value;
     const result = decodeAnalysis(wrapped);
-    const saved = await (await database()).sessions.importResult(result);
-    setSessions((rows) => [saved, ...rows]);
-    setActive(saved);
+    const saved = await (
+      await database()
+    ).sessions.importResult(result, (await auth.get()).currentId ?? undefined);
+    const linked = batterId
+      ? await (await database()).sessions.save({ ...saved, batterId })
+      : saved;
+    setSessions((rows) => [linked, ...rows]);
+    setActive(linked);
   }
   async function keepVideo(videoUri: string) {
     const draft = {
       id: randomUUID(),
       videoUri,
       createdAt: new Date().toISOString(),
+      ownerAccountId: (await auth.get()).currentId ?? undefined,
     };
     await (await database()).videoDrafts.add(draft);
     setDrafts((rows) => [draft, ...rows]);
@@ -217,6 +241,11 @@ export default function AnalysisScreen() {
                 onPress={() =>
                   void run(() => saveVideoToPhotos(active.videoUri!))
                 }
+              />
+              <DeliveryCutPreview
+                result={active.result}
+                durationSeconds={active.result.input.durationSeconds}
+                videoUri={active.videoUri}
               />
               <Button
                 title="Export video"
@@ -377,6 +406,10 @@ export default function AnalysisScreen() {
         </>
       ) : (
         <>
+          <Button
+            title="Live bowling speed camera"
+            onPress={() => router.push("/live-capture")}
+          />
           <CapturePanel
             onVideo={async (uri) => {
               await keepVideo(uri);
@@ -422,6 +455,8 @@ export default function AnalysisScreen() {
                   const saved = await db.sessions.save({
                     id: pending.id,
                     revision: 0,
+                    ownerAccountId: pending.ownerAccountId,
+                    batterId,
                     title: `${result.context.mode} · ${new Date(result.createdAt).toLocaleDateString()}`,
                     result,
                     videoUri: pending.videoUri,
@@ -463,6 +498,7 @@ export default function AnalysisScreen() {
               />
             </>
           )}
+          {!analyzing && <CameraLinkPanel onVideo={keepVideo} />}
           <Card title="Your sessions">
             <Body>
               Import analysis JSON exported by the existing app. Review labels,

@@ -60,4 +60,49 @@ it("uses selected roster IDs and snapshots player names without sharing a player
     }),
   ).toThrow();
 });
-it('does not merge different guest players into one career across matches',()=>{const first=createMatch(options),second=createMatch({...options,id:'another'});expect(first.players.map(p=>p.id).some(id=>second.players.some(p=>p.id===id))).toBe(false);});
+it("does not merge different guest players into one career across matches", () => {
+  const first = createMatch(options),
+    second = createMatch({ ...options, id: "another" });
+  expect(
+    first.players
+      .map((p) => p.id)
+      .some((id) => second.players.some((p) => p.id === id)),
+  ).toBe(false);
+});
+
+it("preserves custom match limits and house rules across validation", () => {
+  const m = createMatch({
+    ...options,
+    format: "custom",
+    ballsPerOver: 4,
+    wideRuns: 2,
+    noBallRuns: 3,
+    maxOversPerBowler: 1,
+    venue: " Park ",
+    houseRules: {
+      retireAt: 10,
+      lastManStanding: true,
+      rebowlNoBalls: false,
+      sideWall: { runs: 2 },
+      roof: { out: true },
+    },
+  });
+  expect(m.config).toMatchObject({
+    ballsPerOver: 4,
+    wideRuns: 2,
+    noBallRuns: 3,
+    maxOversPerBowler: 1,
+    venue: "Park",
+    format: "custom",
+    houseRules: {
+      retireAt: 10,
+      lastManStanding: true,
+      rebowlNoBalls: false,
+      sideWall: { runs: 2 },
+      roof: { out: true },
+    },
+  });
+  for (const v of [NaN, 0, 1.5, 13])
+    expect(() => createMatch({ ...options, ballsPerOver: v })).toThrow();
+  expect(() => createMatch({ ...options, maxOversPerBowler: 3 })).toThrow();
+});

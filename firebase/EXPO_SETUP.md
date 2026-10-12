@@ -40,3 +40,9 @@ Automated local tests cover the ported protocol, persisted pending operation IDs
 - [Firebase CLI](https://firebase.google.com/docs/cli)
 - [Firebase projects and app registrations](https://firebase.google.com/docs/projects/learn-more)
 - [React Native Firebase Firestore](https://rnfirebase.io/firestore/usage)
+
+## Current provisioning and recovery status
+
+The Expo adapters, durable outbox, member/follow UI and account cleanup are implemented. Rules have been checked locally with the Firestore emulator; this does **not** mean a Firebase project exists or rules are deployed. The last CLI account inspection found no Firebase sign-in. Provisioning must finish after the owner signs in, using the setup script above, followed by downloading the platform app configuration and running real-device phone/Google authentication and sync checks. No billing or production deployment was enabled by the migration.
+
+A remaining recovery edge case needs an explicit backend recovery design: if the app process dies after Firebase Auth successfully deletes a user but before SQLite records `deleted`, the local profile can retain a `deleting` marker even though the remote identity no longer exists. The marker safely blocks queued writes and is deliberately not cleared automatically; ordinary reauthentication may be impossible. Do not relink that profile to an unrelated/new UID or claim deletion completed based solely on missing local auth state. A recovery action should verify that the original Firebase UID was deleted before finishing local cleanup. The data-cleanup phase precedes Auth deletion, so this failure window does not re-create the deleted cloud records. Reliable reconciliation of these two stores is still pending.

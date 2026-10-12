@@ -1,18 +1,19 @@
-# Expo parity ledger
+# Expo migration parity ledger
 
-Updated 2026-10-12. Source main baseline 4b31ed3; branch-only inventory in branch-integration.md. The migration remains incomplete and is not yet a verified replacement.
+Updated2026-10-12. One React Native/Expo mobile project under `mobile/` targets both platforms. Android runs in an emulator. iPhone verification is deferred by the user. This ledger records implementation separately from acceptance.
 
-| Area | Implemented in the shared mobile app | Remaining acceptance / source gaps |
+| Area | Shared app implementation | Remaining acceptance/gaps |
 |---|---|---|
-| Foundation | Expo57, RN0.86, five mobile tabs, native development configuration | Signed iOS/Android builds, rendered device accessibility and end-to-end validation |
-| Scoring | Golden16 replay, corrections/undo, free hits, caps, retirements, innings/results, career statistics | Full native regression inventory, device crash/restart and complete setup presets |
-| Teams/profiles | SQLite players/teams/editing, memberships, roles/hands/styles, format-separated stats and leaders | Account-scoped records, private contacts/invites, dismissal-to-analysis links |
-| Persistence | Revision guards, transactional backup merge, pre-restore archive, journal recovery helpers, durable video drafts | Native compressed backup bridge in progress; legacy account/session migration and native termination tests |
-| Accounts/cloud | Secure local profiles, conditional phone/Google adapters, opt-in persisted sync, conflicts/archives, backups, scoring access and expiring live following | Google/Firebase project provisioning and provider sign-in, full account deletion, app-adapter emulator tests and device scenarios |
-| Analysis | Contract1.3, metrics/patterns/drills, evidence/review labels/rejections, pitch map, local playback, player-linked real-date progress | Complete speed/gap presentation, links and native-screen accessibility checks |
-| Camera/native | Retained camera and imported video, durable pending sessions, setup/calibration/cancel; iOS existing engine bridge | Android MLKit implementation in progress; paired labelled clips, actual native build/camera validation, live capture/HUD |
-| Branch work | Shot helpers and interoperable Swift share codes ported | Camera Link full metadata/settings workflow; distinct speed-gun workflow; preserve unique branch history |
-| Sharing | Team/match/handover code compatibility, QR scanning/review/import, JSON export and replay-derived PDF | Physical share/scan/PDF checks, CSV/image share cards, complete privacy checks |
-| Settings/video | Local backup and explicit conflict behavior; Android backup disabled, iOS video exclusion | Keep-video policy, Photos export, storage usage/cleanup, onboarding/settings parity |
+| Foundation | Expo57/RN0.86, five mobile destinations, native modules, EAS profiles, Android native build | iPhone build/signing deferred; store release and accessibility validation |
+| Scoring | Golden16, corrections/undo, retirements, caps, house/wall rules, custom setup, permissions, stats | Full source regression inventory and physical-device scenarios |
+| Teams/profiles | SQLite rosters, identities, contacts/invites, format-separated stats, dismissal/practice links | Full multi-profile device validation |
+| Persistence | Revision guards, transactions, conflict-preserving restore, pre-restore archives, durable video drafts, CRBK LZFSE importer | Original app account/session/video/journal migration; release identity upgrade |
+| Accounts/cloud | Secure profiles, phone/Google adapters, persisted outbox, conflicts, scorer/follow links, cleanup | Firebase provisioning/provider sign-in; documented Auth-deletion recovery gap |
+| Analysis | Contract1.3, metrics/drills/evidence/review, pitch map, local playback, linked progress, shared pose/ball physics | Paired labelled clips and device accuracy/resource evaluation |
+| Camera/native | iOS source bridge; Android ML Kit, actual-PTS YUV ball extraction; real native live views, hardware gates | iOS linkage deferred; physical high-fps live and lifecycle validation |
+| Camera Link/speed | Metadata/lens/slow-motion workflow, persisted clips/preferences, true ranged-speed spells, reconciliation | Full source-device parity and hardware acceptance |
+| Sharing | Swift-compatible codes, QR scanning/import review, snapshot/handover access, JSON/PDF/CSV, native video trim/export | Physical share/scan/Photos and complete export regression checks |
+| Settings | Batting hand, Photos preference, storage usage, recovery, file cleanup, guide/privacy | Full onboarding/accessibility polish; remaining source preferences audit |
+| Branches | Camera Link, speed-gun and Android histories preserved in migration branch;22 redundant refs removed | Final checked source merge and remaining integrated ref cleanup |
 
-Verified checkpoints are recorded separately in validation.md. Source implementation or a Hermes bundle does not establish native device or analytics accuracy parity. Native clients and unique branches remain preserved until acceptance passes.
+`future.md` contains optional future ideas. The acceptance gaps above remain migration work; they are not silently moved into that backlog. See validation.md for evidence and limitations.

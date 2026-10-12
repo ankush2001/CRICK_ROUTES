@@ -12,7 +12,7 @@ export type AnalysisResult = {
   [k: string]: unknown;
 } & {
   /**
-   * Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE. 1.3 (ball speed) adds ball.speedRangeKph, ball.speedMethod and warning SPEED_NOT_MEASURABLE.
+   * Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE. 1.3 adds input.capture (where the video came from, its true capture rate and lens mode) and warning LENS_NOT_CORRECTED. 1.3 (ball speed) adds ball.speedRangeKph, ball.speedMethod and warning SPEED_NOT_MEASURABLE.
    */
   analysisVersion: "1.0" | "1.1" | "1.2" | "1.3";
   engine: Engine;
@@ -69,18 +69,14 @@ export interface Engine {
 }
 export interface VideoInput {
   captureProfile: "TRIPOD_NETS" | "HANDHELD" | "HIGH_FPS" | "BROADCAST";
-  cameraPosition:
-    | "SIDE_ON_OFF"
-    | "SIDE_ON_LEG"
-    | "BEHIND_BOWLER"
-    | "BEHIND_BATTER"
-    | "UNKNOWN";
+  cameraPosition: "SIDE_ON_OFF" | "SIDE_ON_LEG" | "BEHIND_BOWLER" | "BEHIND_BATTER" | "UNKNOWN";
   fps: number;
   width: number;
   height: number;
   durationSeconds: Seconds;
   battingHand: "RIGHT" | "LEFT";
   calibration?: null | Calibration;
+  capture?: Capture;
 }
 export interface Calibration {
   /**
@@ -93,29 +89,14 @@ export interface Calibration {
    * @minItems 4
    * @maxItems 4
    */
-  imagePoints: [
-    [number, number],
-    [number, number],
-    [number, number],
-    [number, number],
-  ];
+  imagePoints: [[number, number], [number, number], [number, number], [number, number]];
   /**
    * Row-major 3x3 matrix mapping normalised image coords to pitch metres (batter frame).
    *
    * @minItems 9
    * @maxItems 9
    */
-  homography: [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
+  homography: [number, number, number, number, number, number, number, number, number];
   /**
    * Since 1.2, TAP_STUMPS_BOTH_ENDS only. Normalised image coordinates (0..1) of: bowling crease off-side end, bowling crease leg-side end, then optionally batting-end middle stump top and bowling-end middle stump top.
    *
@@ -126,6 +107,28 @@ export interface Calibration {
     | [[number, number], [number, number]]
     | [[number, number], [number, number], [number, number]]
     | [[number, number], [number, number], [number, number], [number, number]];
+}
+/**
+ * Since 1.3. Where the video came from and how it was really recorded. Delivery timings stay in the file's own (playback) seconds; for conformed slow motion, real seconds = file seconds x fileFps / recordedFps. When recordedFps is present, input.fps equals it.
+ */
+export interface Capture {
+  /**
+   * PHONE: recorded in the app on this phone. IMPORT: a file brought in from Photos, Files or a camera.
+   */
+  source: "PHONE" | "IMPORT";
+  cameraModel?: string;
+  /**
+   * The true capture rate (240 for 8x slow motion written as a 30 fps file).
+   */
+  recordedFps?: number;
+  /**
+   * The frame rate the file declares.
+   */
+  fileFps?: number;
+  /**
+   * STANDARD: a camera-corrected view (Dewarp, Linear) or a phone lens, close to a pinhole camera. WIDE: an uncorrected wide or fisheye view. UNKNOWN: we couldn't tell.
+   */
+  lensMode?: "STANDARD" | "WIDE" | "UNKNOWN";
 }
 export interface SessionContext {
   mode: "NETS" | "BOWLING_MACHINE" | "MATCH";
@@ -196,13 +199,7 @@ export interface Delivery {
       source: Source;
     };
     quality?: {
-      value:
-        | "MIDDLED"
-        | "THICK_EDGE"
-        | "THIN_EDGE"
-        | "BEATEN"
-        | "PADS"
-        | "NO_CONTACT";
+      value: "MIDDLED" | "THICK_EDGE" | "THIN_EDGE" | "BEATEN" | "PADS" | "NO_CONTACT";
       confidence: Confidence;
       source: Source;
     };
@@ -236,8 +233,7 @@ export interface Delivery {
   outcome?: {
     runs?: MeasuredInteger;
     dismissal?: {
-      value:
-        "NONE" | "BOWLED" | "CAUGHT" | "LBW" | "STUMPED" | "RUN_OUT" | "OTHER";
+      value: "NONE" | "BOWLED" | "CAUGHT" | "LBW" | "STUMPED" | "RUN_OUT" | "OTHER";
       confidence: Confidence;
       source: Source;
     };
@@ -333,7 +329,7 @@ export interface EngineMetric {
 }
 export interface Warning {
   /**
-   * Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used). Since 1.3: SPEED_NOT_MEASURABLE (the balls named before the colon, or the whole video, have no speed; the message says why).
+   * Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used). Since 1.3: LENS_NOT_CORRECTED (filmed with a wide lens and no validated lens profile, so lengths are not measurable). Since 1.3: SPEED_NOT_MEASURABLE (the balls named before the colon, or the whole video, have no speed; the message says why).
    */
   code:
     | "SIMULATED_DATA"
@@ -348,6 +344,7 @@ export interface Warning {
     | "BOUNCE_NOT_FOUND"
     | "BALL_OUT_OF_FRAME"
     | "STUMPS_NOT_VISIBLE"
+    | "LENS_NOT_CORRECTED"
     | "SPEED_NOT_MEASURABLE";
   message: string;
   affects?: Capability[];

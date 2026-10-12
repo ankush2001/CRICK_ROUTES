@@ -49,3 +49,10 @@ The user’s main-branch consolidation request is separate from replacing or shi
 - Submitted [iOS Simulator development build 3b8b11f0](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/3b8b11f0-d18c-46ed-96ed-31a19fa2bada). Compilation and simulator/device execution are not yet verified.
 - Physical-device EAS flow stopped at Apple login after the owner confirmed no paid membership. No Apple credentials were provided or device build submitted.
 - Full Xcode is not installed; only Command Line Tools are selected. Personal Apple ID signing through local Xcode is the free device-testing route.
+
+## Final review before local cleanup — 2026-10-12
+
+- Shared regression suite re-run: 132 core + 100 mobile tests passed; mobile type checking and lint passed.
+- First iOS Simulator EAS build failed on a Swift 6 non-Sendable ExpoView capture in the live pipeline callback (both simulator architectures). The callback now crosses queues through an explicitly MainActor-isolated Sendable closure with weak view ownership. An isolated strict-concurrency reproduction and runtime lifetime/main-actor check passed.
+- Corrected iOS Simulator build: [a9b5a366](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/a9b5a366-0e50-42eb-bb66-f28d76da6a83). Check its result separately from the local reproduction; neither establishes physical camera accuracy.
+- Owner requested removal of the local checkout and project-specific SDK/emulator/JDK/caches after remote verification. The standalone Android APK and installation notes are retained separately. Resume development by cloning main and reinstalling dependencies.

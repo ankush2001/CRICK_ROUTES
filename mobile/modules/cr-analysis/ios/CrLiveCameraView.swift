@@ -210,12 +210,16 @@
       segments = [CalibrationSegment(start: 0, calibration: calibration)]
       let recorder = capture.recorder
       let box = eventBox
+      // ExpoView is non-Sendable; only this actor-isolated callback crosses the pipeline queue.
+      let handleEvent: @MainActor @Sendable (LiveDeliveryDetector.Event) -> Void = { [weak self] event in
+        self?.handle(event)
+      }
       let stream = LiveBallPipeline(
         settings: .init(fps: fps, ballType: options.ballType, bowlerType: options.bowlerType),
         clock: { recorder.recordingTime ?? 0 },
-        handler: { [weak self] event in
+        handler: { event in
           box.add(event)
-          Task { @MainActor in self?.handle(event) }
+          Task { @MainActor in handleEvent(event) }
         })
       stream.setCalibration(LiveCalibration(fit, segment: 0))
       pipeline = stream

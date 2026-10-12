@@ -27,7 +27,7 @@ Firebase setup remains optional for local use. Follow [cloud setup](../firebase/
 
 ## Build profiles and source boundaries
 
-Expo project: [@ankush2026/crick-routes](https://expo.dev/accounts/ankush2026/projects/crick-routes), linked on 2026-10-12. Project ID: `439815c7-ea22-4d16-ab77-3591533d1f6d`. Android signing credentials are managed by EAS. The first Android development cloud build has been submitted; check its [build status](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/0f5be35f-5e4f-4a9b-91de-b99dc5e81e18) before installation. Firebase remains unconfigured.
+Expo project: [@ankush2026/crick-routes](https://expo.dev/accounts/ankush2026/projects/crick-routes), linked on 2026-10-12. Project ID: `439815c7-ea22-4d16-ab77-3591533d1f6d`. Android signing credentials are managed by EAS. The Android development cloud build has been submitted; check its [build status](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/0f5be35f-5e4f-4a9b-91de-b99dc5e81e18) before installation. Firebase remains unconfigured.
 
 Run EAS commands from `mobile/` while signed in:
 
@@ -46,6 +46,6 @@ The [testing guide](../docs/TESTING.md) records current commands and evidence. D
 
 ## iOS setup — 2026-10-12
 
-[iOS Simulator development build](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/3b8b11f0-d18c-46ed-96ed-31a19fa2bada) submitted to EAS. A simulator artifact runs on a Mac simulator, not an iPhone, and does not establish device or camera validation.
+The first iOS Simulator build exposed a Swift concurrency error in the live-camera callback, now corrected. [Replacement iOS Simulator development build](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/a9b5a366-0e50-42eb-bb66-f28d76da6a83) submitted to EAS; inspect its status before claiming native compilation passed. A simulator artifact runs on a Mac simulator, not an iPhone, and does not establish device or camera validation.
 
 For a physical iPhone without paid Apple Developer membership, install full Xcode, add your Apple ID under Xcode settings, connect and trust the iPhone, enable Developer Mode, and run `pnpm exec expo run:ios --device` from `mobile/`. Apple personal-team provisioning limits apply; automatic signing may need to be selected in the generated Xcode project. Do not commit generated native files. See [Expo local development builds](https://docs.expo.dev/develop/development-builds/introduction/).

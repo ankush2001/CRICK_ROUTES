@@ -36,9 +36,11 @@ final class LiveModeModel {
     private(set) var thermal: LiveThermalLevel = .nominal
     private(set) var isRecording = false
     private(set) var segments: [CalibrationSegment] = []
-    /// Speak each ball ("Ball 4, about 112"); off by default, remembered.
+    /// Deliveries live analysis skipped this recording (warm phone, fell behind); the speed gun counts them.
+    private(set) var skippedCount = 0
+    /// Speak each ball ("Ball 4, about 112"); off by default (on in speed gun mode), remembered.
     var voiceOn: Bool {
-        didSet { defaults.set(voiceOn, forKey: Self.voiceKey) }
+        didSet { defaults.set(voiceOn, forKey: voice.key) }
     }
     /// The orientation a recording made now would be upright in (from gravity; portrait until known).
     private(set) var orientation: UprightOrientation = .right
@@ -49,6 +51,7 @@ final class LiveModeModel {
     @ObservationIgnored private var moved = PhoneMovedDetector()
     @ObservationIgnored private let motion: any MotionSource
     @ObservationIgnored private let speaker: any LiveSpeaking
+    @ObservationIgnored let voice: LiveVoice
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var lastGravity: (x: Double, y: Double, z: Double)?
     @ObservationIgnored private var snapshotGravity: (x: Double, y: Double, z: Double)?
@@ -58,14 +61,15 @@ final class LiveModeModel {
 
     static let voiceKey = "live.voice"
 
-    init(setup: SessionSetup, zones: ZoneClassifier?, motion: any MotionSource = DeviceMotionSource(),
+    init(setup: SessionSetup, zones: ZoneClassifier?, voice: LiveVoice = .standard, motion: any MotionSource = DeviceMotionSource(),
          speaker: any LiveSpeaking = SystemLiveSpeaker(), defaults: UserDefaults = DataLocation.defaults) {
         self.setup = setup
         self.zones = zones
+        self.voice = voice
         self.motion = motion
         self.speaker = speaker
         self.defaults = defaults
-        voiceOn = defaults.bool(forKey: Self.voiceKey)
+        voiceOn = defaults.object(forKey: voice.key) as? Bool ?? voice.onByDefault
         log = LiveSessionLog(recordedAt: .now, ballType: setup.ballType)
     }
 
@@ -167,6 +171,7 @@ final class LiveModeModel {
         results = []
         latest = nil
         notice = nil
+        skippedCount = 0
         log = LiveSessionLog(recordedAt: .now, formatDescription: format, fps: fps, ballType: setup.ballType,
                              segments: [], cameraHeightsM: log.cameraHeightsM, gravityUsed: log.gravityUsed)
         if let c = calibration { log.firstTaps = .init(taps: c.taps, width: c.width, height: c.height) }
@@ -189,6 +194,8 @@ final class LiveModeModel {
         pipeline = p
         p.setMode(analysisMode)
         if let c = calibration, !phoneMoved { p.setCalibration(LiveCalibration(c.fitted, segment: 0)) }
+        // Said once, before the first ball (speed gun: speeds are beta estimates).
+        if let intro = voice.intro, voiceOn, !UIAccessibility.isVoiceOverRunning { speaker.say(intro) }
         return p
     }
 
@@ -202,6 +209,7 @@ final class LiveModeModel {
             announce(r)
         case .skipped(let s):
             log.skips.append(s)
+            skippedCount += 1
             notice = LiveBallText.skipped(s)
         case .armed, .closed:
             break
@@ -213,7 +221,7 @@ final class LiveModeModel {
             // VoiceOver users hear the full card, whether or not the voice is on.
             speaker.announce(LiveBallText.accessibility(r))
         } else if voiceOn {
-            speaker.say(LiveBallText.callout(r))
+            speaker.say(voice.words(r))
         }
     }
 
@@ -245,6 +253,17 @@ final class LiveModeModel {
         return LiveSessionOutcome(videoURL: videoURL, log: log,
                                   calibration: firstCalibrated == nil ? nil : firstCalibrationOutcome)
     }
+}
+
+/// How live mode speaks: where the on/off setting is kept, whether it starts on, what it says
+/// once when recording starts and after each ball. Speed gun mode has its own (`LiveVoice.speedGun`).
+struct LiveVoice {
+    var key: String
+    var onByDefault: Bool
+    var intro: String?
+    var words: (LiveBallResult) -> String
+
+    static let standard = LiveVoice(key: LiveModeModel.voiceKey, onByDefault: false, intro: nil, words: LiveBallText.callout)
 }
 
 /// The pipeline's balls as they come (its queue), so stopping never loses the last one.
@@ -301,6 +320,8 @@ struct LiveSessionLog: Codable, Equatable {
     var hottest: LiveThermalLevel = .nominal
     /// After the full analysis.
     var reconciled: [Reconciled]?
+    /// Speed gun mode: the spell summary, once saved to the bowler's session (Features/SpeedGun).
+    var speedGun: SpeedGunSpell?
 
     init(recordedAt: Date, formatDescription: String? = nil, fps: Double? = nil, ballType: BallType? = nil,
          segments: [CalibrationSegment] = [], cameraHeightsM: [Double?] = [], gravityUsed: [Bool] = []) {

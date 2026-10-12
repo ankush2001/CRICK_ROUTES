@@ -48,6 +48,7 @@ struct PlayerProfileScreen: View {
                 if innings.count >= 3 { RunsTrend(innings: innings, average: batting.average).id("trend") }
                 if batting.innings > 0 { careerWagonWheel(player, matches: matches).id("zones") }
                 BowlingBlock(c: bowling, role: player.role, style: player.bowlingStyle).id("bowling")
+                SpeedGunProfileRow(player: player, hasBowled: bowling.innings > 0)
                 PlayerTechniqueSection(player: player).id("technique")
                 DismissalsSection(player: player).id("dismissals")
                 if !lines.isEmpty { matchesList(Array(lines.reversed())).id("matches") }

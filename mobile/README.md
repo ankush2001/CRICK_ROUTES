@@ -27,14 +27,18 @@ Firebase setup remains optional for local use. Follow [cloud setup](../firebase/
 
 ## Build profiles and source boundaries
 
-Run EAS commands from `mobile/` after Expo sign-in and project configuration:
+Expo project: [@ankush2026/crick-routes](https://expo.dev/accounts/ankush2026/projects/crick-routes), linked on 2026-10-12. Project ID: `439815c7-ea22-4d16-ab77-3591533d1f6d`. Android signing credentials are managed by EAS. The first Android development cloud build has been submitted; check its [build status](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/0f5be35f-5e4f-4a9b-91de-b99dc5e81e18) before installation. Firebase remains unconfigured.
+
+Run EAS commands from `mobile/` while signed in:
 
 ```sh
 pnpm dlx eas-cli build --platform android --profile development
 pnpm dlx eas-cli build --platform android --profile preview
 ```
 
-The `development` profile creates a client for Metro; `preview` bundles JavaScript into an installable Android APK. `development-simulator` targets the iOS simulator. iPhone signing/build/testing is currently deferred. The locally verified ARM64 standalone APK was built separately with a test-only debug key; it is not proof that an EAS cloud build ran or store signing is configured.
+The `development` profile creates a client for Metro; `preview` bundles JavaScript into an installable Android APK. `development-simulator` targets the iOS simulator. iPhone signing/build/testing is currently deferred. The locally verified ARM64 standalone APK was built separately with a test-only debug key. The EAS build uses a different signing key, so it cannot update that APK in place; export any local data before changing installations. Store submission remains unconfigured.
+
+After installing the development APK, run `pnpm exec expo start --dev-client` from `mobile/` and open the project in that installed client. The computer and phone must be able to reach each other. Use the `preview` build for testing without Metro or a laptop.
 
 Edit `src/` for TypeScript/React Native, `modules/cr-analysis/` for native adapters and its config plugin, and `app.config.ts`/`app.json` for app configuration. `modules/cr-analysis/app.plugin.js` copies maintained Swift sources from `ios/Packages/CRCore` into the generated CocoaPods build: those source packages are active dependencies and must remain. Root `ios/CrickRoutes/` and root `android/` are preserved reference clients, distinct from generated Expo projects.
 

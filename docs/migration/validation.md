@@ -16,7 +16,7 @@ Source consolidation is complete; migration release acceptance remains in progre
 
 ## Explicit remaining validation / dependencies
 
-- iPhone Expo development/release build, signing and device flows: deferred by user; full Xcode is absent and Expo CLI is not signed in.
+- iPhone Expo development/release build, signing and device flows: deferred by user; full Xcode is absent. Expo CLI sign-in and project linking completed on 2026-10-12; iPhone signing/build remains deferred.
 - Expo Go cannot run the custom analysis, live-camera, backup and export native modules. Use development or standalone builds.
 - Firebase provisioning and Google/phone authentication: pending owner Google sign-in. Configuration script and adapters exist; cloud services have not been created/deployed by this migration.
 - GitHub Actions jobs were not started due repository account billing/spending-limit failure. This is not a passing CI result. Local checks are used as evidence, with the remote failure visible.
@@ -36,3 +36,10 @@ The user’s main-branch consolidation request is separate from replacing or shi
 - Independent targeted re-review: 40 tests passed and no new P0/P1 in the reviewed fixes. The final P2 sender-handover gap was then fixed with a persistence/CAS regression: explicit completion disables further sender scoring and rejects a match changed since preparation.
 
 - PR #44 merged into main via normal GitHub merge; 232 tests passed on the merged tree. The final lockfile includes the already-tested media-library/system-ui modules and frozen installation passed. All 29 redundant remote branches were removed only after exact-tip/ancestor verification.
+
+## Expo account setup — 2026-10-12
+
+- CLI identity and project lookup verified for `@ankush2026/crick-routes`.
+- Android keystore generated and stored by EAS.
+- Android development build [0f5be35f](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/0f5be35f-5e4f-4a9b-91de-b99dc5e81e18) submitted; submission is not proof of build completion or device validation.
+- Mobile TypeScript and lint passed after linking. Firebase provisioning is still pending.

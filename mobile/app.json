@@ -29,6 +29,12 @@
       "expo-video",
       "expo-sharing"
     ],
-    "scheme": "crickroutes-migration"
+    "scheme": "crickroutes-migration",
+    "extra": {
+      "eas": {
+        "projectId": "439815c7-ea22-4d16-ab77-3591533d1f6d"
+      }
+    },
+    "owner": "ankush2026"
   }
 }

@@ -27,6 +27,7 @@ public struct PitchPoint: Codable, Sendable, Equatable, Hashable {
 /// 1.0: the original contract. 1.1 (additive): `movement.frontFootStrideLegLengths`.
 /// 1.2 (additive): `ball.lengthM`, `calibration.extraImagePoints`, calibration method
 /// `TAP_STUMPS_BOTH_ENDS` and warnings `BOUNCE_NOT_FOUND`, `BALL_OUT_OF_FRAME`, `STUMPS_NOT_VISIBLE`.
+/// 1.3 (additive): `input.capture` (`CaptureInfo`) and warning `LENS_NOT_CORRECTED`.
 /// 1.3 (additive, ball speed): `ball.speedRangeKph`, `ball.speedMethod` and warning `SPEED_NOT_MEASURABLE`.
 public struct AnalysisResult: Codable, Sendable, Equatable {
     public var analysisVersion: String
@@ -83,9 +84,13 @@ public struct VideoInput: Codable, Sendable, Equatable {
     public var durationSeconds: Double
     public var battingHand: BattingHand
     public var calibration: Calibration?
+    /// Contract 1.3 (Camera Link): where the video came from, its true capture rate and lens mode.
+    /// When `capture.recordedFps` is set, `fps` equals it; delivery timings stay in file seconds.
+    public var capture: CaptureInfo?
 
     public init(captureProfile: CaptureProfile, cameraPosition: CameraPosition, fps: Double, width: Int, height: Int,
-                durationSeconds: Double, battingHand: BattingHand, calibration: Calibration? = nil) {
+                durationSeconds: Double, battingHand: BattingHand, calibration: Calibration? = nil,
+                capture: CaptureInfo? = nil) {
         self.captureProfile = captureProfile
         self.cameraPosition = cameraPosition
         self.fps = fps
@@ -94,6 +99,35 @@ public struct VideoInput: Codable, Sendable, Equatable {
         self.durationSeconds = durationSeconds
         self.battingHand = battingHand
         self.calibration = calibration
+        self.capture = capture
+    }
+}
+
+/// Contract 1.3: how a video was really captured (`input.capture`). Every field but `source` is
+/// optional: an engine or app leaves out what it doesn't know.
+public struct CaptureInfo: Codable, Sendable, Equatable, Hashable {
+    public var source: CaptureSource
+    /// "Osmo Nano", "Osmo Action", "GoPro", "iPhone"…, when recognised.
+    public var cameraModel: String?
+    /// The true capture rate: 240 for DJI 8× slow motion written as a 30 fps file.
+    public var recordedFps: Double?
+    /// The frame rate the file declares.
+    public var fileFps: Double?
+    public var lensMode: LensMode?
+
+    public init(source: CaptureSource, cameraModel: String? = nil, recordedFps: Double? = nil,
+                fileFps: Double? = nil, lensMode: LensMode? = nil) {
+        self.source = source
+        self.cameraModel = cameraModel
+        self.recordedFps = recordedFps
+        self.fileFps = fileFps
+        self.lensMode = lensMode
+    }
+
+    /// How much slower than real time the file plays: 8 for 240 fps written at 30, else 1.
+    public var slowMotionFactor: Double {
+        guard let recordedFps, let fileFps, fileFps > 0, recordedFps > fileFps else { return 1 }
+        return recordedFps / fileFps
     }
 }
 

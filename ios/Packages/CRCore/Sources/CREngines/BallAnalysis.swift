@@ -45,6 +45,9 @@ public struct BallSession: Sendable {
         case noCalibration
         /// The taps didn't fit a camera behind the bowler (points missing, wrong order, or the phone moved).
         case calibrationFailed
+        /// Filmed in a wide (fisheye) view with no validated lens profile: never measure length
+        /// through an uncorrected wide lens (docs/CAMERA_LINK.md §9).
+        case lensNotCorrected
     }
 
     public var skipped: Skipped?
@@ -83,6 +86,7 @@ public enum BallAnalysis {
                             thresholds t: BallThresholds = .standard) -> Result<PitchCalibration, BallSession.Skipped> {
         guard context.cameraPosition == .behindBowler else { return .failure(.notBehindBowler) }
         guard fps >= t.minFPS else { return .failure(.lowFPS(fps)) }
+        guard context.capture?.lensMode != .wide else { return .failure(.lensNotCorrected) }
         guard let cal = context.calibration, cal.method == .tapStumpsBothEnds else { return .failure(.noCalibration) }
         guard let taps = PitchTaps.from(cal, battingHand: context.battingHand, width: width, height: height),
               let fitted = try? PitchCalibration.fit(taps, width: width, height: height, checkedGravity: gravity) else {

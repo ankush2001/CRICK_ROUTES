@@ -262,6 +262,23 @@ first pipeline row is **Saving video on this phone**, the header **Analysing on 
 with the simulated engine the running header already carries `CRSimulatedTag` and says the
 deliveries will be example data.
 
+## Camera Link (phase 1: import)
+
+- **Video step:** a third card, **Import from camera**, opens a sheet with two routes: *Files:
+  cable or card reader* (the Files picker; we copy, never move, with a progress bar and a
+  free-space check) and *Photos*. "Choose from library" also recognises camera files.
+- **One question, once:** a silent 30 fps DJI file opens "Was this filmed in slow motion?" with
+  *Slow motion 8×*, *Slow motion 4×*, *Normal speed* and *Not sure* (normal, not remembered). The
+  answer is remembered per camera and saved with the session; it can't be swiped away.
+- **Check screen:** a *Camera* row ("DJI camera · Slow motion 8× → 240 fps", how we know it,
+  **Change**) and, for action cameras, a *Field of view* row with a menu (Standard (Dewarp) /
+  Wide / Not sure) and a plain warning when it's Wide or unknown.
+- **Import card (Home):** "New Osmo Nano clip — analyse?" with the date and file name,
+  **Analyse** and a ✕. Only with **Me › Settings › Cameras › Look for new camera clips** on; that
+  toggle is the only place we ask for Photos access. Denied: the toggle stays off and says how to
+  import by hand. Analyse goes to the session setup (pitch map preselected), then the check.
+- Brand names describe compatibility only; SF Symbols, no camera makers' logos or photos.
+
 ## Brand mark and opening
 
 Founder's picks, 2026-10-03: icon **2 · The Strip** and opening **C · Thumb-first** (following light

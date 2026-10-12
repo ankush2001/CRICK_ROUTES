@@ -4,6 +4,7 @@ import AVKit
 import CRContract
 import CRDomain
 import CRDesign
+import CRCamera
 
 // MARK: - Step 2: pick or record
 
@@ -13,6 +14,8 @@ struct SourceStep: View {
     @State private var recording = false
     @State private var recordingLive = false
     @State private var showingGuide = false
+    @State private var importingFromCamera = false
+    @State private var pickingFile = false
 
     var body: some View {
         ScrollView {
@@ -49,6 +52,22 @@ struct SourceStep: View {
                 }
                 .buttonStyle(.plain)
 
+                Button { importingFromCamera = true } label: {
+                    SourceCard(title: "Import from camera", subtitle: "An Osmo Nano or other action camera: by cable, card reader or the camera's app.",
+                               symbol: "camera.on.rectangle", available: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("source.importFromCamera")
+
+                if let p = flow.copyProgress {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ProgressView(value: p).tint(CRColor.accent)
+                        Text("Copying the clip… \(Int((p * 100).rounded()))%. The original stays on the camera.")
+                            .font(CRFont.caption).foregroundStyle(CRColor.textSecondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+
                 if flow.isImporting {
                     HStack(spacing: CRSpacing.s) {
                         ProgressView().tint(CRColor.accent)
@@ -72,7 +91,8 @@ struct SourceStep: View {
             guard let item else { return }
             Task {
                 if let movie = try? await item.loadTransferable(type: PickedMovie.self) {
-                    await flow.importVideo(at: movie.url)
+                    // Camera clips are recognised by name and metadata; anything else imports as before.
+                    await flow.importCameraClip(at: movie.url, originalName: movie.originalName)
                 } else {
                     flow.reportPickerFailure()
                 }
@@ -80,6 +100,14 @@ struct SourceStep: View {
             }
         }
         .sheet(isPresented: $showingGuide) { HowToRecordSheet() }
+        .sheet(isPresented: $importingFromCamera) {
+            CameraImportSheet(pickFiles: { importingFromCamera = false; pickingFile = true },
+                              pickPhotos: $pickerItem)
+                .presentationDetents([.medium, .large])
+        }
+        .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.movie]) { result in
+            if case .success(let url) = result { Task { await flow.importFromFiles(url) } }
+        }
         .fullScreenCover(isPresented: $recordingLive) {
             LiveModeScreen(setup: flow.setup, zones: flow.zones) { outcome in
                 recordingLive = false
@@ -149,6 +177,11 @@ struct PreviewStep: View {
                         CRStat("\(Int(video.metadata.fps.rounded()))", label: "fps", size: 24)
                         CRStat(video.metadata.resolutionText, label: "quality", size: 24)
                         CRStat(video.metadata.sizeText, label: "size", size: 24)
+                    }
+
+                    if let camera = video.camera, camera.camera != .unknown {
+                        CameraClipRows(camera: camera, onChangeSlowMotion: { flow.changeSlowMotion() },
+                                       onLens: { flow.setLensMode($0) })
                     }
 
                     VStack(alignment: .leading, spacing: CRSpacing.s) {

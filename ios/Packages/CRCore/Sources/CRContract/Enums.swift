@@ -103,8 +103,25 @@ public enum WarningCode: String, ContractEnum {
     case ballOutOfFrame = "BALL_OUT_OF_FRAME"
     /// Contract 1.2: the stumps or creases at one end couldn't be used, so the pitch isn't calibrated.
     case stumpsNotVisible = "STUMPS_NOT_VISIBLE"
+    /// Contract 1.3: filmed with a wide lens and no validated lens profile, so length is not measurable.
+    case lensNotCorrected = "LENS_NOT_CORRECTED"
     /// Contract 1.3: the named balls (or the whole video) have no speed; the message says why.
     case speedNotMeasurable = "SPEED_NOT_MEASURABLE"
+    case unknown = "UNKNOWN"
+}
+
+/// Contract 1.3 `capture.source`: recorded in the app on this phone, or brought in as a file.
+public enum CaptureSource: String, ContractEnum {
+    case phone = "PHONE"
+    case importedFile = "IMPORT"
+    case unknown = "UNKNOWN"
+}
+
+/// Contract 1.3 `capture.lensMode`. `standard` is a camera-corrected view (DJI Dewarp, GoPro
+/// Linear) or a phone lens: close enough to a pinhole camera for the pitch calibration.
+public enum LensMode: String, ContractEnum {
+    case standard = "STANDARD"
+    case wide = "WIDE"
     case unknown = "UNKNOWN"
 }
 

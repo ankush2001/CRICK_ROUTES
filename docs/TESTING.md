@@ -293,6 +293,24 @@ A failure names its seed and step. Soak it with `CR_FUZZ_MATCHES=2000` (and repl
 house-rule configs (last man standing, walls and roof, no-balls not re-bowled, free hits, retire at
 N), and fails if any of those situations never came up.
 
+## Camera Link (phase 1)
+
+- `CRCameraTests` (package, `make test-ios`): file-name recognition (the spike's tests, ported),
+  camera recognition from metadata, the capture-rate decision (8×, 4×, normal, unknown → ask,
+  remembered, metadata hint), lens undistortion against hand-computed values and round trips,
+  the import-card rules and the delivery-cut planner.
+- `CREnginesTests/CaptureTimingTests`: a synthetic 120 fps delivery written as a 4× conformed
+  30 fps file is found at the right real time through the slow-motion adapters, and read naively
+  it is refused as 30 fps; wide lenses are never measured.
+- `CRContractTests`: contract 1.3 `input.capture` round trips; the validator checks it needs 1.3
+  and that `input.fps` equals `capture.recordedFps`.
+- `CrickRoutesTests/CameraLinkTests`: the flow with generated DJI-named movies (question, answer,
+  memory, import-card entry, saved session), copy-not-move, the import card with a fake library,
+  and the clip exporter.
+- `CrickRoutesUITests/CameraLinkUITests`: `-seedCameraClip` swaps in a fake photo library with one
+  DJI-named silent clip (debug builds, test launches only); the test goes card → slow-motion
+  question → goal picker → check screen. The real Photos library is never touched.
+
 ## Known gaps
 
 - Not covered by UI tests: importing or recording a video (the flow is unit-tested with a

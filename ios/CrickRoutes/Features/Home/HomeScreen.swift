@@ -3,6 +3,7 @@ import CRContract
 import CRDomain
 import CRScoring
 import CRDesign
+import CRCamera
 
 struct HomeScreen: View {
     @Environment(AppEnvironment.self) private var env
@@ -16,6 +17,13 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(greeting).font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                     Text("Your batting").font(CRFont.largeTitle).foregroundStyle(CRColor.textPrimary)
+                }
+
+                if let card = env.cameraLink.card {
+                    ImportCameraCard(card: card, analyse: {
+                        env.cameraLink.analyse()
+                        env.selectedTab = .analyse
+                    }, dismiss: { env.cameraLink.dismiss() })
                 }
 
                 if let live = env.scoring.liveMatch {
@@ -53,6 +61,11 @@ struct HomeScreen: View {
         .background(CRColor.background)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: SessionRoute.self) { SessionAnalysisRoute(sessionId: $0.id) }
+        // Camera Link: new camera clips in Photos (only with the opt-in on; checked on open).
+        .task { await env.cameraLink.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task { await env.cameraLink.refresh() }
+        }
         .task(id: env.sessionsVersion) {
             sessions = (try? await env.sessions.sessions()) ?? []
             if let s = sessions.first(where: { $0.status == .completed }), s.id != latest?.result.sessionId,

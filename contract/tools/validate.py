@@ -82,6 +82,7 @@ def semantic_result_errors(doc: dict) -> list[str]:
         errs.append("TAP_STUMPS_BOTH_ENDS needs extraImagePoints and analysisVersion 1.2")
     if "extraImagePoints" in cal and cal.get("method") != "TAP_STUMPS_BOTH_ENDS":
         errs.append("extraImagePoints is only for TAP_STUMPS_BOTH_ENDS")
+    errs += capture_errors(doc)
     if not v13(doc) and any(w["code"] == "SPEED_NOT_MEASURABLE" for w in doc["warnings"]):
         errs.append("warning SPEED_NOT_MEASURABLE needs analysisVersion 1.3")
     for m in doc.get("metrics", []):
@@ -112,6 +113,24 @@ def speed_errors(doc: dict, d: dict, tag: str) -> list[str]:
         errs.append(f"{tag}: a measured speedKph needs speedRangeKph (never a bare number)")
     if method == "BOUNCE_FIT" and ("bounce" not in t or "release" not in t):
         errs.append(f"{tag}: a BOUNCE_FIT speed needs release and bounce times")
+    return errs
+
+
+def capture_errors(doc: dict) -> list[str]:
+    """1.3: input.capture (Camera Link) and the LENS_NOT_CORRECTED warning."""
+    errs = []
+    v13 = doc["analysisVersion"] not in ("1.0", "1.1", "1.2")
+    cap = doc["input"].get("capture")
+    if cap is not None and not v13:
+        errs.append("input.capture needs analysisVersion 1.3")
+    if not v13 and any(w["code"] == "LENS_NOT_CORRECTED" for w in doc["warnings"]):
+        errs.append("warning LENS_NOT_CORRECTED needs analysisVersion 1.3")
+    if cap:
+        rec, file = cap.get("recordedFps"), cap.get("fileFps")
+        if rec is not None and abs(doc["input"]["fps"] - rec) > 0.01:
+            errs.append(f"input.fps {doc['input']['fps']} must equal capture.recordedFps {rec}")
+        if rec is not None and file is not None and rec + 0.01 < file:
+            errs.append(f"capture.recordedFps {rec} is below fileFps {file}")
     return errs
 
 

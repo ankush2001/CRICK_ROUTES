@@ -11,6 +11,7 @@ let package = Package(
         .library(name: "CRScoring", targets: ["CRScoring"]),
         .library(name: "CRPoseVision", targets: ["CRPoseVision"]),
         .library(name: "CRBallVision", targets: ["CRBallVision"]),
+        .library(name: "CRCamera", targets: ["CRCamera"]),
     ],
     targets: [
         // Codable mirror of contract/schema. No logic beyond decoding.
@@ -29,7 +30,11 @@ let package = Package(
         // `make eval` (docs/ML.md §5): the on-device engine over labelled clips, on the Mac only. Not linked by the app.
         .executableTarget(name: "cr-eval", dependencies: ["CRPoseVision", "CRBallVision", "CREngines", "CRDomain", "CRContract"],
                           path: "Sources/CREval"),
+        // Camera Link (docs/CAMERA_LINK.md): camera recognition, capture rate, lens profiles, import card
+        // and delivery-cut planning. Foundation only, so Android can mirror it.
+        .target(name: "CRCamera", dependencies: ["CRContract"]),
         .testTarget(name: "CRContractTests", dependencies: ["CRContract"]),
+        .testTarget(name: "CRCameraTests", dependencies: ["CRCamera", "CRContract"]),
         .testTarget(name: "CRDomainTests", dependencies: ["CRDomain", "CRContract"]),
         .testTarget(name: "CREnginesTests", dependencies: ["CREngines", "CRDomain", "CRContract"]),
         .testTarget(name: "CRScoringTests", dependencies: ["CRScoring", "CRContract"]),

@@ -1,5 +1,7 @@
 # Camera Link: action cameras with Crick Routes (research, design and plan)
 
+> **Current context — 2026-10-12:** The original camera-link history is integrated into main and its branch removed. Expo import timing, lens/camera review, persisted preferences and cut/export flows are implemented. The hardware research/tests below remain dated; remote control is not implied. See [parity](migration/parity.md) and [analytics validation](migration/analytics-validation.md).
+
 Owner: 📷 Camera Lab (Rohan: connectivity, lead; Tara: pairing and capture UX; Vikram: video
 pipeline and lens correction). State as of **2026-10-06**. The founder approved **phase 1
 (Osmo Nano, import-first)**; its core is on the `camera-link` branch: see **§20** for what

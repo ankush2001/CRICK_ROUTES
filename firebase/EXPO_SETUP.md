@@ -27,6 +27,8 @@ export GOOGLE_SERVICES_PLIST=./firebase/GoogleService-Info.plist
 export GOOGLE_SERVICES_JSON=./firebase/google-services.json
 ```
 
+Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to the Google OAuth web client ID used by native Google sign-in. Set `EXPO_PUBLIC_FOLLOW_BASE_URL` to the deployed live-follow site when enabling shareable web links. These public identifiers/URLs are not secret credentials; they must match the chosen development project.
+
 For EAS, store these as file environment variables named `GOOGLE_SERVICES_PLIST` and `GOOGLE_SERVICES_JSON`. Build a new development client; changing these values cannot enable native Firebase in an already-built local-only app or Expo Go. The migration app IDs are `app.crickroutes.migration`; existing native app IDs/data are preserved until migration acceptance.
 
 ## Verify before release

@@ -1,5 +1,7 @@
 # Scoring contract notes (Android port)
 
+> **Current context — 2026-10-12:** These are preserved Kotlin/Swift compatibility notes. The active shared scoring implementation is `packages/core/src/scoring/`; it consumes the same 16 golden fixtures. See [branch integration](../../docs/migration/branch-integration.md) for delivered raw-DEFLATE/Swift share-code interoperability evidence.
+
 The Kotlin engine in `:core-scoring` follows the Swift reference
 (`ios/Packages/CRCore/Sources/CRScoring`) exactly, quirks included. This page lists the quirks
 we copied on purpose, the places where the contract text (`contract/scoring/README.md`) is

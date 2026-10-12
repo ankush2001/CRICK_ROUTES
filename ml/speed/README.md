@@ -1,5 +1,7 @@
 # Ball speed: feasibility prototype (Vision Lab)
 
+> **Current context — 2026-10-12:** The Python scripts remain a research prototype; production behavior now exists separately in retained Swift engines, the Expo native module and shared TypeScript ball/speed code. The prototype results below do not establish current device accuracy. See [analytics validation](../../docs/migration/analytics-validation.md).
+
 Python, Mac only, classical computer vision (no trained model). It answers one question: can a
 single iPhone filming at 240 fps from behind the bowler measure ball speed, and how well?
 Design, results and the plan are in [docs/SPEED.md](../../docs/SPEED.md). Nothing here ships in

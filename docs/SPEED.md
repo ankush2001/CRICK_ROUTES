@@ -1,5 +1,7 @@
 # Ball speed: feasibility, design and plan
 
+> **Current context — 2026-10-12:** The dated experiments and radar acceptance criteria below remain evidence, not a new accuracy claim. Current Expo speed-gun/live flows use native extraction and shared TypeScript mathematics on Android, with reused Swift engines on iOS. See [analytics validation](migration/analytics-validation.md); physical/radar acceptance is still open.
+
 Owner: Vision Lab (Kenji: prototype and models; Ravi: engine; Nia: evaluation data). State as of
 **2026-10-06**: **behind-the-bowler speed is in the app as beta** (founder decision 2026-10-06: ship
 it now, validate later), always as an estimate with its 95 % range, capped at Medium confidence,

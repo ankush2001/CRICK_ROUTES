@@ -1,5 +1,7 @@
 # ADR 0001: Platform strategy (native vs cross-platform)
 
+> **Current context — 2026-10-12:** Superseded for current implementation by the approved [Expo migration](../superpowers/specs/2026-10-12-expo-migration-design.md). This ADR records the earlier separate SwiftUI/Kotlin strategy. Current development uses one Expo app plus TypeScript core and required Swift/Kotlin native adapters; old long-lived branch instructions no longer apply.
+
 | | |
 |---|---|
 | **Status** | Proposed. Waiting on the founder; then an owners' board vote (Aria, Dev, Maya) |

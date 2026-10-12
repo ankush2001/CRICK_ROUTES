@@ -1,5 +1,7 @@
 # CRICK ROUTES — Product & Architecture Plan (Phase 0/1 draft)
 
+> **Current context — 2026-10-12:** Historical native-client plan and decision record. The 2026-10-12 Expo migration supersedes separate-client development and old branch/toolchain instructions. Use [HANDOFF.md](HANDOFF.md), [mobile setup](../mobile/README.md) and [parity](migration/parity.md) for current architecture, commands and gaps; original decisions below retain their dates.
+
 > Status: **planning v0.3 — Phase 0 complete** — no code yet. Decisions marked **[Q]** are waiting on product answers.
 
 ## Decisions log

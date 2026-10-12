@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-12-expo-migration-design.md` (approved design, copied from the reviewed artifact).
 
-**Status:** Approved by the user; inline execution started. Foundation checkpoint implemented with Expo Router under `mobile/src/app/` and pnpm workspaces. See `docs/migration/validation.md`. Task 1 native verification remains blocked by missing native toolchains; subsequent parity tasks are not complete. Source baseline `4b31ed3` matched remote HEAD at implementation start.
+**Status (2026-10-12):** Approved plan; source consolidation completed through PR #44 on main. Shared features and Android native/emulator checks are implemented and verified as recorded in [validation](../../migration/validation.md). The owner deferred iPhone native testing; full legacy-data, hardware accuracy and release acceptance remain open in [parity](../../migration/parity.md). Tasks/commands below preserve the original plan rather than a current execution checklist. Actual workspace commands use pnpm, Node 24 and pnpm 11.25.0. Source baseline at the start was `4b31ed3`.
 
 ## Global constraints
 
@@ -33,7 +33,7 @@
 
 ## Delivery structure
 
-Keep the full migration on `feature/expo-migration`, with a reviewable commit per task. Do not merge a scaffold as a finished replacement. Preserve native clients until all acceptance criteria pass. Inspect existing remote branches before reusing changes; do not overwrite their work.
+Historical delivery used `feature/expo-migration`, with reviewable commits per task. That branch is now integrated and removed; new work branches from main. Do not merge a scaffold as a finished replacement. Preserve native clients until all acceptance criteria pass. Inspect existing remote branches before reusing changes; do not overwrite their work.
 
 Planned directories: `mobile/` (Expo app), `packages/core/` (portable logic), `mobile/modules/cr-analysis/` (native module), `mobile/src/data/` (persistence/sync), `mobile/src/features/` (screens), `mobile/e2e/` (smoke flows), and `docs/migration/` (parity and validation evidence).
 

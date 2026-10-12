@@ -1,5 +1,7 @@
 # Accounts, sharing & shot placement — spec v0.1
 
+> **Current context — 2026-10-12:** This is the original accounts/collaboration design. Current Expo identities, SQLite storage, transfer permissions and Firebase adapters are in `mobile/src/data/` and `packages/core/src/scoring/`. QR payload checksums detect corruption; they are not cryptographic signatures. Cloud provisioning and deletion recovery remain open in [Firebase setup](../firebase/EXPO_SETUP.md).
+
 Brainstorm and decisions for streams **I** (accounts and profile) and **J** (scoring collaboration and shot placement).
 Principle: **build what works honestly on one phone now, with the data model ready for a server later.**
 Anything that needs a server is behind a protocol, with a local implementation, and is labelled in the UI.
@@ -13,7 +15,7 @@ Anything that needs a server is behind a protocol, with a local implementation, 
 | Phone-number login (OTP) | ❌ Can't verify a phone without an SMS service | OTP service (e.g. Firebase Auth / Twilio) |
 | Add a player by mobile number | ✅ Pick from Contacts or type a number; saved on the player locally | Match the number to a registered user |
 | Invite to the app | ✅ Share sheet / SMS draft with an app link, **sent by the user** | Deep link + install attribution |
-| QR: add a player to a team | ✅ A team QR carries a **signed snapshot of the roster**; scanning on another phone imports or merges it | Live shared team |
+| QR: add a player to a team | ✅ A team QR carries a **checksummed snapshot of the roster**; scanning on another phone imports or merges it | Live shared team |
 | QR: join a match | ✅ The match QR shares a **read-only snapshot** (scorecard so far) | Live following while it's scored |
 | Only authorised people can score | ✅ Matches have an **owner and a scorer list**; on this phone only the scorer account can record balls; a handover QR transfers scoring | Enforced server-side across devices |
 

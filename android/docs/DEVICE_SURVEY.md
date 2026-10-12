@@ -1,5 +1,7 @@
 # Device survey app: spec
 
+> **Current context — 2026-10-12:** This remains a proposed research survey, not a built survey module. The active Expo Android adapter now performs runtime capability checks, but physical high-FPS coverage remains unverified. See [native adapter](../../mobile/modules/cr-analysis/android/README.md); the separate native-app roadmap in ADR 0001 is superseded.
+
 Status: **spec only** (ADR 0001, Phase 0). Building it is a later task.
 
 ## Why

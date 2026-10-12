@@ -1,5 +1,7 @@
 # Live mode: ball speed and length after each ball (beta)
 
+> **Current context — 2026-10-12:** This document preserves the native live-speed design. The current Expo app has Swift and Kotlin live-camera adapters plus shared speed mathematics; hardware capability gates remain enforced. Emulator checks do not verify physical high-FPS cameras. See [analytics validation](migration/analytics-validation.md) for current implementation and gaps.
+
 Owner: Vision Lab (Ravi: engine and pipeline; Kenji: tracker and fit; Tara: capture UX). State as
 of **2026-10-06**. Founder request the same day: *ball speed should show after each ball when we
 are doing live recording; map it correctly; improve accuracy; integrate it properly.* This

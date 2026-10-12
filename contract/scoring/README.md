@@ -14,8 +14,7 @@ corrections replays exactly as before. An older app refuses a log that contains 
 v0.2 added optional, backward-compatible fields: a ball's `shot` placement and the match
 roles `ownerAccountID` / `scorerAccountIDs` (see "v0.2 additions" below).
 
-The format shared by the iOS (`CRScoring`) and Android scoring engines, plus golden fixtures
-both test suites must pass. Spec: [docs/SCORING.md](../../docs/SCORING.md).
+The format shared by the active TypeScript core (`packages/core/src/scoring/`) and the preserved Swift (`CRScoring`) and Kotlin engines, plus 16 golden fixtures used for conformance. Spec: [docs/SCORING.md](../../docs/SCORING.md).
 
 ## Files
 

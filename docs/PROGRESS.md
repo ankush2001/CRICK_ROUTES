@@ -1,5 +1,7 @@
 # Progress log
 
+> **Current context — 2026-10-12:** The dated rows below are historical native-client progress. Current source consolidation is merged into main: 232 TypeScript tests, 6 screen tests and a standalone Android emulator smoke passed; iPhone validation is deferred and remote CI is billing-blocked. Full evidence and remaining acceptance are in [validation](migration/validation.md).
+
 The team lead (Claude) checks in every hour. It merges finished workstreams, runs the tests,
 relaunches the app on the iPhone 18 Pro simulator, starts the next workstream, and writes one
 line here. Newest first. For milestone summaries see [CHANGELOG.md](../CHANGELOG.md); for who

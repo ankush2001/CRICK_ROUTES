@@ -1,5 +1,7 @@
 # Brainstorm: app icon and opening screen
 
+> **Current context — 2026-10-12:** The original design decision and rendered alternatives below are preserved. Current app styling is React Native (`mobile/src/design/tokens.ts`) using shared design inputs; original Swift rendering utilities remain reference tools.
+
 **Status: decided 2026-10-03, and built.** The founder picked icon **2 · The Strip** and opening
 **C · Thumb-first** (following light or dark mode, with B's strip page indicator), and approved the
 promise wording. The build is described in docs/DESIGN.md › Brand mark and opening; the icon is

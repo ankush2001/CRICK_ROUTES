@@ -1,12 +1,13 @@
 # Social starter posts (draft)
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 **Status: draft, needs the founder's yes for each post.** Nothing is posted, and no account is
 created. Owner: Lena. Each post has an Instagram version and a short WhatsApp version (for the
 founder to send himself in groups he's already in; never bulk messages).
 
 **Rules for every post and image**
-- Only shipped features. Beta analysis is called beta. Ball tracking, pitch map, speed, sync and
-  live links appear only as "coming", never as available.
+- Only release-verified features. Beta analysis stays beta. Ball tracking, pitch map and speed have migration implementations but incomplete device/accuracy acceptance; sync and live links still require configured Firebase. Recheck availability before posting.
 - Example data is labelled "Example" in the image. Share cards show players by initials.
 - No identifiable minors. Real people only with their consent; the founder is the default model.
 - No competitor names. No accuracy claims.

@@ -1,5 +1,7 @@
 # How to record: in-app capture guide (content)
 
+> **Current context — 2026-10-12:** The capture guidance remains relevant. Platform-specific screen names and Swift symbols below document the original implementation; current capture/setup/live screens are under `mobile/src/features/capture/`. Hardware capability and calibration checks remain required; see [analytics validation](migration/analytics-validation.md).
+
 Owner: Vision Lab (Kenji) for the content; Design Studio (Mei, Theo) for the screens. State as of
 **2026-10-02**. This is the text and diagrams for an in-app **"How to record"** guide. The
 reasoning behind each rule is in [BALL_TRACKING.md](BALL_TRACKING.md) and [SPEED.md](SPEED.md).

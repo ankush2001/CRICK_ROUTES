@@ -1,5 +1,7 @@
 # Crick Routes — Design language v0.1
 
+> **Current context — 2026-10-12:** Design principles and tokens remain reference material. The current UI is React Native in `mobile/src/features/`, with shared tokens in `mobile/src/design/tokens.ts`; SwiftUI/Compose implementation sections below describe the preserved clients. Full accessibility and visual parity remain in [migration acceptance](migration/parity.md).
+
 Tokens: [`design/tokens.json`](../design/tokens.json) (source of truth for both platforms).
 
 ## Concept: *floodlit*

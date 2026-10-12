@@ -1,12 +1,14 @@
 # Launch plan (draft)
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 **Status: draft, needs the founder's yes.** Every step that publishes, posts, messages people
 outside the team, or spends money needs its own yes from the founder. Owner: Lena (Growth), with
 Kabir (research). Personas are from `docs/MARKET.md` §1.
 
 ## The one-line story
 **Score your matches, own your stats, and look back at your nets, with no ads.** Lead with
-scoring trust and the promise (both fully shipped); show video analysis as an honest beta.
+scoring trust and the promise; verify release acceptance before describing either as shipped. Show video analysis as an honest beta.
 
 ## Before anything: what blocks a launch
 

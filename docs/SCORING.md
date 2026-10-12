@@ -1,5 +1,7 @@
 # Crick Routes Scoring — spec v0.1
 
+> **Current context — 2026-10-12:** Scoring rules and the event contract remain the authority. The active engine is TypeScript in `packages/core/src/scoring/`, with React Native screens and revision-checked SQLite persistence in `mobile/`. Swift journal/file-store references below describe the preserved client and required legacy-import semantics. See [legacy data](migration/legacy-local-data.md).
+
 Match scoring, teams, players and career stats, alongside video analysis. The goal is the scoring
 depth people expect from apps like CricHeroes, with a much simpler scoring experience. The
 product identity, flows and visuals are our own.
@@ -36,7 +38,7 @@ MatchEvent[] ──reduce──▶ MatchState (innings, batters, bowlers, needs-
 - `undo()` removes the last event. It is always safe, because state is recomputed.
 - **Editing a past ball** (contract v0.3, Cycle 1 #4): a `.correction` event is appended that references the ball, overs or players it fixes. Nothing recorded is rewritten; replay applies corrections first, so every scorecard and stat follows, and the change log is rebuilt from them. A correction that would make the match illegal is rejected with a plain reason. Rules: [contract/scoring/README.md](../contract/scoring/README.md#v03-additions).
 - **Never lose a match** (Cycle 1 #5): every save is first appended to the match's journal (`MatchJournal`: one JSON line per ball, undo or correction, `fsync`'d), then the match file is replaced atomically (temp file, `fsync`, rename; `DurableFile`). At launch the app's `ScoringFiles` replays each journal: when the match file is missing, cut short, not valid JSON or older than the journal, the match comes back from the journal (a torn last line is dropped, a damaged file is moved to `Scoring/Unreadable/`). All writes go through one lock, and the scoring pad saves only on top of the revision it has seen (`ScoringStore.save(_:ifRevision:)`), so the pad and the edit sheet never overwrite each other. Rolling local backups (`ScoringBackups`, `Scoring/Backups/`, last 10, 25 MB cap, on this phone only) can be restored from Settings › Backups. The scorecard exports a PDF scorecard and a ball-by-ball CSV (`MatchExport*`), edited balls marked, change log included.
-- Pure Swift in a new `CRScoring` target in `ios/Packages/CRCore` (no UIKit or SwiftUI). Android will port the same reducer and run the same golden fixtures (§7).
+- Current shared reducer: TypeScript in `packages/core/src/scoring/`. Preserved Swift `CRScoring` and Kotlin `android/core-scoring` implementations provide compatibility references; all use the scoring golden fixtures (§7).
 
 ## 3. Swift API (module `CRScoring`) — the contract between workstreams
 
@@ -247,7 +249,7 @@ Leaderboards apply a minimum-sample filter: averages need ≥ 3 innings, economy
                 "result": "Strikers won by 23 runs", "prompt": null } }
 ```
 These must cover a normal T20 innings pair, wides and no-balls with runs, byes and leg byes, a run out of the non-striker, caught with a strike change, a maiden, all out, the target reached mid-over, a tie, a bowler blocked from consecutive overs, and undo.
-Both the Swift and (later) Kotlin test suites load every fixture and assert `expected`.
+The TypeScript core and preserved Swift/Kotlin test suites consume the golden fixtures and assert their expected scoring outcomes.
 
 ## 8. Navigation (after integration)
 

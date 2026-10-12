@@ -1,5 +1,7 @@
 # Ideas board
 
+> **Current context — 2026-10-12:** Dated idea decisions and cycle status below are historical. Current implementation and required migration gaps are in [parity](migration/parity.md); optional future proposals are in [future.md](../future.md). An old “planned” or “in progress” label is not current source status.
+
 Run by **Jai** (Design Studio) each cycle; see [COMPANY.md](COMPANY.md). Every team adds up to 3 ideas.
 **Kabir** scores them against [MARKET.md](MARKET.md), and the owners' board decides in [DECISIONS.md](DECISIONS.md).
 

@@ -1,5 +1,7 @@
 # ML: what the Vision Lab measures, how sure it is, and what data it uses
 
+> **Current context — 2026-10-12:** This page retains research, dataset provenance and dated original-engine evaluations. Current mobile analysis uses native Apple Vision/AVFoundation and Android ML Kit/MediaCodec with shared TypeScript pose/ball mathematics. See [analytics validation](migration/analytics-validation.md). Synthetic conformance and emulator tests do not establish labelled field accuracy.
+
 Owner: Vision Lab (Ravi: engine; Nia: data, evaluation set and this register). State as of **2026-09-30**, pose engine phase 1 (stream N).
 
 **Update 2026-10-02 (engine v0.2.0, contract 1.2):** for clips filmed from behind the bowler at

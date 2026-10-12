@@ -1,5 +1,7 @@
 # Evaluation set (Vision Lab, Nia)
 
+> **Current context — 2026-10-12:** This evaluation tooling targets the preserved Swift engine and consented local clips. Its aggregate results do not automatically validate the Expo Android/ML Kit pipeline. Paired labelled cross-platform evaluation remains required; see [analytics validation](../../docs/migration/analytics-validation.md).
+
 How often the on-device engine agrees with a person, per metric (docs/ML.md §5). **Clips and their
 label files never go in git**: only this tool, the label schema, a synthetic example and the
 aggregate numbers (`contract/config/accuracy.v1.json`, the table in docs/ML.md §5) are committed.

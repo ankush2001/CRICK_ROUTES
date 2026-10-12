@@ -1,6 +1,6 @@
 # firebase/: Firestore data model and security rules
 
-Stream M (Platform: Zara, Leo). The founder's console setup is in [docs/FIREBASE.md](../docs/FIREBASE.md).
+Current shared Expo setup is in [EXPO_SETUP.md](EXPO_SETUP.md). Firebase adapters and the setup script exist, but no project was provisioned/deployed and no real provider sign-in was tested during migration. The rules/web-follow emulator suite passed 63 tests; remote CI is billing-blocked. [docs/FIREBASE.md](../docs/FIREBASE.md) retains original iOS implementation context.
 
 | File | What |
 |---|---|
@@ -27,7 +27,7 @@ cached in `~/.cache/firebase/emulators` (about 60 MB).
 ## Data model
 
 Account ids in Firestore are **Firebase Auth uids**. The app keeps its local `acc_…` ids; a
-cloud sign-in links the local account to a uid (`Accounts/cloud-links.json` on the phone), and
+cloud sign-in links the local account to a uid (Expo persistence is under `mobile/src/data/`; the original iOS client used `Accounts/cloud-links.json`), and
 sync writes uids into `ownerAccountID` / `scorerAccountIDs` (docs/FIREBASE.md "Sync").
 
 ```
@@ -99,5 +99,4 @@ await batch.commit();   // a conflicting writer gets permission-denied: re-read 
   synced data").
 
 ## Deploying
-`npx firebase-tools deploy --only hosting,firestore:rules,firestore:indexes` from this folder,
-after `npx firebase-tools use <project-id>`. The founder deploys; see docs/FIREBASE.md.
+Use the pinned CLI and development provisioning/deployment steps in [EXPO_SETUP.md](EXPO_SETUP.md). Provisioning, provider verification and the documented Auth-deletion recovery edge case remain open; emulator success is not evidence of deployed services.

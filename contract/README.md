@@ -1,5 +1,7 @@
 # Analysis contract v1.3
 
+> **Current context — 2026-10-12:** This remains the versioned analysis authority. The current Expo app consumes it through `packages/core/` and native adapters in `mobile/modules/cr-analysis/`; original Swift/Kotlin references remain preserved. Validate changes with `make validate` and shared/native tests relevant to the change.
+
 **1.3** (additive, 2026-10-06, Camera Lab, Camera Link phase 1): `input.capture` with `source`
 (`PHONE`/`IMPORT`), `cameraModel`, `recordedFps` (the true rate), `fileFps` and `lensMode`
 (`STANDARD`/`WIDE`/`UNKNOWN`); warning `LENS_NOT_CORRECTED`. When `recordedFps` is set,

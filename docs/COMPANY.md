@@ -1,5 +1,7 @@
 # Crick Routes: the company
 
+> **Current context — 2026-10-12:** This is the historical named-team/role model, not an active branch or runtime inventory. Current source ownership and contribution workflow are in [TEAM.md](TEAM.md). The Expo app and TypeScript core are the development entrypoints; retained Swift/Kotlin modules still implement native processing.
+
 Crick Routes is built by one human founder and a company of Claude agents. Each agent has a name,
 a team, a job and folders it owns. Three owners review work and make decisions, and the founder
 can overrule anyone at any time.
@@ -57,7 +59,7 @@ more accurate every release, and never claim more than it measures.
 ### 📷 Camera Lab: external cameras (Camera Link, a Pro feature)
 The team's goal is to let an action camera or a second iPhone record while Crick Routes analyses,
 as seamlessly as the platform allows, and to be honest about what each camera can and can't do.
-Work lives on the long-lived `camera-link` branch. Design: [CAMERA_LINK.md](CAMERA_LINK.md),
+Historical work lived on `camera-link`; its history is now on `main` and the branch is removed. Design: [CAMERA_LINK.md](CAMERA_LINK.md),
 [ADR 0002](adr/0002-camera-link.md).
 
 | Member | Job | Owns |

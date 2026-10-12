@@ -1,9 +1,8 @@
-# Crick Routes for Android
+# Preserved Android reference client
 
-Native Kotlin and Jetpack Compose, as decided in
-[ADR 0001](../docs/adr/0001-platform-strategy.md) (founder approval 2026-10-05): scoring first,
-video later. All Android work lives on the long-lived **`android`** branch; PRs target it, never
-`main`.
+This root directory preserves the Kotlin scoring engine and Compose reference client from the original [platform decision](../docs/adr/0001-platform-strategy.md). The current Android product is the shared [Expo app](../mobile/README.md); its generated native project is `mobile/android/` and maintained camera/ML Kit code is in `mobile/modules/cr-analysis/android/`.
+
+The old `android` branch was integrated into `main` and removed on 2026-10-12. New changes target `main` through short-lived branches. The module details below describe this preserved client, not the Expo build.
 
 ## Modules
 
@@ -46,13 +45,7 @@ cd android
 ./gradlew :app:assembleDebug          # needs an Android SDK (below)
 ```
 
-On the developer Mac use the JDK 17 that's already installed and keep Gradle's cache outside
-iCloud and `/tmp`:
-
-```sh
-export JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.15/libexec/openjdk.jdk/Contents/Home
-export GRADLE_USER_HOME=~/Developer/.gradle-crick
-```
+Select a compatible JDK 17 installation through `JAVA_HOME`. Keep Gradle caches and build outputs outside cloud-synced folders; do not depend on a particular workstation installation path.
 
 The golden fixtures are read straight from `../contract/scoring/fixtures` (no copies), so a
 fixture change re-runs the tests. Scale the fuzz up locally with
@@ -62,8 +55,7 @@ fixture change re-runs the tests. Scale the fuzz up locally with
 
 `:app` is only part of the build when an SDK is configured (`ANDROID_HOME`,
 `ANDROID_SDK_ROOT` or `sdk.dir` in `local.properties`); otherwise Gradle prints a note and builds
-the core alone. GitHub's `ubuntu-latest` runners have an SDK. On the Mac we don't install
-Android Studio (disk): if needed, install only `cmdline-tools`, `platforms;android-36` and one
+the core alone. GitHub's `ubuntu-latest` runners have an SDK. For a command-line-only setup, install `cmdline-tools`, `platforms;android-36` and one
 `build-tools` with `sdkmanager` (accepting Google's SDK licence is the founder's call), or build
 in CI and install on a phone over USB.
 
@@ -83,9 +75,7 @@ Android 7.
 
 ## CI
 
-[`.github/workflows/android.yml`](../.github/workflows/android.yml): PRs and pushes to `android`
-that touch `android/**` or `contract/**`. Ubuntu only (1x minutes), Gradle cached by
-`gradle/actions/setup-gradle`. It runs `:core-scoring:test`, then `:app:assembleDebug`.
+[`.github/workflows/android.yml`](../.github/workflows/android.yml) is retained with filters targeting the retired `android` branch and a manual dispatch option. It is not the shared app CI entrypoint; `mobile.yml` handles that app. The legacy workflow configures `:core-scoring:test` and `:app:assembleDebug`. Remote Actions is currently blocked by billing; no passing run is implied.
 
 ## Versions (pinned in `gradle/libs.versions.toml`)
 

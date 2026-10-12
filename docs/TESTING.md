@@ -1,6 +1,34 @@
 # Testing
 
-Three layers, from fastest to slowest. All of them run in CI; the UI tests only on request (the
+> **Current context — 2026-10-12:** The shared Expo/TypeScript checks below are the default. The subsequent native-client sections document the preserved SwiftUI application and historical CI behavior; they do not establish Expo iPhone acceptance. GitHub Actions is currently blocked by account billing. iPhone build/testing is deferred by the owner.
+
+## Shared app checks
+
+From the repository root, with Node 24 and pnpm 11.25.0:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test
+pnpm --filter @crick-routes/mobile test:screens
+pnpm --filter @crick-routes/mobile lint
+pnpm --dir mobile exec expo export --platform all
+make validate
+```
+
+Latest source-consolidation evidence: **132 core + 100 mobile = 232 Vitest tests**, **6 rendered scoring Jest tests**, types/lint, frozen installation, contract validation and both-platform Hermes export passed; Expo Doctor passed 21/21 with npm available. `mobile.yml` configures the shared CI checks, but billing prevented remote jobs from starting. Bundle export is not a native build.
+
+Native module checks use the generated Expo Android project; commands and prerequisites are in the [Android adapter README](../mobile/modules/cr-analysis/android/README.md). **16 JVM and 5 emulator tests passed**. The ARM64 standalone test APK launched without Metro; score, restart and undo were verified. Hardware 120/240 FPS, labelled accuracy and physical-device lifecycle testing remain open.
+
+`swift test --package-path mobile/modules/cr-analysis` exercises the host adapter/export package (**14 passed**); `swift test --package-path ios/Packages/CRCore` exercises retained engine/domain sources (**620 passed**). A compatible macOS Swift toolchain is required. These do not compile or validate the full iPhone UIKit/Expo app. Firebase rules/web-follow tests are `npm ci` then `npm test` inside `firebase/`, with Java 21+ (**63 passed**); real provider sign-in and deployed services remain unverified.
+
+Use an Expo development build or standalone app for device testing; Expo Go lacks the custom native modules. See the [validation ledger](migration/validation.md) for acceptance limits and the [parity ledger](migration/parity.md) for outstanding scenarios.
+
+## Preserved SwiftUI client testing reference
+
+The following describes the original client and its historical test setup. Counts and CI timings are dated observations, not current Expo totals.
+
+Three original-client layers, from fastest to slowest. The legacy CI workflow configures them; UI tests run only on request (the
 `run-ui-tests` label or a manual run; see [CI cost](#ci-cost)). Run them locally before merging.
 
 | Layer | Target / folder | Framework | Command | Time on the dev Mac |

@@ -1,56 +1,49 @@
-> **Shared mobile development:** The React Native + Expo app is in [`mobile/`](mobile/README.md). Android native verification is recorded in [`docs/migration/validation.md`](docs/migration/validation.md); iPhone testing is deferred by the owner. Original native directories remain as preserved sources during migration. Standard Expo Go cannot load the custom native analysis modules.
-
 # Crick Routes
 
-An incomplete shared Expo mobile migration is in `mobile/`. See [mobile setup](mobile/README.md), [parity status](docs/migration/parity.md) and [future ideas](future.md). The existing native app remains the supported client until replacement validation passes.
+Cricket match scoring and on-device batting analysis, built as one **React Native + Expo mobile app** for Android and iPhone. Shared screens and domain logic use TypeScript. Native Swift and Kotlin modules provide camera access, video processing, platform pose detection, backup decoding and export.
 
-Native iOS + Android cricket batting analysis.
-**Video → Data → Understanding → Coaching → Improvement.**
+**Start with [mobile setup](mobile/README.md) or [handoff](docs/HANDOFF.md).** Android has a verified standalone ARM64 test APK; iPhone native build and testing are deferred by the owner. Standard Expo Go cannot load the custom modules: use an Expo development build or standalone app.
 
-The apps are *video-first* and *analytics-engine-independent*: both consume one versioned
-`AnalysisResult` contract. V1 uses a clearly-labelled **simulated** (mock) analytics engine;
-on-device pose and cloud computer-vision engines can replace it without UI changes.
+## Develop
 
-**New here (or a new chat)? Start with [docs/HANDOFF.md](docs/HANDOFF.md).**
+Use Node 24 and pnpm 11.25.0. From the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test
+pnpm --filter @crick-routes/mobile test:screens
+pnpm --filter @crick-routes/mobile lint
+pnpm --filter @crick-routes/mobile android
+```
+
+The Android command requires a configured Android SDK and JDK. See [mobile/README.md](mobile/README.md) for development-client, standalone and EAS workflows. Firebase is optional; local scoring and analysis do not require provisioning. Follow [Firebase setup](firebase/EXPO_SETUP.md) when enabling cloud features.
 
 ## Repository layout
 
-| Path | Contents |
+| Path | Purpose |
 |---|---|
-| `contract/` | Source of truth shared by both apps: JSON Schema, zone configs, golden fixtures, fixture generator |
-| `docs/` | Product & architecture plan ([docs/PLAN.md](docs/PLAN.md)) |
-| `ios/` | SwiftUI app + local Swift packages (`CRCore`, …) |
-| `android/` | Kotlin / Jetpack Compose app (later phase) |
+| `mobile/src/app/` | Expo Router routes: Home, Analysis, Matches, Teams, Me and supporting flows |
+| `mobile/src/features/`, `mobile/src/data/` | React Native screens, SQLite persistence, identities, backups and Firebase adapters |
+| `packages/core/` | Shared TypeScript scoring, statistics, contracts, camera timing, pose and ball mathematics |
+| `mobile/modules/cr-analysis/` | Maintained native Expo module: Swift/iOS and Kotlin/Android, plus bounded legacy LZFSE decoding |
+| `contract/` | Versioned analysis/scoring schemas, configuration and golden fixtures |
+| `ios/` | Preserved SwiftUI reference client and Swift packages; the Expo iOS module reuses original engine sources |
+| `android/` | Preserved Kotlin scoring/reference client; distinct from generated `mobile/android/` |
+| `firebase/` | Firestore rules, emulator tests, live-follow hosting and development setup script |
+| `docs/migration/` | Current implementation, test evidence and unresolved release acceptance |
+| `ml/`, `design/`, `marketing/` | Research/evaluation, design assets and unpublished draft material |
 
-## Branching
+## Current acceptance
 
-Single trunk (`main`) with platform folders. Work happens on short-lived branches
-(`feature/ios-pitch-map`, `feature/contract-v1.1`, …) merged by PR. Releases are tagged
-per platform (`ios-v0.1`, `android-v0.1`).
+The migration and retained branch histories are merged into `main` (PR #44); 29 redundant branch references were removed after ancestry checks. New work uses short-lived branches targeting `main`.
 
-## Contract
+Local checks passed: **232 TypeScript tests (132 core + 100 mobile), 6 scoring-screen tests, types, lint, Expo Doctor 21/21, contract validation, both-platform JS exports and frozen installation**. Native evidence includes 16 Android JVM tests, 5 emulator tests, 620 original Swift core tests and 14 host Swift adapter tests. The standalone Android test build launched without Metro; scoring, restart persistence and undo were verified. It uses a test-only debug signing key. GitHub Actions is blocked by account billing and is not reported as passing.
 
-- Schema: `contract/schema/analysis-result.schema.json` (`analysisVersion` = `1.0`)
-- Zone thresholds: `contract/config/zones.pace.json`, `contract/config/zones.spin.json`
-- Pattern (focus-area / strength) rules: `contract/config/patterns.v1.json` — shared by both apps
-- Fixtures: `contract/fixtures/*.json` — regenerate with
-  `python3 contract/tools/generate_fixtures.py` (deterministic, seeded)
+This is source consolidation with substantial implementation, not full release acceptance. Physical high-frame-rate and labelled accuracy checks, iPhone runtime validation, complete legacy account/session/video/journal migration, and Firebase provisioning/provider testing remain. See [parity](docs/migration/parity.md), [validation](docs/migration/validation.md), [legacy data](docs/migration/legacy-local-data.md) and the [account-deletion recovery gap](firebase/EXPO_SETUP.md#current-provisioning-and-recovery-status). Optional ideas live in [future.md](future.md); required migration gaps remain in the acceptance ledger.
 
-Both platforms' test suites decode every fixture; a contract change that breaks either app fails CI.
+Real analytics must show eligibility, sample size, confidence and unavailable measurements honestly. Simulated fixtures are labelled; never substitute them for real processing. Analysis contract 1.3 and scoring contract 0.4 remain the compatibility authorities.
 
-## Setup
+## Configuration
 
-### iOS
-- Xcode 26+ (accept licence: `sudo xcodebuild -license accept`)
-- Everything: `make test` (validates the contract, then runs the `CRCore` Swift tests)
-- App unit and UI tests on the simulator: `make test-app`, `make test-ui` (see [docs/TESTING.md](docs/TESTING.md))
-- See it running: `make run-ios` (on the "iPhone 17 Pro" simulator; override with `SIM="…"`); `make help` lists all commands
-- Keep the repo outside iCloud-synced folders (e.g. `~/Developer`): iCloud breaks code signing and git's object reads
-
-### Android
-- Android Studio (latest stable), JDK 17 — later phase.
-
-## Secrets
-
-Nothing secret is committed. OAuth client IDs and API endpoints come from
-untracked config files (`Secrets.xcconfig`, `local.properties`); templates end in `.example`.
+Do not commit credentials, downloaded Firebase SDK configuration or signing keys. The temporary app identity `app.crickroutes.migration` preserves original installations; change it only after upgrade/import acceptance. Root Makefile iOS commands target the preserved SwiftUI app, not the Expo app.

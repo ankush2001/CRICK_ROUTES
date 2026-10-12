@@ -1,10 +1,12 @@
 # App Store screenshots plan (draft)
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 **Status: draft, needs the founder's yes.** Plan only: nothing is captured yet. Owner: Lena.
 Capturing needs the shared simulator (take the lock in `docs/SOCIAL.md`) or the founder's iPhone.
 
 ## Rules for every screenshot
-- **Only shipped features.** No pitch map, ball tracking or speed. The bundled example analysis
+- **Only release-verified features.** Real pitch map, ball tracking and speed have migration implementations but incomplete device/accuracy acceptance; do not use them to imply validated measurements. The bundled example analysis
   sessions use the **simulated** engine and show a pitch map, so **don't use them** in store
   screenshots: they would suggest ball tracking we don't have.
 - **Example data is labelled.** Demo matches (`-demoLiveMatch`, `-demoFinishedMatch`) use made-up

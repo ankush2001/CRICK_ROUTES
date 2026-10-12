@@ -1,6 +1,6 @@
 # Expo video and native analytics validation
 
-Status: source integration in progress. This is not device acceptance or a claim of native parity.
+Status: source integration merged into main on 2026-10-12. Android native build/emulator checks passed; iPhone build/testing is deferred. Physical high-FPS, labelled accuracy and full native parity acceptance remain open. See [validation.md](validation.md) for final evidence.
 
 ## Implemented source
 
@@ -11,7 +11,7 @@ Status: source integration in progress. This is not device acceptance or a claim
 - Expo camera recording is retained in `document/Videos` before the app receives its URI. Save failures retain the source for retry. Imported and recorded iOS videos mark the containing Videos directory excluded from OS backup before the save completes. Android app backup policy is configured centrally.
 - Analysis setup provides batting hand, session mode, camera position, bowler, ball type, slow-motion factor and six-point calibration. Letterbox areas do not count as calibration taps; off/leg mapping follows handedness. The original engine performs the physical calibration fit.
 - Analysis cancellation propagates to the native request; late results are discarded. Backgrounding cancels processing rather than silently finishing with a stale UI. Simulated output and results for another session are rejected by the real-analysis boundary.
-- Android ML Kit pose extraction, actual timestamped ball-frame decoding and tracking, and shared pose/calibration/speed mathematics are integrated. An end-to-end adapter test uses an independently generated Swift flight, validates the complete output contract and enforces the 0.75 confidence ceiling. Android native build/instrumentation evidence is maintained by the Android migration agent.
+- Android ML Kit pose extraction, actual timestamped ball-frame decoding and tracking, and shared pose/calibration/speed mathematics are integrated. An end-to-end adapter test uses an independently generated Swift flight, validates the complete output contract and enforces the 0.75 confidence ceiling. Android native build/instrumentation evidence is recorded in [validation.md](validation.md) and the [Android adapter README](../../mobile/modules/cr-analysis/android/README.md).
 
 ## Executed checks
 

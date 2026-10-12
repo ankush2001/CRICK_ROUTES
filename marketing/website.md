@@ -1,5 +1,7 @@
 # Landing page copy (draft)
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 **Status: draft, needs the founder's yes.** Copy only: no site is built or published. Publishing
 it, the domain, and where waitlist sign-ups are stored are all founder decisions. Owner: Lena.
 
@@ -22,7 +24,7 @@ free forever.
 **Image idea:** iPhone showing the scoring pad mid-chase, with a small "Example match" label;
 beside it, a share card (players by initials). Dark "floodlit" background.
 
-**Small print under the hero:** iPhone only for now. Android is planned.
+**Small print under the hero:** Android and iPhone app in development. Android test builds are available; iPhone testing and store release are pending.
 
 ---
 

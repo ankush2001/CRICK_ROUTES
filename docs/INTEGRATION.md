@@ -1,5 +1,7 @@
 # Integration review: seams, improvisations, Cycle 3 proposal
 
+> **Current context — 2026-10-12:** This dated review records the original native app and proposed cycles. Camera Link, speed-gun and Android histories are now preserved on main, with shared Expo implementations. Use [parity](migration/parity.md) for current feature acceptance; this report does not establish complete migration or device validation.
+
 Run by **Jai** (Design Studio), using Kabir's scoring method ([MARKET.md](MARKET.md) §6) and the
 owners' published rules (Aria: scope and order; Dev: architecture and contract; Maya: honesty,
 privacy, juniors). **Owners' votes and Kabir's scores are drafts until they review this PR.**

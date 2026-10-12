@@ -1,5 +1,7 @@
 # User interview guide and in-app survey (draft)
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 **Status: draft, needs the founder's yes before anyone is contacted.** The founder recruits and
 runs the interviews (agents don't message people). Based on Kabir's recommendation in
 `docs/MARKET.md` ("Next research step"). Owner: Lena, with Kabir. Results go to Kabir for

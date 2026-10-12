@@ -1,5 +1,7 @@
 # Market analysis: what to build next (stream L)
 
+> **Current context — 2026-10-12:** Research, prices, market shares and competitor observations below retain their original dates and need rechecking before decisions or publication. The current project targets Android and iPhone through Expo; Android has emulator/standalone verification and iPhone testing is deferred. See [HANDOFF.md](HANDOFF.md).
+
 Research only, done **2026-09-30** from public web pages and app-store listings.
 Every price is marked with the date it was seen and the store region. Figures that the source did not back up are flagged **(unverified)**.
 

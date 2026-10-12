@@ -1,5 +1,7 @@
 # Branch integration audit
 
+> **Current context — 2026-10-12:** The initial branch inventory and proposed sequence below are historical. Integration and cleanup are complete: PR #44 merged, all 29 redundant audited refs removed, histories preserved on main. See the final consolidation section; do not recreate or target retired branch names.
+
 Audit date: 2026-10-12. Fresh `git fetch origin` completed successfully. Comparison baseline: `origin/main` at `4b31ed3f9aee840834473b0db0154c68592443a5`. This records Git history and source behavior; it does not claim migration parity or native validation. No branch was changed during the initial audit. Root subsequently completed the authorized cleanup below.
 
 Found 30 remote branches (including main), with 22 legacy branch tips already ancestors of main. Seven remote branch names outside main represent three distinct legacy work streams plus the active Expo migration.
@@ -111,8 +113,8 @@ The older parity ledger predates active implementation and must be refreshed by 
 
 ## Cleanup completed
 
-On 2026-10-12, root fetched origin and rechecked all22 audited SHAs against live remote refs and origin/main ancestry. One atomic push with an explicit force-with-lease for each exact ref deleted the22 integrated branches above. All unique-work refs remain preserved. No main code was changed by this cleanup.
+On 2026-10-12, root fetched origin and rechecked all 22 audited SHAs against live remote refs and origin/main ancestry. One atomic push with an explicit force-with-lease for each exact ref deleted the 22 integrated branches above. All unique-work refs remain preserved. No main code was changed by this cleanup.
 
 ## Final consolidation
 
-PR44 merged normally into main as96ac357702e0f02f4f5fee3c329a86a69302f1f5. The migration branch tree matched merged main, and232shared/mobile tests passed again there. After fresh remote-SHA checks and ancestry proofs, an atomic leased deletion removed the remaining7integrated refs: android, camera-lab-research, camera-link, camera-link-phase1, feature/android-scoring-core, feature/expo-migration and feature/speed-gun. Together with the earlier22,29redundant refs were removed; main contains their preserved histories. The local checkout is on main. Future feature/testing work should use new branches.
+PR #44 merged normally into main as `96ac357702e0f02f4f5fee3c329a86a69302f1f5`. The migration branch tree matched merged main, and232 shared/mobile tests passed again there. After fresh remote-SHA checks and ancestry proofs, an atomic leased deletion removed the remaining 7 integrated refs: android, camera-lab-research, camera-link, camera-link-phase1, feature/android-scoring-core, feature/expo-migration and feature/speed-gun. Together with the earlier 22,29 redundant refs were removed; main contains their preserved histories. The local checkout is on main. Future feature/testing work should use new branches.

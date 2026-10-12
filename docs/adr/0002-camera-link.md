@@ -1,5 +1,7 @@
 # ADR 0002: Camera Link (external action cameras)
 
+> **Current context — 2026-10-12:** Camera Link source history is integrated into main; the old long-lived branch has been removed. This dated ADR retains camera-support/design rationale. Current Expo import/export implementation and outstanding hardware acceptance are recorded in [parity](../migration/parity.md).
+
 - **Status:** Proposed (2026-10-06). Waiting for founder decisions F1–F10 in [CAMERA_LINK.md](../CAMERA_LINK.md) §18
 - **Deciders:** founder; owners' board (Aria, Dev, Maya)
 - **Authors:** Camera Lab (Rohan, with Tara and Vikram)

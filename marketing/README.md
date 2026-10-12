@@ -1,5 +1,7 @@
 # Marketing drafts
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 Owner: Lena (Growth). Honesty and privacy review: Maya. Written 2026-10-02 against build m22.
 
 **Nothing in this folder is published, posted, submitted or paid for.** Each item needs the
@@ -17,7 +19,7 @@ founder's yes, separately, before it leaves the repo.
 
 **House rules for everything here**
 - Claim only what the shipped app does. On-device analysis is always "beta", with no accuracy figures.
-- Ball tracking, pitch map and speed: "coming", kept separate. Google sign-in, sync and live links: "coming soon" (Firebase isn't set up).
+- Ball tracking, pitch map and speed are implemented beta workflows in the migration, with device/accuracy acceptance still open; publish only capabilities verified in the release build. Google sign-in, sync and live links require Firebase provisioning and provider verification.
 - Example and simulated data are labelled. No identifiable minors. No competitors named in public copy.
 - No ad, analytics or tracking code, in the app or on the website.
 

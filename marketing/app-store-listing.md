@@ -1,5 +1,7 @@
 # App Store listing (draft)
 
+> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+
 **Status: draft, needs the founder's yes.** Nothing here is submitted. Submitting needs the paid
 Apple Developer account, and the founder must approve the name and the copy first.
 Owner: Lena (Growth). Reviewer for honesty: Maya. Written 2026-10-02 against build **m22**

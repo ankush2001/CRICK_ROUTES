@@ -1,5 +1,7 @@
 # Ball engine validation data (Vision Lab)
 
+> **Current context — 2026-10-12:** These data and Swift reference checks remain valid historical comparison tools. The current Expo pipeline adds Android native extraction and shared TypeScript math; see [analytics validation](../../docs/migration/analytics-validation.md). Prototype agreement is not labelled cricket/radar accuracy.
+
 Numbers only: no video, frames or crops are ever committed here.
 
 `founder_clip_reference.json` holds, for the 7 deliveries of the founder's clip

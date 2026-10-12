@@ -1,5 +1,7 @@
 # Ball tracking: research, feasibility and plan
 
+> **Current context — 2026-10-12:** The research below is dated 2026-10-02; its “nothing here is in the app” status describes that checkpoint. Real ball processing is now implemented through the Expo native module and shared TypeScript calibration/speed code. [Analytics validation](migration/analytics-validation.md) distinguishes tested source/emulator behavior from outstanding physical accuracy acceptance.
+
 Owner: Vision Lab (Kenji: research, prototype and models; Ravi: engine; Nia: evaluation data).
 State as of **2026-10-02**. Research and docs only: **nothing here is in the app**. The
 user-facing capture guide is in [HOW_TO_RECORD.md](HOW_TO_RECORD.md); the speed prototype and its

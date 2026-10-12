@@ -1,59 +1,39 @@
-# Handoff: start here in a new chat / new machine
+# Handoff: current development entrypoint
 
-Read this first, then **[COMPANY.md](COMPANY.md) (the named agent team and the three owners)**, **[NEXT.md](NEXT.md) (what to do next, and the user's latest decisions)**, [PLAN.md](PLAN.md) (decisions log), [TEAM.md](TEAM.md) (workflow),
-[SCORING.md](SCORING.md) (scoring spec), [DESIGN.md](DESIGN.md) and [PROGRESS.md](PROGRESS.md).
-State as of **2026-09-30**.
+Updated **2026-10-12**. Develop the shared React Native + Expo 57 app in `mobile/`, with TypeScript domain code in `packages/core/`. [Mobile setup](../mobile/README.md) is the command reference. Original `ios/CrickRoutes/` and root `android/` clients are preserved reference implementations. `ios/Packages/CRCore` remains an active Expo iOS engine dependency copied into CocoaPods by the module plugin; native Swift/Kotlin analysis and camera adapters remain necessary.
 
-## What Crick Routes is
-A native iOS (SwiftUI) cricket app with an Android (Kotlin/Compose) version planned. It has two halves that will meet in one player profile:
-1. **Video batting analysis:** pick or record → quality check → upload → analysis → pitch map, ball card, skills, insights, drills, Review Deck. The analytics engine is **simulated** (`MockAnalyticsEngine`) behind a versioned contract (`contract/`), so a real CV engine can replace it without UI changes.
-2. **Match scoring and stats** (CricHeroes-style): event-sourced `CRScoring` engine, Matches tab (scoring pad, scorecards), and Teams tab (teams, players, career stats, leaderboards).
+## Start here
 
-## Built so far (git tags)
-`m0-plan` → `m1-contract` → `m2-domain-core` → `m3-design-system` → `m4-ios-foundation` →
-`m5-video-workflow` → `m6-scoring-engine` → `m7-batting-analytics` → `m8-match-scoring` (PR #1) →
-`m9-teams-stats` (PR #2) → `m10-home-live-match` (PR #3) → `m11-me-tab` (PR #4) →
-`m12-video-player-link` (PR #5) → `m13-polish` (PR #6) → `m14-accounts` (PR #7) →
-`m15-scoring-collab` (PR #8). 290 Swift tests plus contract validation. Details are in [CHANGELOG.md](../CHANGELOG.md).
+1. Read [parity](migration/parity.md), [validation](migration/validation.md) and [next work](NEXT.md).
+2. Inspect the current source before treating historical plans as implementation status. [PLAN.md](PLAN.md), [TEAM.md](TEAM.md), dated research and old milestone reports retain original context.
+3. Install Node 24 and pnpm 11.25.0, then run `pnpm install --frozen-lockfile` from the root.
+4. Run `pnpm typecheck`, `pnpm test`, `pnpm --filter @crick-routes/mobile test:screens` and `pnpm --filter @crick-routes/mobile lint`.
+5. Use an Expo development build or the standalone Android APK. **Standard Expo Go is unsupported** because the app needs custom native modules. iPhone native build/testing is deferred by the owner.
 
-## Repo map
-| Path | What |
+## Architecture and source map
+
+| Area | Current source |
 |---|---|
-| `contract/` | Analysis contract (schema, zone/pattern/metric/drill configs, fixtures) and `contract/scoring/` (match JSON schema plus 11 golden matches). Shared with Android. |
-| `ios/Packages/CRCore` | Pure Swift (Foundation only): `CRContract`, `CRDomain`, `CREngines`, `CRScoring`, with tests |
-| `ios/Packages/CRDesign` | Design tokens and SwiftUI components |
-| `ios/CrickRoutes/` | App: `App/` (tabs, `AppEnvironment` composition root), `Data/` (stores, auth), `Features/{Home,Analysis,NewAnalysis,Matches,Teams,Me,Account,Collab}` |
-| `ios/CrickRoutesTests/`, `ios/CrickRoutesUITests/` | App unit tests (hosted, Swift Testing) and UI tests (XCTest); `make test-app` / `make test-ui` |
-| `ios/tools/` | `gen_pbxproj.py` (regenerates the Xcode project; files are auto-included via synchronized folders), `make_test_clips.sh` |
-| `.github/workflows/ci.yml`, `firebase.yml` | CI on code PRs and pushes to main: contract validation, `swift test`, app build and app unit tests on macOS. UI tests only on request (`run-ui-tests` label or a manual run). Docs-only changes skip CI; `firebase.yml` runs the rules tests on Ubuntu. See [TESTING.md › CI cost](TESTING.md#ci-cost) |
+| Routes and screens | `mobile/src/app/`, `mobile/src/features/`; Home, Analysis, Matches, Teams, Me |
+| Shared business rules | `packages/core/src/`; event-sourced scoring, corrections, stats, QR transfer, analysis/configuration, camera timing and speed |
+| Local persistence | `mobile/src/data/`; SQLite WAL with FULL synchronous writes, revision checks, backups, account data and durable video drafts |
+| Native processing | `mobile/modules/cr-analysis/`; Swift Apple Vision/AVFoundation and Kotlin ML Kit/MediaCodec/Camera2 adapters, export and legacy compression |
+| Contract authority | `contract/`; analysis 1.3, scoring 0.4 and 16 scoring golden fixtures |
+| Cloud | `firebase/` and mobile data adapters; optional Auth/Firestore, outbox/conflicts and live following |
+| Reference clients | `ios/`, root `android/`; original tests and compatibility sources retained |
 
-## How work gets done (works from anywhere)
-1. Branch `feature/<thing>` from `main` (a git worktree locally, or a cloud session).
-2. Build it and write tests. Keep `CRCore` pure so its tests run anywhere.
-3. Push and open a PR. **GitHub Actions** runs every test and builds the app on a Mac runner, so no local Mac is needed to verify.
-4. Merge when CI is green. Update [CHANGELOG.md](../CHANGELOG.md) (annotated tag `mN-…`), [TEAM.md](TEAM.md) and [PROGRESS.md](PROGRESS.md).
+## Verified state and limits
 
-The repo is private and on GitHub Free, so **auto-merge is unavailable**: merge by hand with `gh pr merge <n> --merge`. macOS CI minutes are limited (about 200/month on free) and **ran out on 2026-10-04**: a code PR run takes about 5 minutes, about 12 with UI tests. Run `make test-app` and `make test-ui` locally before merging; while minutes are out, the founder approved verifying locally and merging (option 3).
+PR #44 merged as `96ac357`; the lockfile follow-up is `df6814c`. All 29 audited redundant remote branches were removed after their histories became reachable from `main`. The [audit](migration/branch-integration.md) preserves exact historical tips. Future feature/testing changes target `main` through new branches.
 
-**What still needs the Mac:** the iOS simulator (`make run-ios`) and installing on the iPhone (`make run-device`, free Apple ID team `DWUYVNLF2K`, device `00008150-001C1D543638C01C`; apps expire after 7 days). Installing on a phone without the Mac needs **TestFlight**, which requires a paid Apple Developer account.
+Local evidence: **232 shared/mobile tests, 6 rendered scoring tests, 16 Android JVM + 5 emulator tests, 620 original Swift core tests and 14 host Swift adapter tests**. Typecheck, lint, contract validation, Expo Doctor 21/21, both-platform JS bundles and frozen install passed. A debug-key-signed ARM64 standalone APK launched with Metro stopped; scoring survived restart and undo worked. These checks do not establish high-FPS camera or labelled cricket accuracy.
 
-## Commands (`make help`)
-`make test` · `make test-app` · `make test-ui` · `make test-all` · `make build-ios` · `make run-ios` (iPhone 17 Pro simulator) · `make run-device` · `make clips` · `make changes`
+GitHub Actions did not start because of account billing/spending limits. No passing remote CI is claimed. iPhone UIKit/Expo linkage, signing and device behavior are unverified; host Swift tests do not replace them.
 
-## Environment notes (the developer Mac)
-- The repo lives at `~/Developer/CRICK_ROUTES`. **Never** put it in iCloud-synced `~/Documents`: code signing breaks, and git worktrees and clones hang.
-- The disk is tight (226 GB, about 14 GB free after cleanup). Build output goes to `$TMPDIR`; delete stream build folders after merging. Connecting the iPhone adds about 13 GB of Xcode device support.
-- One simulator only: "iPhone 17 Pro" on iOS 27 (C7E7F7DA-8CA1-492C-B363-7D977CACEC3D). The iOS 17.5 and 18.3 runtimes were removed.
-- Xcode 27 has no Simulator.app; it's DeviceHub.app inside Xcode.
+Firebase is not provisioned or deployed by this migration; the CLI was not signed in. Rules/web-follow emulator tests passed 63 cases. Use [Expo Firebase setup](../firebase/EXPO_SETUP.md) after owner sign-in, including its unresolved Auth-deletion/tombstone recovery edge case.
 
-## Next up
-See **[NEXT.md](NEXT.md)**:
-- finish and merge the app-tests PR (stream K);
-- **L** market analysis: done, see **[MARKET.md](MARKET.md)** (personas, competitors, prioritised backlog for stream O);
-- **M** Firebase backend with Google and phone sign-in, sync and live following;
-- **N** real on-device pose analysis, then trained models and AI coaching (with data-licence guardrails);
-- **O** continuous UX, uniqueness and improvement work.
+The app uses `app.crickroutes.migration`. CRBK scoring backup import is implemented; full original account/session/video/journal transfer is not. Keep [legacy migration acceptance](migration/legacy-local-data.md) visible before changing release identity.
 
-## House rules
-- Honest analytics: show sample sizes and confidence, say "not measurable" rather than guess, and never give a single overall score. Simulated data is always labelled.
-- Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; PR bodies end with the Claude Code line.
+## Working conventions
+
+Use the current checkout or an appropriate isolated branch; do not infer an active workstream from a historical branch name. Do not modify generated Expo native projects as the source of truth: edit `mobile/modules/`, config plugins and app configuration. Retain contract compatibility and original data. Report implemented behavior, executed checks and unavailable acceptance separately. [COMPANY.md](COMPANY.md) describes the historical named-team model; it does not require automatic delegation.

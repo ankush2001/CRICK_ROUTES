@@ -11,10 +11,13 @@ Who's working on what is on [docs/TEAM.md](docs/TEAM.md).
 - `git log -S"PatternEvaluator" --oneline`: commits that added or removed some code
 - `git log --follow -p -- ios/CrickRoutes/Features/Analysis/PitchMapView.swift`: one file's history
 
-## Unreleased
-- Team workflow: [docs/TEAM.md](docs/TEAM.md) workstreams, [docs/SCORING.md](docs/SCORING.md) scoring spec.
-- `make run-ios` (build, install, launch on the simulator), `make clips` (test videos), `make changes`.
-- Next: market analysis, Firebase backend, on-device pose engine, improvements (see [docs/NEXT.md](docs/NEXT.md)).
+## 2026-10-12 — Shared Expo source consolidation (PR #44)
+
+- Current development moves to React Native + Expo 57 in `mobile/` and shared TypeScript in `packages/core/`; scoring, teams/profiles, analysis, camera import/live speed, sharing, storage and optional Firebase adapters are implemented. Swift/Kotlin native processing and original reference clients remain preserved.
+- Camera Link, speed-gun and Android histories are integrated into `main`; 29 redundant audited branch references were removed after ancestry verification. The frozen pnpm lockfile includes tested native media dependencies.
+- Local checks: 232 TypeScript tests, 6 rendered scoring tests, 16 Android JVM tests, 5 emulator tests, 620 retained Swift core tests, 14 host Swift adapter tests and 63 Firebase emulator tests. Types/lint, Expo Doctor 21/21, contract validation, both-platform JS export and frozen install passed.
+- Standalone ARM64 test APK launched without Metro; score/restart/undo verified. Test-only debug signing; no store release implied. Standard Expo Go is unsupported; use development or standalone native builds.
+- iPhone native build/testing is deferred. Full legacy account/session/video/journal migration, physical high-FPS/labelled accuracy, Firebase provisioning/provider checks and Auth-deletion recovery remain open. GitHub Actions is billing-blocked, not green. See [validation](docs/migration/validation.md) and [next work](docs/NEXT.md).
 
 ## m20-never-lose-a-match · 2026-10-01
 - Never lose a match (Cycle 1 #5, Omar): every ball, undo and edit is first appended to a per-match journal, then the match file is atomically replaced. Launch recovers from the journal after a crash; damaged files are kept aside, never deleted. Per-match revisions stop the scoring pad and the edit sheet overwriting each other. Automatic local backups (newest 10, 25 MB cap) with Me → Settings → Backups to restore. Scorecard export to PDF and CSV, with edited balls marked and the change log included. Crash fuzz tests plus a kill-and-relaunch UI test (#17). Merged via PR #17.

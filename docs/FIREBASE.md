@@ -1,5 +1,7 @@
 # Firebase: setup, sync, live links, what's stored where, costs
 
+> **Current context — 2026-10-12:** For the current shared app, follow [firebase/EXPO_SETUP.md](../firebase/EXPO_SETUP.md). Expo uses both platform SDK configuration files and the migration app ID; provisioning/provider tests are pending owner sign-in. The original iOS setup and service names below are retained as a legacy reference. The current Auth/local-tombstone recovery gap is documented in that setup guide.
+
 Stream M (Platform: Zara, Leo). Rules and the data model: [firebase/README.md](../firebase/README.md).
 
 ## How it switches on

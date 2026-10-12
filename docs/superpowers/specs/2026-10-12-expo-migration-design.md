@@ -1,13 +1,13 @@
 # Crick Routes: shared mobile app migration
 
 Date: 2026-10-12
-Status: proposed design for review; no implementation or merge yet.
+Status: approved design, implemented and source-consolidated through PR #44 on 2026-10-12. The design below records the original target; release acceptance remains incomplete. See [current parity](../../migration/parity.md) and [validation](../../migration/validation.md).
 
 ## Agreed outcome
 One React Native + Expo mobile codebase for installed iPhone and Android apps. Retain Firebase and existing analysis/scoring contracts. This is a mobile application, not a laptop website. Separate native release binaries remain necessary.
 
 ## Evidence from the current repository
-Repository: /Users/ankushchoudhary/Documents/PP/CRICK_ROUTES; inspected local main, clean working tree; origin is ankush2001/CRICK_ROUTES. Remote freshness has not yet been verified.
+Initial design inspection: local main was clean; origin was ankush2001/CRICK_ROUTES. The repository/branch observations in this section describe that initial snapshot; remote integration and cleanup were subsequently verified in the [branch audit](../../migration/branch-integration.md).
 
 The ios app contains Home, Analysis, NewAnalysis, Matches, Teams, Me, Account, Collab, Follow, Calibration, LiveMode, Dismissals and video-retention features. CRCore contains contracts, domain logic, scoring, analytics engines, Apple Vision pose processing and AVFoundation ball-frame sources. Firebase contains authentication/sync support contracts, Firestore rules and live-follow hosting. The local main Android folder is a placeholder. Historical project notes mention separate Android and camera branches; inspect their actual remote state before integrating anything.
 

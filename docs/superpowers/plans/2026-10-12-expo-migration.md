@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-12-expo-migration-design.md` (approved design, copied from the reviewed artifact).
 
-**Status:** Implementation plan ready for review. No product code has been migrated. Local baseline inspected: `4b31ed3`; remote state and baseline test results must be established before execution.
+**Status:** Approved by the user; inline execution started. Foundation checkpoint implemented with Expo Router under `mobile/src/app/` and pnpm workspaces. See `docs/migration/validation.md`. Task 1 native verification remains blocked by missing native toolchains; subsequent parity tasks are not complete. Source baseline `4b31ed3` matched remote HEAD at implementation start.
 
 ## Global constraints
 

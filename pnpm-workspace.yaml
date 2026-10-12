@@ -1,0 +1,6 @@
+packages:
+  - mobile
+  - packages/*
+
+allowBuilds:
+  unrs-resolver: false

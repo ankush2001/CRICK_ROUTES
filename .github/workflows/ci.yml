@@ -26,6 +26,12 @@ on:
       - "ml/**"
       - "firebase/**"
       - "android/**"
+      - "mobile/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/mobile.yml"
       - ".github/workflows/firebase.yml"
   push:
     branches: [main]
@@ -37,6 +43,12 @@ on:
       - "ml/**"
       - "firebase/**"
       - "android/**"
+      - "mobile/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/mobile.yml"
       - ".github/workflows/firebase.yml"
   workflow_dispatch:
     inputs:

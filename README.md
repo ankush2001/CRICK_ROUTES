@@ -1,5 +1,7 @@
 # Crick Routes
 
+An incomplete shared Expo mobile migration is in `mobile/`. See [mobile setup](mobile/README.md), [parity status](docs/migration/parity.md) and [future ideas](future.md). The existing native app remains the supported client until replacement validation passes.
+
 Native iOS + Android cricket batting analysis.
 **Video → Data → Understanding → Coaching → Improvement.**
 

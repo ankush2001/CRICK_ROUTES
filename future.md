@@ -34,3 +34,8 @@ These are focused migration requirements, not claims that the current app lacks 
 ## How to use this reference
 
 Select an idea only after observing a real need. For each selected item, write a small design with an owner, success measure, privacy/data requirements, dependency list and tests. Promote it into an implementation plan explicitly; leave other ideas here. Avoid paid services or public accuracy claims without evidence and an agreed release decision.
+
+## Implementation observations (2026-10-12)
+
+- Keep a reproducible mobile toolchain/CI environment. The current machine lacks full Xcode and an Android SDK; a successful JavaScript export is not native-device validation.
+- High frame rate alone does not establish measurement accuracy. The migrated quality copy now explicitly mentions calibration and visibility instead of promising a precise pitch map.

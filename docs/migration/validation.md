@@ -34,3 +34,5 @@ The user’s main-branch consolidation request is separate from replacing or shi
 - Contract validator passed all fixtures/config cross-references with0errors; both-platform Hermes exports passed.
 - Standalone Android release-variant APK built, installed and launched with Metro stopped and adb port8081 forwarding removed. Existing local emulator test data survived upgrading from the development APK. It is ARM64 and locally debug-key signed for testing, not a store-signing/release approval.
 - Independent targeted re-review:40tests passed and no new P0/P1 in the reviewed fixes. The final P2 sender-handover gap was then fixed with a persistence/CAS regression: explicit completion disables further sender scoring and rejects a match changed since preparation.
+
+- PR44 merged into main via normal GitHub merge;232tests passed on the merged tree. The final lockfile includes the already-tested media-library/system-ui modules and frozen installation passed. All29redundant remote branches were removed only after exact-tip/ancestor verification.

@@ -14,6 +14,6 @@ Updated2026-10-12. One React Native/Expo mobile project under `mobile/` targets 
 | Camera Link/speed | Metadata/lens/slow-motion workflow, persisted clips/preferences, true ranged-speed spells, reconciliation | Full source-device parity and hardware acceptance |
 | Sharing | Swift-compatible codes, QR scanning/import review, snapshot/handover access, JSON/PDF/CSV, native video trim/export | Physical share/scan/Photos and complete export regression checks |
 | Settings | Batting hand, Photos preference, storage usage, recovery, file cleanup, guide/privacy | Full onboarding/accessibility polish; remaining source preferences audit |
-| Branches | Camera Link, speed-gun and Android histories preserved in migration branch;22 redundant refs removed | Final checked source merge and remaining integrated ref cleanup |
+| Branches | Camera Link, speed-gun and Android histories merged into main;29 integrated refs removed | New feature/testing work uses separate branches |
 
 `future.md` contains optional future ideas. The acceptance gaps above remain migration work; they are not silently moved into that backlog. See validation.md for evidence and limitations.

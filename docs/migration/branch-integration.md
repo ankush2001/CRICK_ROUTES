@@ -112,3 +112,7 @@ The older parity ledger predates active implementation and must be refreshed by 
 ## Cleanup completed
 
 On 2026-10-12, root fetched origin and rechecked all22 audited SHAs against live remote refs and origin/main ancestry. One atomic push with an explicit force-with-lease for each exact ref deleted the22 integrated branches above. All unique-work refs remain preserved. No main code was changed by this cleanup.
+
+## Final consolidation
+
+PR44 merged normally into main as96ac357702e0f02f4f5fee3c329a86a69302f1f5. The migration branch tree matched merged main, and232shared/mobile tests passed again there. After fresh remote-SHA checks and ancestry proofs, an atomic leased deletion removed the remaining7integrated refs: android, camera-lab-research, camera-link, camera-link-phase1, feature/android-scoring-core, feature/expo-migration and feature/speed-gun. Together with the earlier22,29redundant refs were removed; main contains their preserved histories. The local checkout is on main. Future feature/testing work should use new branches.

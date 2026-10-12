@@ -4,7 +4,7 @@ Updated **2026-10-12** after the shared Expo migration merged into `main`. The c
 
 ## User testing now
 
-Use an **Expo development build** or standalone Android APK. Standard Expo Go cannot load the custom camera/analysis, backup and export modules. The verified ARM64 standalone APK runs without Metro and uses a test-only debug signing key. Android emulator scoring, restart persistence and undo passed. The owner explicitly deferred iPhone native build/testing; resume it only when requested.
+Use an **Expo development build** or standalone Android APK. Standard Expo Go cannot load the custom camera/analysis, backup and export modules. The verified ARM64 standalone APK runs without Metro and uses a test-only debug signing key. Android emulator scoring, restart persistence and undo passed. The owner resumed iOS setup on 2026-10-12. An iOS Simulator EAS build is submitted. Full Xcode is absent and the owner has no paid Apple Developer membership; install Xcode and use personal Apple ID signing for the free physical-device route.
 
 ## Required migration and release acceptance
 
@@ -14,4 +14,4 @@ Use an **Expo development build** or standalone Android APK. Standard Expo Go ca
 - Finish the remaining source regression inventory and physical sharing, onboarding, large-text and screen-reader acceptance listed in [parity](migration/parity.md).
 - Restore remote CI execution when the account billing block is resolved. Local checks passed; blocked Actions is not a green CI result. Store signing and release approval remain separate from the test APK.
 
-Current evidence and exact test totals are in [validation](migration/validation.md). iPhone validation remains deferred rather than silently counted complete. Optional product ideas are in [future.md](../future.md); the required work above is not optional backlog.
+Current evidence and exact test totals are in [validation](migration/validation.md). iPhone validation is pending; simulator submission does not count as physical-device validation. Optional product ideas are in [future.md](../future.md); the required work above is not optional backlog.

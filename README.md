@@ -2,7 +2,7 @@
 
 Cricket match scoring and on-device batting analysis, built as one **React Native + Expo mobile app** for Android and iPhone. Shared screens and domain logic use TypeScript. Native Swift and Kotlin modules provide camera access, video processing, platform pose detection, backup decoding and export.
 
-**Start with [mobile setup](mobile/README.md) or [handoff](docs/HANDOFF.md).** Android has a verified standalone ARM64 test APK; iPhone native build and testing are deferred by the owner. Standard Expo Go cannot load the custom modules: use an Expo development build or standalone app.
+**Start with [mobile setup](mobile/README.md) or [handoff](docs/HANDOFF.md).** Android has a verified standalone ARM64 test APK; iOS Simulator cloud compilation has been submitted; physical iPhone validation is pending Apple signing and a local Xcode installation. Standard Expo Go cannot load the custom modules: use an Expo development build or standalone app.
 
 ## Develop
 

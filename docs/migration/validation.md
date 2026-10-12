@@ -1,6 +1,6 @@
 # Migration validation — 2026-10-12
 
-Source consolidation is complete; migration release acceptance remains in progress. This is not a claim of release or analytics accuracy parity. The user explicitly deferred iPhone build/testing on 2026-10-12 and requested Android work and main consolidation continue. Original native clients remain preserved.
+Source consolidation is complete; migration release acceptance remains in progress. This is not a claim of release or analytics accuracy parity. The user initially deferred iPhone build/testing for Android consolidation, then resumed iOS setup on 2026-10-12. Original native clients remain preserved.
 
 ## Verified evidence
 
@@ -16,7 +16,7 @@ Source consolidation is complete; migration release acceptance remains in progre
 
 ## Explicit remaining validation / dependencies
 
-- iPhone Expo development/release build, signing and device flows: deferred by user; full Xcode is absent. Expo CLI sign-in and project linking completed on 2026-10-12; iPhone signing/build remains deferred.
+- iPhone Expo development/release build, signing and device flows: pending; full Xcode is absent and the owner has no paid Apple Developer membership. Expo sign-in is complete. EAS physical-device signing stopped before Apple login; the free route requires local Xcode and personal Apple ID signing.
 - Expo Go cannot run the custom analysis, live-camera, backup and export native modules. Use development or standalone builds.
 - Firebase provisioning and Google/phone authentication: pending owner Google sign-in. Configuration script and adapters exist; cloud services have not been created/deployed by this migration.
 - GitHub Actions jobs were not started due repository account billing/spending-limit failure. This is not a passing CI result. Local checks are used as evidence, with the remote failure visible.
@@ -43,3 +43,9 @@ The user’s main-branch consolidation request is separate from replacing or shi
 - Android keystore generated and stored by EAS.
 - Android development build [0f5be35f](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/0f5be35f-5e4f-4a9b-91de-b99dc5e81e18) submitted; submission is not proof of build completion or device validation.
 - Mobile TypeScript and lint passed after linking. Firebase provisioning is still pending.
+
+## iOS setup resumed — 2026-10-12
+
+- Submitted [iOS Simulator development build 3b8b11f0](https://expo.dev/accounts/ankush2026/projects/crick-routes/builds/3b8b11f0-d18c-46ed-96ed-31a19fa2bada). Compilation and simulator/device execution are not yet verified.
+- Physical-device EAS flow stopped at Apple login after the owner confirmed no paid membership. No Apple credentials were provided or device build submitted.
+- Full Xcode is not installed; only Command Line Tools are selected. Personal Apple ID signing through local Xcode is the free device-testing route.

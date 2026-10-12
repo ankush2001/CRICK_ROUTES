@@ -8,7 +8,7 @@ Updated **2026-10-12**. Develop the shared React Native + Expo 57 app in `mobile
 2. Inspect the current source before treating historical plans as implementation status. [PLAN.md](PLAN.md), [TEAM.md](TEAM.md), dated research and old milestone reports retain original context.
 3. Install Node 24 and pnpm 11.25.0, then run `pnpm install --frozen-lockfile` from the root.
 4. Run `pnpm typecheck`, `pnpm test`, `pnpm --filter @crick-routes/mobile test:screens` and `pnpm --filter @crick-routes/mobile lint`.
-5. Use an Expo development build or the standalone Android APK. **Standard Expo Go is unsupported** because the app needs custom native modules. iPhone native build/testing is deferred by the owner.
+5. Use an Expo development build or the standalone Android APK. **Standard Expo Go is unsupported** because the app needs custom native modules. The owner resumed iOS setup on 2026-10-12. Simulator cloud compilation is submitted; physical iPhone signing/testing needs local Xcode plus a personal Apple ID, or a paid Apple Developer membership for EAS.
 
 ## Architecture and source map
 

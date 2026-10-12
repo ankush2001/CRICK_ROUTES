@@ -37,5 +37,5 @@ Select an idea only after observing a real need. For each selected item, write a
 
 ## Implementation observations (2026-10-12)
 
-- Keep a reproducible mobile toolchain/CI environment. Android SDK/native build and emulator verification are available and passed. iPhone native testing is deferred and full Xcode is unavailable; a successful JavaScript export is not native-device validation.
+- Keep a reproducible mobile toolchain/CI environment. Android SDK/native build and emulator verification are available and passed. iOS setup has resumed, but physical iPhone testing is pending and full Xcode is unavailable; a successful JavaScript export is not native-device validation.
 - High frame rate alone does not establish measurement accuracy. The migrated quality copy now explicitly mentions calibration and visibility instead of promising a precise pitch map.

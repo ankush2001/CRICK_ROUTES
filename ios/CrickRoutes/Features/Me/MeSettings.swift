@@ -74,6 +74,8 @@ struct MeSettingsScreen: View {
                 Text(KeepVideosSettings.storageNote)
             }
 
+            CameraLinkSettingsSection()
+
             Section {
                 NavigationLink {
                     MeBackupsScreen()

@@ -51,3 +51,16 @@ graphify-out/
 # --- Claude Code local worktrees ---
 .claude/worktrees/
 .claude/settings.local.json
+
+# Shared mobile toolchain
+node_modules/
+.expo/
+coverage/
+mobile/dist/
+mobile/ios/
+mobile/android/
+
+# Tiny generated media fixtures for reproducible native decoder/inference tests.
+!mobile/modules/cr-analysis/android/src/androidTest/assets/codec-vfr.mp4
+!mobile/modules/cr-analysis/android/src/androidTest/assets/codec-vfr-rotated.mp4
+!mobile/modules/cr-analysis/android/src/androidTest/assets/pose-no-person.mp4

@@ -218,3 +218,94 @@ build, 2026-10-06), recalibrating 5 s before each delivery as a player would aft
   back); the tracker's checks rejected all 16: **no false ball shown**.
 - The release always came after arming (0.30–2.80 s), so no pre-recording buffer is needed on this
   clip. Not ground truth: no radar gun yet (SPEED.md §15). The phone is not an M1: T2 measures it.
+
+## 10. Speed gun mode (beta, Cycle 3 #5)
+
+Owner: Theo (Design Studio) with Ravi. INTEGRATION.md ideas #24 (speed gun) and #29 (voice
+call-outs), under Maya's honest-speed rules (§3 there). Code: `Features/SpeedGun/`,
+`CRDomain/SpeedGun.swift`; live mode gains a `speedGun` option and a voice setting per mode.
+
+**Where the phone goes.** Behind the bowler's own stumps, as for live mode. **From the batter's end
+looking back is not supported:** the ball pass only runs for a behind-the-bowler camera
+(`BallAnalysis.gate` → `notBehindBowler`), and the live trigger arms on the bowler's last strides at
+the *bottom* of the picture (`BallDeliveryScan`). Facing the bowler, the run-up starts at the top
+and comes towards the camera, and the calibration and flight region assume the near crease is the
+bowler's. The setup card says so. Supporting it needs a mirrored trigger and calibration (Vision Lab).
+
+**What the bowler sees.**
+1. **Analyse › Speed gun (beta)** (a card at the top of the Session step), or a bowler's **player
+   profile › Speed gun** (shown for bowlers, all-rounders, pace or spin styles, or anyone who has
+   bowled in a scored match; it also shows how many spells are saved and the last one's median).
+2. **Setup card:** where the phone goes (the behind-the-bowler diagram; 3–4 m back, 2–2.5 m up,
+   240 fps, then the taps), the batter's-end note, the ball (leather, tennis, not sure), who's
+   bowling (a roster player, prefilled from the profile or the Me profile's player; optional) with
+   pace or spin, the voice (**on by default in speed gun mode only**; "With the range" or "Short")
+   and the heat note. Nobody is set as batting, so a spell never lands in a batter's Technique.
+3. **"Calibrate and record"** opens live mode (calibrate on the camera picture, don't move the
+   phone, record), with the bowler's HUD instead of the ball card:
+   - **≈ 112** in 220 pt heavy rounded white on solid black (scaled to the width), and under it
+     (beside it on a landscape tripod) **km/h · 104–120 · Beta** at 64 pt: read together,
+     "≈ 112 km/h · 104–120 · Beta". "Ball 4 · Good length" and the ball's badge (Medium at most)
+     above. A miss is as big: **Not measured**, then the reason and fix in warning colour.
+   - Under it: **Over 2 · ball 3** (balls live mode saw, including ones it skipped when warm; it
+     can't tell a wide or a no-ball), **Median ≈ 108 km/h · 101–115 · 5 balls**, **Fastest ≈ 116 km/h ·
+     108–124 · ball 2**, and the last 6 balls as range bars (a cross for a miss) with one line:
+     "No clear change over the last 6 balls", or "Ball 8 clearly faster than ball 3" **only when
+     the two ranges don't overlap**.
+   - Fully opaque with Increase Contrast; at accessibility text sizes the bars give way to the words;
+     VoiceOver reads each block (and announces each ball instead of the voice).
+4. **Voice** (`SpeedGunVoice`): once at the start, "Speed gun on. Speeds are beta estimates, each
+   with a likely range." Then per ball, **with the range:** "Ball 4: about 112, between 104 and
+   120." **Short:** "About 112." **A miss:** "Ball 5: not measured: bounce not seen." (short: "Not
+   measured: bounce not seen."). Never a record, "fastest" or a comparison. Ambient audio, so the
+   silent switch silences it; with VoiceOver on, VoiceOver announces the ball instead. Live mode's
+   own voice stays off by default (separate settings: `live.voice`, `speedGun.voice`).
+5. **Stop** → the **spell summary** at once with the live values, while the full analysis runs on
+   the phone. When it finishes, the spell is the full analysis's (authoritative): each ball
+   confirmed, **updated** (with "live ≈ 112 · 104–120"), measured after recording (live mode
+   skipped or missed it), or, for a live ball the full analysis didn't find, listed as not
+   confirmed and **not counted**. Median and fastest with their sample sizes and badges, every
+   ball, the balls with no speed grouped by reason with "Next time" fixes, and "Not checked against
+   a radar gun yet". With the simulated engine it says the live values couldn't be checked.
+6. **Save to <bowler>'s sessions** (enabled once the full analysis has finished, so the spell kept
+   is the checked one) writes the spell into the session's live log (`Live/<session>.json`,
+   `speedGun`), with the bowler's name and roster link; it's deleted with the session. Closing
+   without saving asks first; the video and full analysis stay in History either way. "Open the
+   full analysis" shows length and every ball.
+7. **No sharing, no leaderboards** of these speeds (Maya's rules 2 and 5): no share card here; the
+   net-session card is Cycle 3 #6 with Maya's rules.
+
+**Tests.** `CRDomainTests/SpeedGunTests` (11: ranged big line, misses, over count, median and
+fastest, the "clearly" rule over a grid, the 6-ball trend, voice full/short/misses, the live and
+reconciled spell against the on-device golden, a simulated result, the saved spell's coding).
+`CrickRoutesTests/SpeedGunAppTests` (5: the voice on by default in this mode only and its words,
+skipped balls in the over count, the setup's single bowler and no batter, the spell live until
+checked then saved to the bowler's session and deleted with it, the profile entry). UI:
+`SpeedGunUITests` (Analyse › Speed gun › setup with the voice on › seeded live stream: the HUD
+reads "Ball 3: About 112 kilometres per hour, likely between 104 and 120 … Beta", the over count
+and the median).
+
+### Founder's on-device test (speed gun)
+
+Same stand as §8: **3–4 m behind the bowler's stumps, 2–2.5 m high**, in line with middle stump,
+weighted down. Install the build from this PR (`make run-device`). Bring a notebook.
+
+- **S1 Entry and setup.** Analyse › Speed gun (beta). Check the setup card reads well and the voice
+  is on. Pick yourself as the bowler (or open the speed gun from your player profile in Teams and
+  check you're prefilled). Pick the ball. Tap "Calibrate and record", calibrate, record.
+- **S2 Readable from the mark.** Bowl 6 balls. After each, from your mark and from the far end,
+  note whether you can read the big speed **and** its range (and in sunlight if you can). Try the
+  phone in landscape too.
+- **S3 Voice.** Note whether each ball is spoken, how long after the bounce, and whether "about" and
+  the range are clear over the wind. Switch to "Short" for an over. Flip the silent switch: it
+  should go quiet. A ball with no bounce (a yorker) should say "not measured: bounce not seen".
+- **S4 HUD numbers.** Note the over count against the balls you bowled (a wide counts as a ball
+  here), the median, the fastest, and whether the trend line ever said "clearly"; if it did,
+  check the two ranges didn't overlap.
+- **S5 Stop and summary.** Stop after 2 overs. Note how long "Checking each ball" takes, how many
+  balls say "Updated" (and by how much), any "not confirmed", and the not-measured reasons. Tap
+  Save; open your profile: it should say 1 spell saved and the last median.
+- **S6 Accessibility.** Largest text size: the HUD must still show the speed and range. VoiceOver
+  on: each ball is announced, no second voice. Settings › Accessibility › Increase Contrast: the
+  HUD's backing goes fully black.
+- **S7 Heat.** As T6: battery before and after, the heat chip over a 20-minute spell.

@@ -34,6 +34,8 @@ struct ContractFixtureTests {
     func everyFixtureDecodes(url: URL) throws {
         let result = try AnalysisResult.decode(from: Data(contentsOf: url))
         #expect(["1.0", "1.1", "1.2", "1.3"].contains(result.analysisVersion))
+        // input.capture is a 1.3 field.
+        if result.input.capture != nil { #expect(result.analysisVersion == "1.3") }
         // Simulated results always say so; real ones never contain a simulated value.
         #expect(result.engine.isSimulated == result.warnings.contains { $0.code == .simulatedData })
         if !result.engine.isSimulated {
@@ -68,6 +70,7 @@ struct ContractFixtureTests {
         // Written by the pose engine itself (CREnginesTests/PoseGoldenFixtureTests).
         let r = try loadFixture("session-ondevice-pose")
         #expect(r.analysisVersion == "1.3")
+        #expect(r.input.capture == nil)
         #expect(r.engine.id == "ondevice-pose")
         #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation])
         #expect(r.deliveries.allSatisfy { $0.ball == nil && $0.shot == nil && $0.contact == nil })
@@ -120,6 +123,52 @@ struct ContractFixtureTests {
         #expect(r.status == .partiallyAnalyzed)
         #expect(!r.engine.capabilities.contains(.pitchLocation))
         #expect(r.deliveries.allSatisfy { $0.ball?.pitch == nil })
+    }
+}
+
+@Suite("Contract 1.3: capture (Camera Link)")
+struct CaptureContractTests {
+    @Test func importedNanoClipInTheFixture() throws {
+        let r = try loadFixture("session-machine-lhb")
+        #expect(r.analysisVersion == "1.3")
+        let c = try #require(r.input.capture)
+        #expect(c == CaptureInfo(source: .importedFile, cameraModel: "Osmo Nano", recordedFps: 240, fileFps: 30, lensMode: .standard))
+        #expect(c.slowMotionFactor == 8)
+        #expect(r.input.fps == c.recordedFps)   // input.fps is the true rate
+    }
+
+    @Test func olderResultsHaveNoCapture() throws {
+        #expect(try loadFixture("session-nets-pace-rhb").input.capture == nil)
+    }
+
+    @Test func roundTripKeepsEveryField() throws {
+        let c = CaptureInfo(source: .phone, cameraModel: "iPhone", recordedFps: 240, fileFps: 240, lensMode: .standard)
+        let back = try JSONDecoder().decode(CaptureInfo.self, from: JSONEncoder().encode(c))
+        #expect(back == c)
+        #expect(back.slowMotionFactor == 1)
+        let minimal = try JSONDecoder().decode(CaptureInfo.self, from: Data(#"{"source":"IMPORT"}"#.utf8))
+        #expect(minimal == CaptureInfo(source: .importedFile))
+        #expect(minimal.slowMotionFactor == 1)
+    }
+
+    @Test func unknownCaptureValuesDecodeAsUnknown() throws {
+        let c = try JSONDecoder().decode(CaptureInfo.self, from: Data(#"{"source":"DRONE","lensMode":"ANAMORPHIC"}"#.utf8))
+        #expect(c.source == .unknown)
+        #expect(c.lensMode == .unknown)
+        let w = try JSONDecoder().decode(AnalysisWarning.self, from: Data(#"{"code":"LENS_NOT_CORRECTED","message":"m"}"#.utf8))
+        #expect(w.code == .lensNotCorrected)
+    }
+
+    @Test func encodedResultWritesCaptureUnderInput() throws {
+        var r = try loadFixture("session-insufficient-data")
+        r.analysisVersion = AnalysisResult.currentVersion
+        r.input.capture = CaptureInfo(source: .importedFile, cameraModel: "Osmo Nano", recordedFps: 120, fileFps: 30, lensMode: .wide)
+        let json = try #require(try JSONSerialization.jsonObject(with: AnalysisResult.makeEncoder().encode(r)) as? [String: Any])
+        let capture = try #require((json["input"] as? [String: Any])?["capture"] as? [String: Any])
+        #expect(capture["source"] as? String == "IMPORT")
+        #expect(capture["lensMode"] as? String == "WIDE")
+        #expect(capture["recordedFps"] as? Double == 120)
+        #expect(try AnalysisResult.decode(from: AnalysisResult.makeEncoder().encode(r)) == r)
     }
 }
 

@@ -35,6 +35,7 @@ struct NewAnalysisScreen: View {
             let f = NewAnalysisFlow(env: env)
             flow = f
             consumePendingBatter()
+            await consumePendingCameraClip()
             if let path = LaunchOptions.importVideo {
                 // Copy so the flow can take ownership of the file like a real import.
                 let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("launch-\(UUID().uuidString).\((path as NSString).pathExtension)")
@@ -45,6 +46,8 @@ struct NewAnalysisScreen: View {
             }
         }
         .onChange(of: env.pendingAnalysisBatter) { consumePendingBatter() }
+        // The Home import card asked for a camera clip.
+        .task(id: env.cameraLink.pendingImport?.id) { await consumePendingCameraClip() }
         #if DEBUG
         .fullScreenCover(item: $calibrationDemo) { model in
             CalibrationScreen(model: model) { _ in calibrationDemo = nil }
@@ -65,6 +68,14 @@ struct NewAnalysisScreen: View {
     /// `-liveDemo`: live mode with a seeded stream of balls and no camera (UI tests).
     @State private var liveDemo = false
     #endif
+
+    /// The Home import card asked for a camera clip: copy it in, then the slow-motion question and setup.
+    private func consumePendingCameraClip() async {
+        guard let flow, let clip = env.cameraLink.pendingImport else { return }
+        env.cameraLink.pendingImport = nil
+        path = []
+        await flow.importFromLibrary(clip, library: env.cameraLink.library)
+    }
 
     /// A player profile asked for a new analysis of that player.
     private func consumePendingBatter() {
@@ -98,6 +109,11 @@ private struct FlowContent: View {
                                                               removal: .opacity))
         }
         .animation(reduceMotion ? CRMotion.reduced : CRMotion.sheet, value: flow.step)
+        .sheet(item: $flow.slowMotionQuestion) { q in
+            SlowMotionPrompt(question: q) { flow.answerSlowMotion($0) }
+                .presentationDetents([.medium, .large])
+                .interactiveDismissDisabled()
+        }
     }
 }
 
@@ -168,6 +184,9 @@ private struct SetupStep: View {
                     Text("This decides which measurements we can trust.").font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
                 }
 
+                // Cycle 3 #5: bowlers go straight into live mode with the speed goal.
+                SpeedGunEntryCard()
+
                 section("What do you want to measure?") {
                     GoalPicker(selected: flow.goal) { goal in
                         withAnimation(CRMotion.select) { flow.chooseGoal(goal) }
@@ -234,7 +253,8 @@ private struct SetupStep: View {
                     }
                 }
 
-                Button("Continue") { flow.go(to: .source) }
+                Button("Continue") { flow.continueFromSetup() }
+                    .accessibilityIdentifier("setup.continue")
                     .buttonStyle(CRPrimaryButtonStyle())
             }
             .padding(CRSpacing.m)

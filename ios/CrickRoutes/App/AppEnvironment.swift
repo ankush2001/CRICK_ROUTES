@@ -38,6 +38,8 @@ final class AppEnvironment {
     let matchAccess: MatchAccessStore
     /// Cloud sync and live following (stream M). `NoSyncService` unless cloud sign-in is on.
     let sync: any SyncService
+    /// Camera Link phase 1: the import card and clips waiting for the Analyse tab.
+    let cameraLink = CameraLinkCenter()
 
     init(engine: any AnalyticsEngine, sessions: any SessionRepository, store: LocalSessionStore,
          zones: ZoneClassifier, patterns: PatternEvaluator, scoring: ScoringStore,

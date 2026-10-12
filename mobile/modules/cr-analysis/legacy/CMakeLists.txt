@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(cr_lzfse C)
+add_library(cr_lzfse SHARED LzfseJNI.c lzfse/lzfse_decode.c lzfse/lzfse_decode_base.c lzfse/lzfse_fse.c lzfse/lzvn_decode_base.c)
+target_include_directories(cr_lzfse PRIVATE lzfse)
+set_target_properties(cr_lzfse PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED YES)

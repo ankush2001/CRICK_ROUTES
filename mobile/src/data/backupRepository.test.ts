@@ -1,0 +1,14 @@
+import {DatabaseSync} from 'node:sqlite';
+import {it,expect,beforeEach,afterEach} from 'vitest';
+import fixture from '../../../contract/scoring/fixtures/tie.json';
+import {decodeMatch,record} from '@crick-routes/core/src/scoring/match';
+import {backupRepository} from './backupRepository';
+import {matchRepository} from './matchRepository';
+import {rosterRepository} from './rosterRepository';
+import {sessionRepository} from './sessionRepository';
+import type {SqlDriver} from './teamRepository';
+let sql:DatabaseSync;let driver:SqlDriver;let backup:ReturnType<typeof backupRepository>;let matches:ReturnType<typeof matchRepository>;
+beforeEach(async()=>{sql=new DatabaseSync(':memory:');driver={async run(s,...p){return sql.prepare(s).run(...p);},async all<T>(s:string,...p:(string|number)[]){return sql.prepare(s).all(...p) as T[];}};matches=matchRepository(driver);await matches.initialize();await rosterRepository(driver).initialize();await sessionRepository(driver).initialize();backup=backupRepository(driver,async work=>{sql.exec('BEGIN');try{const result=await work(driver);sql.exec('COMMIT');return result;}catch(e){sql.exec('ROLLBACK');throw e;}});await backup.initialize();});afterEach(()=>sql.close());
+it('imports a native JSON scoring backup once and preserves a newer destination',async()=>{const m=decodeMatch({...fixture.match,events:[]});const value={players:m.players,teams:m.teams,matches:[m]};expect((await backup.restore(value)).importedMatches).toBe(1);const next=record(m,{type:'toss',winner:m.config.teamA,decision:'bat'});await matches.save(next,1);expect((await backup.restore(value)).conflicts).toContain(m.config.id);expect((await matches.get(m.config.id))!.match.events).toHaveLength(1);});
+it('rolls back an import if a later insert fails',async()=>{const m=decodeMatch({...fixture.match,events:[]});sql.exec("CREATE TRIGGER fail_restore BEFORE INSERT ON mobile_matches BEGIN SELECT RAISE(ABORT,'disk error'); END");await expect(backup.restore({players:m.players,teams:m.teams,matches:[m]})).rejects.toThrow();expect((await rosterRepository(driver).get()).players).toEqual([]);});
+it('exports data without local paths or credentials and keeps a pre-restore snapshot',async()=>{const m=decodeMatch({...fixture.match,events:[]});await backup.restore({players:m.players,teams:m.teams,matches:[m]});const data=await backup.exportData();expect(data.matches).toHaveLength(1);expect(JSON.stringify(data)).not.toContain('file://');expect(await backup.list()).toHaveLength(1);});

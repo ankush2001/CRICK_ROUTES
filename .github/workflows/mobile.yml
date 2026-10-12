@@ -1,0 +1,26 @@
+name: Shared mobile
+on:
+  pull_request:
+    paths: ['mobile/**', 'packages/**', 'contract/**', 'design/tokens.json', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/mobile.yml']
+  push:
+    branches: [main, feature/expo-migration]
+    paths: ['mobile/**', 'packages/**', 'contract/**', 'design/tokens.json', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/mobile.yml']
+jobs:
+  shared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @crick-routes/mobile test:screens
+      - run: pnpm --filter @crick-routes/mobile lint
+      - run: pnpm exec expo export --platform all
+        working-directory: mobile

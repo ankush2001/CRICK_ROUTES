@@ -12,6 +12,10 @@ public struct AnalysisContext: Sendable, Equatable {
     public var calibration: Calibration?
     /// Read from the file before upload; `nil` when unknown (e.g. demo sessions).
     public var video: VideoMetadata?
+    /// Contract 1.3 (Camera Link): the camera, true capture rate and lens mode, when known.
+    /// For conformed slow motion, `video.fps` is already the true rate and `video.durationSeconds`
+    /// the file's own duration; engines convert to real time with `capture.slowMotionFactor`.
+    public var capture: CaptureInfo?
     /// The ball being bowled, for the speed fit (docs/LIVE_SPEED.md §6); `nil` = not sure.
     /// Not in the contract: set by the app, read by the on-device engine.
     public var ballType: BallType? = nil
@@ -22,7 +26,7 @@ public struct AnalysisContext: Sendable, Equatable {
 
     public init(sessionId: String, mode: SessionMode, battingHand: BattingHand, captureProfile: CaptureProfile,
                 cameraPosition: CameraPosition, bowlers: [Bowler], calibration: Calibration? = nil,
-                video: VideoMetadata? = nil) {
+                video: VideoMetadata? = nil, capture: CaptureInfo? = nil) {
         self.sessionId = sessionId
         self.mode = mode
         self.battingHand = battingHand
@@ -31,6 +35,7 @@ public struct AnalysisContext: Sendable, Equatable {
         self.bowlers = bowlers
         self.calibration = calibration
         self.video = video
+        self.capture = capture
     }
 }
 

@@ -1,12 +1,17 @@
 # Analysis contract v1.3
 
+**1.3** (additive, 2026-10-06, Camera Lab, Camera Link phase 1): `input.capture` with `source`
+(`PHONE`/`IMPORT`), `cameraModel`, `recordedFps` (the true rate), `fileFps` and `lensMode`
+(`STANDARD`/`WIDE`/`UNKNOWN`); warning `LENS_NOT_CORRECTED`. When `recordedFps` is set,
+`input.fps` equals it; delivery timings stay in file (playback) seconds. `session-machine-lhb`
+now carries an Osmo Nano 8× capture. Engines on this contract write `"1.3"`.
+
 **1.3** (additive, 2026-10-06, Vision Lab, ball speed beta): `deliveries[].ball.speedRangeKph`
 (`[low, high]` km/h, the 95 % range of `speedKph`), `deliveries[].ball.speedMethod` (`BOUNCE_FIT`
 behind the bowler, `SIDE_ON_TIMING` side-on, not built yet) and warning `SPEED_NOT_MEASURABLE` (the
 balls named before the colon, or the whole video; the message says why). A non-simulated `speedKph`
 always comes with its range; `BALL_SPEED` is in `engine.capabilities` only when a speed was measured.
-**Merge note:** the Camera Link branch also bumps to 1.3 (`input.capture`, `LENS_NOT_CORRECTED`).
-The two sets are disjoint and both additive, so 1.3 is their union when both are on `main`.
+1.3 is the union of both additive sets (Camera Link capture and ball speed).
 
 **1.2** (additive, 2026-10-02, Vision Lab, pitch map phase 1): `deliveries[].ball.lengthM`, the
 bounce's distance from the batter's stumps (= `pitch.y`) for engines that measure length but not

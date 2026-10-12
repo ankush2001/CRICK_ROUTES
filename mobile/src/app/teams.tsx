@@ -1,4 +1,1 @@
-import PreviewScreen from "../features/PreviewScreen";
-export default function Screen() {
-  return <PreviewScreen tab="Teams" />;
-}
+export { default } from "../features/teams/TeamsScreen";

@@ -20,6 +20,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm --filter @crick-routes/mobile test:screens
       - run: pnpm --filter @crick-routes/mobile lint
       - run: pnpm exec expo export --platform all
         working-directory: mobile

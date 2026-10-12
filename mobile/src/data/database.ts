@@ -1,5 +1,12 @@
+import { preferencesRepository } from "./preferencesRepository";
 import { openDatabaseAsync } from "expo-sqlite";
+import { matchRepository } from "./matchRepository";
 import { teamRepository } from "./teamRepository";
+import { rosterRepository } from "./rosterRepository";
+import { sessionRepository } from "./sessionRepository";
+import { backupRepository, type Transaction } from "./backupRepository";
+import { syncRepository } from "./syncRepository";
+import { videoDraftRepository } from "./videoDraftRepository";
 let ready: ReturnType<typeof initialize> | undefined;
 async function initialize() {
   const db = await openDatabaseAsync("crick-routes-migration.db");
@@ -10,7 +17,72 @@ async function initialize() {
       db.getAllAsync<T>(sql, ...params),
   });
   await teams.initialize();
-  return { teams };
+  const matches = matchRepository({
+    run: (sql, ...params) => db.runAsync(sql, ...params),
+    all: <T>(sql: string, ...params: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...params),
+  });
+  await matches.initialize();
+  const roster = rosterRepository({
+    run: (sql, ...params) => db.runAsync(sql, ...params),
+    all: <T>(sql: string, ...params: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...params),
+  });
+  await roster.initialize(await teams.list());
+  const sessions = sessionRepository({
+    run: (sql, ...params) => db.runAsync(sql, ...params),
+    all: <T>(sql: string, ...params: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...params),
+  });
+  await sessions.initialize();
+  const transaction: Transaction = async (body) => {
+    let value: Awaited<ReturnType<typeof body>> | undefined;
+    await db.withExclusiveTransactionAsync(async (tx) => {
+      value = await body({
+        run: (sql, ...params) => tx.runAsync(sql, ...params),
+        all: <T>(sql: string, ...params: (string | number)[]) =>
+          tx.getAllAsync<T>(sql, ...params),
+      });
+    });
+    return value as Awaited<ReturnType<typeof body>>;
+  };
+  const backups = backupRepository(
+    {
+      run: (sql, ...params) => db.runAsync(sql, ...params),
+      all: <T>(sql: string, ...params: (string | number)[]) =>
+        db.getAllAsync<T>(sql, ...params),
+    },
+    transaction,
+  );
+  await backups.initialize();
+  const sync = syncRepository({
+    run: (sql, ...p) => db.runAsync(sql, ...p),
+    all: <T>(sql: string, ...p: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...p),
+  });
+  await sync.initialize();
+  const videoDrafts = videoDraftRepository({
+    run: (sql, ...p) => db.runAsync(sql, ...p),
+    all: <T>(sql: string, ...p: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...p),
+  });
+  await videoDrafts.initialize();
+  const preferences = preferencesRepository({
+    run: (sql, ...p) => db.runAsync(sql, ...p),
+    all: <T>(sql: string, ...p: (string | number)[]) =>
+      db.getAllAsync<T>(sql, ...p),
+  });
+  await preferences.initialize();
+  return {
+    teams,
+    matches,
+    roster,
+    sessions,
+    backups,
+    sync,
+    videoDrafts,
+    preferences,
+  };
 }
 export function database() {
   return (ready ??= initialize().catch((error) => {

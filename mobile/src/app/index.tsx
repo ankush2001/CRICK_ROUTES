@@ -1,4 +1,1 @@
-import PreviewScreen from "../features/PreviewScreen";
-export default function Screen() {
-  return <PreviewScreen tab="Home" />;
-}
+export {default} from "../features/home/HomeScreen";

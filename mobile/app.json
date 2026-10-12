@@ -3,20 +3,19 @@
     "name": "Crick Routes",
     "slug": "crick-routes",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.crickroutes.migration"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#092116",
+        "foregroundImage": "./assets/icon.png"
       },
+      "allowBackup": false,
       "predictiveBackGestureEnabled": false,
       "package": "app.crickroutes.migration"
     },
@@ -26,7 +25,9 @@
     ],
     "plugins": [
       "expo-sqlite",
-      "expo-router"
+      "expo-router",
+      "expo-video",
+      "expo-sharing"
     ],
     "scheme": "crickroutes-migration"
   }

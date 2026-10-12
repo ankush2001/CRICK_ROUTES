@@ -1,0 +1,13 @@
+import {it,expect} from 'vitest';
+import fixture from '../../../contract/scoring/fixtures/limited-overs-innings-pair.json';
+import {decodeMatch,record} from '../src/scoring/match';
+import {recoverJournal,recoverLegacyMatch} from '../src/scoring/legacy';
+const initial=decodeMatch({...fixture.match,events:[]});
+const snapshot=JSON.stringify({v:1,n:0,op:'snapshot',match:initial})+'\n';
+const event={type:'toss',winner:initial.config.teamA,decision:'bat'} as const;
+const append=JSON.stringify({v:1,n:1,op:'append',event})+'\n';
+it('recovers the last complete save and discards a torn tail',()=>{const result=recoverJournal(snapshot+append+'{"v":');expect(result.match?.events).toEqual([event]);expect(result.droppedTornTail).toBe(true);expect(result.isClean).toBe(true);});
+it('uses a clean newer journal over an older snapshot',()=>{expect(recoverLegacyMatch(initial,snapshot+append).match).toEqual(record(initial,event));});
+it('keeps a readable snapshot if journal has interior corruption',()=>{const current=record(initial,event);const result=recoverLegacyMatch(current,snapshot+'bad\n'+append);expect(result.match).toEqual(current);expect(result.source).toBe('snapshot');});
+it('recovers a damaged snapshot from valid journal prefix and flags damage',()=>{const result=recoverLegacyMatch('damaged',snapshot+'bad\n');expect(result.match).toEqual(initial);expect(result.warnings.length).toBeGreaterThan(0);});
+it('rejects impossible event counts and unsupported journal versions',()=>{expect(recoverJournal(snapshot+JSON.stringify({v:1,n:99,op:'append',event})+'\n').match?.events).toHaveLength(0);expect(recoverJournal(JSON.stringify({v:2,n:0,op:'snapshot',match:initial})+'\n').match).toBeNull();});

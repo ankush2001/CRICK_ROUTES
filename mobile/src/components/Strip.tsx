@@ -40,8 +40,8 @@ export function StripProgress({
       {width > 0 && (
         <Svg width={width} height={h}>
           <Rect x={0} y={4} width={width} height={h - 8} rx={4} fill={c.pitch} />
-          <Line x1={10} y1={4} x2={10} y2={h - 4} stroke={c.chalk} strokeWidth={1.5} />
-          <Line x1={width - 10} y1={4} x2={width - 10} y2={h - 4} stroke={c.chalk} strokeWidth={1.5} />
+          <Line x1={10} y1={4} x2={10} y2={h - 4} stroke={c.marker} strokeWidth={1.5} />
+          <Line x1={width - 10} y1={4} x2={width - 10} y2={h - 4} stroke={c.marker} strokeWidth={1.5} />
           <Line
             x1={x(0)}
             y1={h / 2}
@@ -54,7 +54,7 @@ export function StripProgress({
           />
           {Array.from({ length: steps }, (_, i) =>
             i === now ? null : (
-              <Circle key={i} cx={x(i)} cy={h / 2} r={2.5} fill={c.chalk} opacity={i < now ? 1 : 0.55} />
+              <Circle key={i} cx={x(i)} cy={h / 2} r={2.5} fill={i < now ? c.marker : "none"} stroke={c.marker} strokeWidth={1.2} />
             ),
           )}
           <Circle cx={x(now)} cy={h / 2} r={8} fill={withAlpha(c.accent, 0.4)} />
@@ -101,10 +101,10 @@ export function StripHero({ width = 120, height = 168 }: { width?: number; heigh
           d={`M${l(10)} 10 L${r(10)} 10 L${r(h - 10)} ${h - 10} L${l(h - 10)} ${h - 10} Z`}
           fill={c.pitch}
         />
-        <Line x1={l(28)} y1={28} x2={r(28)} y2={28} stroke={c.chalk} strokeWidth={1.5} />
-        <Line x1={l(h - 28)} y1={h - 28} x2={r(h - 28)} y2={h - 28} stroke={c.chalk} strokeWidth={1.5} />
+        <Line x1={l(28)} y1={28} x2={r(28)} y2={28} stroke={c.marker} strokeWidth={1.5} />
+        <Line x1={l(h - 28)} y1={h - 28} x2={r(h - 28)} y2={h - 28} stroke={c.marker} strokeWidth={1.5} />
         {[-5, 0, 5].map((dx) => (
-          <Circle key={dx} cx={w / 2 + dx} cy={18} r={1.6} fill={c.chalk} />
+          <Circle key={dx} cx={w / 2 + dx} cy={18} r={1.6} fill={c.marker} />
         ))}
       </Svg>
       <Animated.View style={{ position: "absolute", opacity: route }}>

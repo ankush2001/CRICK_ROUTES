@@ -51,4 +51,4 @@ Newest first. Votes: ✅ approve · 🔁 change · ❌ reject · ⛔ veto.
 | 2026-09-30 | Idea #21: own-clip highlight reel | 🔁 After pose and #19 | 🔁 Needs clip-to-ball time sync; effort 4 | ✅ Private by default | pending | Needs changes: later cycle |
 | 2026-09-30 | Merge the market analysis (PR #9) | — | — | — | ✅ | Docs only; CI green |
 | 2026-09-30 | Backend is Firebase with Google and phone sign-in | — | — | — | ✅ | See NEXT.md §2 |
-| 2026-09-30 | Train only on data we have rights to; no scraping | — | — | — | ✅ | See NEXT.md §3 guardrails |
+| 2026-09-30 | Train only on data we have rights to; no scraping | — | — | — | ✅ | See NEXT.md "Data guardrails" guardrails |

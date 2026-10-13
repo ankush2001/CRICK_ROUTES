@@ -147,7 +147,7 @@ technique video to match stats.
 ### The ideas, one by one
 
 Each idea has **Maya's honesty check**: Maya's published rules (DESIGN.md, DECISIONS.md,
-NEXT.md §3) applied to it. Maya confirms in review.
+NEXT.md "Data guardrails") applied to it. Maya confirms in review.
 
 **#22 Session goals.**
 - *Problem:* nets are aimless; nothing says whether the session did what you came for.

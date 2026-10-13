@@ -180,7 +180,8 @@ with a 2 px black stroke, no tints below 10% luminance difference.
 ### 2.2 Type scale
 
 **Fonts: the system fonts, nothing to license.** iOS: SF Pro for text and **SF Pro Rounded** for
-numbers (`fontFamily: "ui-rounded"` in React Native on iOS). Android: Roboto (the system font) with
+numbers (`fontFamily: "ui-rounded"` in React Native on iOS; check it on the first device build,
+and fall back to the default system font if it doesn't resolve). Android: Roboto (the system font) with
 tabular figures. All numerals use `fontVariant: ["tabular-nums"]` so scores don't jitter as they
 change.
 
@@ -489,6 +490,9 @@ which is the whole product in one picture.
 - No measured number without its `ConfidenceBadge`; scored records (runs, wickets) never get one.
 - Animations never imply precision: markers land where the data says; no animated counters for
   measured values (only for scored runs).
+- No celebration for a measured value: no "fastest ball!" burst, no speed confetti. Speeds stay
+  beta, ranged and unranked (DECISIONS 2026-10-06, honest-speed rules). Celebrations are for scored
+  events only (boundaries, wickets, milestones).
 
 ---
 

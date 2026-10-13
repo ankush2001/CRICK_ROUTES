@@ -30,6 +30,7 @@ import {
 } from "@crick-routes/core/src/scoring/match";
 import { database } from "../../data/database";
 import type { StoredMatch } from "../../data/matchRepository";
+import type { Preferences } from "../../data/preferencesRepository";
 import type {
   ScoringPlayer,
   ScoringTeam,
@@ -123,6 +124,8 @@ export default function MatchScreen() {
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [haptics, setHaptics] = useState(true),
+    [prefs, setPrefs] = useState<Preferences | null>(null),
+    [sunlightNow, setSunlightNow] = useState<boolean | null>(null),
     [moment, setMoment] = useState<Moment>(null);
   const [a, setA] = useState(""),
     [b, setB] = useState(""),
@@ -157,7 +160,10 @@ export default function MatchScreen() {
               );
             setTeams(data.roster.teams);
             setRosterPlayers(data.roster.players);
-            if (data.prefs) setHaptics(data.prefs.haptics);
+            if (data.prefs) {
+              setHaptics(data.prefs.haptics);
+              setPrefs(data.prefs);
+            }
           }
         })
         .catch((e) => {
@@ -233,6 +239,16 @@ export default function MatchScreen() {
     } catch (err) {
       setError(message(err));
     }
+  }
+  /** Sunlight mode is remembered on this phone; the scoring screen opens in it next time. */
+  function setSunlight(sunlight: boolean) {
+    setSunlightNow(sunlight);
+    if (!prefs) return;
+    const next = { ...prefs, sunlight };
+    setPrefs(next);
+    void database()
+      .then((db) => db.preferences.save(next))
+      .catch(() => setError("Sunlight mode changed for now but couldn't be saved."));
   }
   function undoLast() {
     if (!active) return;
@@ -322,6 +338,8 @@ export default function MatchScreen() {
         busy={busy}
         readOnly={readOnly}
         moment={moment}
+        sunlight={sunlightNow ?? prefs?.sunlight ?? false}
+        setSunlight={setSunlight}
         onEvent={event}
         onUndo={undoLast}
         onReload={reload}
@@ -472,11 +490,12 @@ function ScoringView(props: {
   onUndo: () => void;
   onReload: () => void;
   onBack: () => void;
+  sunlight: boolean;
+  setSunlight: (v: boolean) => void;
 }) {
-  const [sunlight, setSunlight] = useState(false);
   return (
-    <ThemeOverride palette={sunlight ? "sunlight" : null}>
-      <ScoringBody {...props} sunlight={sunlight} setSunlight={setSunlight} />
+    <ThemeOverride palette={props.sunlight ? "sunlight" : null}>
+      <ScoringBody {...props} />
     </ThemeOverride>
   );
 }
@@ -493,10 +512,7 @@ function ScoringBody({
   onBack,
   sunlight,
   setSunlight,
-}: Parameters<typeof ScoringView>[0] & {
-  sunlight: boolean;
-  setSunlight: (v: boolean) => void;
-}) {
+}: Parameters<typeof ScoringView>[0]) {
   const t = useTheme(),
     c = t.color;
   const m = stored.match,

@@ -17,15 +17,25 @@ it("defaults to private recording retention and validates persisted analysis pre
       defaultHand: "RIGHT",
       autoSavePhotos: false,
       haptics: true,
+      sunlight: false,
     });
     await r.save({ defaultHand: "LEFT", autoSavePhotos: true });
     expect(await r.get()).toEqual({
       defaultHand: "LEFT",
       autoSavePhotos: true,
       haptics: true,
+      sunlight: false,
     });
     await r.save({ defaultHand: "LEFT", autoSavePhotos: true, haptics: false });
     expect((await r.get()).haptics).toBe(false);
+    await r.save({ ...(await r.get()), sunlight: true });
+    expect(await r.get()).toMatchObject({ haptics: false, sunlight: true });
+    // A save from before Sunlight mode existed reads as off.
+    await r.save({ defaultHand: "LEFT", autoSavePhotos: true });
+    expect((await r.get()).sunlight).toBe(false);
+    await expect(
+      r.save({ defaultHand: "LEFT", autoSavePhotos: true, sunlight: "yes" as unknown as boolean }),
+    ).rejects.toThrow();
     await expect(
       r.save({ defaultHand: "other" as "LEFT", autoSavePhotos: true }),
     ).rejects.toThrow();

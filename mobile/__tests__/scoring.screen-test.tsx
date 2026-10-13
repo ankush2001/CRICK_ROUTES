@@ -1,7 +1,8 @@
 import React from "react";
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react-native";
-import { AccessibilityInfo, Alert } from "react-native";
+import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
+import { day, sunlight } from "../src/design/palette";
 import * as Haptics from "expo-haptics";
 import { createMatch } from "../src/features/matches/matchSetup";
 import { record, type Match } from "@crick-routes/core/src/scoring/match";
@@ -26,7 +27,8 @@ jest.mock("expo-haptics", () => ({
 const mockSave = jest.fn<(match: Match, revision: number) => Promise<number>>();
 let mockMatch: Match;
 let mockParams: { matchId?: string } = {};
-let mockPrefs: { haptics: boolean } | null = null;
+let mockPrefs: { haptics: boolean; sunlight?: boolean } | null = null;
+const mockPrefSave = jest.fn(async (p: unknown) => p);
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
   useLocalSearchParams: () => mockParams,
@@ -43,7 +45,12 @@ jest.mock("../src/data/database", () => ({
       get: async () => ({ teams: mockMatch.teams, players: mockMatch.players, revision: 1 }),
     },
     ...(mockPrefs
-      ? { preferences: { get: async () => ({ defaultHand: "RIGHT", autoSavePhotos: false, ...mockPrefs }) } }
+      ? {
+          preferences: {
+            get: async () => ({ defaultHand: "RIGHT", autoSavePhotos: false, sunlight: false, ...mockPrefs }),
+            save: (p: unknown) => mockPrefSave(p),
+          },
+        }
       : {}),
   }),
 }));
@@ -55,6 +62,7 @@ beforeEach(() => {
   mockParams = {};
   mockPrefs = null;
   notify.mockClear();
+  mockPrefSave.mockClear();
   mockSave.mockReset();
   mockSave.mockResolvedValue(2);
   mockMatch = createMatch({
@@ -204,5 +212,29 @@ describe("scoring keypad, announcements and haptics", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Four" }));
     await waitFor(() => expect(mockSave).toHaveBeenCalled());
     expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe("Sunlight mode is remembered on this phone", () => {
+  const scoreColour = () => StyleSheet.flatten(screen.getByText("0/0").props.style).color;
+  it("opens scoring in Sunlight when it was on last time", async () => {
+    mockPrefs = { haptics: true, sunlight: true };
+    await open();
+    expect(scoreColour()).toBe(sunlight.textPrimary);
+  });
+  it("opens in the normal palette when it was off", async () => {
+    mockPrefs = { haptics: true, sunlight: false };
+    await open();
+    expect(scoreColour()).toBe(day.textPrimary); // the test renderer reports light mode
+  });
+  it("saves the Match actions toggle", async () => {
+    mockPrefs = { haptics: true, sunlight: false };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "More actions" }));
+    await fireEvent(screen.getByLabelText("Sunlight mode"), "valueChange", true);
+    await waitFor(() =>
+      expect(mockPrefSave).toHaveBeenCalledWith(expect.objectContaining({ sunlight: true, haptics: true })),
+    );
+    expect(scoreColour()).toBe(sunlight.textPrimary);
   });
 });

@@ -4,23 +4,33 @@ export interface Preferences {
   autoSavePhotos: boolean;
   /** Scoring haptics for boundaries and wickets. Missing in older saves: on. */
   haptics: boolean;
+  /** Scoring screen in Sunlight mode, remembered on this phone. Missing in older saves: off. */
+  sunlight: boolean;
 }
+/** What callers may save: fields added after the first release are optional. */
+export type PreferencesInput = Omit<Preferences, "haptics" | "sunlight"> & {
+  haptics?: boolean;
+  sunlight?: boolean;
+};
 const defaults: Preferences = {
   defaultHand: "RIGHT",
   autoSavePhotos: false,
   haptics: true,
+  sunlight: false,
 };
-function valid(value: Omit<Preferences, "haptics"> & { haptics?: boolean }) {
+function valid(value: PreferencesInput): Preferences {
   if (
     !["RIGHT", "LEFT"].includes(value.defaultHand) ||
     typeof value.autoSavePhotos !== "boolean" ||
-    (value.haptics !== undefined && typeof value.haptics !== "boolean")
+    (value.haptics !== undefined && typeof value.haptics !== "boolean") ||
+    (value.sunlight !== undefined && typeof value.sunlight !== "boolean")
   )
     throw new Error("Invalid app settings.");
   return {
     defaultHand: value.defaultHand,
     autoSavePhotos: value.autoSavePhotos,
     haptics: value.haptics ?? true,
+    sunlight: value.sunlight ?? false,
   };
 }
 export function preferencesRepository(db: SqlDriver) {
@@ -36,7 +46,7 @@ export function preferencesRepository(db: SqlDriver) {
       );
       return row ? valid(JSON.parse(row.payload)) : { ...defaults };
     },
-    async save(value: Omit<Preferences, "haptics"> & { haptics?: boolean }) {
+    async save(value: PreferencesInput) {
       const data = valid(value);
       await db.run(
         "INSERT INTO mobile_preferences(id,payload) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",

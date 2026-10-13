@@ -41,14 +41,21 @@
       super.init(appContext: appContext)
       preview.videoGravity = .resizeAspect
       layer.addSublayer(preview)
+      // Observers are delivered on the main queue; Swift cannot see that through the closure type.
+      nonisolated(unsafe) weak var owner = self
       observers.append(
         NotificationCenter.default.addObserver(
           forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
-        ) { [weak self] _ in Task { @MainActor in await self?.close() } })
+        ) { _ in
+          MainActor.assumeIsolated {
+            guard let owner else { return }
+            Task { await owner.close() }
+          }
+        })
       observers.append(
         NotificationCenter.default.addObserver(
           forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in Task { @MainActor in self?.updateThermal() } })
+        ) { _ in MainActor.assumeIsolated { owner?.updateThermal() } })
     }
     override func layoutSubviews() {
       super.layoutSubviews()

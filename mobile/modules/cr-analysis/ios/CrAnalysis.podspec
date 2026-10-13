@@ -12,6 +12,6 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   %w[CRContract CRDomain CREngines CRPoseVision CRBallVision].each { |name| s.dependency name }
   s.source_files = '**/*.swift'
-  s.frameworks = 'Compression'
+  s.libraries = 'compression'
   s.swift_version = '6.0'
 end

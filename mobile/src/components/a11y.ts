@@ -9,6 +9,12 @@ export function announce(message: string): void {
   if (message) AccessibilityInfo.announceForAccessibility(message);
 }
 
+/** Moves screen-reader focus to a mounted element (a panel's heading), if there is one. */
+export function focusOn(element: Parameters<typeof findNodeHandle>[0] | null | undefined): void {
+  const handle = element ? findNodeHandle(element) : null;
+  if (handle) AccessibilityInfo.setAccessibilityFocus(handle);
+}
+
 /** Moves screen-reader focus to the returned ref when the component appears (opened panels). */
 export function useFocusOnMount<T extends View>() {
   const ref = useRef<T>(null);

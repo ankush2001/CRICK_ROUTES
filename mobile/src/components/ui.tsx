@@ -1,5 +1,12 @@
-import { useEffect, type PropsWithChildren, type ReactNode } from "react";
 import {
+  useEffect,
+  useRef,
+  useState as useStateSafe,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
+import {
+  AccessibilityInfo,
   Pressable,
   ScrollView,
   Switch,
@@ -15,7 +22,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { target, useTheme, withAlpha } from "../design";
 import { Icon, type IconName } from "./Icon";
-import { StripHero } from "./Strip";
+import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
+import { focusOn } from "./a11y";
 import { announce } from "./a11y";
 
 /**
@@ -87,8 +95,11 @@ export function Card({
   microColor,
   stripe,
   style,
+  focusOnMount = false,
   children,
 }: PropsWithChildren<{
+  /** Moves VoiceOver focus to the title when the card appears (opened panels, A11Y M7). */
+  focusOnMount?: boolean;
   title?: string;
   /** Uppercase label above the title ("LIVE MATCH", "TRAINING FOCUS"). */
   micro?: string;
@@ -98,6 +109,10 @@ export function Card({
   style?: StyleProp<ViewStyle>;
 }>) {
   const t = useTheme();
+  const heading = useRef<Text>(null);
+  useEffect(() => {
+    if (focusOnMount) focusOn(heading.current);
+  }, [focusOnMount]);
   return (
     <View
       style={[
@@ -138,6 +153,7 @@ export function Card({
           {!!micro && <MicroLabel color={microColor}>{micro}</MicroLabel>}
           {!!title && (
             <Text
+              ref={heading}
               accessibilityRole="header"
               style={[t.type.title2, { color: t.color.textPrimary }]}
             >
@@ -766,8 +782,14 @@ export function Tag({
 export function EmptyState({
   title,
   message,
+  art = "strip",
   children,
-}: PropsWithChildren<{ title: string; message: string }>) {
+}: PropsWithChildren<{
+  title: string;
+  message: string;
+  /** A different drawing per screen; the strip by default. */
+  art?: EmptyArtKind;
+}>) {
   const t = useTheme();
   return (
     <View
@@ -782,7 +804,7 @@ export function EmptyState({
         borderColor: t.color.stroke,
       }}
     >
-      <StripHero width={96} height={132} />
+      <EmptyArt kind={art} size={art === "strip" ? 120 : 104} />
       <Text
         accessibilityRole="header"
         style={[t.type.headline, { color: t.color.textPrimary, textAlign: "center" }]}
@@ -814,4 +836,131 @@ export function Row({
       {children}
     </View>
   );
+}
+
+/**
+ * A segmented control ("Pitch map · Deliveries · Skills"). Each segment is a 48 pt button
+ * with its selected state spoken; the row wraps at large text sizes.
+ */
+export function Segmented<T extends string>({
+  label,
+  values,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  values: readonly { id: T; name: string }[];
+  selected: T;
+  onSelect: (id: T) => void;
+}) {
+  const t = useTheme(),
+    c = t.color;
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        padding: 4,
+        gap: 4,
+        borderRadius: t.radius.control + 4,
+        backgroundColor: c.surfaceHigh,
+      }}
+    >
+      {values.map((v) => {
+        const on = v.id === selected;
+        return (
+          <Pressable
+            key={v.id}
+            accessibilityRole="tab"
+            accessibilityLabel={v.name}
+            accessibilityState={{ selected: on }}
+            onPress={() => onSelect(v.id)}
+            style={({ pressed }) => ({
+              flexGrow: 1,
+              minHeight: target.min - 4,
+              paddingHorizontal: t.space.s,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: t.radius.control,
+              backgroundColor: on ? c.surface : "transparent",
+              borderWidth: on ? 1 : 0,
+              borderColor: c.stroke,
+              opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Text
+              style={[
+                t.type.callout,
+                { color: on ? c.textPrimary : c.textSecondary, fontWeight: on ? "700" : "500" },
+              ]}
+            >
+              {v.name}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A short numbered guide ("1 Set up · 2 Record · 3 Analyse"): steps with an icon each. */
+export function StepGuide({
+  steps,
+}: {
+  steps: readonly { icon: IconName; title: string; caption: string }[];
+}) {
+  const t = useTheme(),
+    c = t.color;
+  return (
+    <View style={{ gap: t.space.s }}>
+      {steps.map((step, i) => (
+        <View
+          key={step.title}
+          accessible
+          accessibilityLabel={`Step ${i + 1} of ${steps.length}: ${step.title}. ${step.caption}`}
+          style={{ flexDirection: "row", gap: t.space.s, alignItems: "flex-start" }}
+        >
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: c.surfaceHigh,
+            }}
+          >
+            <Icon name={step.icon} size={22} color={c.textPrimary} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[t.type.headline, { color: c.textPrimary }]}>
+              {`${i + 1}. ${step.title}`}
+            </Text>
+            <Text style={[t.type.callout, { color: c.textSecondary }]}>{step.caption}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** True while VoiceOver or TalkBack is running. */
+export function useScreenReader(): boolean {
+  const [on, setOn] = useStateSafe(false);
+  useEffect(() => {
+    let live = true;
+    void AccessibilityInfo.isScreenReaderEnabled()
+      .then((v) => {
+        if (live) setOn(v);
+      })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener("screenReaderChanged", setOn);
+    return () => {
+      live = false;
+      sub?.remove();
+    };
+  }, [setOn]);
+  return on;
 }

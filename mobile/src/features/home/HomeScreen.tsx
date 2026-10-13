@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { replay } from "@crick-routes/core/src/scoring/match";
@@ -17,6 +17,9 @@ import {
   MicroLabel,
 } from "../../components/ui";
 import { BallGlyph } from "../../components/BallGlyph";
+import { ConfidenceBadge } from "../../components/ConfidenceBadge";
+import type { ConfidenceLevel } from "../../components/confidence";
+import { netsMiddle, type NetsMiddle } from "./netsMiddle";
 import { Icon, type IconName } from "../../components/Icon";
 import { spokenOvers, spokenScore } from "../../components/a11y";
 import { useTheme, withAlpha } from "../../design";
@@ -78,6 +81,10 @@ export default function HomeScreen() {
     }, []),
   );
   const active = matches.filter((m) => !replay(m.match).result);
+  const link = netsMiddle(
+    sessions,
+    matches.map((m) => m.match),
+  );
   // With no live match, the tile for whatever the player did last is the primary action.
   const lastMatch = matches.map((m) => m.match.config.date).sort().at(-1) ?? "",
     lastSession = sessions.map((s) => s.result.createdAt).sort().at(-1) ?? "",
@@ -98,6 +105,7 @@ export default function HomeScreen() {
       {active.map((m, i) => (
         <LiveMatchCard key={m.match.config.id} stored={m} primary={i === 0} />
       ))}
+      {link && <NetsMiddleCard link={link} />}
       <Row gap={t.space.s} style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
         <Tile
           icon="matches"
@@ -304,5 +312,62 @@ function SessionRow({ session: s }: { session: Session }) {
         router.navigate({ pathname: "/analysis", params: { sessionId: s.id } })
       }
     />
+  );
+}
+
+/** Nets ↔ middle: the latest net-session focus beside how the same batter gets out. */
+function NetsMiddleCard({ link }: { link: NetsMiddle }) {
+  const t = useTheme(),
+    c = t.color;
+  const half = (children: React.ReactNode) => (
+    <View style={{ flex: 1, minWidth: 140, gap: 6 }}>{children}</View>
+  );
+  return (
+    <Card micro="Nets ↔ middle" title={link.batterName}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: t.space.m, alignItems: "flex-start" }}>
+        {half(
+          <>
+            <MicroLabel>From the nets</MicroLabel>
+            {link.nets ? (
+              <>
+                <Text style={[t.type.headline, { color: c.textPrimary }]}>{link.nets.title}</Text>
+                <ConfidenceBadge
+                  level={link.nets.confidence.toLowerCase() as ConfidenceLevel}
+                  sampleSize={link.nets.sampleSize}
+                />
+              </>
+            ) : (
+              <Body size="callout">No focus area in the latest net session yet.</Body>
+            )}
+          </>,
+        )}
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: c.pitch }}
+        />
+        {half(
+          <>
+            <MicroLabel>In matches</MicroLabel>
+            {link.middle ? (
+              <Text style={[t.type.headline, { color: c.textPrimary }]}>
+                {`Out ${link.middle.howOut} in ${link.middle.count} of the last ${link.middle.of} ${link.middle.of === 1 ? "dismissal" : "dismissals"}`}
+              </Text>
+            ) : (
+              <Body size="callout">Score your next match to link it to this session.</Body>
+            )}
+          </>,
+        )}
+      </View>
+      {!!link.nets && link.nets.evidence > 0 && (
+        <Button
+          icon="play"
+          title={`Review the ${link.nets.evidence} ${link.nets.evidence === 1 ? "ball" : "balls"}`}
+          onPress={() =>
+            router.navigate({ pathname: "/analysis", params: { sessionId: link.nets!.sessionId } })
+          }
+        />
+      )}
+    </Card>
   );
 }

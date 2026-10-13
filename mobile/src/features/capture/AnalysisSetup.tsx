@@ -1,3 +1,4 @@
+import { floodlit } from "../../design/palette";
 import { hydrateAnalysisSetup } from "./analysisResources";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -354,12 +355,12 @@ function AnalysisSetupSession({
                       width: 20,
                       height: 20,
                       borderRadius: 10,
-                      backgroundColor: "#C3F953",
+                      backgroundColor: floodlit.accent,
                       borderWidth: 1,
-                      borderColor: "#101820",
+                      borderColor: floodlit.onAccent,
                     }}
                   >
-                    <Text style={{ textAlign: "center", color: "#101820" }}>
+                    <Text allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
                       {index + 1}
                     </Text>
                   </View>

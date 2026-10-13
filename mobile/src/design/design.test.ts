@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { floodlit, day, sunlight, withAlpha, type Palette } from "./palette";
 import { feedbackFor } from "./scoringFeedback";
 import { describeBall } from "../components/ballNotation";
+import { aggregateLevel, confidenceText, singleLevel } from "../components/confidence";
 
 /** WCAG 2.x relative luminance and contrast for solid #RRGGBB colours. */
 function luminance(hex: string) {
@@ -72,6 +73,26 @@ describe("scoring haptics decision", () => {
     expect(feedbackFor({ type: "ball", extra: "bye", extraRuns: 4, isBoundary: true })).toBeNull();
     expect(feedbackFor({ type: "swapStrike" })).toBeNull();
     expect(feedbackFor({ type: "endInnings" })).toBeNull();
+  });
+});
+
+describe("confidence words", () => {
+  it("takes levels from the domain and says the sample size", () => {
+    expect(aggregateLevel(18, 0.7)).toBe("medium");
+    expect(aggregateLevel(25, 0.85)).toBe("high");
+    expect(aggregateLevel(4, 0.9)).toBe("low");
+    expect(aggregateLevel(0, 0.9)).toBe("notMeasurable");
+    expect(singleLevel(0.59)).toBe("low");
+    expect(singleLevel(0.8)).toBe("high");
+    expect(confidenceText("medium", 18)).toMatchObject({
+      shown: "Medium · 18 balls",
+      spoken: "Medium confidence, based on 18 balls",
+      bars: 2,
+    });
+    expect(confidenceText("notMeasurable").spoken).toBe("Not measurable");
+    expect(confidenceText("high", 1, true).spoken).toBe(
+      "High confidence, based on 1 ball. Simulated",
+    );
   });
 });
 

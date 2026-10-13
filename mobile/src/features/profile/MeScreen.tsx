@@ -3,7 +3,7 @@ import { contacts } from "../../data/cloudContactsNative";
 import { deleteOwnedVideo, shareJSON } from "../../data/portableFiles";
 import { pickBackup } from "../../data/legacyBackup";
 import { useCallback, useRef, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { progressTrends } from "@crick-routes/core/src/analysis";
@@ -15,7 +15,12 @@ import {
   Choices,
   ErrorText,
   Field,
+  IconButton,
+  ListRow,
+  SectionHeader,
 } from "../../components/ui";
+import { ConfidenceBadge } from "../../components/ConfidenceBadge";
+import type { ConfidenceLevel } from "../../components/confidence";
 import { database } from "../../data/database";
 import { auth } from "../../data/auth";
 import type { AccountBook } from "../../data/authService";
@@ -28,6 +33,8 @@ import {
 } from "../../data/firebaseAuth";
 import type { Session } from "../../data/sessionRepository";
 export default function MeScreen() {
+  // When the screen opened: a backup older than a week makes "Keep a backup" the primary.
+  const [openedAt] = useState(() => Date.now());
   const [book, setBook] = useState<AccountBook | null>(null),
     [name, setName] = useState(""),
     [phone, setPhone] = useState(""),
@@ -102,15 +109,13 @@ export default function MeScreen() {
     setPlayers((await db.roster.get()).players);
   }
   return (
-    <Screen title="Me">
-      <Button
-        title="Contacts & invitations"
-        onPress={() => router.push("/contacts")}
-      />
-      <Button
-        title="Settings & videos"
-        onPress={() => router.push("/settings")}
-      />
+    <Screen
+      title="Me"
+      eyebrow={current ? "Local profile" : undefined}
+      trailing={
+        <IconButton icon="settings" label="Settings & videos" onPress={() => router.push("/settings")} />
+      }
+    >
       <ErrorText message={error} />
       {!!notice && <Body>{notice}</Body>}
       {busy && <Body>Saving…</Body>}
@@ -118,6 +123,7 @@ export default function MeScreen() {
         <Body>Local profiles work offline. Cloud sign-in is separate.</Body>
         {current && cloudConfigured() && (
           <Button
+            icon="shield"
             title="Sign in with Google"
             disabled={busy}
             onPress={() =>
@@ -152,6 +158,8 @@ export default function MeScreen() {
           maxLength={80}
         />
         <Button
+          variant={book?.accounts.length ? "secondary" : "primary"}
+          icon="plus"
           title="Create local profile"
           disabled={busy || !name.trim()}
           onPress={() =>
@@ -210,6 +218,7 @@ export default function MeScreen() {
               }
             />
             <Button
+              variant="destructive"
               title="Delete account and data"
               disabled={busy}
               onPress={() =>
@@ -287,9 +296,17 @@ export default function MeScreen() {
           </>
         )}
       </Card>
-      <Button
+      <SectionHeader title="Sharing & cloud" />
+      <ListRow
+        icon="share"
         title="Cloud sync, collaboration & follow"
+        caption="Optional. Your data stays on this phone without it."
         onPress={() => router.navigate("/cloud")}
+      />
+      <ListRow
+        icon="teams"
+        title="Contacts & invitations"
+        onPress={() => router.push("/contacts")}
       />
       <Card title="Cloud sign-in">
         {!cloudConfigured() ? (
@@ -310,6 +327,9 @@ export default function MeScreen() {
               label="Phone number with country code"
               value={phone}
               onChangeText={setPhone}
+              keyboardType="phone-pad"
+              textContentType="telephoneNumber"
+              autoComplete="tel"
             />
             <Button
               title="Send verification SMS"
@@ -328,6 +348,9 @@ export default function MeScreen() {
                   label="Verification code"
                   value={code}
                   onChangeText={setCode}
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  autoComplete="sms-otp"
                 />
                 <Button
                   title="Verify phone"
@@ -360,14 +383,21 @@ export default function MeScreen() {
               <Card key={t.id} title={t.title}>
                 {t.points.length ? (
                   <>
-                    <Body>
-                      {t.points
-                        .map(
-                          (p) =>
-                            `${new Date(p.date).toLocaleDateString()}: ${p.score}/100 (${p.sampleSize} balls, ${p.confidence.toLowerCase()} confidence)`,
-                        )
-                        .join("\n")}
-                    </Body>
+                    {t.points.map((p, i) => (
+                      <View
+                        key={i}
+                        style={{ flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" }}
+                      >
+                        <Body size="callout" tone="primary" style={{ minWidth: 72 }}>
+                          {new Date(p.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                        </Body>
+                        <Body size="headline" tone="primary">{`${p.score}/100`}</Body>
+                        <ConfidenceBadge
+                          level={p.confidence.toLowerCase() as ConfidenceLevel}
+                          sampleSize={p.sampleSize}
+                        />
+                      </View>
+                    ))}
                     <Body>
                       {t.comparable
                         ? `${t.change === 0 ? "Level" : `${t.change! > 0 ? "Up" : "Down"} ${Math.abs(t.change!)} points`} from first to latest measured session.`
@@ -389,6 +419,7 @@ export default function MeScreen() {
           </>
         )}
       </Card>
+      <SectionHeader title="Your data" />
       <Card title="Backups & restore">
         <Body>
           Portable JSON backups include teams, players, matches and analysis.
@@ -396,6 +427,7 @@ export default function MeScreen() {
           existing records when they differ.
         </Body>
         <Button
+          icon="share"
           title="Export portable backup"
           disabled={busy}
           onPress={() =>
@@ -408,6 +440,13 @@ export default function MeScreen() {
           }
         />
         <Button
+          variant={
+            !backups.length ||
+            openedAt - new Date(backups[0]!.createdAt).getTime() > 7 * 86400000
+              ? "primary"
+              : "secondary"
+          }
+          icon="shield"
           title="Keep a backup on this phone"
           disabled={busy}
           onPress={() =>

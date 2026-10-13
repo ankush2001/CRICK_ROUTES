@@ -1,3 +1,4 @@
+import { floodlit } from "../../design/palette";
 import { File } from "expo-file-system";
 import {
   prepareBallAnalysis,
@@ -376,10 +377,10 @@ export function LiveCapturePanel({
                     width: 20,
                     height: 20,
                     borderRadius: 10,
-                    backgroundColor: "#C3F953",
+                    backgroundColor: floodlit.accent,
                   }}
                 >
-                  <Text style={{ textAlign: "center", color: "#101820" }}>
+                  <Text allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
                     {i + 1}
                   </Text>
                 </View>

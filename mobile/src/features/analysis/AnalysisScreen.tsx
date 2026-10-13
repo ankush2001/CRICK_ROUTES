@@ -27,7 +27,15 @@ import {
   Field,
   Choices,
   ErrorText,
+  ListRow,
+  Row,
+  SectionHeader,
+  Tag,
+  EmptyState,
 } from "../../components/ui";
+import { ConfidenceBadge } from "../../components/ConfidenceBadge";
+import { aggregateLevel } from "../../components/confidence";
+import { useTheme, withAlpha } from "../../design";
 import { database } from "../../data/database";
 import type { Session } from "../../data/sessionRepository";
 import {
@@ -37,6 +45,16 @@ import {
   deleteOwnedVideo,
 } from "../../data/portableFiles";
 import sample from "../../../../contract/fixtures/session-nets-pace-rhb.json";
+const statusWords: Record<string, string> = {
+  UPLOADED: "Saving didn't finish",
+  QUEUED: "Analysis didn't finish",
+  PROCESSING: "Analysis didn't finish",
+  PARTIALLY_ANALYZED: "Partly analysed",
+  COMPLETED: "Analysed",
+  FAILED: "Analysis failed",
+  LOW_CONFIDENCE: "Low confidence",
+  INSUFFICIENT_DATA: "Too few balls to analyse",
+};
 export default function AnalysisScreen() {
   const { sessionId, deliveryId, batterId } = useLocalSearchParams<{
     sessionId?: string;
@@ -162,6 +180,8 @@ export default function AnalysisScreen() {
       {active && result ? (
         <>
           <Button
+            variant="quiet"
+            icon="chevronLeft"
             title="All sessions"
             disabled={busy}
             onPress={() => {
@@ -170,24 +190,28 @@ export default function AnalysisScreen() {
               setDrill(null);
             }}
           />
-          <Card title={active.title}>
-            <Body>
+          <Card title={active.title} micro={statusWords[active.result.status] ?? "Session"}>
+            <Row>
+              {active.result.engine.isSimulated && <Tag kind="simulated" />}
+              <ConfidenceBadge
+                level={aggregateLevel(result.usableDeliveries, active.result.overallConfidence)}
+                sampleSize={result.usableDeliveries}
+                simulated={active.result.engine.isSimulated}
+              />
+            </Row>
+            <Body size="callout">
               {active.result.engine.isSimulated
-                ? "SIMULATED ANALYSIS · example data"
-                : "Analysis from " + active.result.engine.id}
+                ? "Example data from the simulated engine, not your batting."
+                : "Analysed on this phone (" + active.result.engine.id + ")."}
             </Body>
-            <Body>
+            <Body size="caption">
               {new Date(active.result.createdAt).toLocaleString()} ·{" "}
               {result.usableDeliveries} usable deliveries ·{" "}
               {active.result.input.fps} fps
             </Body>
-            <Body>
-              {active.result.status} · Confidence{" "}
-              {Math.round(active.result.overallConfidence * 100)}%
-            </Body>
             {active.result.warnings.map((w, i) => (
-              <Body key={i}>
-                {w.code}: {w.message}
+              <Body key={i} tone="warning" size="callout">
+                {w.message}
               </Body>
             ))}
             <Choices
@@ -200,6 +224,7 @@ export default function AnalysisScreen() {
               }
             />
             <Button
+              icon="share"
               title="Export analysis JSON"
               disabled={busy}
               onPress={() =>
@@ -236,6 +261,7 @@ export default function AnalysisScreen() {
           {active.videoUri && (
             <>
               <Button
+                icon="camera"
                 title="Save video to Photos"
                 disabled={busy}
                 onPress={() =>
@@ -248,6 +274,7 @@ export default function AnalysisScreen() {
                 videoUri={active.videoUri}
               />
               <Button
+                icon="share"
                 title="Export video"
                 disabled={busy}
                 onPress={() => void run(() => exportVideo(active.videoUri!))}
@@ -271,12 +298,13 @@ export default function AnalysisScreen() {
             />
           ) : null}
           <Card title="Pitch map">
-            <Body>
+            <Body size="callout">
               Off side is shown on the right for both batting hands. Tap a point
-              to review the delivery.
+              to review the delivery. Hollow points are low confidence.
             </Body>
             <PitchMap
               deliveries={active.result.deliveries}
+              selected={chosen?.id}
               select={setDelivery}
             />
           </Card>
@@ -363,19 +391,22 @@ export default function AnalysisScreen() {
               ))}
               <Body>Target: {chosenDrill.target}</Body>
               <Body>Track: {chosenDrill.track.join(" · ")}</Body>
-              <Button title="Close drill" onPress={() => setDrill(null)} />
+              <Button variant="quiet" title="Close drill" onPress={() => setDrill(null)} />
             </Card>
           )}
           <Card title="Review deck">
             {active.result.deliveries.map((d) => (
-              <Button
+              <ListRow
                 key={d.id}
-                title={`Ball ${d.index} · ${d.shot?.type?.value ?? "Unknown shot"} · ${d.reviewState.toLowerCase()}`}
+                icon="ball"
+                title={`Ball ${d.index} · ${words(d.shot?.type?.value) || "Unknown shot"}`}
+                caption={words(d.reviewState)}
                 onPress={() => setDelivery(d.id)}
               />
             ))}
           </Card>
           <Button
+            variant="destructive"
             title="Delete session"
             disabled={busy}
             onPress={() =>
@@ -406,10 +437,7 @@ export default function AnalysisScreen() {
         </>
       ) : (
         <>
-          <Button
-            title="Live bowling speed camera"
-            onPress={() => router.push("/live-capture")}
-          />
+          <SectionHeader title="New session" />
           <CapturePanel
             onVideo={async (uri) => {
               await keepVideo(uri);
@@ -424,6 +452,8 @@ export default function AnalysisScreen() {
             }}
           />
           <Button
+            variant={drafts.length ? "secondary" : "primary"}
+            icon="plus"
             title="Import video for analysis"
             disabled={busy || analyzing}
             onPress={() =>
@@ -469,6 +499,7 @@ export default function AnalysisScreen() {
                 }}
               />
               <Button
+                variant="destructive"
                 title="Delete pending video"
                 disabled={busy || analyzing}
                 onPress={() =>
@@ -528,17 +559,36 @@ export default function AnalysisScreen() {
               }
             />
           </Card>
+          <SectionHeader
+            title="Sessions"
+            trailing={sessions.length ? `${sessions.length} on this phone` : undefined}
+          />
           {loading ? (
             <Body>Loading sessions…</Body>
-          ) : (
+          ) : sessions.length ? (
             sessions.map((s) => (
-              <Button
+              <ListRow
                 key={s.id}
-                title={`${s.title}${s.result.engine.isSimulated ? " · simulated" : ""}`}
+                icon="ball"
+                title={s.title}
+                caption={`${new Date(s.result.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${s.result.deliveries.length} balls · ${statusWords[s.result.status] ?? ""}`}
+                trailing={s.result.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
                 onPress={() => setActive(s)}
               />
             ))
+          ) : (
+            <EmptyState
+              title="No net sessions yet"
+              message="Record or import a video above. Set the phone up side-on for technique or behind the bowler for the pitch map."
+            />
           )}
+          <SectionHeader title="Tools" />
+          <ListRow
+            icon="speed"
+            title="Live bowling speed camera"
+            caption="Beta · needs calibration"
+            onPress={() => router.push("/live-capture")}
+          />
           <Card title="Capture and live analysis">
             <Body>
               The native camera and processing adapters are still being
@@ -577,54 +627,118 @@ function Playback({ uri, delivery }: { uri: string; delivery?: Delivery }) {
 }
 function PitchMap({
   deliveries,
+  selected,
   select,
 }: {
   deliveries: Delivery[];
+  selected?: string;
   select: (id: string) => void;
 }) {
+  const t = useTheme(),
+    c = t.color;
+  const points = deliveries.filter(
+    (d) => d.reviewState !== "REJECTED" && d.ball?.pitch,
+  );
+  const low = points.filter((d) => d.ball!.pitch!.confidence < 0.6).length;
   return (
     <View
+      accessible={false}
+      accessibilityLabel={`Pitch map, ${points.length} deliveries${low ? `, ${low} low confidence` : ""}`}
       style={{
-        height: 280,
-        backgroundColor: "#254435",
-        borderWidth: 1,
-        borderColor: "#779480",
-        borderRadius: 12,
+        height: 300,
+        backgroundColor: c.turf,
+        borderRadius: t.radius.control,
+        overflow: "hidden",
+        alignItems: "center",
       }}
     >
-      {deliveries
-        .filter((d) => d.reviewState !== "REJECTED" && d.ball?.pitch)
-        .map((d) => {
-          const p = d.ball!.pitch!;
-          return (
-            <Pressable
-              key={d.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Review ball ${d.index}, pitch confidence ${Math.round(p.confidence * 100)} percent`}
-              onPress={() => select(d.id)}
+      {/* The strip, batter's stumps at the top, as on TV. */}
+      <View
+        style={{
+          position: "absolute",
+          top: 8,
+          bottom: 8,
+          width: "34%",
+          backgroundColor: c.pitch,
+          borderRadius: 4,
+        }}
+      >
+        {[0.08, 0.92].map((y) => (
+          <View
+            key={y}
+            style={{
+              position: "absolute",
+              top: `${y * 100}%`,
+              left: 0,
+              right: 0,
+              height: 2,
+              backgroundColor: c.chalk,
+              opacity: 0.8,
+            }}
+          />
+        ))}
+      </View>
+      {points.map((d) => {
+        const p = d.ball!.pitch!,
+          lowConfidence = p.confidence < 0.6,
+          isSelected = d.id === selected;
+        return (
+          <Pressable
+            key={d.id}
+            accessibilityRole="button"
+            accessibilityLabel={`Ball ${d.index}${lowConfidence ? ", low confidence" : ""}. Review this delivery`}
+            accessibilityState={{ selected: isSelected }}
+            hitSlop={6}
+            onPress={() => select(d.id)}
+            style={{
+              position: "absolute",
+              left: `${Math.max(0, Math.min(88, ((p.value.x + 1.5) / 3) * 88))}%`,
+              top: `${Math.max(0, Math.min(84, (1 - p.value.y / 20.12) * 84))}%`,
+              width: 36,
+              height: 36,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <View
               style={{
-                position: "absolute",
-                left: `${Math.max(0, Math.min(88, ((p.value.x + 1.5) / 3) * 88))}%`,
-                top: `${Math.max(0, Math.min(84, (1 - p.value.y / 20.12) * 84))}%`,
-                width: 32,
-                height: 32,
-                alignItems: "center",
-                justifyContent: "center",
+                width: isSelected ? 16 : 12,
+                height: isSelected ? 16 : 12,
+                borderRadius: 8,
+                backgroundColor: lowConfidence
+                  ? "transparent"
+                  : isSelected
+                    ? c.accent
+                    : c.chalk,
+                borderWidth: 2,
+                borderColor: isSelected ? (t.dark ? c.accent : c.textPrimary) : c.chalk,
+                opacity: lowConfidence ? 0.6 : 1,
               }}
-            >
+            />
+            {isSelected && (
               <View
                 style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 5,
-                  backgroundColor: p.confidence >= 0.6 ? "#DBFF00" : "#C6BFA8",
+                  position: "absolute",
+                  width: 26,
+                  height: 26,
+                  borderRadius: 13,
+                  borderWidth: 2,
+                  borderColor: withAlpha(c.accent, 0.5),
                 }}
               />
-            </Pressable>
-          );
-        })}
+            )}
+          </Pressable>
+        );
+      })}
     </View>
   );
+}
+
+/** COVER_DRIVE / NEEDS_REVIEW read as words. */
+function words(id?: string | null) {
+  if (!id) return "";
+  const w = id.replace(/_/g, " ").toLowerCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
 }
 function ReviewCard({
   delivery: d,
@@ -712,6 +826,8 @@ function ReviewCard({
         }
       />
       <Button
+        variant="primary"
+        icon="check"
         title="Looks right"
         disabled={busy}
         onPress={() => review({ type: "confirm" })}
@@ -721,7 +837,7 @@ function ReviewCard({
         disabled={busy}
         onPress={() => review({ type: "reject" })}
       />
-      <Button title="Close review" onPress={close} />
+      <Button variant="quiet" title="Close review" onPress={close} />
     </Card>
   );
 }

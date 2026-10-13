@@ -25,7 +25,7 @@ import {
 } from "@crick-routes/core/src/speedGun";
 import type { ScoringPlayer } from "@crick-routes/core/src/scoring/types";
 import type { SavedSpell } from "./repository";
-import { colors } from "../../design/tokens";
+import { useTheme } from "../../design";
 export default function SpeedGunScreen() {
   const [sessions, setSessions] = useState<Session[]>([]),
     [saved, setSaved] = useState<SavedSpell[]>([]),
@@ -299,6 +299,7 @@ export default function SpeedGunScreen() {
   );
 }
 export function SpellSummary({ spell }: { spell: SpeedSpell }) {
+  const t = useTheme();
   const stats = spellStats(spell),
     last = spell.balls.filter((b) => b.check !== "notConfirmed").at(-1);
   return (
@@ -310,7 +311,7 @@ export function SpellSummary({ spell }: { spell: SpeedSpell }) {
               ? `${speedSpoken(last.speed)}. Beta estimate.`
               : "Not measured"
           }
-          style={{ fontSize: 34, fontWeight: "700", color: colors.textPrimary }}
+          style={[t.type.display, { fontSize: 34, lineHeight: 40, color: t.color.textPrimary }]}
         >
           {last?.speed ? speedText(last.speed) : "Not measured"}
         </Text>

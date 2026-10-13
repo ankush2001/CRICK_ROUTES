@@ -18,7 +18,8 @@ export interface NetsMiddle {
     confidence: "HIGH" | "MEDIUM" | "LOW";
     evidence: number;
   } | null;
-  middle: { howOut: string; count: number; of: number } | null;
+  /** The most common way out in the last 5 dismissals, and the latest one. */
+  middle: { howOut: string; count: number; of: number; last: string } | null;
 }
 
 const howOutWords: Record<string, string> = {
@@ -61,7 +62,12 @@ export function netsMiddle(
     const counts = new Map<string, number>();
     for (const d of outs) counts.set(d.howOut, (counts.get(d.howOut) ?? 0) + 1);
     const [howOut, count] = [...counts].sort((a, b) => b[1] - a[1])[0]!;
-    middle = { howOut: howOutWords[howOut] ?? howOut, count, of: outs.length };
+    middle = {
+      howOut: howOutWords[howOut] ?? howOut,
+      count,
+      of: outs.length,
+      last: howOutWords[outs[0]!.howOut] ?? outs[0]!.howOut,
+    };
   }
   const nets = focus
     ? {

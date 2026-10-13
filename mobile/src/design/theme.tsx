@@ -11,6 +11,7 @@ import {
   useColorScheme,
   type TextStyle,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { palettes, type Palette, type PaletteName } from "./palette";
 
 /**
@@ -124,7 +125,13 @@ export function ThemeOverride({
   palette,
   children,
 }: PropsWithChildren<{ palette: PaletteName | null }>) {
-  return <Override.Provider value={palette}>{children}</Override.Provider>;
+  return (
+    <Override.Provider value={palette}>
+      {/* A forced palette sets the status bar too: dark text on Sunlight's white (Maya should-fix 5). */}
+      {palette && <StatusBar style={palette === "floodlit" ? "light" : "dark"} />}
+      {children}
+    </Override.Provider>
+  );
 }
 
 /** Floodlit or Day, following the phone, unless a screen overrides it. */

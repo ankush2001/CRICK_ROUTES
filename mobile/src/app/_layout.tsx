@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { AppState } from "react-native";
+import { AppState, Text } from "react-native";
 import { retryCloudSync } from "../data/cloudSync";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -56,6 +56,16 @@ export default function Layout() {
             options={{
               title: tab.title,
               tabBarAccessibilityLabel: tab.title,
+              // Labels grow with text size but stop at 1.3x so "Analysis" never truncates (A11Y S2).
+              tabBarLabel: ({ color }) => (
+                <Text
+                  maxFontSizeMultiplier={1.3}
+                  numberOfLines={1}
+                  style={{ color: String(color), fontSize: 12, fontWeight: "600" }}
+                >
+                  {tab.title}
+                </Text>
+              ),
               tabBarIcon: ({ color, focused }) => (
                 <Icon name={tab.icon as IconName} color={String(color)} filled={focused} size={26} />
               ),

@@ -15,7 +15,7 @@ import {
   type CameraModel,
   type CameraClipCandidate,
 } from "@crick-routes/core/src/camera";
-import { Card, Body, Button, ErrorText } from "../../components/ui";
+import { Card, Body, Button, ErrorText, Toggle } from "../../components/ui";
 import { database } from "../../data/database";
 import {
   retainRecordedVideo,
@@ -83,23 +83,19 @@ export function CameraLinkPanel({
     }
   }
   return (
-    <Card title="Camera Link">
+    <Card title="Action cameras" micro="Camera Link">
       <ErrorText message={error} />
-      <Body>
-        Import DJI, Osmo and GoPro recordings. External cameras record with
-        their own controls; this app recognises compatible filenames and uses
-        the original video metadata.
+      <Body size="callout">
+        Filmed on a DJI, Osmo or GoPro? Record with the camera, then import the
+        clip here. The app reads the original file&apos;s details.
       </Body>
-      <Button
-        title={
-          settings?.lookForClips
-            ? "Stop checking recent camera clips"
-            : "Look for new camera clips in Photos"
-        }
+      <Toggle
+        label="Look for new camera clips"
+        caption="Checks Photos for new DJI, Osmo or GoPro clips when you open this screen"
+        value={!!settings?.lookForClips}
         disabled={busy || !settings}
-        onPress={() =>
+        onValueChange={(enabled) =>
           void act(async () => {
-            const enabled = !settings?.lookForClips;
             if (enabled) {
               const permission = await requestPermissionsAsync(false, [
                 "video",
@@ -120,10 +116,10 @@ export function CameraLinkPanel({
       />
       {settings?.lookForClips && (
         <>
-          <Body>
-            Checks up to 200 recent accessible videos when you open this screen.
-            Original library files stay in place.{" "}
-            {access === "denied" ? "Video-library access is unavailable." : ""}
+          <Body size="caption">
+            {access === "denied"
+              ? "Photos access is off, so new clips can't be found. You can still import a file."
+              : "Checks up to 200 recent videos. Your Photos library isn't changed."}
           </Body>
           <Button
             title="Check now"
@@ -134,14 +130,18 @@ export function CameraLinkPanel({
       )}
       {card && (
         <>
-          <Body>{card.title}</Body>
+          <Body tone="primary" size="headline">
+            {card.title}
+          </Body>
           <Body>
             {card.newest.fileName} · {card.newest.durationSeconds.toFixed(1)}{" "}
             seconds
           </Body>
           {onVideo ? (
             <Button
-              title="Import latest camera clip"
+              variant="primary"
+              icon="plus"
+              title="Analyse this clip"
               disabled={busy}
               onPress={() =>
                 void act(async () => {
@@ -162,7 +162,8 @@ export function CameraLinkPanel({
             <Body>Open Analysis to import this clip.</Body>
           )}
           <Button
-            title="Dismiss these clips"
+            variant="quiet"
+            title="Not now"
             disabled={busy}
             onPress={() =>
               void act(async () => {
@@ -189,8 +190,10 @@ export function CameraLinkPanel({
             }
           />
         ))}
-      {!Object.keys(settings?.answers ?? {}).length && (
-        <Body>No recording-speed answers remembered yet.</Body>
+      {!!Object.keys(settings?.answers ?? {}).length && (
+        <Body size="caption">
+          Slow-motion answers remembered per camera. Forget one to be asked again.
+        </Body>
       )}
     </Card>
   );

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UI direction mockup</title>
+<!-- Static sketch for docs/UI_DIRECTION.md. Not app code. All numbers are example data. -->
+<style>
+  :root {
+    --f-bg:#06100C; --f-raised:#0C1914; --f-surface:#12211B; --f-high:#1A2C24; --f-stroke:#FFFFFF14; --f-strong:#7F8C85;
+    --f-t1:#F2EFE6; --f-t2:#AEB6AE; --f-t3:#8C978F; --f-acc:#C8FF2E; --f-on:#0A1406; --f-w:#FF6B6B; --f-onw:#1A0606; --f-b:#3DDC97; --f-warn:#FFB547; --f-sim:#7FD1FF;
+    --f-turf:#0E2419; --f-stripe:#11291D; --f-pitch:#5E4E31;
+    --d-bg:#F4F2EA; --d-surface:#FFFFFF; --d-high:#EAE6D8; --d-strong:#737B75; --d-t1:#0B1812; --d-t2:#46524B; --d-t3:#5B665F; --d-acc:#3F6B00; --d-w:#B8282A; --d-b:#0B6E47; --d-warn:#7A4A00; --d-sim:#0A5F8E;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:#2A2E2C; font-family:-apple-system, "SF Pro Text", system-ui, sans-serif; padding:32px; display:flex; gap:28px; align-items:flex-start; }
+  .num { font-family:ui-rounded, "SF Pro Rounded", system-ui; font-variant-numeric:tabular-nums; }
+  .phone { width:360px; height:760px; border-radius:44px; overflow:hidden; position:relative; display:flex; flex-direction:column; box-shadow:0 0 0 8px #111, 0 20px 40px #0008; }
+  .cap { color:#ddd; font:600 13px system-ui; margin:10px 0 0 8px; }
+  .micro { font-size:12px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; }
+  .status { height:44px; flex:none; }
+  /* Floodlit */
+  .fl { background:var(--f-bg); color:var(--f-t1); }
+  .fl .card { background:var(--f-surface); border:1px solid var(--f-stroke); border-radius:22px; padding:16px; }
+  .fl .t2 { color:var(--f-t2); } .fl .t3 { color:var(--f-t3); }
+  .content { padding:0 16px; display:flex; flex-direction:column; gap:12px; flex:1; overflow:hidden; }
+  .tabbar { height:78px; flex:none; display:flex; justify-content:space-around; padding-top:8px; border-top:1px solid var(--f-stroke); background:#0C1914EB; }
+  .tab { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; color:var(--f-t2); }
+  .tab.on { color:var(--f-acc); }
+  .tab svg { width:26px; height:26px; }
+  .tag { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:3px 8px; border-radius:999px; }
+  .sim { color:var(--f-sim); background:#7FD1FF24; }
+  .badge { color:var(--f-warn); background:#FFB54720; white-space:nowrap; }
+  .btn { height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; font-size:17px; }
+  .primary { background:var(--f-acc); color:var(--f-on); }
+  .tile { flex:1; height:96px; border-radius:22px; background:var(--f-surface); border:1px solid var(--f-strong); display:flex; flex-direction:column; justify-content:space-between; padding:14px; font-weight:600; }
+  .glyphs { display:flex; gap:6px; }
+  .g { width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  /* keypad */
+  .pad { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:12px 16px 24px; }
+  .key { height:78px; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:30px; font-weight:700; }
+  .key small { font-size:11px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; opacity:.85; font-family:system-ui; }
+  /* Day / sunlight */
+  .day { background:#FFFFFF; color:#000; }
+  .day .t2 { color:#33403A; }
+</style>
+</head>
+<body>
+
+<div>
+<div class="phone fl">
+  <div class="status"></div>
+  <div class="content">
+    <div>
+      <div class="t2" style="font-size:15px">Good evening</div>
+      <div style="font-size:34px;font-weight:700">Your cricket</div>
+    </div>
+    <!-- Live match card -->
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="micro t3">Live · T20 · Innings 2</span><span class="tag sim">Example data</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span style="width:4px;height:28px;background:#F28C28;border-radius:2px;align-self:center"></span>
+        <span style="font-weight:600">RR</span>
+        <span class="num" style="font-size:44px;font-weight:700">124/3</span>
+        <span class="num t2" style="font-size:20px">(15.2)</span>
+      </div>
+      <div class="glyphs">
+        <div class="g t2">•</div><div class="g num">1</div>
+        <div class="g num" style="border:2px solid var(--f-b);border-radius:7px;color:var(--f-b)">4</div>
+        <div class="g num" style="color:var(--f-warn);font-size:20px">+</div>
+        <div class="g num" style="border:1.5px dashed var(--f-strong);border-radius:50%"></div>
+        <div class="g num" style="border:1.5px dashed var(--f-strong);border-radius:50%"></div>
+      </div>
+      <div class="btn primary">Resume scoring</div>
+    </div>
+    <!-- Nets to middle -->
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <span class="micro t3">Nets ↔ middle</span>
+      <div style="display:flex;gap:10px;align-items:stretch">
+        <div style="flex:1">
+          <div class="micro" style="color:var(--f-warn)">At the nets</div>
+          <div style="font-weight:600;margin:4px 0">Head falls to the off side</div>
+          <span class="tag badge">▮▮▯ Medium · 15 balls</span>
+        </div>
+        <svg width="16" viewBox="0 0 16 100" preserveAspectRatio="none"><rect x="3" y="0" width="10" height="100" rx="2" fill="#5E4E31"/><line x1="8" y1="10" x2="8" y2="90" stroke="#C8FF2E" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="8" cy="50" r="5" fill="#C8FF2E"/></svg>
+        <div style="flex:1">
+          <div class="micro t3">In matches</div>
+          <div style="font-weight:600;margin:4px 0">Caught behind 3 of last 5 innings</div>
+        </div>
+      </div>
+      <div class="btn" style="background:var(--f-surface);border:1px solid var(--f-strong);height:48px;font-size:15px">Watch the 6 balls</div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <div class="tile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2EFE6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Score a match</div>
+      <div class="tile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2EFE6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>Record nets</div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><svg viewBox="0 0 24 24" fill="#C8FF2E"><path d="M9 2h6l3 20H6z"/></svg>Home</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/></svg>Analysis</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/></svg>Matches</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 14a6 6 0 0 1 12 0H3zM9 14h8"/></svg>Teams</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 15a7 7 0 1 1 14 0v3H5zM5 15h14M12 15v3"/></svg>Me</div>
+  </div>
+</div>
+<div class="cap">Home · Floodlit</div>
+</div>
+
+<div>
+<div class="phone fl">
+  <div class="status"></div>
+  <div class="content" style="flex:none;gap:10px">
+    <div class="card" style="background:#0C1914EB;display:flex;flex-direction:column;gap:8px;border-color:#3DDC9799">
+      <div style="display:flex;justify-content:space-between"><span class="micro t3">Riverside · Innings 2 · T20</span><span class="tag sim">Example data</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div><span class="num" style="font-size:56px;font-weight:700">128/3</span> <span class="num t2" style="font-size:20px">(15.3)</span></div>
+        <div style="text-align:right"><div class="num" style="font-size:22px;font-weight:800;color:var(--f-b)">FOUR</div></div>
+      </div>
+      <div class="t2 num" style="font-size:15px">Need 37 from 27 balls · RRR 8.22</div>
+      <div style="height:1px;background:var(--f-stroke)"></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span><span style="color:var(--f-acc)">●</span> TW <b class="num">48</b> <span class="t3 num">(31)</span></span><span>IQ <b class="num">12</b> <span class="t3 num">(10)</span></span><span class="t2">SH 2-22</span></div>
+      <div class="glyphs">
+        <div class="g t2">•</div><div class="g num">1</div>
+        <div class="g num" style="border:2px solid var(--f-b);border-radius:7px;color:var(--f-b)">4</div>
+        <div class="g num" style="border:1.5px dashed var(--f-strong);border-radius:50%"></div>
+        <div class="g num" style="border:1.5px dashed var(--f-strong);border-radius:50%"></div>
+        <div class="g num" style="border:1.5px dashed var(--f-strong);border-radius:50%"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:end;padding:0 4px">
+      <div><div class="micro t3">Partnership</div><div class="num" style="font-weight:600">41 (28)</div></div>
+      <div class="glyphs" style="gap:6px">
+        <div style="background:var(--f-surface);border-radius:10px;padding:4px 8px;text-align:center"><div class="num" style="font-weight:700">7</div><div class="micro t3" style="font-size:10px">ov 12</div></div>
+        <div style="background:var(--f-surface);border-radius:10px;padding:4px 8px;text-align:center"><div class="num" style="font-weight:700;color:var(--f-w)">5/1</div><div class="micro t3" style="font-size:10px">ov 13</div></div>
+        <div style="background:var(--f-surface);border-radius:10px;padding:4px 8px;text-align:center"><div class="num" style="font-weight:700">11</div><div class="micro t3" style="font-size:10px">ov 14</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="pad num">
+    <div class="key" style="background:var(--f-surface);border:1px solid var(--f-stroke)">0<small>dot</small></div>
+    <div class="key" style="background:var(--f-surface);border:1px solid var(--f-stroke)">1</div>
+    <div class="key" style="background:var(--f-surface);border:1px solid var(--f-stroke)">2</div>
+    <div class="key" style="background:var(--f-surface);border:1px solid var(--f-stroke)">3</div>
+    <div class="key" style="background:var(--f-surface);border:1px solid #3DDC9799">4<small>four</small></div>
+    <div class="key" style="background:var(--f-surface);border:1px solid #3DDC9799">6<small>six</small></div>
+    <div class="key" style="background:#FFB5471A;border:1px solid #FFB54759;color:var(--f-warn);font-size:22px">Wd<small>wide</small></div>
+    <div class="key" style="background:#FFB5471A;border:1px solid #FFB54759;color:var(--f-warn);font-size:22px">Nb<small>no ball</small></div>
+    <div class="key" style="background:#FFB5471A;border:1px solid #FFB54759;color:var(--f-warn);font-size:22px">B<small>byes</small></div>
+    <div class="key" style="background:#FFB5471A;border:1px solid #FFB54759;color:var(--f-warn);font-size:22px">LB<small>leg byes</small></div>
+    <div class="key" style="background:var(--f-w);color:var(--f-onw);font-size:22px;font-weight:800">OUT<small>wicket</small></div>
+    <div class="key" style="border:1px solid var(--f-strong);font-size:20px">↶<small>undo</small></div>
+  </div>
+</div>
+<div class="cap">Live scoring · Floodlit, just after a four</div>
+</div>
+
+<div>
+<div class="phone day">
+  <div class="status"></div>
+  <div class="content" style="flex:none;gap:10px">
+    <div style="border:2px solid #000;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between"><span class="micro t2">Riverside · Innings 2</span><span class="tag" style="color:var(--d-sim);border:1.5px solid var(--d-sim)">Example data</span></div>
+      <div><span class="num" style="font-size:56px;font-weight:800">128/4</span> <span class="num t2" style="font-size:20px;font-weight:600">(15.4)</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="num" style="font-size:22px;font-weight:800;color:#A3001B">WICKET</div>
+        <svg width="40" height="34" viewBox="0 0 40 34"><g stroke="#000" stroke-width="3" stroke-linecap="round"><line x1="10" y1="12" x2="10" y2="32"/><line x1="20" y1="12" x2="20" y2="32"/><line x1="30" y1="12" x2="30" y2="32"/><line x1="8" y1="5" x2="17" y2="8"/><line x1="23" y1="8" x2="32" y2="3"/></g></svg>
+      </div>
+      <div class="glyphs">
+        <div class="g t2">•</div><div class="g num">1</div>
+        <div class="g num" style="border:2.5px solid var(--d-b);border-radius:7px;color:var(--d-b)">4</div>
+        <div class="g num" style="background:#A3001B;color:#fff;border-radius:50%">W</div>
+        <div class="g" style="border:2px dashed #33403A;border-radius:50%"></div>
+        <div class="g" style="border:2px dashed #33403A;border-radius:50%"></div>
+      </div>
+    </div>
+    <div style="padding:0 4px;font-weight:700">Caught · TW c Smith b Hill · 48 (32)</div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="pad num">
+    <div class="key" style="border:2px solid #000;font-weight:800">0<small>dot</small></div>
+    <div class="key" style="border:2px solid #000;font-weight:800">1</div>
+    <div class="key" style="border:2px solid #000;font-weight:800">2</div>
+    <div class="key" style="border:2px solid #000;font-weight:800">3</div>
+    <div class="key" style="border:3px solid var(--d-b);font-weight:800">4<small>four</small></div>
+    <div class="key" style="border:3px solid var(--d-b);font-weight:800">6<small>six</small></div>
+    <div class="key" style="border:2px solid var(--d-warn);color:var(--d-warn);font-size:22px;font-weight:800">Wd<small>wide</small></div>
+    <div class="key" style="border:2px solid var(--d-warn);color:var(--d-warn);font-size:22px;font-weight:800">Nb<small>no ball</small></div>
+    <div class="key" style="border:2px solid var(--d-warn);color:var(--d-warn);font-size:22px;font-weight:800">B<small>byes</small></div>
+    <div class="key" style="border:2px solid var(--d-warn);color:var(--d-warn);font-size:22px;font-weight:800">LB<small>leg byes</small></div>
+    <div class="key" style="background:#A3001B;color:#fff;font-size:22px;font-weight:900">OUT<small>wicket</small></div>
+    <div class="key" style="border:2px solid #000;font-size:20px">↶<small>undo</small></div>
+  </div>
+</div>
+<div class="cap">Live scoring · Sunlight mode, after a wicket</div>
+</div>
+
+<div>
+<div class="phone fl" style="height:560px">
+  <div class="status" style="height:24px"></div>
+  <div class="content">
+    <div style="font-size:22px;font-weight:600">Ball glyphs</div>
+    <div class="t2" style="font-size:13px">Scorer's notation. Shape carries the meaning.</div>
+    <div style="display:grid;grid-template-columns:36px 1fr;gap:10px 12px;align-items:center;font-size:15px">
+      <div class="g t2">•</div><div>Dot ball</div>
+      <div class="g num">2</div><div>Runs</div>
+      <div class="g num" style="border:2px solid var(--f-b);border-radius:7px;color:var(--f-b)">4</div><div>Four</div>
+      <div class="g num" style="border:2.5px solid var(--f-b);border-radius:50%;color:var(--f-b);background:#3DDC9722">6</div><div>Six</div>
+      <div class="g num" style="background:var(--f-w);color:var(--f-onw);border-radius:50%">W</div><div>Wicket</div>
+      <div class="g num" style="color:var(--f-warn);font-size:20px">+</div><div>Wide</div>
+      <div class="g num" style="border:1.5px solid var(--f-warn);border-radius:50%;color:var(--f-warn)">1</div><div>No-ball (runs inside)</div>
+      <div class="g"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 4 L25 24 H3 Z" fill="none" stroke="#FFB547" stroke-width="1.5"/><text x="14" y="21" font-size="11" font-weight="700" text-anchor="middle" fill="#FFB547">1</text></svg></div><div>Bye</div>
+      <div class="g"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 24 L25 4 H3 Z" fill="none" stroke="#FFB547" stroke-width="1.5"/><text x="14" y="15" font-size="11" font-weight="700" text-anchor="middle" fill="#FFB547">1</text></svg></div><div>Leg bye</div>
+      <div class="g" style="border:1.5px dashed var(--f-strong);border-radius:50%"></div><div>Ball still to come</div>
+    </div>
+    <div style="margin-top:8px"><div class="micro t3" style="margin-bottom:6px">Pipeline strip</div>
+      <svg width="320" height="28" viewBox="0 0 320 28"><rect x="0" y="6" width="320" height="16" rx="3" fill="#5E4E31"/><line x1="14" y1="6" x2="14" y2="22" stroke="#F2EFE6" stroke-width="2"/><line x1="306" y1="6" x2="306" y2="22" stroke="#F2EFE6" stroke-width="2"/><line x1="20" y1="14" x2="200" y2="14" stroke="#C8FF2E" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="90" cy="14" r="2.5" fill="#F2EFE6"/><circle cx="160" cy="14" r="2.5" fill="#F2EFE6"/><circle cx="210" cy="14" r="9" fill="none" stroke="#C8FF2E" stroke-opacity=".4" stroke-width="2"/><circle cx="210" cy="14" r="6" fill="#C8FF2E"/><circle cx="312" cy="10" r="1.5" fill="#F2EFE6"/><circle cx="312" cy="14" r="1.5" fill="#F2EFE6"/><circle cx="312" cy="18" r="1.5" fill="#F2EFE6"/></svg>
+      <div class="t2" style="font-size:13px;margin-top:4px">Step 3 of 4 · Measuring</div>
+    </div>
+  </div>
+</div>
+<div class="cap">Glyph key and the strip</div>
+</div>
+
+</body>
+</html>

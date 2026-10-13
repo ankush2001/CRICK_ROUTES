@@ -23,8 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { target, useTheme, withAlpha } from "../design";
 import { Icon, type IconName } from "./Icon";
 import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
-import { focusOn } from "./a11y";
-import { announce } from "./a11y";
+import { announce, focusOn } from "./a11y";
 
 /**
  * Shared building blocks for every screen (docs/UI_DIRECTION.md §2.4). Colours, type and spacing

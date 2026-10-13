@@ -11,7 +11,10 @@ import {
   Choices,
   ErrorText,
   Field,
+  useScreenReader,
 } from "../../components/ui";
+import { StripProgress } from "../../components/Strip";
+
 import { analysisEngine } from "../../data/nativeAnalysisEngine";
 import type {
   AnalysisRequest,
@@ -35,6 +38,13 @@ import {
   type VideoSourceInfo,
 } from "../../data/videoRepository";
 import { database } from "../../data/database";
+/** The analysis pipeline as the strip shows it. Each stage is real, never a timer. */
+export const pipelineSteps = [
+  "Checking the video",
+  "Saving the video on this phone",
+  "Finding and measuring deliveries",
+  "Done",
+] as const;
 type Props = {
   sessionId: string;
   videoUri: string;
@@ -71,7 +81,10 @@ function AnalysisSetupSession({
     [ballType, setBallType] = useState("UNKNOWN"),
     [points, setPoints] = useState<[number, number][]>([]),
     [calibrating, setCalibrating] = useState(false),
-    [size, setSize] = useState({ width: 1, height: 250 });
+    [size, setSize] = useState({ width: 1, height: 250 }),
+    [stage, setStage] = useState(0);
+  // Calibration taps need sight; with VoiceOver on we never guess a point (A11Y_AUDIT M11).
+  const screenReader = useScreenReader();
   const abort = useRef<AbortController | null>(null),
     lock = useRef(false);
   const player = useVideoPlayer(videoUri);
@@ -130,7 +143,9 @@ function AnalysisSetupSession({
     const controller = new AbortController();
     abort.current = controller;
     try {
+      setStage(1);
       await (await database()).cameraLink.saveClip(sessionId, capture);
+      setStage(2);
       const request: AnalysisRequest = {
         capture: contractCapture(capture),
         calibrationSegments: points.length ? undefined : liveSegments,
@@ -156,12 +171,16 @@ function AnalysisSetupSession({
           : {}),
       };
       const result = await analysisEngine.analyze(request, controller.signal);
-      if (!controller.signal.aborted) await onResult(result);
+      if (!controller.signal.aborted) {
+        setStage(3);
+        await onResult(result);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed.");
     } finally {
       lock.current = false;
       setBusy(false);
+      setStage(0);
       onBusyChange?.(false);
       abort.current = null;
     }
@@ -188,7 +207,7 @@ function AnalysisSetupSession({
     [metadata, sourceInfo],
   );
   return (
-    <Card title="Analyse this video">
+    <Card title="Analyse this video" focusOnMount>
       <ErrorText message={error} />
       {metadata && (
         <Body>
@@ -301,11 +320,20 @@ function AnalysisSetupSession({
         capture &&
         allowsGeometry(capture.camera, capture.lensMode) && (
           <>
-            <Body>
-              Pause on a clear frame. Tap six pitch points for length and speed;
-              skip this for body movement only. Native analysis checks whether
-              the points fit a real pitch.
-            </Body>
+            {screenReader ? (
+              <Body>
+                Calibration needs sight: someone has to tap six points on the
+                stumps and creases in the picture. Ask someone to do it, or skip
+                it. Analysis still runs, and length and speed will say
+                “Camera not calibrated” instead of guessing.
+              </Body>
+            ) : (
+              <Body>
+                Pause on a clear frame. Tap six pitch points for length and speed;
+                skip this for body movement only. Native analysis checks whether
+                the points fit a real pitch.
+              </Body>
+            )}
             <View
               style={{ height: 250 }}
               onLayout={(e) => setSize(e.nativeEvent.layout)}
@@ -316,7 +344,7 @@ function AnalysisSetupSession({
                 contentFit="contain"
                 nativeControls={!calibrating}
               />
-              {calibrating && (
+              {calibrating && !screenReader && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
@@ -371,16 +399,28 @@ function AnalysisSetupSession({
               {points.length}/6 ·{" "}
               {tapLabels[points.length] ?? "All taps collected"}
             </Body>
-            <Button
-              title={
-                calibrating ? "Finish tapping" : "Pause and tap pitch points"
-              }
-              disabled={busy}
-              onPress={() => {
-                player.pause();
-                setCalibrating(!calibrating);
-              }}
-            />
+            {screenReader ? (
+              <Button
+                title="Skip calibration"
+                accessibilityHint="Analyses without pitch points; length and speed won't be measured"
+                disabled={busy}
+                onPress={() => {
+                  setCalibrating(false);
+                  setPoints([]);
+                }}
+              />
+            ) : (
+              <Button
+                title={
+                  calibrating ? "Finish tapping" : "Pause and tap pitch points"
+                }
+                disabled={busy}
+                onPress={() => {
+                  player.pause();
+                  setCalibrating(!calibrating);
+                }}
+              />
+            )}
             <Button
               title="Undo last tap"
               disabled={busy || !points.length}
@@ -395,15 +435,27 @@ function AnalysisSetupSession({
         )}
       {busy ? (
         <>
-          <Body>Analysing on this phone…</Body>
+          <StripProgress
+            steps={pipelineSteps.length}
+            current={stage}
+            label={pipelineSteps[stage] ?? pipelineSteps[0]}
+          />
+          <Body tone="primary" size="headline">
+            {pipelineSteps[stage]}
+          </Body>
+          <Body size="caption">
+            Keep the app open: leaving it cancels the analysis. Your video stays saved.
+          </Body>
           <Button
+            variant="quiet"
             title="Cancel analysis"
             onPress={() => abort.current?.abort()}
           />
         </>
       ) : (
         <Button
-          title="Run on-device analysis"
+          variant="primary"
+          title="Analyse"
           disabled={
             !metadata ||
             !capture ||

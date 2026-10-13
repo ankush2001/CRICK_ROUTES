@@ -17,7 +17,15 @@ import {
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { requireNativeView, requireOptionalNativeModule } from "expo";
-import { Card, Body, Button, Choices, ErrorText } from "../../components/ui";
+import {
+  Card,
+  Body,
+  Button,
+  Choices,
+  ErrorText,
+  Toggle,
+  useScreenReader,
+} from "../../components/ui";
 import { calibrationFromTaps, fitVideoPoint, tapLabels } from "./captureTiming";
 import {
   speedEstimate,
@@ -85,6 +93,7 @@ export function LiveCapturePanel({
     liveRequest = useRef<BallRequest | null>(null),
     measuredReadings = useRef(new Map<number, LiveSpeedBall>());
   const [viewEpoch, setViewEpoch] = useState(0);
+  const screenReader = useScreenReader();
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [recording, setRecording] = useState(false),
@@ -256,7 +265,7 @@ export function LiveCapturePanel({
           void deliver(JSON.parse(e.nativeEvent.json));
         }}
       />
-      <Body>{format}</Body>
+      <Body size="caption">{format}</Body>
       {notice && <Body>{notice}</Body>}
       {latest && (
         <Body>
@@ -286,14 +295,12 @@ export function LiveCapturePanel({
       )}
       {ready && (
         <>
-          <Button
-            title={
-              voice
-                ? "Voice callouts on · tap to mute"
-                : "Voice callouts off · tap to enable"
-            }
+          <Toggle
+            label="Voice callouts"
+            caption="Says each ball's speed out loud"
+            value={voice}
             disabled={busy}
-            onPress={() => setVoice(!voice)}
+            onValueChange={setVoice}
           />
           <Choices
             label="Ball type"
@@ -340,6 +347,7 @@ export function LiveCapturePanel({
               resizeMode="contain"
               style={{ width: "100%", height: 300 }}
             />
+            {!screenReader && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
@@ -359,6 +367,7 @@ export function LiveCapturePanel({
                 if (p) setPoints([...points, p]);
               }}
             />
+            )}
             {points.map((p, i) => {
               const scale = Math.min(
                   viewSize.width / snapshot.width,
@@ -387,10 +396,19 @@ export function LiveCapturePanel({
               );
             })}
           </View>
-          <Body>
-            {points.length}/6 ·{" "}
-            {tapLabels[points.length] ?? "All taps collected"}
-          </Body>
+          {screenReader ? (
+            <Body>
+              Calibration needs sight: someone has to tap six points on the
+              stumps and creases. Ask someone to tap them, or record without
+              calibration; live speed then says it needs calibrating instead
+              of guessing.
+            </Body>
+          ) : (
+            <Body>
+              {points.length}/6 ·{" "}
+              {tapLabels[points.length] ?? "All taps collected"}
+            </Body>
+          )}
           <Button
             title="Undo tap"
             disabled={busy || !points.length}

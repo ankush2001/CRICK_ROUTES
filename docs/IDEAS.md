@@ -108,7 +108,7 @@ Run by **Jai**. Rules every idea had to respect: honest analytics (confidence an
   - Unique: no competitor shows its measured accuracy inside the app.
   - Effort: 3. Clips stay outside git.
 - **#2 Consent-to-contribute flow + dataset licence register**
-  - Problem: models need more than one person's clips, and the guardrails (NEXT.md §3) allow only own, opted-in, licensed or synthetic data.
+  - Problem: models need more than one person's clips, and the guardrails (NEXT.md "Data guardrails") allow only own, opted-in, licensed or synthetic data.
   - Persona: Arjun (P1) as a contributor; Priya (P3) as a parent who must be asked.
   - Idea: an opt-in screen ("Help train Crick Routes"), off by default, that is easy to withdraw from. Under-18s are excluded unless a parent consents. Every public dataset is logged in `docs/ML.md` with its licence and whether it allows ML training and commercial use. No uploads until Firebase Storage exists and the founder says yes.
   - Unique: part. Being open about data sources is rare in this category.
@@ -180,7 +180,7 @@ Run by **Jai**. Rules every idea had to respect: honest analytics (confidence an
 | 7 | 5 | 3 | 15 | C6: fans hate stalls and logins; stream M already planned. |
 | 10 | 3 | 1 | 15 | C10 plus the FullTrack speed study; makes G2 visible. |
 | 1 | 4 | 3 | 12 | Accuracy doubts (C10); needed before any real claim. |
-| 2 | 3 | 2 | 12 | Guardrails in NEXT.md §3; parents' privacy (C11). |
+| 2 | 3 | 2 | 12 | Guardrails in NEXT.md "Data guardrails"; parents' privacy (C11). |
 | 9 | 4 | 3 | 12 | Unmet need 3; C8, C11; DPDP phases in about mid-2027. |
 | 11 | 3 | 2 | 12 | C5 hints at ground conditions, but no direct complaint; ask in interviews. |
 | 20 | 4 | 3 | 12 | Batter job #3, "one thing to fix and a drill". |

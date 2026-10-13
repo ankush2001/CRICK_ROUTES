@@ -13,6 +13,14 @@ Every price is marked with the date it was seen and the store region. Figures th
 **One-paragraph summary**
 Scoring apps are crowded and good enough, but users are angry about **ads, paywalls on their own stats, lost or uneditable data, and flaky sync**. Ball-tracking apps (FullTrack AI, Matcha) are strong on bowling and pitch maps, but **meter deliveries** (75–100 free per month) and charge coach-level prices for unlimited use. **Nobody joins a player's net-session technique video to their match record.** That join, plus honest confidence labels and on-device analysis with no per-delivery cost, is the gap Crick Routes can own. The quickest wins are trust features in scoring (edit any ball, never lose a match, free ad-free personal stats); the big bets are the pose engine and the technique-to-match insight.
 
+**Update 2026-10-13 (UI cycle 2).** [COMPETITOR_TEARDOWN.md](COMPETITOR_TEARDOWN.md) covers:
+- Scoring flows (taps per ball, how shot direction is entered, undo) for CricHeroes, Play-Cricket Scorer / PCS Pro, NV Play, CricClubs and CricTap.
+- Chart presentation in Cricbuzz and ESPNcricinfo.
+- Three batting-analysis apps (FullTrack AI, CricVision, CrickCoach AI), plus PitchVision's nets shot plot.
+- A review of Claude Code UI skills.
+
+It adds complaints **C12** and **C13** below and proposes ideas T1–T12, which are entered in [IDEAS.md](IDEAS.md) as #36–#47. The 2026-09-30 findings below still stand.
+
 ---
 
 ## Market context (sourced numbers only)
@@ -94,6 +102,8 @@ Where the gap is: every column to the right of "Career stats" is split across di
 | C9 | **Ball-tracking is metered and pricey for casual players** (75 free deliveries a month; 300 on the cheap tier goes in under an hour of nets) | FullTrack users (P1, P2) | [FullTrack App Store US](https://apps.apple.com/us/app/fulltrack-ai/id1568524044), [mwm.ai FullTrack](https://mwm.ai/apps/fulltrack-ai/1568524044) | On-device analysis has no per-delivery server cost, so we can offer unlimited deliveries |
 | C10 | **Accuracy doubts** (speed readings vary; a study found FullTrack overestimates speed versus a radar gun, though line and length agreed well with 3D capture) | FullTrack users; sports-science papers | [App Store UK](https://apps.apple.com/gb/app/fulltrack-ai/id1568524044), [SAGE study](https://journals.sagepub.com/doi/full/10.1177/17479541241284714), [T&F study](https://www.tandfonline.com/doi/full/10.1080/14763141.2024.2381108) | Our "honest analytics with confidence" rule is a real differentiator; never show uncalibrated speed |
 | C11 | **Can't delete my account / data-security worries** | CricHeroes users; parents (P3) | [justuseapp CricHeroes](https://justuseapp.com/en/app/1222844050/cricheroes-cricket-scoring-app/reviews), [App Store CA](https://apps.apple.com/ca/app/cricheroes-cricket-scoring-app/id1222844050?see-all=reviews) | One-tap delete and export; on-device video by default |
+| C12 | **Shot-placement friction** (an extra Done tap after every run; a wagon wheel that handles left-handers badly; a manual RH/LH toggle) *(added 2026-10-13)* | Play-Cricket Scorer users (P5) | [Play-Cricket Scorer App Store GB](https://apps.apple.com/gb/app/play-cricket-scorer/id1213190783); ECB help text on the wagon-wheel flow (page blocked direct fetching; see [teardown §2.2](COMPETITOR_TEARDOWN.md#22-ecb-play-cricket-scorer-phonetablet-and-pcs-pro-windows)) | One-tap placement that closes itself, auto-skip, automatic mirroring for left-handers |
+| C13 | **Analytics overwhelm new users; the new UI's fonts are too big, or there is no text-size control** *(added 2026-10-13)* | CricHeroes and ESPNcricinfo users | [CricHeroes App Store IN](https://apps.apple.com/in/app/cricheroes-cricket-scoring-app/id1222844050), [mwm.ai CricHeroes](https://mwm.ai/apps/cricheroes-cricket-scoring-app/1222844050), [Cricinfo App Store](https://apps.apple.com/app/417408017) | One insight at a time with a text equivalent; respect Dynamic Type rather than fixed sizes |
 
 **Unmet needs (no competitor found meeting them)**
 1. Technique video joined to match outcomes ("how you get out" plus the clip evidence).
@@ -210,7 +220,7 @@ What we should **not** try to own yet: league administration (CricClubs and Cric
 
 ## 8. Sources
 
-All accessed 2026-09-30.
+All accessed 2026-09-30. Sources for the 2026-10-13 update (accessed that day) are listed in [COMPETITOR_TEARDOWN.md](COMPETITOR_TEARDOWN.md#sources).
 
 **Scoring apps**
 - CricHeroes: [App Store India](https://apps.apple.com/in/app/cricheroes-cricket-scoring-app/id1222844050) · [App Store US](https://apps.apple.com/us/app/cricheroes-cricket-scoring-app/id1222844050) · [App Store Canada reviews](https://apps.apple.com/ca/app/cricheroes-cricket-scoring-app/id1222844050?see-all=reviews) · [What is CricHeroes PRO (blog, Jan 2025)](https://blog.cricheroes.com/what-is-cricheroes-pro/) · [$1M funding post (Aug 2024)](https://blog.cricheroes.com/cricheroes-raises-1m-for-global-expansion/) · [Why AI highlights are paid](https://blog.cricheroes.com/why-ai-highlights-are-a-paid-feature-on-cricheroes/) · [AI-powered highlights](https://blog.cricheroes.com/ai-powered-cricket-highlights/) · [Live Activities (Oct 2023)](https://blog.cricheroes.com/cricheroes-dynamic-live-scores-keeping-you-in-the-game-anywhere-anytime/) · [Watch app](https://blog.cricheroes.com/cricheroes-watch-app-for-apple-watch/) · [Live stream](https://cricheroes.com/live-stream-page) · [CricHeroes vs CricClubs (vendor-written)](https://blog.cricheroes.com/cricheroes-vs-cricclubs/) · [Adapty paywall library](https://adapty.io/paywall-library/cricheroes-cricket-scoring-app/) · [mwm.ai review analysis](https://mwm.ai/apps/cricheroes-cricket-scoring-app/1222844050) · [justuseapp reviews](https://justuseapp.com/en/app/1222844050/cricheroes-cricket-scoring-app/reviews)

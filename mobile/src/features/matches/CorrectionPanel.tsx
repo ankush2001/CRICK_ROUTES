@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { Card, Body, Button, Field, Choices } from "../../components/ui";
+import {
+  Card,
+  Body,
+  Button,
+  Field,
+  NumberField,
+  Choices,
+  Toggle,
+  Disclosure,
+} from "../../components/ui";
+import { dismissalWords, extraWords, worded } from "./words";
 import {
   deliveries,
   type Match,
@@ -27,8 +37,10 @@ const dismissals = [
   "retiredOut",
   "obstructingField",
 ];
+const capitalised = (id: string) =>
+  id.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()).trim();
 const options = (values: readonly string[]) =>
-  values.map((id) => ({ id, name: id }));
+  values.map((id) => ({ id, name: capitalised(id) }));
 export function CorrectionPanel({
   match,
   eventIndex,
@@ -70,26 +82,22 @@ export function CorrectionPanel({
       <Body>
         Edits replay the match. Invalid changes leave the saved score intact.
       </Body>
-      <Field label="Corrected bat runs" value={runs} onChangeText={setRuns} />
-      <Field
+      <NumberField label="Corrected bat runs" value={runs} onChangeText={setRuns} />
+      <NumberField
         label="Corrected additional extras"
         value={extraRuns}
         onChangeText={setExtraRuns}
       />
       <Choices
         label="Corrected extra"
-        values={options(extras)}
+        values={worded(extras, extraWords)}
         selected={extra}
         onSelect={setExtra}
       />
-      <Button
-        title="Boundary"
-        selected={boundary}
-        onPress={() => setBoundary(!boundary)}
-      />
+      <Toggle label="Boundary" value={boundary} onValueChange={setBoundary} />
       <Choices
         label="Corrected dismissal"
-        values={options(dismissals)}
+        values={worded(dismissals, dismissalWords)}
         selected={wicket}
         onSelect={setWicket}
       />
@@ -156,6 +164,7 @@ export function CorrectionPanel({
         </>
       )}
       <Button
+        variant="primary"
         title="Save correction"
         disabled={busy}
         onPress={() => {
@@ -225,13 +234,10 @@ export function MatchCorrections({
   const zones = shotZones(placedShots(match));
   return (
     <>
-      <Button
-        title={
-          expanded
-            ? "Hide advanced corrections"
-            : "Advanced corrections and shot zones"
-        }
-        onPress={() => setExpanded(!expanded)}
+      <Disclosure
+        title="Advanced corrections and shot zones"
+        expanded={expanded}
+        onToggle={() => setExpanded(!expanded)}
       />
       {expanded && (
         <>
@@ -248,13 +254,14 @@ export function MatchCorrections({
               ))}
           </Card>
           <Card title="Correct over bowler">
-            <Field
+            <NumberField
               label="Innings number"
               value={innings}
               onChangeText={setInnings}
             />
             <Field
               label="Over numbers, separated by commas"
+              keyboardType="numbers-and-punctuation"
               value={overs}
               onChangeText={setOvers}
             />

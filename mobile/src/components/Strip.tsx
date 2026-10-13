@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Animated, View } from "react-native";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { motion, useReducedMotion, useTheme, withAlpha } from "../design";
@@ -72,7 +72,7 @@ export function StripProgress({
 export function StripHero({ width = 120, height = 168 }: { width?: number; height?: number }) {
   const { color: c } = useTheme();
   const reduced = useReducedMotion();
-  const route = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const [route] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.timing(route, {
       toValue: 1,

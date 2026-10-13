@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import type {
   ScoringPlayer,
@@ -13,6 +12,7 @@ import {
 import { database } from "../../data/database";
 import type { Roster } from "../../data/rosterRepository";
 import type { StoredMatch } from "../../data/matchRepository";
+import { Alert, Text, View } from "react-native";
 import {
   Screen,
   Card,
@@ -21,12 +21,58 @@ import {
   Field,
   Choices,
   ErrorText,
+  IconButton,
+  ListRow,
+  StatBlock,
+  Row,
+  EmptyState,
 } from "../../components/ui";
+import { useTheme, withAlpha } from "../../design";
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("") || "?";
+
+/** Initials in a disc with the team colour as a ring (juniors appear by initials). */
+function Initials({ name, color }: { name: string; color?: string }) {
+  const t = useTheme();
+  return (
+    <View
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: color ? withAlpha(color, 0.18) : t.color.surfaceHigh,
+        borderWidth: 2,
+        borderColor: color ?? t.color.strokeStrong,
+      }}
+    >
+      <Text style={[t.type.headline, { color: t.color.textPrimary }]}>{initials(name)}</Text>
+    </View>
+  );
+}
 const uid = (prefix: string) =>
   `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+const choiceWords: Record<string, string> = {
+  batter: "Batter",
+  bowler: "Bowler",
+  allRounder: "All-rounder",
+  wicketKeeper: "Wicket-keeper",
+  RIGHT: "Right-handed",
+  LEFT: "Left-handed",
+  pace: "Pace",
+  spin: "Spin",
+  none: "Doesn't bowl",
+};
 const optionalChoices = (values: string[]) => [
   { id: "", name: "Not set" },
-  ...values.map((id) => ({ id, name: id })),
+  ...values.map((id) => ({ id, name: choiceWords[id] ?? id })),
 ];
 export default function TeamsScreen() {
   const [roster, setRoster] = useState<Roster | null>(null),
@@ -102,11 +148,13 @@ export default function TeamsScreen() {
         )
       : null;
   return (
-    <Screen title="Teams & players">
-      <Button
-        title="Import shared team"
-        onPress={() => router.push("/share")}
-      />
+    <Screen
+      title="Teams"
+      eyebrow="Teams & players"
+      trailing={
+        <IconButton icon="share" label="Import shared team" onPress={() => router.push("/share")} />
+      }
+    >
       <ErrorText message={error} />
       {!!error && (
         <Button title="Reload saved roster" disabled={busy} onPress={refresh} />
@@ -117,8 +165,13 @@ export default function TeamsScreen() {
         <>
           {selected && stats ? (
             <>
-              <Button title="Back to roster" onPress={() => setProfile(null)} />
-              <Card title={selected.name}>
+              <Button
+                variant="quiet"
+                icon="chevronLeft"
+                title="Back to roster"
+                onPress={() => setProfile(null)}
+              />
+              <Card title={selected.name} micro="Player profile">
                 <Body>
                   {[selected.role, selected.battingHand, selected.bowlingStyle]
                     .filter(Boolean)
@@ -134,38 +187,51 @@ export default function TeamsScreen() {
                   selected={filter}
                   onSelect={(v) => setFilter(v as FormatFilter)}
                 />
-                <Body>
-                  {stats.batting.matches} matches · {stats.batting.innings}{" "}
-                  batting innings
-                </Body>
-                <Body>
-                  {stats.batting.runs} runs · {stats.batting.balls} balls ·{" "}
-                  {stats.batting.notOuts} not outs
-                </Body>
-                <Body>
-                  Average {stats.batting.average?.toFixed(2) ?? "—"} · Strike
-                  rate {stats.batting.strikeRate?.toFixed(1) ?? "—"}
-                </Body>
-                <Body>
-                  Highest{" "}
-                  {stats.batting.innings
-                    ? `${stats.batting.highest}${stats.batting.highestNotOut ? "*" : ""}`
-                    : "—"}{" "}
-                  · {stats.batting.fours} fours · {stats.batting.sixes} sixes
-                </Body>
-                <Body>
-                  {stats.bowling.wickets} wickets · Economy{" "}
-                  {stats.bowling.economy?.toFixed(2) ?? "—"} · Best{" "}
-                  {stats.bowling.bestWickets === null
-                    ? "—"
-                    : `${stats.bowling.bestWickets}/${stats.bowling.bestRuns}`}
-                </Body>
+                <Row gap={16} style={{ alignItems: "flex-start" }}>
+                  <StatBlock
+                    size="display"
+                    label="Runs"
+                    value={String(stats.batting.runs)}
+                    caption={`${stats.batting.innings} innings · ${stats.batting.balls} balls`}
+                  />
+                  <StatBlock
+                    label="Average"
+                    value={stats.batting.average?.toFixed(2) ?? "—"}
+                    caption={`${stats.batting.notOuts} not outs`}
+                  />
+                  <StatBlock label="Strike rate" value={stats.batting.strikeRate?.toFixed(1) ?? "—"} />
+                  <StatBlock
+                    label="Highest"
+                    value={
+                      stats.batting.innings
+                        ? `${stats.batting.highest}${stats.batting.highestNotOut ? "*" : ""}`
+                        : "—"
+                    }
+                    caption={`${stats.batting.fours} fours · ${stats.batting.sixes} sixes`}
+                    accessibilityLabel={`Highest score: ${stats.batting.innings ? `${stats.batting.highest}${stats.batting.highestNotOut ? " not out" : ""}` : "none yet"}, ${stats.batting.fours} fours, ${stats.batting.sixes} sixes`}
+                  />
+                </Row>
+                <Row gap={16} style={{ alignItems: "flex-start" }}>
+                  <StatBlock label="Wickets" value={String(stats.bowling.wickets)} />
+                  <StatBlock label="Economy" value={stats.bowling.economy?.toFixed(2) ?? "—"} />
+                  <StatBlock
+                    label="Best"
+                    value={
+                      stats.bowling.bestWickets === null
+                        ? "—"
+                        : `${stats.bowling.bestWickets}/${stats.bowling.bestRuns}`
+                    }
+                    accessibilityLabel={`Best bowling: ${stats.bowling.bestWickets === null ? "none yet" : `${stats.bowling.bestWickets} for ${stats.bowling.bestRuns}`}`}
+                  />
+                  <StatBlock label="Matches" value={String(stats.batting.matches)} />
+                </Row>
                 {stats.skippedMatchIds.length > 0 && (
                   <Body>
                     {stats.skippedMatchIds.length} unreadable matches excluded.
                   </Body>
                 )}
                 <Button
+                  icon="stumps"
                   title="Dismissals & practice clips"
                   onPress={() =>
                     router.push({
@@ -185,10 +251,19 @@ export default function TeamsScreen() {
           ) : (
             <>
               <Card title="Your teams">
+                {!roster.teams.length && (
+                  <EmptyState
+                    title="No teams yet"
+                    message="Add your club or net group once. Matches keep their own snapshot of each team."
+                  />
+                )}
                 {roster.teams.map((t) => (
-                  <Button
+                  <ListRow
                     key={t.id}
-                    title={`${t.shortName} · ${t.name} · ${t.playerIDs.length} players`}
+                    leading={<Initials name={t.shortName || t.name} color={t.colorHex} />}
+                    title={t.name}
+                    caption={`${t.shortName} · ${t.playerIDs.length} ${t.playerIDs.length === 1 ? "player" : "players"}`}
+                    accessibilityLabel={`${t.shortName} · ${t.name} · ${t.playerIDs.length} players`}
                     onPress={() => {
                       setTeam({ ...t, playerIDs: [...t.playerIDs] });
                       setPlayer(null);
@@ -196,6 +271,8 @@ export default function TeamsScreen() {
                   />
                 ))}
                 <Button
+                  variant={roster.teams.length ? "secondary" : "primary"}
+                  icon="plus"
                   title="New team"
                   onPress={() => {
                     setTeam({
@@ -248,7 +325,7 @@ export default function TeamsScreen() {
                     selected={team.colorHex}
                     onSelect={(colorHex) => setTeam({ ...team, colorHex })}
                   />
-                  <Body>Select players in batting order.</Body>
+                  <Body size="callout">Select players in batting order.</Body>
                   {roster.players.map((p) => (
                     <Button
                       key={p.id}
@@ -265,6 +342,7 @@ export default function TeamsScreen() {
                     />
                   ))}
                   <Button
+                    variant="primary"
                     title="Save team"
                     disabled={busy}
                     onPress={() =>
@@ -278,6 +356,7 @@ export default function TeamsScreen() {
                     }
                   />
                   <Button
+                    variant="quiet"
                     title="Cancel"
                     onPress={() => setTeam(null)}
                     disabled={busy}
@@ -285,6 +364,7 @@ export default function TeamsScreen() {
                   {roster.teams.some((t) => t.id === team.id) && (
                     <>
                       <Button
+                        icon="share"
                         title="Share saved team"
                         disabled={busy}
                         onPress={() =>
@@ -295,6 +375,7 @@ export default function TeamsScreen() {
                         }
                       />
                       <Button
+                        variant="destructive"
                         title="Delete team"
                         disabled={busy}
                         onPress={() =>
@@ -323,10 +404,25 @@ export default function TeamsScreen() {
                 </Card>
               )}
               <Card title="Players">
+                {!roster.players.length && (
+                  <Body size="callout">No players yet. Add them once and pick them for any team.</Body>
+                )}
                 {roster.players.map((p) => (
-                  <Button
+                  <ListRow
                     key={p.id}
+                    leading={
+                      <Initials
+                        name={p.name}
+                        color={roster.teams.find((t) => t.playerIDs.includes(p.id))?.colorHex}
+                      />
+                    }
                     title={p.name}
+                    caption={
+                      [p.role, p.battingHand, p.bowlingStyle]
+                        .filter((v): v is NonNullable<typeof v> => !!v)
+                        .map((v) => choiceWords[v] ?? v)
+                        .join(" · ") || undefined
+                    }
                     onPress={() => {
                       setProfile(p.id);
                       setTeam(null);
@@ -335,6 +431,7 @@ export default function TeamsScreen() {
                   />
                 ))}
                 <Button
+                  icon="plus"
                   title="New player"
                   onPress={() => editPlayer({ id: uid("player"), name: "" })}
                 />
@@ -377,7 +474,7 @@ export default function TeamsScreen() {
                       />
                     ),
                   )}
-                  <Body>Teams</Body>
+                  <Body size="callout">Teams</Body>
                   {roster.teams.map((t) => (
                     <Button
                       key={t.id}
@@ -393,6 +490,7 @@ export default function TeamsScreen() {
                     />
                   ))}
                   <Button
+                    variant="primary"
                     title="Save player"
                     disabled={busy}
                     onPress={() =>
@@ -414,12 +512,14 @@ export default function TeamsScreen() {
                     }
                   />
                   <Button
+                    variant="quiet"
                     title="Cancel"
                     disabled={busy}
                     onPress={() => setPlayer(null)}
                   />
                   {roster.players.some((p) => p.id === player.id) && (
                     <Button
+                      variant="destructive"
                       title="Delete player"
                       disabled={busy}
                       onPress={() =>
@@ -458,9 +558,12 @@ export default function TeamsScreen() {
                   knownPlayers,
                   matches.map((m) => m.match),
                 ).map((row, i) => (
-                  <Button
+                  <ListRow
                     key={row.player}
-                    title={`${i + 1}. ${knownPlayers.find((p) => p.id === row.player)?.name} · ${row.value}`}
+                    leading={<RankNumeral rank={i + 1} />}
+                    title={knownPlayers.find((p) => p.id === row.player)?.name ?? ""}
+                    accessibilityLabel={`${i + 1}. ${knownPlayers.find((p) => p.id === row.player)?.name}, ${row.value} runs`}
+                    trailing={<RunsValue value={row.value} />}
                     onPress={() => setProfile(row.player)}
                   />
                 ))}
@@ -474,4 +577,18 @@ export default function TeamsScreen() {
       )}
     </Screen>
   );
+}
+
+function RankNumeral({ rank }: { rank: number }) {
+  const t = useTheme();
+  return (
+    <Text style={[t.type.number, { width: 32, textAlign: "center", color: t.color.textSecondary }]}>
+      {rank}
+    </Text>
+  );
+}
+
+function RunsValue({ value }: { value: number }) {
+  const t = useTheme();
+  return <Text style={[t.type.number, { color: t.color.textPrimary }]}>{value}</Text>;
 }

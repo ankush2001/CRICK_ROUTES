@@ -12,6 +12,7 @@ import {
   Button,
   Choices,
   ErrorText,
+  Toggle,
 } from "../../components/ui";
 import { database } from "../../data/database";
 import { saveVideoToPhotos, exportVideo } from "../../data/photoExport";
@@ -92,9 +93,24 @@ export default function SettingsScreen() {
   }
   return (
     <Screen title="Settings & videos">
-      <Button title="Back" onPress={() => router.back()} />
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
       {!!notice && <Body>{notice}</Body>}
+      {settings && (
+        <Card title="Scoring">
+          <Toggle
+            label="Haptics"
+            caption="A tap you can feel for a four, a six or a wicket"
+            value={settings.haptics}
+            disabled={busy}
+            onValueChange={(haptics) =>
+              void run(async () => {
+                await (await database()).preferences.save({ ...settings, haptics });
+              })
+            }
+          />
+        </Card>
+      )}
       {settings && (
         <Card title="New recordings">
           <Choices
@@ -116,17 +132,17 @@ export default function SettingsScreen() {
               })
             }
           />
-          <Button
-            title="Also save new recordings to Photos"
-            selected={settings.autoSavePhotos}
+          <Toggle
+            label="Also save new recordings to Photos"
+            value={settings.autoSavePhotos}
             disabled={busy}
-            onPress={() =>
+            onValueChange={(autoSavePhotos) =>
               void run(async () => {
                 await (
                   await database()
                 ).preferences.save({
                   ...settings,
-                  autoSavePhotos: !settings.autoSavePhotos,
+                  autoSavePhotos,
                 });
               })
             }

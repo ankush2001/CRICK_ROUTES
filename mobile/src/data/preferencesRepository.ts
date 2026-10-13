@@ -2,17 +2,25 @@ import type { SqlDriver } from "./teamRepository";
 export interface Preferences {
   defaultHand: "RIGHT" | "LEFT";
   autoSavePhotos: boolean;
+  /** Scoring haptics for boundaries and wickets. Missing in older saves: on. */
+  haptics: boolean;
 }
-const defaults: Preferences = { defaultHand: "RIGHT", autoSavePhotos: false };
-function valid(value: Preferences) {
+const defaults: Preferences = {
+  defaultHand: "RIGHT",
+  autoSavePhotos: false,
+  haptics: true,
+};
+function valid(value: Omit<Preferences, "haptics"> & { haptics?: boolean }) {
   if (
     !["RIGHT", "LEFT"].includes(value.defaultHand) ||
-    typeof value.autoSavePhotos !== "boolean"
+    typeof value.autoSavePhotos !== "boolean" ||
+    (value.haptics !== undefined && typeof value.haptics !== "boolean")
   )
     throw new Error("Invalid app settings.");
   return {
     defaultHand: value.defaultHand,
     autoSavePhotos: value.autoSavePhotos,
+    haptics: value.haptics ?? true,
   };
 }
 export function preferencesRepository(db: SqlDriver) {
@@ -28,7 +36,7 @@ export function preferencesRepository(db: SqlDriver) {
       );
       return row ? valid(JSON.parse(row.payload)) : { ...defaults };
     },
-    async save(value: Preferences) {
+    async save(value: Omit<Preferences, "haptics"> & { haptics?: boolean }) {
       const data = valid(value);
       await db.run(
         "INSERT INTO mobile_preferences(id,payload) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",

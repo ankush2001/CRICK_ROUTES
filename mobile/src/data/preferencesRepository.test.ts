@@ -16,12 +16,16 @@ it("defaults to private recording retention and validates persisted analysis pre
     expect(await r.get()).toEqual({
       defaultHand: "RIGHT",
       autoSavePhotos: false,
+      haptics: true,
     });
     await r.save({ defaultHand: "LEFT", autoSavePhotos: true });
     expect(await r.get()).toEqual({
       defaultHand: "LEFT",
       autoSavePhotos: true,
+      haptics: true,
     });
+    await r.save({ defaultHand: "LEFT", autoSavePhotos: true, haptics: false });
+    expect((await r.get()).haptics).toBe(false);
     await expect(
       r.save({ defaultHand: "other" as "LEFT", autoSavePhotos: true }),
     ).rejects.toThrow();

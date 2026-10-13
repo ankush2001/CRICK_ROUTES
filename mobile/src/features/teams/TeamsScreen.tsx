@@ -284,7 +284,6 @@ export default function TeamsScreen() {
                   />
                   {roster.teams.some((t) => t.id === team.id) && (
                     <>
-                      {" "}
                       <Button
                         title="Share saved team"
                         disabled={busy}

@@ -206,6 +206,36 @@ describe("scoring keypad, announcements and haptics", () => {
     expect(notify).not.toHaveBeenCalled();
     alert.mockRestore();
   });
+  it("never announces a failed undo as done (Maya B1)", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    mockSave.mockRejectedValue(new Error("Save conflict: reload this match before scoring again."));
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    const alert = jest
+      .spyOn(Alert, "alert")
+      .mockImplementation((_t, _m, buttons) => buttons?.find((b) => b.text === "Undo")?.onPress?.());
+    await open();
+    spy.mockClear(); // ignore anything still settling from earlier tests
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    await waitFor(() =>
+      expect(screen.getByText("Save conflict: reload this match before scoring again.")).toBeTruthy(),
+    );
+    expect(spy).not.toHaveBeenCalledWith("Last event undone.");
+    expect(screen.getByText("4/0")).toBeTruthy();
+    alert.mockRestore();
+    spy.mockRestore();
+  });
+  it("announces a successful undo", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    const alert = jest
+      .spyOn(Alert, "alert")
+      .mockImplementation((_t, _m, buttons) => buttons?.find((b) => b.text === "Undo")?.onPress?.());
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith("Last event undone."));
+    alert.mockRestore();
+    spy.mockRestore();
+  });
   it("respects the haptics setting", async () => {
     mockPrefs = { haptics: false };
     await open();

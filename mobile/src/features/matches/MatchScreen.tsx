@@ -181,8 +181,13 @@ export default function MatchScreen() {
    * Saves the next match state. `recorded` is the event the scorer just entered: only then are
    * the result announced and the boundary/wicket haptic played (never for undo or replays).
    */
-  async function save(next: StoredMatch["match"], revision: number, recorded?: MatchEvent) {
-    if (lock.current) return;
+  /** Resolves true only when the match was saved; false when locked, rejected or failed. */
+  async function save(
+    next: StoredMatch["match"],
+    revision: number,
+    recorded?: MatchEvent,
+  ): Promise<boolean> {
+    if (lock.current) return false;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -225,8 +230,10 @@ export default function MatchScreen() {
           "Saved on this phone. Cloud sync needs a retry from Cloud & following.",
         ),
       );
+      return true;
     } catch (e) {
       setError(message(e));
+      return false;
     } finally {
       lock.current = false;
       setBusy(false);
@@ -263,8 +270,9 @@ export default function MatchScreen() {
         text: "Undo",
         style: "destructive",
         onPress: () => {
-          void save(undo(active.match), active.revision).then(() =>
-            announce("Last event undone."),
+          // Only confirm the undo when it was actually saved (Maya B1).
+          void save(undo(active.match), active.revision).then(
+            (ok) => ok && announce("Last event undone."),
           );
         },
       },

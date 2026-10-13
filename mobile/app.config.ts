@@ -39,6 +39,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
       "./modules/cr-analysis/app.plugin.js",
+      "./plugins/with-scene-lifecycle.js",
       [
         "expo-build-properties",
         {

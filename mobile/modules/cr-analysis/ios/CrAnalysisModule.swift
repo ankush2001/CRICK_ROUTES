@@ -47,22 +47,30 @@ public final class CrAnalysisModule: Module {
       Prop("voiceEnabled") { (view: CrLiveCameraView, value: Bool) in
         Task { @MainActor in view.voiceEnabled = value }
       }
-      AsyncFunction("configure") { (view: CrLiveCameraView) async throws -> String in
-        try await view.configure()
+      AsyncFunction("configure") { (view: CrLiveCameraView, promise: Promise) in
+        nonisolated(unsafe) let view = view
+        promise.settle { try await view.configure() }
       }
-      AsyncFunction("snapshot") { (view: CrLiveCameraView) async throws -> String in
-        try await view.snapshot()
+      AsyncFunction("snapshot") { (view: CrLiveCameraView, promise: Promise) in
+        nonisolated(unsafe) let view = view
+        promise.settle { try await view.snapshot() }
       }
-      AsyncFunction("calibrate") { (view: CrLiveCameraView, text: String) async throws -> String in
-        try await view.calibrate(text)
+      AsyncFunction("calibrate") { (view: CrLiveCameraView, text: String, promise: Promise) in
+        nonisolated(unsafe) let view = view
+        promise.settle { try view.calibrate(text) }
       }
-      AsyncFunction("start") { (view: CrLiveCameraView, text: String) async throws in
-        try await view.start(text)
+      AsyncFunction("start") { (view: CrLiveCameraView, text: String, promise: Promise) in
+        nonisolated(unsafe) let view = view
+        promise.settle { try view.start(text) }
       }
-      AsyncFunction("stop") { (view: CrLiveCameraView) async throws -> String in
-        try await view.stop()
+      AsyncFunction("stop") { (view: CrLiveCameraView, promise: Promise) in
+        nonisolated(unsafe) let view = view
+        promise.settle { try await view.stop() }
       }
-      AsyncFunction("close") { (view: CrLiveCameraView) async in await view.close() }
+      AsyncFunction("close") { (view: CrLiveCameraView, promise: Promise) in
+        nonisolated(unsafe) let view = view
+        promise.settle { await view.close() }
+      }
     }
     OnAppEntersBackground {
       Task {
@@ -74,6 +82,22 @@ public final class CrAnalysisModule: Module {
       Task {
         await coordinator.cancelAll()
         await exports.cancelAll()
+      }
+    }
+  }
+}
+
+// View functions resolve a Promise instead of returning: Expo's generic AsyncFunction cannot use the
+// main-actor UIView conformance from its nonisolated definition(), which newer Swift rejects.
+// Expo runs promise-style view functions on the main queue (ViewDefinitionBuilder.runOnQueue(.main)).
+extension Promise {
+  fileprivate func settle<T>(_ body: @escaping @MainActor () async throws -> T) {
+    _ = MainActor.assumeIsolated {
+      Task { @MainActor in
+        do {
+          let value = try await body()
+          resolve(value is Void ? nil : value)
+        } catch { reject(error) }
       }
     }
   }

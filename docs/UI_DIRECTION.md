@@ -503,8 +503,15 @@ which is the whole product in one picture.
 5. `Strip`, empty states and the pipeline (moment 4, 5).
 6. Home nets ↔ middle card, then the remaining moments.
 
-A static mockup of the recommended direction is in
-[`docs/screenshots/ui-direction/`](screenshots/ui-direction/) (if present).
+**Mockup.** A static sketch of the recommended direction (Home in Floodlit, live scoring in
+Floodlit just after a four, live scoring in Sunlight mode after a wicket, and the glyph key with
+the pipeline strip). Every number in it is labelled example data. Source:
+[`mockup.html`](screenshots/ui-direction/mockup.html) (plain HTML, open in any browser).
+
+![UI direction mockup](screenshots/ui-direction/overview.png)
+
+It's a sketch for direction, not a pixel spec: the tokens and rules in this document win where
+they differ.
 
 ---
 

@@ -5,10 +5,11 @@ Stream M (Platform: Zara, Leo). The founder's console setup is in [docs/FIREBASE
 | File | What |
 |---|---|
 | `firestore.rules` | Security rules. Anything not named here is denied. |
-| `firestore.indexes.json` | Composite indexes for "my matches" queries. |
+| `firestore.indexes.json` | No composite indexes (every query uses one field); field overrides exempting big, unqueried maps from indexing. Each query and its index: docs/FIREBASE.md "Indexes". |
 | `firebase.json` | Points the CLI and the emulator at the files above, and Hosting at `hosting/` (with its security headers). |
 | `hosting/` | The live follow web page (decision #7): `index.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
-| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), plus `web.test.js` for `follow-core.js` (plain Node). |
+| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), plus plain-Node checks: `web.test.js` (`follow-core.js`), `indexes.test.js` (indexes vs the queries in the code), `hosting.test.js` (Hosting headers and caching). |
+| `load/run.js` | Load test on the emulator: concurrent scorers and live followers (`npm run load`; docs/FIREBASE.md "Load test"). |
 
 ## Running the tests
 

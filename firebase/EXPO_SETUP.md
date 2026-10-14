@@ -2,7 +2,11 @@
 
 One Firebase project serves the iOS and Android builds. The shared app uses the existing Firestore rules and event protocol; videos stay on the device. The app is deliberately local-only until both native Firebase configuration files are supplied to an Expo development build.
 
-## Current verified state (12 October 2026)
+## Provisioned development project (14 October 2026)
+
+`crick-routes-dev` (owner kushchoudhary2611@gmail.com, Spark plan, no billing) has Firestore in `asia-south1`, the iOS and Android apps `app.crickroutes.migration`, a web app for live follow, and deployed rules, indexes and Hosting at https://crick-routes-dev.web.app. Authentication providers are not enabled yet. The setup script now reruns cleanly: it recognises existing apps by `namespace` and replaces the downloaded config files.
+
+## Earlier state (12 October 2026)
 
 The Firebase CLI is pinned to 15.32.0 in this folder's lockfile. The machine is not authenticated: `firebase projects:list --non-interactive` reports `Failed to authenticate, have you run firebase login?`. No project has been created, configured or deployed during this migration. The existing Firestore rules and web-follow emulator suite passed all 63 tests using an isolated Java 21 runtime. Expo/EAS authentication is a separate step.
 

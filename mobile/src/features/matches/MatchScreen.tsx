@@ -45,6 +45,7 @@ import { WagonWheel } from "../../components/WagonWheel";
 import type { WheelShot } from "../../components/wagonWheelText";
 import { placementWords } from "../../components/fieldGeometry";
 import { Sheet } from "../../components/Sheet";
+import { withRosterNames } from "../../data/playerNames";
 import { ShotSheet, placementFor } from "./ShotSheet";
 import { Bails, OverIntoBook, RopeSweep, SpringIn } from "./moments";
 import { setShot, shotPromptWords, shotRequestFor, wheelShots, type ShotRequest } from "./shots";
@@ -382,7 +383,7 @@ export default function MatchScreen() {
     if (!active || lock.current) return false;
     const step = undoWithRedo(active.match, redo.stack);
     if (!step) return false;
-    const words = eventWords(active.match);
+    const words = eventWords(withRosterNames(active.match, rosterPlayers));
     setShotRequest(null);
     const ok = await save(step.match, active.revision);
     if (ok) {
@@ -476,7 +477,7 @@ export default function MatchScreen() {
     return (
       <ScoringView
         key={active.match.config.id}
-        stored={active}
+        stored={{ ...active, match: withRosterNames(active.match, rosterPlayers) }}
         error={error}
         busy={busy}
         readOnly={readOnly}

@@ -74,6 +74,15 @@ test('an expired or switched-off follow link shows nothing', async () => {
   await assertFails(getDoc(doc(db(env, null), 'matches', 'off')));
 });
 
+test('opening a match that does not exist is refused, not answered "missing"', async () => {
+  // The app and the web page rely on this: offline, Firestore's cache reports an unknown
+  // document as missing, so they wait for the server, whose answer for a bad or deleted link
+  // is this refusal (an error), never an empty document. It also hides whether an id exists.
+  await assertFails(getDoc(doc(db(env, null), 'matches', 'noSuchMatch000000000')));
+  await assertFails(getDoc(doc(db(env, STRANGER), 'matches', 'noSuchMatch000000000')));
+  await assertFails(getDocs(collection(db(env, null), 'matches', 'noSuchMatch000000000', 'lineup')));
+});
+
 test('the owner (or a scorer, see sync.test.js) turns the follow link on, for at most 7 days', async () => {
   await seedMatch(env, 'm1');
   await assertFails(updateDoc(doc(db(env, STRANGER), 'matches', 'm1'), { follow: { enabled: true, expiresAt: hoursFromNow(2) } }));

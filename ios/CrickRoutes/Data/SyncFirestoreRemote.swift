@@ -16,12 +16,21 @@ final class FirestoreSyncRemote: SyncRemote {
 
     /// The outbox (`SyncState`) is the one durable queue of changes, so Firestore keeps its
     /// cache in memory only: no second offline queue on disk that could replay old writes.
+    ///
+    /// The memory cache uses LRU garbage collection (up to `memoryCacheBytes`) rather than the
+    /// default eager one, which drops a document as soon as no listener holds it. Keeping
+    /// recently followed matches means reopening one in the same launch shows it at once, and
+    /// the listener resumes from where it left off, so Firestore sends (and bills) only what
+    /// changed instead of every event again. Sync's own reads ask the server (`source: .server`)
+    /// so they never mistake this cache for the cloud.
+    static let memoryCacheBytes = 16 * 1024 * 1024
     private static var configured = false
     private static func configureOnce(_ db: Firestore) {
         guard !configured else { return }
         configured = true
         let settings = db.settings
-        settings.cacheSettings = MemoryCacheSettings()
+        settings.cacheSettings = MemoryCacheSettings(
+            garbageCollectorSettings: MemoryLRUGCSettings(sizeBytes: NSNumber(value: memoryCacheBytes)))
         db.settings = settings
     }
 
@@ -34,7 +43,7 @@ final class FirestoreSyncRemote: SyncRemote {
 
     func get(_ path: String) async throws -> CloudFields? {
         do {
-            let snap = try await db.document(path).getDocument()
+            let snap = try await db.document(path).getDocument(source: .server)
             return snap.exists ? Self.fields(snap.data() ?? [:]) : nil
         } catch { throw SyncRemoteError.map(error) }
     }
@@ -43,7 +52,7 @@ final class FirestoreSyncRemote: SyncRemote {
         do {
             var query: Query = db.collection(collection)
             if let orderBy { query = query.order(by: orderBy) }
-            return try await query.getDocuments().documents.map { CloudDoc(id: $0.documentID, fields: Self.fields($0.data())) }
+            return try await query.getDocuments(source: .server).documents.map { CloudDoc(id: $0.documentID, fields: Self.fields($0.data())) }
         } catch { throw SyncRemoteError.map(error) }
     }
 
@@ -53,7 +62,7 @@ final class FirestoreSyncRemote: SyncRemote {
             case .equals(let field, let value): db.collection(collection).whereField(field, isEqualTo: Self.any(value))
             case .arrayContains(let field, let value): db.collection(collection).whereField(field, arrayContains: Self.any(value))
             }
-            return try await query.getDocuments().documents.map { CloudDoc(id: $0.documentID, fields: Self.fields($0.data())) }
+            return try await query.getDocuments(source: .server).documents.map { CloudDoc(id: $0.documentID, fields: Self.fields($0.data())) }
         } catch { throw SyncRemoteError.map(error) }
     }
 
@@ -86,6 +95,13 @@ final class FirestoreSyncRemote: SyncRemote {
             MainActor.assumeIsolated {
                 if let error {
                     onChange(.failure(SyncRemoteError.map(error)))
+                } else if let snap, !snap.exists, snap.metadata.isFromCache {
+                    // Offline, Firestore answers from its cache, where a document it hasn't seen
+                    // reads as missing. That isn't the server saying "no such document" (which
+                    // `LiveMatchFeed` shows as an expired link), so wait for the server's answer.
+                    // For a match that answer is the document or an error: the rules refuse a
+                    // read of a missing one (permission denied), which arrives as an error.
+                    return
                 } else {
                     onChange(.success(snap.flatMap { $0.exists ? Self.fields($0.data() ?? [:]) : nil }))
                 }

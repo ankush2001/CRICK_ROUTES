@@ -117,7 +117,8 @@ protocol CloudAuthBackend: AnyObject {
     func verifyPhoneCode(verificationID: String, code: String) async throws -> CloudUser
     func signOut() throws
     /// Deletes the signed-in user's cloud profile (`users/{uid}` and its `private` documents)
-    /// and then the cloud sign-in itself.
+    /// and then the cloud sign-in itself. It makes sure Firebase will accept the last step (a
+    /// recent sign-in, asking for one if needed) before deleting anything.
     func deleteCurrentUser() async throws
 }
 

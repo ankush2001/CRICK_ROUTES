@@ -158,12 +158,13 @@ final class FirebaseAuthService: AuthService {
     }
 
     /// Deletes the cloud side of an account: its cloud profile in Firestore, then the cloud
-    /// sign-in. The cloud user must be signed in on this phone (Firebase asks for a recent
-    /// sign-in before deleting); if not, this throws `.needsRecentSignIn` and nothing changes.
+    /// sign-in. The cloud user must be signed in on this phone; if not, this throws
+    /// `.needsRecentSignIn` and nothing changes. Firebase also wants a *recent* sign-in: the
+    /// backend asks for one (Google's sheet) before it deletes anything.
     func deleteCloudAccount(for id: AccountID) async throws {
         guard let link = link(for: id) else { return }
         guard cloudUser?.uid == link.uid else { throw CloudAuthError.needsRecentSignIn }
-        do { try await backend.deleteCurrentUser() } catch { throw CloudAuthError.map(error) }
+        do { try await backend.deleteCurrentUser() } catch { throw Self.logged(error, "Deleting the cloud account") }
         cloudUser = nil
         setLinks(links.filter { $0.accountID != id })
     }

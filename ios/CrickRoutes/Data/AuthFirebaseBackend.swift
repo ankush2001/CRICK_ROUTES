@@ -42,13 +42,16 @@ final class FirebaseCloudBackend: CloudAuthBackend {
     // MARK: Google
 
     func signInWithGoogle() async throws -> CloudUser {
+        let signedIn = try await auth.signIn(with: try await googleCredential())
+        return Self.cloudUser(signedIn.user)
+    }
+
+    /// Google's sign-in sheet, as a Firebase credential.
+    private func googleCredential() async throws -> AuthCredential {
         guard let presenter = Self.topViewController() else { throw CloudAuthError.unknown("no window") }
         let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
         guard let idToken = result.user.idToken?.tokenString else { throw CloudAuthError.unknown("no id token") }
-        let credential = GoogleAuthProvider.credential(withIDToken: idToken,
-                                                       accessToken: result.user.accessToken.tokenString)
-        let signedIn = try await auth.signIn(with: credential)
-        return Self.cloudUser(signedIn.user)
+        return GoogleAuthProvider.credential(withIDToken: idToken, accessToken: result.user.accessToken.tokenString)
     }
 
     // MARK: Phone (behind `CloudSetup.phoneSignInEnabled`)
@@ -77,8 +80,21 @@ final class FirebaseCloudBackend: CloudAuthBackend {
     /// `users/{uid}/private/*` and `users/{uid}` (the rules let only the owner do it), then the
     /// Firebase user. Event documents are kept by the rules (append-only); once their match is
     /// gone nobody can read them. See firebase/README.md "Deleting data".
+    ///
+    /// Firebase deletes a user only shortly after they signed in (`requiresRecentLogin`). That's
+    /// settled *before* anything is deleted: otherwise the cloud data would go and then the last
+    /// step be refused, leaving the account in place while the app says "nothing has been
+    /// deleted yet". A Google user who signed in a while ago sees Google's sign-in again first;
+    /// cancelling it deletes nothing.
     func deleteCurrentUser() async throws {
         guard let user = auth.currentUser else { throw CloudAuthError.needsRecentSignIn }
+        if !Self.signedInRecently(user) {
+            guard !user.providerData.contains(where: { $0.providerID == PhoneAuthProviderID }) else {
+                throw CloudAuthError.needsRecentSignIn  // phone sign-in: no re-check flow here yet
+            }
+            CloudLog.auth.notice("Deleting the cloud account: asking for a fresh Google sign-in first")
+            _ = try await user.reauthenticate(with: try await googleCredential())
+        }
         try await SyncCloudCleanup.deleteOwnedData(uid: user.uid, remote: FirestoreSyncRemote())
         let userDoc = Firestore.firestore().collection("users").document(user.uid)
         let privateDocs = try await userDoc.collection("private").getDocuments()
@@ -89,6 +105,13 @@ final class FirebaseCloudBackend: CloudAuthBackend {
     }
 
     // MARK: Helpers
+
+    /// Signed in within the last 4 minutes (Firebase's limit for deleting is about 5). If the
+    /// SDK has no date, this says no, which only costs an extra sign-in sheet.
+    private static func signedInRecently(_ user: User, now: Date = Date()) -> Bool {
+        guard let last = user.metadata.lastSignInDate else { return false }
+        return now.timeIntervalSince(last) < 4 * 60
+    }
 
     private static func cloudUser(_ user: User) -> CloudUser {
         let provider: CloudProvider = user.providerData.contains { $0.providerID == PhoneAuthProviderID } ? .phone : .google

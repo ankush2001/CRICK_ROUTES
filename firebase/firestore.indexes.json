@@ -1,21 +1,25 @@
 {
-  "indexes": [
+  "indexes": [],
+  "fieldOverrides": [
     {
-      "collectionGroup": "matches",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "ownerAccountID", "order": "ASCENDING" },
-        { "fieldPath": "updatedAt", "order": "DESCENDING" }
-      ]
+      "collectionGroup": "events",
+      "fieldPath": "payload",
+      "indexes": []
     },
     {
       "collectionGroup": "matches",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "scorerAccountIDs", "arrayConfig": "CONTAINS" },
-        { "fieldPath": "updatedAt", "order": "DESCENDING" }
-      ]
+      "fieldPath": "summary",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "matches",
+      "fieldPath": "config",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "matches",
+      "fieldPath": "teams",
+      "indexes": []
     }
-  ],
-  "fieldOverrides": []
+  ]
 }

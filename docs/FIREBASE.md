@@ -151,6 +151,118 @@ Code: `ios/CrickRoutes/Data/Sync*.swift`. The phone stays the source of truth; s
 - **Reads per viewer** (Spark has 50k a day): opening the page is about 1 + the number of players;
   then one read per ball. A 20-over match watched for its whole length is about 270 reads per
   viewer, so roughly 150 viewer-matches a day on the free plan, alongside scoring's writes.
+  Following **in the app** costs about twice that per ball (the match document *and* the new
+  event), so about 1 + players + 2 per ball (the load test measures both; see below).
+- **Offline**: both followers wait ("Waiting for a connection…" on the page) instead of saying
+  the link expired, and the page says when it's showing the last score it received.
+
+## Indexes
+
+Every query the app and the follow page run filters or orders on **one** field, so Firestore's
+automatic single-field indexes serve all of them and `firestore.indexes.json` declares **no
+composite index**. A composite index costs storage and an extra index write for every document
+it covers, so one is added only together with a query that needs it.
+
+| Query | Where | Index |
+|---|---|---|
+| `matches` where `ownerAccountID == uid` | `SyncEngine.pullRemote`, `SyncCloudCleanup` (delete account) | automatic (single field) |
+| `matches` where `scorerAccountIDs` array-contains `uid` | `SyncEngine.pullRemote` | automatic (single field, array) |
+| `players` where `ownerAccountID == uid` | `SyncEngine.pullRemote`, `SyncCloudCleanup` | automatic |
+| `teams` where `ownerAccountID == uid` | `SyncEngine.pullRemote`, `SyncCloudCleanup` | automatic |
+| `matches/{id}/events` ordered by `seq` (get and listen) | `SyncEngine.events(of:)`, `LiveMatchFeed` | automatic |
+| `matches/{id}/lineup` (whole collection), `matches/{id}` (one document) | sync, `LiveMatchFeed`, web page | none needed |
+
+**Exempt from indexing** (`fieldOverrides`, so writes don't pay for index entries nobody uses):
+`events.payload` (the whole event; a `reset` holds every event, which without this could pass
+Firestore's 40,000 index entries per document), `matches.summary` (rewritten with every ball),
+`matches.config` and `matches.teams` (nested maps and arrays). No query filters on any of them.
+
+`firebase/tests/indexes.test.js` checks this: it runs the Firebase CLI's own validation of the
+file, scans `ios/CrickRoutes/Data/*.swift` and `firebase/hosting/*.js` for query call sites, and
+fails if a query appears that isn't in the table above (it may need an index) or filters on an
+exempt field. Add the index, a row here and an entry in the test together.
+
+**Deploying this the first time:** earlier versions of the file declared two composite indexes
+(`ownerAccountID`/`scorerAccountIDs` + `updatedAt`) that no query used. If they were deployed,
+`deploy --only firestore:indexes` lists them as "not present in your indexes file" and asks
+whether to delete them: answer **yes** (or add `--force`). Field overrides take a few minutes
+to build in the console.
+
+## Caching
+
+- **iOS** (`SyncFirestoreRemote`): Firestore's cache stays **in memory** (the sync outbox is the
+  one durable queue, so there's no second on-disk queue that could replay old writes). It uses
+  LRU garbage collection up to 16 MB instead of the default eager one, so a followed match
+  reopened in the same launch shows at once and its listeners resume with only the changes
+  (Firestore bills only those, within 30 minutes). Sync's own reads go to the server
+  (`source: .server`), so a cached copy is never taken for the cloud; offline they fail and are
+  retried, as before.
+- **Web page**: the Firebase SDK's default memory cache, on purpose. A persistent (IndexedDB)
+  cache would leave a copy of the match on every viewer's device and save only about
+  1 + players reads on a reload; not worth it for an unlisted, expiring page.
+- **Hosting** (`firebase.json`): the page (`/` and any `.html`) is `no-cache`, so a deploy shows up
+  at once; `.js` and `.css` are cached for 5 minutes, because their names aren't fingerprinted
+  (a long or `immutable` cache would keep old code after a deploy). If a build step ever adds
+  content-hashed file names, give those `max-age=31536000, immutable`. The security headers and
+  the strict CSP apply to every path. `firebase/tests/headers.test.js` checks all of this (one
+  `Cache-Control` per path, no `immutable` on unhashed files, CSP present and strict). The
+  Firebase library itself comes versioned from `www.gstatic.com`, which caches it.
+
+## Load test
+
+`firebase/load/run.js` runs against the **Firestore emulator** with the real rules:
+
+```
+cd firebase
+npm run load                                        # 10 scorers, 50 followers, 30 balls, 1 contended match
+SCORERS=20 FOLLOWERS=100 BALLS=60 CONTENDED=2 npm run load
+PACE_MS=1000 npm run load                           # a ball per second per scorer instead of flat out
+JSON=1 npm run load                                 # adds a JSON summary line
+FIRESTORE_EMULATOR_HOST=127.0.0.1:18080 npm run load:attach   # an emulator you started (another port)
+```
+
+Each match is created by its owner through the rules, gets a 22-player line-up and a live link,
+then BALLS events are appended the way sync does (event + `lastSeq` + `summary` in one batch).
+Contended matches have two phones racing for each number (the refused one re-reads `lastSeq`;
+every refusal there is expected). Followers are signed out; half listen like the web page (match
+document + line-up), half like the app (match, events by `seq`, line-up). It reports events/s,
+append latency, fan-out latency (from just before the commit to a follower seeing it, in one
+process so there's no clock skew), reads per follower, and rule denials, and exits non-zero on an
+unexpected denial, an error, a match that doesn't end gap-free at BALLS, or a follower that never
+got the last ball.
+
+Results in this container (4 vCPUs, Node 22, firebase-tools 15.32.0, 2026-10-14):
+
+| Run | Events/s | Append p50 / p95 | Web fan-out p50 / p95 | App fan-out p50 / p95 | Reads per follower (web / app) | Denials |
+|---|---|---|---|---|---|---|
+| defaults, flat out: 10 scorers + 1 contended, 50 followers, 30 balls | 59.5 | 148 / 419 ms | 112 / 350 ms | 1132 / 4500 ms | 53 / 83 | 2 expected, 0 unexpected |
+| 20 scorers + 2 contended, 100 followers, 60 balls, flat out | 70.4 | 270 / 578 ms | 264 / 507 ms | 533 / 3511 ms | 83 / 143 | 30 expected, 0 unexpected |
+| 20 scorers, 100 followers, 30 balls, 1 ball/s each (`PACE_MS=1000`) | 19.0 | 25 / 80 ms | 24 / 81 ms | 27 / 74 ms | 53 / 83 | 0 |
+
+Every run: all matches ended gap-free at BALLS, every follower got every ball, no unexpected
+denials. **These are emulator numbers, not production numbers**: the emulator is one local Java
+process with no network, replication, or Firestore's real limits (such as about one sustained
+write per second per document, which a match's `lastSeq` bump meets easily at one ball every
+~30 s). Use them to compare changes (a rules change that slows every append, a denial where there
+should be none). What carries over: reads per follower match the estimate above (web: 1 + 22
+line-up + 1 per ball; app: about 2 per ball), and the app's events listener is the heavier one
+when the emulator is saturated; paced like real cricket, both stay well under 100 ms.
+
+## Logging
+
+`Data/SyncLogging.swift` (`CloudLog`) is the one place sign-in, sync and following log, on
+`os.Logger`, subsystem `app.crickroutes.ios`, categories `cloud-setup`, `auth`, `sync` and
+`follow`. Read it in Console.app or `log stream --predicate 'subsystem == "app.crickroutes.ios"'`.
+
+- **Never logged**: phone numbers, emails, display names, tokens, Firebase uids, and cloud match
+  ids (the secret part of a follow link). The phone's own match ids are `.private`.
+- **Errors** log their domain and code publicly (e.g. `FIRFirestoreErrorDomain 7`) and the full
+  description privately, because an SDK error's text can include the user's email.
+- **Levels**: routine progress (offline, a cancelled sign-in, an expired link) is `.debug`, which
+  a release build doesn't keep; conflicts are `.notice`; failures are `.error` with context
+  (which kind of change, which attempt of how many, what sync did about it).
+- Other `NSLog` calls in `Data/` (DataLocation, ScoringFiles, ScoringStore) belong to other streams;
+  see the integration notes.
 
 ## Deleting synced data — decision for the founder
 
@@ -158,7 +270,7 @@ Code: `ios/CrickRoutes/Data/Sync*.swift`. The phone stays the source of truth; s
 match you own (its line-up, then the match document; its live link stops working at once), your
 teams and players, `users/{uid}/private/*`, `users/{uid}`, and the Firebase sign-in. Sync pauses
 during this so nothing is uploaded again behind it, and its state on the phone is then forgotten.
-If Firebase asks for a fresh sign-in, nothing is deleted anywhere.
+Firebase deletes a sign-in only a few minutes after it was made, so if the sign-in is older, Google's sign-in sheet appears first; cancelling it (or a phone sign-in that's too old) deletes nothing anywhere.
 
 **Event documents can't be deleted through the rules** (append-only is what makes the log
 trustworthy). Once their match document is gone **nobody can read them** (every events rule
@@ -222,7 +334,7 @@ CDN), so Hosting's free transfer is far more than we need.
   `SyncSetup.makeSyncService` (the one place that picks the implementation).
 - `Data/SyncEngine.swift`: `CloudSyncService` (outbox, drain, conflicts, pull, live links).
 - `Data/SyncDocuments.swift`: every document sync writes, initials, the web `summary`, rebuilding a
-  match from the cloud. `Data/SyncLog.swift`: the append/undo/reset log. `Data/SyncState.swift`:
+  match from the cloud. `Data/SyncLog.swift`: the append/undo/reset log (not logging: that's `Data/SyncLogging.swift`, see "Logging"). `Data/SyncState.swift`:
   the saved outbox. `Data/SyncLiveFollow.swift`: `LiveMatchFeed` and the following list.
 - `Data/SyncRemote.swift`: the Firestore abstraction, `SyncCloudCleanup` (account deletion) and
   `MemorySyncRemote` (DEBUG: tests and `-fakeCloud`; it enforces the rules sync depends on).
@@ -236,7 +348,7 @@ CDN), so Hosting's free transfer is far more than we need.
 - Packages are pinned in `ios/tools/gen_pbxproj.py` (`remote_packages`: firebase-ios-sdk
   12.19.2 with FirebaseCore, FirebaseAuth, FirebaseFirestore; GoogleSignIn-iOS 10.0.0). The
   Firebase package graph also *resolves* GoogleAppMeasurement and an ads conversion package, but
-  neither is linked into the app (no analytics or ad code ships). Firestore's own cache is kept
+  neither is linked into the app (no analytics or ad code ships). Firestore's own cache is kept (see "Caching")
   in memory only: the sync outbox is the one durable queue.
 - Disk: the cloned packages take about 1.2 GB, plus about 0.5 GB of SwiftPM cache. Use
   `-clonedSourcePackagesDirPath $TMPDIR/cr-<you>/spm` so they're deleted with your build folder.

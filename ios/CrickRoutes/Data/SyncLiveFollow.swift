@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Observation
 import CRScoring
 
@@ -60,7 +61,14 @@ final class LiveMatchFeed: Identifiable {
                 self.expiresAt = follow?["enabled"]?.bool == true ? follow?["expiresAt"]?.date : nil
                 self.rebuild()
             case .failure(let error):
-                self.end(error == .permissionDenied || error == .notFound ? .unavailable : .failed("\(error)"))
+                if error == .permissionDenied || error == .notFound {
+                    // Expected when a link expires or is turned off: the rules stop the reads.
+                    CloudLog.follow.debug("Live match unavailable (link expired, off, or no such match)")
+                    self.end(.unavailable)
+                } else {
+                    CloudLog.follow.error("Live match listener failed: \(String(describing: error), privacy: .public)")
+                    self.end(.failed("\(error)"))
+                }
             }
         })
         listeners.append(remote.listen(collection: SyncPaths.events(cloudMatchID), orderBy: "seq") { [weak self] result in
@@ -102,6 +110,7 @@ final class LiveMatchFeed: Identifiable {
             phase = .live
             updatedAt = now()
         } catch {
+            CloudLog.follow.error("Live match couldn't be rebuilt from \(ordered.count, privacy: .public) events: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
             phase = .failed("This match's events couldn't be read.")
         }
     }
@@ -154,7 +163,7 @@ final class FollowList {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Self.encoder.encode(entries).write(to: url, options: .atomic)
         } catch {
-            NSLog("[sync] Following list couldn't be saved: %@", "\(error)")
+            CloudLog.follow.error("Following list couldn't be saved: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
         }
     }
 

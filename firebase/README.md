@@ -5,10 +5,11 @@ Stream M (Platform: Zara, Leo). The founder's console setup is in [docs/FIREBASE
 | File | What |
 |---|---|
 | `firestore.rules` | Security rules. Anything not named here is denied. |
-| `firestore.indexes.json` | Composite indexes for "my matches" queries. |
+| `firestore.indexes.json` | No composite indexes (every query uses one field); field overrides exempting big, unqueried maps from indexing. Each query and its index: docs/FIREBASE.md "Indexes". |
 | `firebase.json` | Points the CLI and the emulator at the files above, and Hosting at `hosting/` (with its security headers). |
 | `hosting/` | The website. **Landing page** at `/` (`index.html`, `privacy.html`, `404.html`, `assets/`: `site.css`, `site.js`, `boot.js`, optimised images; Growth, Lena). **Live follow page** (decision #7) at `/follow` and `/m/<code>`: `follow.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
-| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), `web.test.js` for `follow-core.js` (plain Node), `site.test.js` (the website's files and headers, plain Node) and `hosting.test.js` (routes and headers against the Hosting emulator). |
+| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), `web.test.js` for `follow-core.js` (plain Node), `site.test.js` (the website's files and headers, plain Node), `indexes.test.js` (indexes vs the queries in the code), `headers.test.js` (Hosting headers and caching in `firebase.json`, plain Node) and `hosting.test.js` (routes and headers against the Hosting emulator). |
+| `load/run.js` | Load test on the emulator: concurrent scorers and live followers (`npm run load`; docs/FIREBASE.md "Load test"). |
 
 ## Website layout
 

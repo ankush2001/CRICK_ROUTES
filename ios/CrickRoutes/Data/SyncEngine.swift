@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Observation
 import UIKit
 import CRContract
@@ -341,10 +342,14 @@ final class CloudSyncService: SyncService {
                 }
                 switch failure {
                 case .conflict(let cloudSeq):
+                    let phoneSeq = record.remoteSeq
+                    CloudLog.sync.notice("Match \(matchID, privacy: .private): another phone wrote first (cloud at seq \(cloudSeq, privacy: .public), this phone at \(phoneSeq, privacy: .public)). Paused for the user to settle.")
                     record.conflict = SyncConflict(matchID: matchID, cloudID: record.cloudID,
                                                    title: scoring.match(matchID)?.title ?? "A match", cloudSeq: cloudSeq,
                                                    unsent: max(1, record.queuedSeq - record.remoteSeq), foundAt: now())
                 case .failed(let reason):
+                    // `reason` is the app's own sentence, with no names in it.
+                    CloudLog.sync.error("Match \(matchID, privacy: .private) stopped syncing (\(Self.kindName(op), privacy: .public)): \(reason, privacy: .public)")
                     record.failure = reason
                 }
                 state?.outbox.removeAll { $0.matchID == matchID }
@@ -354,10 +359,15 @@ final class CloudSyncService: SyncService {
                 refreshConflicts()
             } catch {
                 let remoteError = SyncRemoteError.map(error)
-                if remoteError == .offline { return false }
+                if remoteError == .offline {
+                    CloudLog.sync.debug("Offline while sending \(Self.kindName(op), privacy: .public); \(self.state?.outbox.count ?? 0, privacy: .public) change(s) wait")
+                    return false
+                }
                 guard let i = state?.outbox.firstIndex(where: { $0.id == op.id }) else { continue }
                 state?.outbox[i].attempts += 1
-                if (state?.outbox[i].attempts ?? 0) >= maxAttempts {
+                let attempts = state?.outbox[i].attempts ?? 0
+                CloudLog.sync.error("Sending \(Self.kindName(op), privacy: .public) failed (attempt \(attempts, privacy: .public) of \(self.maxAttempts, privacy: .public)): \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
+                if attempts >= maxAttempts {
                     // Give up on this one so the rest can go; say so.
                     state?.outbox.remove(at: i)
                     if let matchID = op.matchID, state?.matches[matchID] != nil {
@@ -376,6 +386,16 @@ final class CloudSyncService: SyncService {
             }
         }
         return true
+    }
+
+    /// What an outbox entry is, for the log: no ids, names or paths.
+    nonisolated private static func kindName(_ op: SyncOp) -> String {
+        switch op.kind {
+        case .writes(let writes, _): "\(writes.count) write(s)"
+        case .createMatch: "match creation"
+        case .event(_, _, let seq, let remoteOp, _): "event \(seq) (\(remoteOp.type))"
+        case .deleteMatch: "match deletion"
+        }
     }
 
     private func perform(_ op: SyncOp, uid: String) async throws {
@@ -488,6 +508,7 @@ final class CloudSyncService: SyncService {
             return true
         } catch {
             if SyncRemoteError.map(error) != .offline {
+                CloudLog.sync.error("Pull from the cloud failed: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
                 state?.lastError = "Couldn't check the cloud for your other matches. It'll try again."
             }
             return false
@@ -685,6 +706,7 @@ final class CloudSyncService: SyncService {
                 try await self.remote.commit([.update(SyncPaths.match(cloudID), ["follow": .map(follow), "updatedAt": .serverTime])])
             }
         } catch {
+            CloudLog.sync.error("Changing a live link failed: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
             switch SyncRemoteError.map(error) {
             case .offline: throw SyncError.offline
             case .permissionDenied: throw SyncError.notAllowed
@@ -725,12 +747,16 @@ final class CloudSyncService: SyncService {
 
     private func saveMain() {
         guard let state, let store else { return }
-        do { try store.save(state) } catch { NSLog("[sync] State couldn't be saved: %@", "\(error)") }
+        do { try store.save(state) } catch {
+            CloudLog.sync.error("Sync state couldn't be saved: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
+        }
     }
 
     private func saveRecord(_ matchID: String) {
         guard let store else { return }
-        do { try store.save(state?.matches[matchID], for: matchID) } catch { NSLog("[sync] Match state couldn't be saved: %@", "\(error)") }
+        do { try store.save(state?.matches[matchID], for: matchID) } catch {
+            CloudLog.sync.error("Sync state of match \(matchID, privacy: .private) couldn't be saved: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
+        }
     }
 
     // MARK: Timeouts

@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Observation
 import CRDomain
 
@@ -95,20 +96,33 @@ final class FirebaseAuthService: AuthService {
     var phoneSignInEnabled: Bool { CloudSetup.phoneSignInEnabled }
 
     func signInWithGoogle() async throws -> CloudUser {
-        do { return try await backend.signInWithGoogle() } catch { throw CloudAuthError.map(error) }
+        do { return try await backend.signInWithGoogle() } catch { throw Self.logged(error, "Google sign-in") }
     }
 
     func sendPhoneCode(to phoneNumber: String) async throws -> String {
         guard phoneSignInEnabled else { throw CloudAuthError.providerDisabled }
-        do { return try await backend.sendPhoneCode(to: phoneNumber) } catch { throw CloudAuthError.map(error) }
+        // Never log the number itself.
+        do { return try await backend.sendPhoneCode(to: phoneNumber) } catch { throw Self.logged(error, "Sending the phone code") }
     }
 
     func verifyPhoneCode(verificationID: String, code: String) async throws -> CloudUser {
         do {
             return try await backend.verifyPhoneCode(verificationID: verificationID, code: code)
         } catch {
-            throw CloudAuthError.map(error)
+            throw Self.logged(error, "Phone code check")
         }
+    }
+
+    /// Maps an SDK error for the user and logs it: the mapped case and the SDK's domain and code
+    /// publicly, the SDK's own text privately (it can hold the user's email). A cancel is routine.
+    private static func logged(_ error: Error, _ what: String) -> CloudAuthError {
+        let mapped = CloudAuthError.map(error)
+        if mapped == .cancelled {
+            CloudLog.auth.debug("\(what, privacy: .public) cancelled")
+        } else {
+            CloudLog.auth.error("\(what, privacy: .public) failed: \(String(describing: mapped), privacy: .public) (\(CloudLog.code(error), privacy: .public)) \(String(describing: error), privacy: .private)")
+        }
+        return mapped
     }
 
     /// Joins a cloud sign-in to the local accounts (the migration, see `CloudLinkPlan`).
@@ -144,12 +158,13 @@ final class FirebaseAuthService: AuthService {
     }
 
     /// Deletes the cloud side of an account: its cloud profile in Firestore, then the cloud
-    /// sign-in. The cloud user must be signed in on this phone (Firebase asks for a recent
-    /// sign-in before deleting); if not, this throws `.needsRecentSignIn` and nothing changes.
+    /// sign-in. The cloud user must be signed in on this phone; if not, this throws
+    /// `.needsRecentSignIn` and nothing changes. Firebase also wants a *recent* sign-in: the
+    /// backend asks for one (Google's sheet) before it deletes anything.
     func deleteCloudAccount(for id: AccountID) async throws {
         guard let link = link(for: id) else { return }
         guard cloudUser?.uid == link.uid else { throw CloudAuthError.needsRecentSignIn }
-        do { try await backend.deleteCurrentUser() } catch { throw CloudAuthError.map(error) }
+        do { try await backend.deleteCurrentUser() } catch { throw Self.logged(error, "Deleting the cloud account") }
         cloudUser = nil
         setLinks(links.filter { $0.accountID != id })
     }
@@ -159,7 +174,11 @@ final class FirebaseAuthService: AuthService {
     private func signOutOfCloud(unless keepUID: String?, onlyIf uid: String? = nil) {
         guard !isConnecting, let user = cloudUser, user.uid != keepUID else { return }
         if let uid, user.uid != uid { return }
-        do { try backend.signOut() } catch { NSLog("[cloud] Sign-out failed: %@", String(describing: error)) }
+        do {
+            try backend.signOut()
+        } catch {
+            CloudLog.auth.error("Cloud sign-out failed: \(CloudLog.code(error), privacy: .public) \(String(describing: error), privacy: .private)")
+        }
         cloudUser = nil
     }
 

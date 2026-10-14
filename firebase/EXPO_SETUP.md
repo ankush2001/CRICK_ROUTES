@@ -4,7 +4,7 @@ One Firebase project serves the iOS and Android builds. The shared app uses the 
 
 ## Provisioned development project (14 October 2026)
 
-`crick-routes-dev` (owner kushchoudhary2611@gmail.com, Spark plan, no billing) has Firestore in `asia-south1`, the iOS and Android apps `app.crickroutes.migration`, a web app for live follow, and deployed rules, indexes and Hosting at https://crick-routes-dev.web.app. Authentication providers are not enabled yet. The setup script now reruns cleanly: it recognises existing apps by `namespace` and replaces the downloaded config files.
+`crick-routes-dev` (owner kushchoudhary2611@gmail.com, Spark plan, no billing) has Firestore in `asia-south1`, the iOS and Android apps `app.crickroutes.migration`, a web app for live follow, and deployed rules, indexes and Hosting at https://crick-routes-dev.web.app. Authentication providers are not enabled yet. Native iOS builds with Firebase: export the variables from `mobile/.env.local` before `pod install` (`react-native.config.js` only links React Native Firebase when `GOOGLE_SERVICES_PLIST` and `GOOGLE_SERVICES_JSON` are set). `mobile/firebase.json` holds React Native Firebase settings so its build script doesn't read the backend `firebase/firebase.json`. The setup script now reruns cleanly: it recognises existing apps by `namespace` and replaces the downloaded config files.
 
 ## Earlier state (12 October 2026)
 

@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Observation
 import CRDomain
 
@@ -116,7 +117,7 @@ final class LocalAuthService: AuthService {
             try vault.save(book.identity)
             try? fm.removeItem(at: fallback)
         } catch {
-            NSLog("[auth] Keychain write failed, using a file instead: %@", String(describing: error))
+            CloudLog.auth.error("Keychain write failed, using a file instead: \(CloudLog.code(error), privacy: .public)")
             if (try? Self.encoder.encode(book.identity).write(to: fallback, options: .atomic)) == nil {
                 problems.append("Who's signed in couldn't be saved, so you may be signed out next time you open the app.")
             }

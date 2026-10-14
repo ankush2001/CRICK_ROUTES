@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Whether cloud sign-in is on in this build, and the one place that decides which
 /// `AuthService` the app uses (docs/FIREBASE.md).
@@ -90,7 +91,8 @@ enum CloudSetup {
         let local = LocalAuthService()
         guard case .configured(let file) = status, let backend = FirebaseCloudBackend.start(configFile: file) else {
             if case .notConfigured(let reason) = status {
-                NSLog("[cloud] Cloud sign-in is off (%@). Running local-only.", String(describing: reason))
+                // The reason names missing plist keys at most: nothing personal.
+                CloudLog.setup.notice("Cloud sign-in is off (\(String(describing: reason), privacy: .public)). Running local-only.")
             }
             return local
         }

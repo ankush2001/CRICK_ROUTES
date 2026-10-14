@@ -1,4 +1,5 @@
 import Foundation
+import os
 import UIKit
 import FirebaseCore
 import FirebaseAuth
@@ -20,12 +21,15 @@ final class FirebaseCloudBackend: CloudAuthBackend {
     static func start(configFile: URL) -> FirebaseCloudBackend? {
         if FirebaseApp.app() == nil {
             guard let options = FirebaseOptions(contentsOfFile: configFile.path) else {
-                NSLog("[cloud] %@ couldn't be read. Running local-only.", configFile.lastPathComponent)
+                CloudLog.setup.error("\(configFile.lastPathComponent, privacy: .public) couldn't be read. Running local-only.")
                 return nil
             }
             FirebaseApp.configure(options: options)
         }
-        guard let clientID = FirebaseApp.app()?.options.clientID else { return nil }
+        guard let clientID = FirebaseApp.app()?.options.clientID else {
+            CloudLog.setup.error("The Firebase config has no CLIENT_ID (download it after enabling Google sign-in). Running local-only.")
+            return nil
+        }
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
         CloudSetup.urlHandler = { url in
             GIDSignIn.sharedInstance.handle(url) || Auth.auth().canHandle(url)

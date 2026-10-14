@@ -3,27 +3,33 @@ import CRDomain
 import CRDesign
 
 enum WelcomePage: String, CaseIterable, Identifiable {
-    /// Welcome 1: what the app does.
+    /// Welcome 1, the landing: what the app does, under the animated strip.
     case what
     /// Welcome 2: the promise, as three big "0" lines.
     case promise
-    /// Into onboarding: create a profile or continue as a guest.
+    /// Sign in: Google (and phone) when cloud sign-in is on, then create a profile on this phone
+    /// or continue as a guest. Without cloud sign-in it's the local hand-off, as before.
+    /// (The raw value stays "handoff" for `-welcomePage handoff`.)
     case handoff
 
     var id: String { rawValue }
 }
 
-/// The opening screens (concept C, "Thumb-first"; docs/DESIGN.md › Brand mark and opening).
-/// Made for one hand at the nets: art on top, and everything you touch in a bottom sheet in
-/// thumb reach. Skip, the strip page indicator and Next sit on one row; the hand-off has two
-/// full-width buttons. The art is decorative (hidden from VoiceOver, every fact is in the sheet's
-/// text) and steps aside at accessibility text sizes, where the sheet scrolls instead.
+/// The opening screens (concept C, "Thumb-first"; docs/DESIGN.md › Brand mark and opening, and
+/// › First run). Made for one hand at the nets: art on top, and everything you touch in a bottom
+/// sheet in thumb reach. Skip, the strip page indicator and Next sit on one row; the sign-in page
+/// stacks its choices at the bottom. The art is decorative (hidden from VoiceOver, every fact is in
+/// the sheet's text) and steps aside at accessibility text sizes, where the sheet scrolls instead.
+///
+/// Motion: the landing's strip plays its delivery once (`CRStripHero`), each page's text and
+/// buttons settle in one after another (`crEntrance`), and pages slide in the direction of travel.
+/// Under Reduce Motion all of it is static and pages fade.
 struct WelcomePager: View {
     let pages: [WelcomePage]
     var onCreateProfile: () -> Void
     var onGuest: () -> Void
     var onSignIn: (Account) -> Void
-    var onCloudSignIn: () -> Void
+    var onCloudSignIn: (CloudLinkPlan) -> Void
     /// Replay from Me › Settings › Help: only the two intro pages; "Close" and "Done" call this.
     var onDone: (() -> Void)?
 
@@ -37,7 +43,7 @@ struct WelcomePager: View {
     /// `showsIntro`: the two welcome pages come first (first launch only, see `WelcomeGate`).
     init(showsIntro: Bool, startAt: WelcomePage? = nil,
          onCreateProfile: @escaping () -> Void, onGuest: @escaping () -> Void,
-         onSignIn: @escaping (Account) -> Void, onCloudSignIn: @escaping () -> Void) {
+         onSignIn: @escaping (Account) -> Void, onCloudSignIn: @escaping (CloudLinkPlan) -> Void) {
         self.init(pages: showsIntro ? WelcomePage.allCases : [.handoff], startAt: startAt,
                   onCreateProfile: onCreateProfile, onGuest: onGuest, onSignIn: onSignIn,
                   onCloudSignIn: onCloudSignIn, onDone: nil)
@@ -46,12 +52,12 @@ struct WelcomePager: View {
     /// Shows the two intro pages again for someone already set up; no hand-off, nothing changes.
     static func replay(onDone: @escaping () -> Void) -> WelcomePager {
         WelcomePager(pages: [.what, .promise], startAt: nil, onCreateProfile: onDone, onGuest: onDone,
-                     onSignIn: { _ in onDone() }, onCloudSignIn: onDone, onDone: onDone)
+                     onSignIn: { _ in onDone() }, onCloudSignIn: { _ in onDone() }, onDone: onDone)
     }
 
     private init(pages: [WelcomePage], startAt: WelcomePage?,
                  onCreateProfile: @escaping () -> Void, onGuest: @escaping () -> Void,
-                 onSignIn: @escaping (Account) -> Void, onCloudSignIn: @escaping () -> Void,
+                 onSignIn: @escaping (Account) -> Void, onCloudSignIn: @escaping (CloudLinkPlan) -> Void,
                  onDone: (() -> Void)?) {
         self.pages = pages
         self.onCreateProfile = onCreateProfile
@@ -64,13 +70,18 @@ struct WelcomePager: View {
 
     private var index: Int { pages.firstIndex(of: page) ?? 0 }
     private var showsArt: Bool { !typeSize.isAccessibilitySize }
+    /// Cloud sign-in is on in this build: the sign-in page leads with Google.
+    private var cloud: Bool { CloudSignInRow.isAvailable(env.auth) }
+    /// At accessibility text sizes the sign-in choices scroll with the sheet's text instead of
+    /// being pinned to the bottom, where four wrapped buttons wouldn't fit.
+    private var choicesInSheet: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
                 pageView(page)
                     .id(page)
-                    .transition(transition)
+                    .transition(CRMotion.pageTransition(forward: forward, reduceMotion: reduceMotion))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -112,9 +123,11 @@ struct WelcomePager: View {
     @ViewBuilder private func art(_ p: WelcomePage) -> some View {
         switch p {
         case .what:
-            CRStripMark()
+            // The landing: the ball runs down the strip once and lands as a selected marker.
+            CRStripHero()
                 .clipShape(RoundedRectangle(cornerRadius: CRRadius.sheet, style: .continuous))
                 .frame(maxWidth: 300, maxHeight: 300)
+                .crEntrance(0)
         case .promise:
             ViewThatFits(in: .vertical) {
                 zeros(numeral: 76, spacing: CRSpacing.m)
@@ -123,24 +136,40 @@ struct WelcomePager: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case .handoff:
-            Image(systemName: "person.fill")
-                .font(.system(size: 64, weight: .medium))
-                .foregroundStyle(CRColor.textTertiary)
-                .frame(maxWidth: 220, maxHeight: 220)
-                .aspectRatio(1, contentMode: .fit)
-                .background(Circle().fill(CRColor.turf))
-                .overlay(Circle().stroke(CRColor.surfaceStroke, lineWidth: 2))
+            brandLockup
+        }
+    }
+
+    /// The mark and the name, for the sign-in page.
+    private var brandLockup: some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: CRSpacing.s) {
+                CRStripMark()
+                    .frame(width: 120, height: 120)
+                    .clipShape(RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: CRRadius.card, style: .continuous).stroke(CRColor.surfaceStroke, lineWidth: 1))
+                    .crEntrance(0)
+                Text(WelcomeText.brandName)
+                    .font(CRFont.title2).foregroundStyle(CRColor.textPrimary)
+                    .crEntrance(1)
+            }
+            CRStripMark()
+                .frame(width: 72, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous))
+                .crEntrance(0)
+            Color.clear
         }
     }
 
     private func zeros(numeral: CGFloat, spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
-            ForEach(WelcomeText.zeros) { zero in
+            ForEach(Array(WelcomeText.zeros.enumerated()), id: \.element.id) { i, zero in
                 HStack(alignment: .firstTextBaseline, spacing: CRSpacing.s) {
                     Text("0").font(CRFont.number(numeral, weight: .bold)).foregroundStyle(CRColor.textPrimary)
                     Text(zero.text).font(CRFont.headline).foregroundStyle(CRColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .crEntrance(i)
             }
         }
     }
@@ -151,16 +180,20 @@ struct WelcomePager: View {
         VStack(alignment: .leading, spacing: CRSpacing.m) {
             switch p {
             case .what:
-                title(WelcomeText.whatTitle)
-                ForEach(WelcomeText.features) { feature($0) }
+                title(WelcomeText.whatTitle).crEntrance(1)
+                ForEach(Array(WelcomeText.features.enumerated()), id: \.element.id) { i, f in
+                    feature(f).crEntrance(2 + i)
+                }
             case .promise:
-                title(WelcomeText.promiseTitle)
+                title(WelcomeText.promiseTitle).crEntrance(1)
                 Text(WelcomeText.promiseSummary)
                     .font(CRFont.body).foregroundStyle(CRColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .crEntrance(2)
                 Text(WelcomeText.promiseFooter)
                     .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .crEntrance(3)
                 NavigationLink { OurPromiseScreen() } label: {
                     HStack(spacing: CRSpacing.xxs) {
                         Text(WelcomeText.readPromise)
@@ -172,14 +205,21 @@ struct WelcomePager: View {
                     .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("welcome.readPromise")
+                .crEntrance(4)
             case .handoff:
-                title(WelcomeText.handoffTitle)
-                Text(WelcomeText.handoffBody)
+                title(WelcomeText.title(cloud: cloud)).crEntrance(1)
+                Text(WelcomeText.body(cloud: cloud))
                     .font(CRFont.body).foregroundStyle(CRColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                accountsOnThisPhone
-                CloudSignInRow { onCloudSignIn() }
-                AppleSignInUnavailableRow()
+                    .crEntrance(2)
+                if cloud {
+                    Text(WelcomeText.signInLocalNote)
+                        .font(CRFont.callout).foregroundStyle(CRColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .crEntrance(3)
+                }
+                accountsOnThisPhone.crEntrance(4)
+                if choicesInSheet { choices }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -249,16 +289,7 @@ struct WelcomePager: View {
         VStack(spacing: CRSpacing.s) {
             if page == .handoff {
                 if pages.count > 1 { progress }
-                Button(WelcomeText.createProfile) { onCreateProfile() }
-                    .buttonStyle(CRPrimaryButtonStyle())
-                    .accessibilityIdentifier("onboarding.createProfile")
-                Button(WelcomeText.guest) { onGuest() }
-                    .buttonStyle(OutlineButtonStyle())
-                    .accessibilityIdentifier("onboarding.guest")
-                Text(WelcomeText.guestNote)
-                    .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !choicesInSheet { choices }
             } else if typeSize.isAccessibilitySize {
                 progress
                 nextButton
@@ -271,6 +302,7 @@ struct WelcomePager: View {
                     Spacer(minLength: 0)
                     nextButton.frame(width: 132)
                 }
+                .crEntrance(5)
             }
         }
         .padding(.horizontal, CRSpacing.l)
@@ -278,6 +310,54 @@ struct WelcomePager: View {
         .padding(.bottom, CRSpacing.s)
         .frame(maxWidth: .infinity)
         .background(CRColor.backgroundRaised.ignoresSafeArea(edges: .bottom))
+    }
+
+    /// The sign-in page's choices, most likely first: cloud sign-in when this build has it, then a
+    /// profile on this phone, then guest. Without cloud sign-in it's exactly the old hand-off:
+    /// "Create your profile" (primary) and "Continue as a guest".
+    private var choices: some View {
+        VStack(spacing: CRSpacing.s) {
+            if cloud {
+                CloudSignInRow(prominent: true) { plan in onCloudSignIn(plan) }
+                    .crEntrance(5)
+                orDivider.crEntrance(6)
+            }
+            createProfileButton.crEntrance(7)
+            guestButton.crEntrance(8)
+            Text(WelcomeText.guestNote)
+                .font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .crEntrance(9)
+        }
+    }
+
+    @ViewBuilder private var createProfileButton: some View {
+        let button = Button(WelcomeText.createProfileButton(cloud: cloud)) { onCreateProfile() }
+        if cloud {
+            button.buttonStyle(CROutlineButtonStyle()).accessibilityIdentifier("onboarding.createProfile")
+        } else {
+            button.buttonStyle(CRPrimaryButtonStyle()).accessibilityIdentifier("onboarding.createProfile")
+        }
+    }
+
+    @ViewBuilder private var guestButton: some View {
+        let button = Button(WelcomeText.guest) { onGuest() }
+        if cloud {
+            button.buttonStyle(CRQuietButtonStyle()).accessibilityIdentifier("onboarding.guest")
+        } else {
+            button.buttonStyle(CROutlineButtonStyle()).accessibilityIdentifier("onboarding.guest")
+        }
+    }
+
+    private var orDivider: some View {
+        HStack(spacing: CRSpacing.s) {
+            Rectangle().fill(CRColor.surfaceStroke).frame(height: 1)
+            Text(WelcomeText.orDivider).font(CRFont.caption).foregroundStyle(CRColor.textTertiary)
+            Rectangle().fill(CRColor.surfaceStroke).frame(height: 1)
+        }
+        .accessibilityHidden(true)   // the buttons say what each choice is
     }
 
     private var progress: some View { CRStripProgress(page: index, count: pages.count) }
@@ -292,7 +372,7 @@ struct WelcomePager: View {
             .foregroundStyle(CRColor.textSecondary)
             .frame(minWidth: 54, minHeight: 54)
             .contentShape(Rectangle())
-            .accessibilityHint(onDone == nil ? "Goes to creating your profile or continuing as a guest" : "Closes the welcome pages")
+            .accessibilityHint(onDone == nil ? "Goes to signing in, creating your profile or continuing as a guest" : "Closes the welcome pages")
             .accessibilityIdentifier("welcome.skip")
     }
 
@@ -305,12 +385,6 @@ struct WelcomePager: View {
     }
 
     // MARK: Paging
-
-    private var transition: AnyTransition {
-        if reduceMotion { return .opacity }
-        return .asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
-                           removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity))
-    }
 
     private var swipe: some Gesture {
         DragGesture(minimumDistance: 24).onEnded { value in
@@ -329,20 +403,5 @@ struct WelcomePager: View {
         guard target != page, let to = pages.firstIndex(of: target) else { return }
         forward = to > index
         withAnimation(CRMotion.animation(CRMotion.sheet, reduceMotion: reduceMotion)) { page = target }
-    }
-}
-
-/// Full-width, outlined: the quieter of two stacked choices ("Continue as a guest").
-private struct OutlineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(CRFont.headline)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, CRSpacing.m).padding(.vertical, CRSpacing.xs)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .foregroundStyle(CRColor.textPrimary)
-            .background(CRColor.surface, in: RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: CRRadius.control, style: .continuous).stroke(CRColor.surfaceStroke, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

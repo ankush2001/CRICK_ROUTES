@@ -15,7 +15,7 @@ surface on screen, so the eye goes to the data.
 | **Colour is never alone** | Contact result = colour **and** shape. Works in greyscale and for colour-blind users. |
 | **Glass floats, content sits** | Glass (Liquid Glass on iOS 26+, material blur on 18–25) only on floating layers: player controls, filter bar, sheets, tab bar. Cards are solid. |
 | **Big numbers, few of them** | One large rounded numeral per block, supported by a caption. No wall of stats. |
-| **Motion explains** | Markers drop onto the pitch when analysis appears; selection springs; nothing loops. Reduce Motion → fades. |
+| **Motion explains** | Markers drop onto the pitch when analysis appears; selection springs; the landing delivers one ball; nothing loops. Reduce Motion → fades or static. Tokens in `CRMotion` (`select`, `markerDrop`, `sheet`, `entrance`, `staggerDelay`, `pageTransition`). |
 
 ## Pitch map
 
@@ -256,19 +256,56 @@ generated keys): the `LaunchMark` tile (the icon at 120 pt) centred on `LaunchBa
 
 - Made for one hand at the nets: art on top, everything you touch in a bottom sheet
   (`backgroundRaised`, `CRRadius.sheet` top corners). Skip, the strip indicator and Next share one
-  row in thumb reach; the hand-off has two full-width 54 pt buttons.
-- Three pages: **what it does** (the `CRStripMark` art; scoring, and net-session video with a
+  row in thumb reach; the sign-in page stacks its choices, full width and 54 pt, at the bottom.
+- Three pages: **the landing** (the animated `CRStripHero`; scoring, and net-session video with a
   **Beta** chip, and "Pitch map (length)" with a **Beta** chip: needs a quick calibration, accuracy
   not checked yet, line and speed coming), **the promise** (three big "0"
   lines; the sheet repeats the approved promise points from `OurPromise` and links to the full
-  Our promise screen), and the **hand-off** (create a profile, continue as a guest, accounts already
-  on this phone, cloud sign-in). Skip goes to the hand-off, so the choice is never skipped for you.
+  Our promise screen), and **sign in** (below). Skip goes to sign in, so the choice is never
+  skipped for you.
 - First launch only (`WelcomeGate`, a flag in the app's settings): once someone leaves the first
-  two pages, later onboarding (after signing out) opens on the hand-off.
+  two pages, later onboarding (after signing out) opens on sign in.
 - Follows light and dark mode through the tokens. The art is decorative and hidden from
   VoiceOver: every fact is also in the sheet's text. At accessibility text sizes the art steps
-  aside, the sheet scrolls, and the controls stack (Next above Skip). Reduce Motion: pages fade
-  instead of sliding. Swipe left and right also pages.
+  aside, the sheet scrolls, and the controls stack (Next above Skip); on sign in the choices move
+  into the scrolling sheet so four wrapped buttons never run off the screen. Swipe left and right
+  also pages.
+
+**First run: motion** (founder ask, 2026-10-14: "a real landing and login screen").
+
+- **Landing hero:** `CRStripHero` plays the brand mark as a delivery, once: after 0.25 s the ball
+  (chalk, volt rim) runs down the strip from the bowler's end, drawing the dotted route; the bounce
+  lands as a selected pitch-map marker (`CRMotion.markerDrop`); the route carries on towards the
+  bat and the ball fades. About 1.4 s, then it is exactly `CRStripMark`. Never loops.
+- **Staggered entrance:** each page's art, title, rows and buttons fade and lift 14 pt into place
+  one after another (`.crEntrance(order)`, 0.06 s apart, capped at 0.42 s so the buttons are never
+  late). VoiceOver and UI tests see everything at once.
+- **Pages and steps** slide in the direction of travel with a fade (`CRMotion.pageTransition`),
+  in the welcome pages and between onboarding's steps (sign in → profile → This is me).
+- **Reduce Motion:** the hero is the static mark, nothing staggers, pages and steps fade.
+
+**Sign in** (the last welcome page, `WelcomePage.handoff`; buttons from `CloudSignInRow(prominent:)`):
+
+| This build | Title | Choices, top to bottom |
+|---|---|---|
+| Cloud sign-in on (Firebase config present) | "Sign in", "Signing in backs up your teams, players and matches. They stay on this phone too, and your videos stay on your phone." | **Continue with Google** (primary, volt) · Continue with phone number (outline; only once phone sign-in is approved) · "or" · Create a profile on this phone (outline) · Continue as a guest (quiet text button) |
+| Cloud sign-in off (CI, UI tests, fresh clones) | "Set up your profile", as before | **Create your profile** (primary) · Continue as a guest (outline). No cloud buttons and no "not set up" row: exactly the old hand-off. |
+
+- "Already on this phone" accounts stay in the sheet in both cases; "As a guest everything works"
+  stays under the buttons. Guests can always skip.
+- "Sign in with Apple, not available" is no longer shown in the first run (a disabled button on a
+  first screen is noise); it stays in Me › Account with the cloud row.
+- **After a cloud sign-in:** a new account (`CloudLinkPlan.createAccount`) goes on to the profile
+  step as "Check your profile" (name from Google, batting hand, role, level; "Save profile",
+  `onboarding.save`), then "This is me" when there are players. Skip there keeps the account (it
+  never signs out to guest) and there is no Back. Signing into an account already on this phone
+  goes straight into the app (`OnboardingRoute`).
+- Identifiers: `cloud.google`, `cloud.phone`, `cloud.error`, plus the unchanged `onboarding.*`
+  and `welcome.*` ones.
+
+`CROutlineButtonStyle` and `CRQuietButtonStyle` (CRDesign, `Motion.swift`): the second and last of
+several stacked choices under a `CRPrimaryButtonStyle`, same 54 pt height, with the same press
+shrink (a dim under Reduce Motion).
 - Honesty: the copy test bans "accurate", "precise", "upload", "simulated", "%" and any number
   but the promise's "0". When length (ball tracking) lands, keep "coming" until the
   tap-calibration screen exists.

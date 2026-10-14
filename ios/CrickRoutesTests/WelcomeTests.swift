@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import CRDesign
+import CRDomain
 @testable import CrickRoutes
 
 /// The opening screens (concept C) and the app icon: honest welcome copy, the promise reused
@@ -77,7 +78,51 @@ struct WelcomeTests {
         }
     }
 
+    // MARK: Sign-in page
+
+    /// CI, UI tests and builds without the Firebase config: the page is the hand-off as before.
+    @Test func signInPageWithoutCloudIsTheLocalHandoffAsBefore() {
+        #expect(WelcomeText.title(cloud: false) == "Set up your profile")
+        #expect(WelcomeText.body(cloud: false) == WelcomeText.handoffBody)
+        #expect(WelcomeText.body(cloud: false).contains("stored only on this phone"))
+        #expect(WelcomeText.createProfileButton(cloud: false) == "Create your profile")
+    }
+
+    @Test func signInPageWithCloudSaysWhatSigningInDoes() {
+        #expect(WelcomeText.title(cloud: true) == "Sign in")
+        let body = WelcomeText.body(cloud: true).lowercased()
+        #expect(body.contains("backs up"), "says what signing in is for")
+        #expect(body.contains("stay on this phone"), "nothing moves off the phone")
+        #expect(body.contains("videos stay on your phone"), "videos are never part of it")
+        #expect(WelcomeText.createProfileButton(cloud: true).hasSuffix("on this phone"))
+        #expect(WelcomeText.signInLocalNote.contains("no email or phone number needed"))
+    }
+
+    @Test func aCloudSignInThatMadeAnAccountGoesOnToTheProfile() {
+        #expect(OnboardingRoute.afterCloudSignIn(.createAccount(displayName: "Sam Carter")) == .completeProfile)
+        #expect(OnboardingRoute.afterCloudSignIn(.signInExisting("acc_sam")) == .enterApp, "already set up on this phone")
+        #expect(OnboardingRoute.afterCloudSignIn(.linkCurrent("acc_sam")) == .enterApp)
+    }
+
+    @Test func cloudButtonsShowOnlyWithCloudSignIn() {
+        withSandbox { sb in
+            #expect(!CloudSignInRow.isAvailable(sb.auth()), "local-only builds hide the cloud buttons")
+            let cloud = FirebaseAuthService(local: sb.auth(), backend: FakeCloudBackend(user: CloudUser(uid: "u", provider: .google)),
+                                            linkStore: CloudLinkStore(base: sb.root))
+            #expect(CloudSignInRow.isAvailable(cloud))
+        }
+    }
+
     // MARK: Design system
+
+    @Test func staggeredEntranceIsShortAndCapped() {
+        #expect(CRMotion.staggerDelay(0) == 0)
+        #expect(CRMotion.staggerDelay(-3) == 0)
+        #expect(CRMotion.staggerDelay(1) == CRMotion.staggerStep)
+        #expect(CRMotion.staggerDelay(3) > CRMotion.staggerDelay(2), "top to bottom")
+        #expect(CRMotion.staggerDelay(100) == CRMotion.staggerCap)
+        #expect(CRMotion.staggerCap <= 0.5, "nobody waits long for the buttons")
+    }
 
     @Test func stripProgressReadsAsPageOfCount() {
         #expect(CRStripProgress.accessibilityValue(page: 0, count: 3) == "1 of 3")

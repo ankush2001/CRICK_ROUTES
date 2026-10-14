@@ -4,10 +4,15 @@ import CRDomain
 import CRScoring
 import CRDesign
 
-/// Welcome pages → create your profile → optional "This is me". Shown when nobody is signed in
+/// Welcome pages → sign in → your profile → optional "This is me". Shown when nobody is signed in
 /// and always skippable: a guest can use everything. The two welcome pages in front of the
-/// hand-off show on the first launch only (`WelcomePager`, `WelcomeGate`). Also used from
+/// sign-in page show on the first launch only (`WelcomePager`, `WelcomeGate`). Also used from
 /// Me › Account to add another person.
+///
+/// Sign-in page: "Continue with Google" (and phone) when this build has cloud sign-in, then
+/// "Create a profile on this phone" and "Continue as a guest". A cloud sign-in that creates a new
+/// account goes on to the profile step to check its name and batting hand ("completing"); one
+/// that signs into an account already on this phone goes straight into the app.
 struct OnboardingFlow: View {
     enum Mode { case firstLaunch, newAccount }
     enum Step: String { case welcome, profile, link }
@@ -16,10 +21,15 @@ struct OnboardingFlow: View {
     var onFinish: () -> Void
 
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step: Step
     @State private var draft = MeProfile()
     @State private var fromExisting = false
     @State private var created: Account?
+    /// The account came from a cloud sign-in: the profile step edits it instead of creating one.
+    @State private var completing = false
+    /// Whether the last step change went forward (for the slide's direction).
+    @State private var forward = true
     @State private var linked: PlayerID?
     @State private var errorText: String?
     @State private var prepared = false
@@ -40,21 +50,27 @@ struct OnboardingFlow: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch step {
-                case .welcome: welcome
-                case .profile: profileForm
-                case .link: linkStep
+            // A ZStack so the leaving and arriving steps overlap while they slide.
+            ZStack {
+                Group {
+                    switch step {
+                    case .welcome: welcome
+                    case .profile: profileForm
+                    case .link: linkStep
+                    }
                 }
+                .transition(CRMotion.pageTransition(forward: forward, reduceMotion: reduceMotion))
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(CRColor.background)
             .navigationBarTitleDisplayMode(.inline)
             // The welcome pages keep every control in the bottom half (thumb reach).
             .toolbar(step == .welcome ? .hidden : .automatic, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if step == .profile && mode == .firstLaunch {
-                        Button { welcomeStart = .handoff; withAnimation(CRMotion.select) { step = .welcome } } label: {
+                    // After a cloud sign-in the account exists, so there's no going back to sign in.
+                    if step == .profile && mode == .firstLaunch && !completing {
+                        Button { welcomeStart = .handoff; go(to: .welcome, forward: false) } label: {
                             Label("Back", systemImage: "chevron.left")
                         }
                     }
@@ -62,6 +78,8 @@ struct OnboardingFlow: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     switch (step, mode) {
                     case (.link, _): Button("Skip") { onFinish() }
+                    // Signed in already: skipping keeps the account as it is (never signs out to guest).
+                    case (_, .firstLaunch) where completing: Button("Skip") { onFinish() }
                     case (_, .firstLaunch): Button("Skip") { skipAsGuest() }
                     case (_, .newAccount): Button("Cancel") { onFinish() }
                     }
@@ -87,10 +105,10 @@ struct OnboardingFlow: View {
 
     private var welcome: some View {
         WelcomePager(showsIntro: showsWelcomePages, startAt: welcomeStart,
-                     onCreateProfile: { withAnimation(CRMotion.select) { step = .profile } },
+                     onCreateProfile: { go(to: .profile) },
                      onGuest: { skipAsGuest() },
                      onSignIn: { signIn($0) },
-                     onCloudSignIn: { onFinish() })
+                     onCloudSignIn: { cloudSignedIn($0) })
     }
 
     // MARK: Create your profile
@@ -107,9 +125,11 @@ struct OnboardingFlow: View {
                     .focused($nameFocused)
                     .accessibilityIdentifier("onboarding.name")
             } header: {
-                Text(mode == .newAccount ? "Add someone to this phone" : "Create your profile")
+                Text(completing ? "Check your profile" : mode == .newAccount ? "Add someone to this phone" : "Create your profile")
             } footer: {
-                if fromExisting {
+                if completing {
+                    Text("You're signed in. Check your name and batting hand; you can change them any time in Me.")
+                } else if fromExisting {
                     Text("Filled in from the profile already on this phone. It moves into your new account.")
                 }
             }
@@ -131,7 +151,9 @@ struct OnboardingFlow: View {
             } header: {
                 Text("Cricket")
             } footer: {
-                Text("No email or phone number needed. Your profile is stored only on this phone, and you can change it any time in Me.")
+                if !completing {
+                    Text("No email or phone number needed. Your profile is stored only on this phone, and you can change it any time in Me.")
+                }
             }
             if let errorText {
                 Section { Label(errorText, systemImage: "exclamationmark.triangle").foregroundStyle(CRColor.warning) }
@@ -140,12 +162,19 @@ struct OnboardingFlow: View {
         .scrollContentBackground(.hidden)
         .navigationTitle(mode == .newAccount ? "New account" : "Your profile")
         .safeAreaInset(edge: .bottom) {
-            Button("Create profile") { create() }
-                .buttonStyle(CRPrimaryButtonStyle())
-                .accessibilityIdentifier("onboarding.create")
-                .disabled(trimmedName.isEmpty)
-                .padding(CRSpacing.m)
-                .background(CRColor.background)
+            Group {
+                if completing {
+                    Button("Save profile") { saveCompleted() }
+                        .accessibilityIdentifier("onboarding.save")
+                } else {
+                    Button("Create profile") { create() }
+                        .accessibilityIdentifier("onboarding.create")
+                }
+            }
+            .buttonStyle(CRPrimaryButtonStyle())
+            .disabled(trimmedName.isEmpty)
+            .padding(CRSpacing.m)
+            .background(CRColor.background)
         }
     }
 
@@ -234,11 +263,50 @@ struct OnboardingFlow: View {
             if players.isEmpty {
                 onFinish()
             } else {
-                withAnimation(CRMotion.select) { step = .link }
+                go(to: .link)
             }
         } catch {
             errorText = "The profile couldn't be created. Check the name and try again."
         }
+    }
+
+    /// A cloud sign-in finished (`CloudSignInRow` already joined it to this phone's accounts).
+    /// A new account goes on to check its profile; an account already here goes into the app.
+    private func cloudSignedIn(_ plan: CloudLinkPlan) {
+        guard OnboardingRoute.afterCloudSignIn(plan) == .completeProfile, let account = env.auth.currentAccount else {
+            onFinish()
+            return
+        }
+        created = account
+        completing = true
+        if let profile = MeProfileStore(accountID: account.id.rawValue).profile { draft = profile }
+        if draft.name.isEmpty { draft.name = account.displayName }
+        linked = draft.linkedPlayerID
+        errorText = nil
+        go(to: .profile)
+    }
+
+    /// "Save profile" after a cloud sign-in: the account exists, so this saves its profile (and
+    /// its name on the account), then offers "This is me" like a new profile does.
+    private func saveCompleted() {
+        guard let created, !trimmedName.isEmpty else { return }
+        var profile = draft
+        profile.name = trimmedName
+        profile.linkedPlayerID = linked
+        MeProfileStore(accountID: created.id.rawValue).save(profile)
+        AccountActions.syncName(env: env, profileName: profile.name)
+        // As a first profile would: new analyses start with this batting hand unless one was picked.
+        let defaults = DataLocation.defaults
+        if defaults.string(forKey: SessionSetup.defaultBattingHandKey) == nil, profile.battingHand != .unknown {
+            defaults.set(profile.battingHand.rawValue, forKey: SessionSetup.defaultBattingHandKey)
+        }
+        errorText = nil
+        if players.isEmpty { onFinish() } else { go(to: .link) }
+    }
+
+    private func go(to target: Step, forward: Bool = true) {
+        self.forward = forward
+        withAnimation(CRMotion.sheet) { step = target }
     }
 
     private func finishLink() {
@@ -250,6 +318,19 @@ struct OnboardingFlow: View {
             }
         }
         onFinish()
+    }
+}
+
+/// Where onboarding goes after a cloud sign-in on its sign-in page.
+enum OnboardingRoute: Equatable {
+    /// A new account was made for the cloud user: check its name and batting hand.
+    case completeProfile
+    /// The cloud user's account was already on this phone (or the signed-in one got linked).
+    case enterApp
+
+    static func afterCloudSignIn(_ plan: CloudLinkPlan) -> OnboardingRoute {
+        if case .createAccount = plan { return .completeProfile }
+        return .enterApp
     }
 }
 

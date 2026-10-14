@@ -539,21 +539,26 @@ export default function MatchScreen() {
         </View>
       ) : (
         <EmptyState
+          art="scorebook"
           title="No matches yet. Toss up?"
-          message="Pick two teams below and score ball by ball. Everything stays on this phone."
-        />
+          message={
+            teams.length < 2
+              ? "Scoring needs two teams. Set them up once and reuse them. Everything stays on this phone."
+              : "Pick two teams below and score ball by ball. Everything stays on this phone."
+          }
+        >
+          {teams.length < 2 && <FirstMatchButton />}
+        </EmptyState>
       )}
-      <SectionHeader title="New match" />
+      {(teams.length >= 2 || saved.length > 0) && <SectionHeader title="New match" />}
       {teams.length < 2 ? (
-        <Card>
-          <Body>Scoring needs two teams. Set them up once and reuse them.</Body>
-          <Button
-            variant="primary"
-            icon="teams"
-            title="Create two teams first"
-            onPress={() => router.navigate("/teams")}
-          />
-        </Card>
+        // With no matches the empty state above already says this and holds the button.
+        saved.length > 0 && (
+          <Card>
+            <Body>Scoring needs two teams. Set them up once and reuse them.</Body>
+            <FirstMatchButton />
+          </Card>
+        )
       ) : (
         <>
           <Card micro="Teams">
@@ -605,6 +610,18 @@ export default function MatchScreen() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** Teams, players and the toss as one guided flow (Mei's /first-match). */
+function FirstMatchButton() {
+  return (
+    <Button
+      variant="primary"
+      icon="teams"
+      title="Set up your first match"
+      onPress={() => router.push("/first-match")}
+    />
   );
 }
 

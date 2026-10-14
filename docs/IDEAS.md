@@ -45,10 +45,32 @@ Persona codes (P1–P6) and complaint codes (C1–C11) come from [MARKET.md](MAR
 | 33 | Speed on scored match balls when the match is filmed | Jai (Cycle 3) | P1, P7, P5 | Match speeds are what bowlers want | 4 | 4 | 8 | **Yes** | 💡 proposed · later (needs timestamps on scored balls) |
 | 34 | Live Activity with the last ball's speed at the nets | Jai (Cycle 3) | P7 | Speed at a glance | 1 | 2 | 4 | No | ❌ not now: works without push, but nobody can see it (INTEGRATION.md §3) |
 | 35 | Apple Watch glance with the last ball's speed | Jai (Cycle 3) | P7 | Speed on the wrist | 2 | 4 | 4 | Part | 🔁 parked: after #24 and #29 show use |
+| 36 | Fearless fixes, one tap away: score header → ball list → edit; post-match striker/bowler/dismissal edits; "apply to rest of innings / this ball" (teardown T1) | Growth (Kabir) → Theo, Omar | P5, P1 | Fixing a ball after play moves on or after the match is hard (C4) | 5 | 2 | 20 | Part (PCS and NV Play auto-correct; CricHeroes lacks post-match ball edits) | 💡 proposed · UI cycle 2 teardown |
+| 37 | Dismissal map → "Why I got out": catch positions on the wagon wheel open the linked net clips and "Practise this" (T2) | Growth (Kabir) → Theo, Priya | P1, P2, P4 | Batters want to know *why* they got out; match and nets never meet (G1) | 5 | 2 | 20 | **Yes** | 💡 proposed · after the wagon wheel merges |
+| 38 | End-of-over check card: balls, runs, bowler, one-tap fix, next-bowler picker with the overs limit (T3) | Growth (Kabir) → Theo | P5 | End-of-over freezes, blank overs and hidden details (C3) | 4 | 1 | 20 | Part (NV Play has checks) | 💡 proposed · UI cycle 2 teardown |
+| 39 | Score now, name players later: placeholder players, rename or link to the roster afterwards, no account (T4) | Growth (Kabir) → Mei, Omar | P1, P5 | Rivals gate scoring behind governing-body, organiser or phone sign-in | 4 | 2 | 16 | Part | 💡 proposed · with Mei's first-run flow |
+| 40 | Nets shot plot: optional one-tap direction per nets delivery → a nets wagon wheel by measured length (T5) | Growth (Kabir) → Mei | P1, P3, P4 | Nets sessions show length but not where the ball was hit | 4 | 2 | 16 | **Yes** without hardware (PitchVision needs its kit) | 💡 proposed · reuses Theo's `FieldMap` |
+| 41 | Footwork by length from nets pose, with confidence and sample size (T6) | Growth (Kabir) → Ravi, Mei | P1, P2, P4 | "Am I going forward to full balls?" | 4 | 2 | 16 | Part (FullTrack Shot Data, limited release) | 💡 proposed · needs enough measured footwork |
+| 42 | Manhattan, worm and partnerships on the scorecard and the live "Recent overs" chip (T7) | Growth (Kabir) → Theo or Priya | P5, P6, P1 | Table stakes in CricHeroes, CricClubs and Play-Cricket Live; missing in the Expo app | 3 | 2 | 12 | No | 💡 proposed · design already in UI_DIRECTION §2.7 |
+| 43 | Scorecard-only result entry for career stats (T8) | Growth (Kabir) → Omar | P1, P2 | Matches not scored ball by ball are lost from careers | 3 | 3 | 9 | No (NV Play has it) | 💡 proposed · contract change, Dev decides |
+| 44 | Optional swipe shortcuts on the keypad, behind visible keys (T9) | Growth (Kabir) → Theo | P5 | Scoring speed | 2 | 2 | 8 | No (CricTap advertises swipes) | 💡 proposed · usability-panel test first |
+| 45 | Share a boundary clip from your own nets video (T10) | Growth (Kabir) → Priya | P1, P6 | Highlights are paid elsewhere (C2) | 3 | 3 | 9 | Part | 💡 proposed · later |
+| 46 | Scorer's own Live Activity, local updates only (T11) | Growth (Kabir) → Theo | P6, P5 | Score on the lock screen | 2 | 4 | 4 | No | 💡 proposed · later (followers still need push) |
+| 47 | Small-ground flag for leaderboards (T12) | Growth (Kabir) → Priya | P1 | Short boundaries inflate leaderboards | 2 | 2 | 8 | Part | 💡 proposed · later |
 
 Status: 💡 proposed · ✅ approved · 🔁 needs changes · ❌ rejected · ➡️ merged · 🚀 shipped
 
 P7 (a club or academy pace bowler) is a **proposed** persona, not yet in MARKET.md: see [INTEGRATION.md](INTEGRATION.md) §3.
+
+---
+
+## Cycle 4 input (2026-10-13): competitor teardown (proposed)
+
+From **Kabir's** [competitor teardown](COMPETITOR_TEARDOWN.md) for UI cycle 2 (taps per ball, shot entry, undo, charts, onboarding, live features and review complaints across CricHeroes, Play-Cricket Scorer / PCS Pro, NV Play, CricClubs, CricTap, Cricbuzz, ESPNcricinfo, FullTrack AI, CricVision and CrickCoach AI). Ideas #36–#47 above are its T1–T12, scored with the same formula. Nothing is approved; the owners' board votes in [DECISIONS.md](DECISIONS.md).
+
+**Top 5 to build next:** #36 fearless fixes (20, quick win) · #37 dismissal map → "Why I got out" (20, next cycle) · #38 end-of-over check (20, quick win) · #39 score now, name players later (16, quick win) · #40 nets shot plot (16, next cycle). #42 (Manhattan/worm/partnerships) is the best follow-up.
+
+**Lessons for the wagon wheel in build** (Theo, no new scope): no Done button, automatic left-hander mirroring, no sheet on dot balls, boundary as "beyond the rope", placement editable afterwards. See teardown §3.
 
 ---
 

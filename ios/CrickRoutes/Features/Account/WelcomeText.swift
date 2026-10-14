@@ -60,13 +60,28 @@ enum WelcomeText {
     static var promiseFooter: String { OurPromise.footer }
     static let readPromise = "Read our promise"
 
-    // MARK: Hand-off into onboarding
+    // MARK: Sign in (the hand-off into onboarding)
 
+    /// Without cloud sign-in in this build (CI, UI tests, a build without the Firebase config):
+    /// the page is the local hand-off, as before cloud sign-in existed.
     static let handoffTitle = "Set up your profile"
     static let handoffBody = "Your name and batting hand, stored only on this phone. No email or phone number needed."
     static let createProfile = "Create your profile"
+
+    /// With cloud sign-in: Google (and phone, once approved) first, then the local choices.
+    static let signInTitle = "Sign in"
+    static let signInBody = "Signing in backs up your teams, players and matches. They stay on this phone too, and your videos stay on your phone."
+    static let signInLocalNote = "Or keep everything on this phone: no email or phone number needed."
+    static let createLocalProfile = "Create a profile on this phone"
+    static let orDivider = "or"
+    static let brandName = "Crick Routes"
+
     static let guest = "Continue as a guest"
     static let guestNote = "As a guest everything works. You can create a profile later in Me."
+
+    static func title(cloud: Bool) -> String { cloud ? signInTitle : handoffTitle }
+    static func body(cloud: Bool) -> String { cloud ? signInBody : handoffBody }
+    static func createProfileButton(cloud: Bool) -> String { cloud ? createLocalProfile : createProfile }
 
     static let skip = "Skip"
     static let next = "Next"
@@ -77,7 +92,8 @@ enum WelcomeText {
     /// Every visible string, for the honesty test.
     static var all: [String] {
         [whatTitle, betaChip, promiseTitle, promiseSummary, promiseFooter, readPromise,
-         handoffTitle, handoffBody, createProfile, guest, guestNote, skip, next]
+         handoffTitle, handoffBody, createProfile, signInTitle, signInBody, signInLocalNote,
+         createLocalProfile, orDivider, brandName, guest, guestNote, skip, next]
             + features.flatMap { [$0.title, $0.body] }
             + zeros.map(\.spoken)
     }

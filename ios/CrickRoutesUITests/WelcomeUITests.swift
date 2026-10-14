@@ -26,6 +26,10 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertTrue(guest.waitForExistence(timeout: 5), "Skip goes to the hand-off")
         XCTAssertTrue(app.buttons["onboarding.createProfile"].exists)
         XCTAssertFalse(app.buttons["welcome.next"].exists)
+        // UI tests never use the cloud: no Google or phone buttons, and no "not set up" row either.
+        XCTAssertFalse(app.buttons["cloud.google"].exists, "cloud buttons hide without cloud sign-in")
+        XCTAssertFalse(app.buttons["cloud.phone"].exists)
+        XCTAssertFalse(app.element("cloud.notSetUp").exists)
         guest.tap()
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10), "into the app as a guest")
     }

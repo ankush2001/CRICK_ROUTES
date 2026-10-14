@@ -2,25 +2,74 @@ import SwiftUI
 import CRDomain
 import CRDesign
 
-/// Where cloud sign-in shows up (onboarding's welcome and Me › Account). Honest about the
-/// build: without the cloud config it says cloud sign-in isn't set up yet; with it, it offers
-/// "Continue with Google" (and phone, when that's switched on).
+/// Where cloud sign-in shows up (onboarding's sign-in page and Me › Account). The one place that
+/// runs Google and phone sign-in for the UI. Honest about the build: without the cloud config,
+/// Me › Account says cloud sign-in isn't set up yet and onboarding's buttons simply aren't there;
+/// with it, it offers "Continue with Google" (and phone, when that's switched on).
 struct CloudSignInRow: View {
     /// As a plain list row (no outline of its own).
     var inList = false
-    /// Called after a successful sign-in (onboarding closes).
-    var onSignedIn: () -> Void = {}
+    /// Onboarding's sign-in page: full-width 54 pt buttons in thumb reach, Google as the primary
+    /// action, and nothing at all when cloud sign-in is off in this build.
+    var prominent = false
+    /// Called after a successful sign-in, with how it joined the accounts on this phone
+    /// (onboarding asks a new account for its batting hand, or closes).
+    var onSignedIn: (CloudLinkPlan) -> Void = { _ in }
 
     @Environment(AppEnvironment.self) private var env
     @State private var working = false
     @State private var errorText: String?
     @State private var phoneSheet = false
 
+    /// Cloud sign-in is on in this build (`CloudSetup` found its config and this isn't a test).
+    nonisolated static func isAvailable(_ auth: any AuthService) -> Bool { auth is FirebaseAuthService }
+
     var body: some View {
         if let cloud = env.auth as? FirebaseAuthService {
-            available(cloud)
-        } else {
+            if prominent { prominentButtons(cloud) } else { available(cloud) }
+        } else if !prominent {
             notSetUp
+        }
+    }
+
+    // MARK: Prominent (onboarding)
+
+    @ViewBuilder private func prominentButtons(_ cloud: FirebaseAuthService) -> some View {
+        VStack(spacing: CRSpacing.s) {
+            Button { Task { await google(cloud) } } label: {
+                HStack(spacing: CRSpacing.xs) {
+                    if working {
+                        ProgressView().tint(CRColor.onAccent)
+                    } else {
+                        Image(systemName: "g.circle.fill").imageScale(.large).accessibilityHidden(true)
+                    }
+                    Text(working ? "Signing in…" : "Continue with Google")
+                }
+            }
+            .buttonStyle(CRPrimaryButtonStyle())
+            .disabled(working)
+            .accessibilityIdentifier("cloud.google")
+            if cloud.phoneSignInEnabled {
+                Button { phoneSheet = true } label: {
+                    Label("Continue with phone number", systemImage: "phone.fill")
+                }
+                .buttonStyle(CROutlineButtonStyle())
+                .disabled(working)
+                .accessibilityIdentifier("cloud.phone")
+            }
+            if let errorText {
+                Label(errorText, systemImage: "exclamationmark.triangle")
+                    .font(CRFont.caption).foregroundStyle(CRColor.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("cloud.error")
+            }
+        }
+        .sheet(isPresented: $phoneSheet) {
+            PhoneSignInSheet(cloud: cloud) { user in
+                phoneSheet = false
+                finish(cloud, user)
+            }
         }
     }
 
@@ -131,8 +180,8 @@ struct CloudSignInRow: View {
 
     private func finish(_ cloud: FirebaseAuthService, _ user: CloudUser) {
         do {
-            try AccountActions.connectCloud(env: env, cloud: cloud, user: user)
-            onSignedIn()
+            let plan = try AccountActions.connectCloud(env: env, cloud: cloud, user: user)
+            onSignedIn(plan)
         } catch {
             errorText = "Signed in, but this phone's account couldn't be updated. Try again."
         }

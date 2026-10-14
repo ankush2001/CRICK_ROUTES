@@ -15,13 +15,38 @@ public struct CRStripMark: View {
             ctx.translateBy(x: (size.width - side) / 2, y: (size.height - side) / 2)
             ctx.scaleBy(x: side / 1024, y: side / 1024)
             ctx.clip(to: Path(CGRect(x: 0, y: 0, width: 1024, height: 1024)))
-            Self.draw(&ctx)
+            StripGeometry.drawGround(&ctx)
+            StripGeometry.drawBall(&ctx)
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
     }
+}
 
-    private static func draw(_ ctx: inout GraphicsContext) {
+/// The mark's geometry in its 1024 × 1024 design space, shared by `CRStripMark` and the animated
+/// `CRStripHero` so the two always line up.
+enum StripGeometry {
+    static let side: CGFloat = 1024
+    /// Where the ball's route starts (bowler's end), bounces, and leaves (towards the bat).
+    static let release = CGPoint(x: 504, y: 930)
+    static let bounce = CGPoint(x: 530, y: 560)
+    static let exit = CGPoint(x: 518, y: 262)
+    static let ringRadius: CGFloat = 92
+    static let ringWidth: CGFloat = 16
+    static let markerRadius: CGFloat = 54
+    static let routeWidth: CGFloat = 18
+    static let routeGap: CGFloat = 40
+
+    /// A point of the design space inside `rect` (a square).
+    static func point(_ p: CGPoint, in rect: CGRect) -> CGPoint {
+        CGPoint(x: rect.minX + p.x / side * rect.width, y: rect.minY + p.y / side * rect.height)
+    }
+
+    /// `p` as a unit point (for scale anchors).
+    static func unit(_ p: CGPoint) -> UnitPoint { UnitPoint(x: p.x / side, y: p.y / side) }
+
+    /// Turf, mowing stripes, the strip, creases and stumps: everything but the ball.
+    static func drawGround(_ ctx: inout GraphicsContext) {
         ctx.fill(Path(CGRect(x: 0, y: 0, width: 1024, height: 1024)), with: .color(CRColor.turf))
         for i in stride(from: 1, to: 8, by: 2) {   // mowing stripes
             ctx.fill(Path(CGRect(x: 0, y: Double(i) * 128, width: 1024, height: 128)), with: .color(CRColor.pitchBand))
@@ -46,16 +71,21 @@ public struct CRStripMark: View {
             ctx.fill(Path(ellipseIn: CGRect(x: 512 + dx - 11, y: 164, width: 22, height: 22)),
                      with: .color(CRColor.textPrimary))
         }
-        let bounce = CGPoint(x: 530, y: 560)
-        let dots = StrokeStyle(lineWidth: 18, lineCap: .round, dash: [1, 40])
-        var inbound = Path(); inbound.move(to: CGPoint(x: 504, y: 930)); inbound.addLine(to: bounce)
+    }
+
+    /// The ball's dotted route and the bounce, drawn as a selected pitch-map marker.
+    static func drawBall(_ ctx: inout GraphicsContext) {
+        let dots = StrokeStyle(lineWidth: routeWidth, lineCap: .round, dash: [1, routeGap])
+        var inbound = Path(); inbound.move(to: release); inbound.addLine(to: bounce)
         ctx.stroke(inbound, with: .color(CRColor.accent), style: dots)
-        var outbound = Path(); outbound.move(to: bounce); outbound.addLine(to: CGPoint(x: 518, y: 262))
+        var outbound = Path(); outbound.move(to: bounce); outbound.addLine(to: exit)
         ctx.stroke(outbound, with: .color(CRColor.accent.opacity(0.55)), style: dots)
-        ctx.stroke(Path(ellipseIn: CGRect(x: bounce.x - 92, y: bounce.y - 92, width: 184, height: 184)),
-                   with: .color(CRColor.accent.opacity(0.6)), lineWidth: 16)
-        ctx.fill(Path(ellipseIn: CGRect(x: bounce.x - 54, y: bounce.y - 54, width: 108, height: 108)),
-                 with: .color(CRColor.accent))
+        ctx.stroke(Path(ellipseIn: circle(bounce, ringRadius)), with: .color(CRColor.accent.opacity(0.6)), lineWidth: ringWidth)
+        ctx.fill(Path(ellipseIn: circle(bounce, markerRadius)), with: .color(CRColor.accent))
+    }
+
+    static func circle(_ center: CGPoint, _ radius: CGFloat) -> CGRect {
+        CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
     }
 }
 

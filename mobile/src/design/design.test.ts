@@ -47,6 +47,17 @@ describe("palettes", () => {
         expect(contrast(p.strokeStrong, p[bg])).toBeGreaterThanOrEqual(3);
     });
   }
+  for (const [name, p] of Object.entries({ floodlit, day, sunlight })) {
+    it(`${name}: marks on the pitch and turf are at least 3:1 (Maya B2)`, () => {
+      for (const ground of ["pitch", "turf"] as const) {
+        expect(contrast(p.marker, p[ground]), `${name} marker on ${ground}`).toBeGreaterThanOrEqual(3);
+        // Contact-result markers and the selected (volt) ball sit on the pitch.
+        for (const mark of ["boundary", "warning", "wicket", "pads", "noContact", "accent"] as const)
+          if (ground === "pitch")
+            expect(contrast(p[mark], p.pitch), `${name} ${mark} on pitch`).toBeGreaterThanOrEqual(3);
+      }
+    });
+  }
   it("sunlight scoring text reaches 7:1", () => {
     for (const fg of ["textPrimary", "textSecondary", "accent", "wicket"] as const)
       expect(contrast(sunlight[fg], sunlight.background)).toBeGreaterThanOrEqual(7);

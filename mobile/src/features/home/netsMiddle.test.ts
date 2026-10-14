@@ -48,7 +48,7 @@ describe("Nets ↔ middle", () => {
     const { match, batter } = matchWithDismissal();
     const link = netsMiddle([{ id: "s1", batterId: batter, result: real() }], [match]);
     expect(link?.batterId).toBe(batter);
-    expect(link?.middle).toEqual({ howOut: "bowled", count: 1, of: 1 });
+    expect(link?.middle).toEqual({ howOut: "bowled", count: 1, of: 1, last: "bowled" });
   });
   it("leaves the match half empty rather than inventing one", () => {
     const { match } = matchWithDismissal();

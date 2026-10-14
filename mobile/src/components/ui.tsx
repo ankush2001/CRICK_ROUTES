@@ -126,7 +126,7 @@ export function Card({
           overflow: "hidden",
         },
         !t.dark && {
-          shadowColor: "#0B1812",
+          shadowColor: t.color.textPrimary,
           shadowOpacity: 0.08,
           shadowRadius: 8,
           shadowOffset: { width: 0, height: 2 },
@@ -265,6 +265,15 @@ export function Button({
     quiet: { bg: "transparent", fg: c.accent, border: "transparent", h: target.min },
     destructive: { bg: c.surface, fg: c.wicket, border: c.wicket, h: target.min },
   }[variant];
+  // Disabled stays at full opacity: an outline with secondary text (4.5:1 in every palette).
+  const shown = disabled
+    ? {
+        ...look,
+        bg: variant === "quiet" ? "transparent" : c.surface,
+        fg: c.textSecondary,
+        border: variant === "quiet" ? "transparent" : c.stroke,
+      }
+    : look;
   const isSelected = !!selected;
   return (
     <Pressable
@@ -281,25 +290,26 @@ export function Button({
           paddingVertical: t.space.xs,
           borderRadius: t.radius.control,
           borderCurve: "continuous",
-          backgroundColor: isSelected ? c.surfaceHigh : look.bg,
+          backgroundColor: isSelected ? c.surfaceHigh : shown.bg,
           borderWidth: isSelected ? 2 : 1,
-          borderColor: isSelected ? c.accent : look.border,
+          borderStyle: disabled && variant !== "quiet" ? "dashed" : "solid",
+          borderColor: isSelected ? c.accent : disabled ? c.strokeStrong : shown.border,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: variant === "quiet" ? "flex-start" : "center",
           gap: t.space.xs,
-          opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
+          opacity: pressed && !disabled ? 0.75 : 1,
           transform: [{ scale: pressed && !disabled ? 0.98 : 1 }],
         },
       ]}
     >
       {isSelected && <Icon name="check" size={18} color={c.accent} />}
-      {!!icon && !isSelected && <Icon name={icon} size={20} color={look.fg} />}
+      {!!icon && !isSelected && <Icon name={icon} size={20} color={shown.fg} />}
       <Text
         style={[
           variant === "primary" ? t.type.headline : t.type.callout,
           {
-            color: isSelected ? c.textPrimary : look.fg,
+            color: isSelected ? c.textPrimary : shown.fg,
             fontWeight: "600",
             textAlign: "center",
             flexShrink: 1,
@@ -342,10 +352,10 @@ export function IconButton({
         backgroundColor: t.color.surface,
         borderWidth: 1,
         borderColor: t.color.stroke,
-        opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
+        opacity: pressed && !disabled ? 0.7 : 1,
       })}
     >
-      <Icon name={icon} size={22} color={t.color.textPrimary} />
+      <Icon name={icon} size={22} color={disabled ? t.color.textSecondary : t.color.textPrimary} />
     </Pressable>
   );
 }
@@ -481,14 +491,18 @@ export function Chip({
         backgroundColor: selected ? c.surfaceHigh : c.surface,
         borderWidth: selected ? 2 : 1,
         borderColor: selected ? c.accent : c.strokeStrong,
-        opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
+        borderStyle: disabled && !selected ? "dashed" : "solid",
+        opacity: pressed && !disabled ? 0.75 : 1,
       })}
     >
       {selected && <Icon name="check" size={16} color={c.accent} />}
       <Text
         style={[
           t.type.callout,
-          { color: c.textPrimary, fontWeight: selected ? "600" : "500" },
+          {
+            color: disabled && !selected ? c.textSecondary : c.textPrimary,
+            fontWeight: selected ? "600" : "500",
+          },
         ]}
       >
         {title}
@@ -566,10 +580,15 @@ export function Disclosure({
         flexDirection: "row",
         alignItems: "center",
         gap: t.space.xs,
-        opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
+        opacity: pressed && !disabled ? 0.7 : 1,
       })}
     >
-      <Text style={[t.type.headline, { color: t.color.textPrimary, flex: 1 }]}>
+      <Text
+        style={[
+          t.type.headline,
+          { color: disabled ? t.color.textSecondary : t.color.textPrimary, flex: 1 },
+        ]}
+      >
         {title}
       </Text>
       <View style={{ transform: [{ rotate: expanded ? "90deg" : "0deg" }] }}>
@@ -628,7 +647,7 @@ export function StatBlock({
   return (
     <View
       accessible
-      accessibilityLabel={accessibilityLabel ?? `${label}: ${value}${caption ? `, ${caption}` : ""}`}
+      accessibilityLabel={accessibilityLabel ?? `${label}: ${value === "—" ? "not yet" : value}${caption ? `, ${caption}` : ""}`}
       style={{ gap: 2, minWidth: 72 }}
     >
       <MicroLabel>{label}</MicroLabel>
@@ -691,7 +710,7 @@ export function ListRow({
         backgroundColor: pressed ? c.surfaceHigh : c.surface,
         borderWidth: 1,
         borderColor: c.stroke,
-        opacity: disabled ? 0.45 : 1,
+        borderStyle: disabled ? "dashed" : "solid",
       })}
     >
       {leading ??
@@ -710,7 +729,9 @@ export function ListRow({
           </View>
         ))}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[t.type.headline, { color: c.textPrimary }]}>{title}</Text>
+        <Text style={[t.type.headline, { color: disabled ? c.textSecondary : c.textPrimary }]}>
+          {title}
+        </Text>
         {!!caption && (
           <Text style={[t.type.caption, { color: c.textSecondary }]}>{caption}</Text>
         )}

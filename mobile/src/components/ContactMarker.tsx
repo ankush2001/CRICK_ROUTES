@@ -4,7 +4,8 @@ import { useTheme, type Palette } from "../design";
 /**
  * A delivery's contact result as shape and colour (design/tokens.json `encoding`): middled is a
  * filled circle, an edge a diamond, beaten a cross, pads a square, no contact a ring. Fill is
- * confidence: low-confidence balls are hollow at half opacity. Colour is never the only channel.
+ * confidence: low-confidence balls are hollow with a dashed outline at full opacity, so they keep
+ * 3:1 contrast on the pitch (Maya B2). Colour is never the only channel.
  */
 export type ContactKind = "middled" | "edge" | "beaten" | "pads" | "noContact" | "unknown";
 
@@ -42,7 +43,7 @@ export function contactColour(kind: ContactKind, c: Palette): string {
     beaten: c.wicket,
     pads: c.pads,
     noContact: c.noContact,
-    unknown: c.textTertiary,
+    unknown: c.marker,
   }[kind];
 }
 
@@ -53,7 +54,7 @@ export function ContactMarker({
   colour,
 }: {
   kind: ContactKind;
-  /** Low confidence: hollow, half opacity. */
+  /** Low confidence: hollow and dashed. */
   low?: boolean;
   size?: number;
   /** Override (the selected ball is volt). */
@@ -62,7 +63,7 @@ export function ContactMarker({
   const { color: c } = useTheme();
   const tint = colour ?? contactColour(kind, c),
     fill = low ? "none" : tint,
-    stroke = { stroke: tint, strokeWidth: 2.2 };
+    stroke = { stroke: tint, strokeWidth: 2.2, ...(low ? { strokeDasharray: "3 2" } : {}) };
   const shape = (() => {
     switch (kind) {
       case "middled":
@@ -80,7 +81,7 @@ export function ContactMarker({
     }
   })();
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" opacity={low ? 0.55 : 1}>
+    <Svg width={size} height={size} viewBox="0 0 24 24">
       {shape}
     </Svg>
   );

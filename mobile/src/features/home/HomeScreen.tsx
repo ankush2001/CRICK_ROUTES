@@ -40,9 +40,9 @@ const statusWords: Record<string, string> = {
   QUEUED: "Analysis didn't finish",
   PROCESSING: "Analysis didn't finish",
   FAILED: "Analysis failed",
-  INSUFFICIENT_DATA: "too few balls to analyse",
-  LOW_CONFIDENCE: "low confidence",
-  PARTIALLY_ANALYZED: "partly analysed",
+  INSUFFICIENT_DATA: "Too few balls to analyse",
+  LOW_CONFIDENCE: "Low confidence",
+  PARTIALLY_ANALYZED: "Partly analysed",
 };
 
 const shortDate = (iso: string) =>
@@ -351,7 +351,10 @@ function NetsMiddleCard({ link }: { link: NetsMiddle }) {
             <MicroLabel>In matches</MicroLabel>
             {link.middle ? (
               <Text style={[t.type.headline, { color: c.textPrimary }]}>
-                {`Out ${link.middle.howOut} in ${link.middle.count} of the last ${link.middle.of} ${link.middle.of === 1 ? "dismissal" : "dismissals"}`}
+                {link.middle.of < 3
+                  ? // Too few dismissals to call it a pattern (Maya, nice-to-have).
+                    `Last out: ${link.middle.last} (${link.middle.of} ${link.middle.of === 1 ? "dismissal" : "dismissals"} so far)`
+                  : `Out ${link.middle.howOut} in ${link.middle.count} of the last ${link.middle.of} dismissals`}
               </Text>
             ) : (
               <Body size="callout">Score your next match to link it to this session.</Body>

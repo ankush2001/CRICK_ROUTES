@@ -20,7 +20,7 @@ import {
   SectionHeader,
 } from "../../components/ui";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
-import type { ConfidenceLevel } from "../../components/confidence";
+import { confidenceText, type ConfidenceLevel } from "../../components/confidence";
 import { database } from "../../data/database";
 import { auth } from "../../data/auth";
 import type { AccountBook } from "../../data/authService";
@@ -44,6 +44,7 @@ export default function MeScreen() {
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [sessions, setSessions] = useState<Session[]>([]),
+    [matchCount, setMatchCount] = useState(0),
     [players, setPlayers] = useState<{ id: string; name: string }[]>([]),
     [backups, setBackups] = useState<
       { id: number; createdAt: string; reason: string }[]
@@ -58,6 +59,7 @@ export default function MeScreen() {
         s: await db.sessions.list(),
         p: (await db.roster.get()).players,
         b: await db.backups.list(),
+        m: (await db.matches.list()).length,
       })),
     ])
       .then(([a, v]) => {
@@ -66,6 +68,7 @@ export default function MeScreen() {
           setSessions(v.s);
           setPlayers(v.p);
           setBackups(v.b);
+          setMatchCount(v.m);
         }
       })
       .catch((e) => {
@@ -386,6 +389,8 @@ export default function MeScreen() {
                     {t.points.map((p, i) => (
                       <View
                         key={i}
+                        accessible
+                        accessibilityLabel={`${new Date(p.date).toLocaleDateString(undefined, { day: "numeric", month: "long" })}: ${p.score} out of 100, ${confidenceText(p.confidence.toLowerCase() as ConfidenceLevel, p.sampleSize).spoken}`}
                         style={{ flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" }}
                       >
                         <Body size="callout" tone="primary" style={{ minWidth: 72 }}>
@@ -441,8 +446,10 @@ export default function MeScreen() {
         />
         <Button
           variant={
-            !backups.length ||
-            openedAt - new Date(backups[0]!.createdAt).getTime() > 7 * 86400000
+            // Only urge a backup when there is something to lose (Maya should-fix 8).
+            (sessions.length > 0 || matchCount > 0) &&
+            (!backups.length ||
+              openedAt - new Date(backups[0]!.createdAt).getTime() > 7 * 86400000)
               ? "primary"
               : "secondary"
           }

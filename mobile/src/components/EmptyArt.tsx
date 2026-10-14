@@ -21,7 +21,7 @@ export type EmptyArtKind =
 export function EmptyArt({ kind = "strip", size = 120 }: { kind?: EmptyArtKind; size?: number }) {
   const { color: c } = useTheme();
   if (kind === "strip") return <StripHero width={size * 0.8} height={size * 1.1} />;
-  const line = { stroke: c.chalk, strokeWidth: 3, strokeLinecap: "round" as const, fill: "none" };
+  const line = { stroke: c.marker, strokeWidth: 3, strokeLinecap: "round" as const, fill: "none" };
   const art = (() => {
     switch (kind) {
       case "stumps":
@@ -43,7 +43,7 @@ export function EmptyArt({ kind = "strip", size = 120 }: { kind?: EmptyArtKind; 
           <>
             <Path d="M24 30 L24 92 M24 30 Q60 18 96 30 L96 92" {...line} strokeWidth={2} opacity={0.6} />
             <Path d="M30 44 H90 M30 60 H90 M30 76 H90" {...line} strokeWidth={1} opacity={0.35} />
-            <Rect x={48} y={54} width={24} height={16} rx={3} fill={c.surface} stroke={c.chalk} strokeWidth={2.5} />
+            <Rect x={48} y={54} width={24} height={16} rx={3} fill={c.surface} stroke={c.marker} strokeWidth={2.5} />
             <Circle cx={60} cy={62} r={4} fill={c.accent} />
             <Path d="M60 70 L50 100 M60 70 L70 100 M60 70 L60 100" {...line} strokeWidth={2.5} />
           </>
@@ -51,12 +51,12 @@ export function EmptyArt({ kind = "strip", size = 120 }: { kind?: EmptyArtKind; 
       case "scorebook":
         return (
           <>
-            <Rect x={30} y={24} width={60} height={74} rx={6} fill={c.surface} stroke={c.chalk} strokeWidth={2.5} />
+            <Rect x={30} y={24} width={60} height={74} rx={6} fill={c.surface} stroke={c.marker} strokeWidth={2.5} />
             <Line x1={40} y1={24} x2={40} y2={98} {...line} strokeWidth={2} />
             {[40, 52, 64, 76].map((y) => (
               <Line key={y} x1={48} y1={y} x2={82} y2={y} stroke={c.textTertiary} strokeWidth={2} />
             ))}
-            <Circle cx={54} cy={40} r={2.5} fill={c.chalk} />
+            <Circle cx={54} cy={40} r={2.5} fill={c.marker} />
             <Rect x={62} y={46} width={10} height={10} rx={2} stroke={c.boundary} strokeWidth={2} fill="none" />
           </>
         );
@@ -64,9 +64,9 @@ export function EmptyArt({ kind = "strip", size = 120 }: { kind?: EmptyArtKind; 
         // Two caps.
         return (
           <>
-            <Path d="M22 70 Q22 44 46 44 Q70 44 70 70 Z" fill={withAlpha(c.chalk, 0.2)} stroke={c.chalk} strokeWidth={2.5} />
+            <Path d="M22 70 Q22 44 46 44 Q70 44 70 70 Z" fill={withAlpha(c.marker, 0.2)} stroke={c.marker} strokeWidth={2.5} />
             <Path d="M66 70 H86" {...line} />
-            <Path d="M50 82 Q50 56 74 56 Q98 56 98 82 Z" fill={withAlpha(c.chalk, 0.12)} stroke={c.chalk} strokeWidth={2.5} />
+            <Path d="M50 82 Q50 56 74 56 Q98 56 98 82 Z" fill={withAlpha(c.marker, 0.12)} stroke={c.marker} strokeWidth={2.5} />
             <Path d="M94 82 H108" {...line} />
           </>
         );
@@ -89,28 +89,28 @@ export function EmptyArt({ kind = "strip", size = 120 }: { kind?: EmptyArtKind; 
               );
             })}
             <Line x1={60} y1={86} x2={78} y2={62} stroke={c.accent} strokeWidth={4} strokeLinecap="round" />
-            <Circle cx={60} cy={86} r={5} fill={c.chalk} />
+            <Circle cx={60} cy={86} r={5} fill={c.marker} />
           </>
         );
       case "cloud":
         return (
           <>
-            <Path d="M36 82 A16 16 0 0 1 40 50 A22 22 0 0 1 82 46 A18 18 0 0 1 86 82 Z" fill={withAlpha(c.chalk, 0.15)} stroke={c.chalk} strokeWidth={2.5} />
+            <Path d="M36 82 A16 16 0 0 1 40 50 A22 22 0 0 1 82 46 A18 18 0 0 1 86 82 Z" fill={withAlpha(c.marker, 0.15)} stroke={c.marker} strokeWidth={2.5} />
             <Path d="M60 92 V62 M50 72 L60 62 L70 72" {...line} />
           </>
         );
       case "share":
         return (
           <>
-            <Rect x={34} y={30} width={52} height={52} rx={6} fill={c.surface} stroke={c.chalk} strokeWidth={2.5} />
+            <Rect x={34} y={30} width={52} height={52} rx={6} fill={c.surface} stroke={c.marker} strokeWidth={2.5} />
             {[0, 1, 2].map((i) =>
               [0, 1, 2].map((j) =>
                 (i + j) % 2 === 0 ? (
-                  <Rect key={`${i}${j}`} x={42 + i * 13} y={38 + j * 13} width={10} height={10} fill={c.chalk} />
+                  <Rect key={`${i}${j}`} x={42 + i * 13} y={38 + j * 13} width={10} height={10} fill={c.marker} />
                 ) : null,
               ),
             )}
-            <Ellipse cx={60} cy={98} rx={28} ry={4} fill={withAlpha(c.chalk, 0.2)} />
+            <Ellipse cx={60} cy={98} rx={28} ry={4} fill={withAlpha(c.marker, 0.2)} />
           </>
         );
     }

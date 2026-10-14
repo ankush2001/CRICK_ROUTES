@@ -43,6 +43,11 @@ export interface Palette {
   pitch: string;
   chalk: string;
   pitchLabel: string;
+  /**
+   * Marks drawn on the pitch and turf (creases, unselected and low-confidence ball markers):
+   * at least 3:1 on both in every palette (WCAG non-text contrast). Chalk under lights, ink by day.
+   */
+  marker: string;
 }
 
 export const floodlit: Palette = {
@@ -57,7 +62,7 @@ export const floodlit: Palette = {
   textTertiary: "#8C978F",
   accent: "#C8FF2E",
   onAccent: "#0A1406",
-  wicket: "#FF6B6B",
+  wicket: "#FF7B7B",
   onWicket: "#1A0606",
   boundary: "#3DDC97",
   warning: "#FFB547",
@@ -69,6 +74,7 @@ export const floodlit: Palette = {
   pitch: "#5E4E31",
   chalk: "#F2EFE6",
   pitchLabel: "#F2EFE6BF",
+  marker: "#F2EFE6",
 };
 
 export const day: Palette = {
@@ -95,6 +101,7 @@ export const day: Palette = {
   pitch: "#DCC693",
   chalk: "#FFFFFF",
   pitchLabel: "#3D2F14",
+  marker: "#0B1812",
 };
 
 /** Scoring screen only, for bright sun: pure white, black text, heavier strokes. */
@@ -113,6 +120,7 @@ export const sunlight: Palette = {
   wicket: "#A3001B",
   warning: "#6B3E00",
   boundary: "#00573A",
+  marker: "#000000",
 };
 
 export type PaletteName = "floodlit" | "day" | "sunlight";

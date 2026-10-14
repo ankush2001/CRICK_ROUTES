@@ -13,6 +13,9 @@ import {
   Choices,
   ErrorText,
   Toggle,
+  Row,
+  EmptyState,
+  SectionHeader,
 } from "../../components/ui";
 import { database } from "../../data/database";
 import { saveVideoToPhotos, exportVideo } from "../../data/photoExport";
@@ -92,10 +95,14 @@ export default function SettingsScreen() {
     }
   }
   return (
-    <Screen title="Settings & videos">
+    <Screen title="Settings" eyebrow="Scoring, recording and videos">
       <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
-      {!!notice && <Body>{notice}</Body>}
+      {!!notice && (
+        <Body tone="primary" size="callout">
+          {notice}
+        </Body>
+      )}
       {settings && (
         <Card title="Scoring">
           <Toggle
@@ -147,30 +154,37 @@ export default function SettingsScreen() {
               })
             }
           />
-          <Body>
-            Off by default. When enabled, newly recorded videos take space in
-            both this app and Photos. Videos imported from files are not copied
-            to Photos automatically.
+          <Body size="caption">
+            Off by default. Each recording then takes space twice, in this app
+            and in Photos. Imported videos are never copied.
           </Body>
         </Card>
       )}
-      <Card title="Videos on this phone">
-        <Body>
-          {videos.length} videos ·{" "}
-          {(videos.reduce((n, v) => n + v.size, 0) / 1024 / 1024).toFixed(1)} MB
-        </Body>
-        <Body>
-          App videos are excluded from device cloud backups. Deleting the app
-          deletes these copies. Export videos or save to Photos to keep them
-          elsewhere.
-        </Body>
-        {videos.map((v) => (
-          <Card key={v.uri} title={v.name}>
-            <Body>
-              {(v.size / 1024 / 1024).toFixed(1)} MB
-              {!v.linked ? " · Recovered recording without a session" : ""}
-            </Body>
+      <SectionHeader
+        title="Videos on this phone"
+        trailing={
+          videos.length
+            ? `${videos.length} · ${(videos.reduce((n, v) => n + v.size, 0) / 1024 / 1024).toFixed(1)} MB`
+            : undefined
+        }
+      />
+      <Body size="caption">
+        These videos aren&apos;t in your phone&apos;s cloud backup, and deleting the app
+        deletes them. Save to Photos or export the ones you want to keep.
+      </Body>
+      {!videos.length && (
+        <EmptyState
+          art="camera"
+          title="No videos yet"
+          message="Videos you record or import for analysis are kept here."
+        />
+      )}
+      {videos.map((v) => (
+          <Card key={v.uri} micro={!v.linked ? "Not linked to a session" : undefined} title={v.name}>
+            <Body size="caption">{`${(v.size / 1024 / 1024).toFixed(1)} MB`}</Body>
+            <Row>
             <Button
+              icon="camera"
               title="Save to Photos"
               disabled={busy}
               onPress={() =>
@@ -181,13 +195,16 @@ export default function SettingsScreen() {
               }
             />
             <Button
-              title="Export video"
+              icon="share"
+              title="Export"
               disabled={busy}
               onPress={() => void run(() => exportVideo(v.uri))}
             />
+            </Row>
             {!v.linked && (
               <Button
-                title="Recover for analysis"
+                icon="analysis"
+                title="Analyse this video"
                 disabled={busy}
                 onPress={() =>
                   void run(async () => {
@@ -199,13 +216,14 @@ export default function SettingsScreen() {
                       createdAt: new Date().toISOString(),
                       ownerAccountId: (await auth.get()).currentId ?? undefined,
                     });
-                    setNotice("Recovered video is available in Analysis.");
+                    setNotice("Ready in Analysis, under Waiting to analyse.");
                   })
                 }
               />
             )}
             <Button
-              title="Delete app video"
+              variant="destructive"
+              title="Delete from this app"
               disabled={busy}
               onPress={() =>
                 Alert.alert(
@@ -237,31 +255,19 @@ export default function SettingsScreen() {
             />
           </Card>
         ))}
-      </Card>
       <CameraLinkPanel />
-      <Card title="How to record">
-        <Body>
-          Use a stable tripod and good light. Keep the batter’s full body
-          visible. For pitch calibration, film from behind the bowler with both
-          sets of stumps visible. Confirm the camera’s slow-motion mode before
-          choosing a timing factor.
-        </Body>
-        <Body>
-          Movement metrics and ball estimates have different camera
-          requirements. Review confidence, missing-measurement reasons and
-          sample sizes. Example sessions use simulated data and do not measure
-          your video.
+      <Card title="Privacy">
+        <Body size="callout">
+          Analysis runs on this phone. Cloud scoring and roster backup are
+          optional, and videos are never uploaded. A follow link shows only the
+          score details you choose to share.
         </Body>
       </Card>
-      <Card title="Privacy & accuracy">
-        <Body>
-          Analysis runs on this phone. Cloud scoring and roster backups are
-          optional; videos are never included in those uploads. Follow links
-          expose only the public score fields you choose.
-        </Body>
-        <Body>
-          Measurements are practice feedback. Accuracy needs validation against
-          labelled footage; a numerical result is not a guarantee of precision.
+      <Card title="About the measurements">
+        <Body size="callout">
+          They&apos;re practice feedback, not a guarantee. Every number shows how sure
+          it is and how many balls it&apos;s based on. Example sessions use made-up
+          data and say so.
         </Body>
       </Card>
     </Screen>

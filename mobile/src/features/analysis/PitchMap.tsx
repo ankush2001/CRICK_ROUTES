@@ -83,8 +83,7 @@ export function PitchMap({
               left: 0,
               right: 0,
               height: 2,
-              backgroundColor: c.chalk,
-              opacity: 0.8,
+              backgroundColor: c.marker,
             }}
           />
         ))}

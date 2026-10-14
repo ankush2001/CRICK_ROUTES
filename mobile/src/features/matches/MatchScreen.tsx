@@ -19,7 +19,6 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   record,
   replay,
-  undo,
   deliveries,
   type MatchEvent,
   type Dismissal,
@@ -40,13 +39,13 @@ import {
 } from "@crick-routes/core/src/scoring/shots";
 import { FieldMap, FieldSides } from "../../components/FieldMap";
 import { strokeWords } from "../../components/wagonWheelText";
-import { placementFor } from "./ShotSheet";
+
 import { redoFromStack, undoWithRedo, type RedoStack } from "@crick-routes/core/src/scoring/undoHistory";
 import { WagonWheel } from "../../components/WagonWheel";
 import type { WheelShot } from "../../components/wagonWheelText";
 import { placementWords } from "../../components/fieldGeometry";
 import { Sheet } from "../../components/Sheet";
-import { ShotSheet } from "./ShotSheet";
+import { ShotSheet, placementFor } from "./ShotSheet";
 import { Bails, OverIntoBook, RopeSweep, SpringIn } from "./moments";
 import { setShot, shotPromptWords, shotRequestFor, wheelShots, type ShotRequest } from "./shots";
 import type {
@@ -201,7 +200,7 @@ export default function MatchScreen() {
     // Undone events (most recent last) with their words, for the "Undone · Redo" bar.
     [redo, setRedo] = useState<{ stack: RedoStack; words: string[] }>({ stack: [], words: [] });
   /** The prompt the last ball's announcement already spoke, so it isn't spoken twice. */
-  const spokenPrompt = useRef<string | null>(null);
+  const spokenPromptRef = useRef<string | null>(null);
   const clearRedo = () => setRedo((r) => (r.stack.length ? { stack: [], words: [] } : r));
   const [a, setA] = useState(""),
     [b, setB] = useState(""),
@@ -288,7 +287,7 @@ export default function MatchScreen() {
       const request = recorded ? shotRequestFor(next, recorded, shotMode) : null;
       if (recorded) {
         // The ball's announcement already says "Choose the next batter/bowler": don't repeat it.
-        spokenPrompt.current = recorded.type === "ball" ? replay(next).prompt : null;
+        spokenPromptRef.current = recorded.type === "ball" ? replay(next).prompt : null;
         setShotRequest(request);
       }
       setActive(value);
@@ -495,7 +494,7 @@ export default function MatchScreen() {
         undone={redo.words.at(-1) ?? null}
         redoCount={redo.stack.length}
         onRedo={() => void redoLast()}
-        spokenPrompt={spokenPrompt}
+        spokenPromptRef={spokenPromptRef}
         onEvent={event}
         onUndo={() => void undoLast()}
         onReload={reload}
@@ -660,7 +659,7 @@ function ScoringView(props: {
   undone: string | null;
   redoCount: number;
   onRedo: () => void;
-  spokenPrompt: MutableRefObject<string | null>;
+  spokenPromptRef: MutableRefObject<string | null>;
 }) {
   return (
     <ThemeOverride palette={props.sunlight ? "sunlight" : null}>
@@ -689,7 +688,7 @@ function ScoringBody({
   undone,
   redoCount,
   onRedo,
-  spokenPrompt,
+  spokenPromptRef,
 }: Parameters<typeof ScoringView>[0]) {
   const t = useTheme(),
     c = t.color;
@@ -706,17 +705,21 @@ function ScoringBody({
     [wheelFor, setWheelFor] = useState<string | null>(null);
   const live = state.prompt === null && !!inn && !inn.isComplete;
   const shots = wheelShots(m);
+  /** Fire and forget: key handlers must not hand the save's promise back to the press. */
+  const fire = (e: MatchEvent) => {
+    void onEvent(e);
+  };
   useEffect(() => {
     // A prompt that the last ball's announcement already spoke isn't spoken again: on iOS a new
     // announcement cuts off the one being read, and the scorer would lose the score.
-    if (state.prompt && spokenPrompt.current === state.prompt) {
-      spokenPrompt.current = null;
+    if (state.prompt && spokenPromptRef.current === state.prompt) {
+      spokenPromptRef.current = null;
       return;
     }
-    spokenPrompt.current = null;
+    spokenPromptRef.current = null;
     if (state.prompt === "newBatter") announce("Choose the next batter.");
     if (state.prompt === "newBowler") announce("Choose the next bowler.");
-  }, [state.prompt, spokenPrompt]);
+  }, [state.prompt, spokenPromptRef]);
   const asking =
     !readOnly && shotRequest && shotRequest.eventIndex === m.events.length - 1 ? shotRequest : null;
   const editing = edit !== null ? deliveries(m).find((d) => d.eventIndex === edit) : undefined;
@@ -776,9 +779,9 @@ function ScoringBody({
               Saving…
             </Text>
           )}
-          <Prompts state={state} stored={stored} busy={busy} name={name} onEvent={onEvent} />
+          <Prompts state={state} stored={stored} busy={busy} name={name} onEvent={fire} />
           {inn && <Pulse key={state.innings.length} inn={inn} />}
-          <MatchCorrections match={m} busy={busy} onEvent={onEvent} />
+          <MatchCorrections match={m} busy={busy} onEvent={fire} />
           {state.innings.map((i, index) => (
             <Scorecard
               key={index}
@@ -845,7 +848,7 @@ function ScoringBody({
             busy={busy}
             readOnly={readOnly}
             canUndo={!readOnly && m.events.length > 0}
-            onEvent={onEvent}
+            onEvent={fire}
             onUndo={onUndo}
             onSheet={setSheet}
           />
@@ -887,7 +890,7 @@ function ScoringBody({
               match={m}
               eventIndex={editing.eventIndex}
               busy={busy}
-              onEvent={onEvent}
+              onEvent={fire}
             />
           </>
         )}
@@ -1069,7 +1072,7 @@ function ShotEditor({
         <Button title="Clear placement" icon="close" disabled={busy} onPress={() => void onSave(null)} />
       )}
       <Text style={[t.type.caption, { color: t.color.textSecondary }]}>
-        Where it went never changes the score, so the ball isn't marked as edited.
+        Where it went never changes the score, so the ball is not marked as edited.
       </Text>
     </Card>
   );
@@ -1797,6 +1800,7 @@ function DeliverySheet({
   state,
   name,
   busy,
+  error,
   onClose,
   onRecord,
 }: {
@@ -1804,8 +1808,10 @@ function DeliverySheet({
   state: MatchState;
   name: (id: string | null) => string;
   busy: boolean;
+  /** Shown inside the sheet: it stays open after a failed save, with the scorer's input. */
+  error: string;
   onClose: () => void;
-  onRecord: (e: MatchEvent) => void;
+  onRecord: (e: MatchEvent) => void | Promise<void>;
 }) {
   const t = useTheme(),
     c = t.color;
@@ -1891,8 +1897,9 @@ function DeliverySheet({
           variant={dismissal !== "none" ? "destructive" : "primary"}
           title={dismissal !== "none" ? `Record wicket: ${dismissalWords[dismissal]}` : "Record delivery"}
           disabled={busy || (wicketMode && dismissal === "none")}
-          onPress={() => onRecord(ball())}
+          onPress={() => void onRecord(ball())}
         />
+        <ErrorText message={error} />
         <Text style={[t.type.caption, { color: c.textSecondary }]}>
           Recorded balls can be corrected later from Ball by ball.
         </Text>
@@ -1907,6 +1914,8 @@ function ActionsSheet({
   items,
   sunlight,
   setSunlight,
+  shotMode,
+  setShotMode,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -1919,6 +1928,8 @@ function ActionsSheet({
   }[];
   sunlight: boolean;
   setSunlight: (v: boolean) => void;
+  shotMode: ShotPrompt;
+  setShotMode: (mode: ShotPrompt) => void;
 }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -1929,6 +1940,12 @@ function ActionsSheet({
             caption="Black on white with heavier keys, for scoring in bright sun"
             value={sunlight}
             onValueChange={setSunlight}
+          />
+          <Choices
+            label="Ask where the ball went"
+            values={(["off", "boundaries", "every"] as const).map((id) => ({ id, name: shotPromptWords[id] }))}
+            selected={shotMode}
+            onSelect={(v) => setShotMode(v as ShotPrompt)}
           />
         </Card>
         {items.map((item) => (
@@ -1992,16 +2009,26 @@ function Scorecard({
   inn,
   index,
   name,
+  hand,
   teams,
+  shots,
+  onOpenBall,
 }: {
   inn: Innings;
   index: number;
   name: (id: string | null) => string;
+  hand: (id: string | null) => string | null;
   teams: ScoringTeam[];
+  /** This innings' placed shots. */
+  shots: WheelShot[];
+  onOpenBall?: (eventIndex: number) => void;
 }) {
   const t = useTheme(),
     c = t.color;
   const team = teams.find((x) => x.id === inn.battingTeam);
+  const [batter, setBatter] = useState("");
+  const withShots = inn.batting.map((b) => b.player).filter((p) => shots.some((s) => s.batter === p));
+  const shown = batter ? shots.filter((s) => s.batter === batter) : shots;
   const cell = (text: string | number, width: number, strong = false) => (
     <Text style={[t.type.number, { fontSize: 15, width, textAlign: "right", color: strong ? c.textPrimary : c.textSecondary }]}>
       {text}
@@ -2046,6 +2073,30 @@ function Scorecard({
         );
       })}
       <Text style={[t.type.caption, { color: c.textSecondary }]}>Extras {inn.extras.total}</Text>
+      {shots.length > 0 && (
+        <View testID={`scorecard.wheel.${index}`} style={{ gap: t.space.s }}>
+          <View style={{ height: 1, backgroundColor: c.stroke }} />
+          <Choices
+            label="Wagon wheel"
+            values={[{ id: "", name: "All batters" }, ...withShots.map((p) => ({ id: p, name: name(p) }))]}
+            selected={batter}
+            onSelect={setBatter}
+          />
+          <WagonWheel
+            key={batter || "all"}
+            title={batter ? name(batter) : `Innings ${index + 1}`}
+            hand={batter ? hand(batter) : null}
+            shots={shown}
+            describe={(s) => `${name(s.batter)}${s.bowler ? ` off ${name(s.bowler)}` : ""}`}
+            onOpenBall={onOpenBall}
+          />
+          {!batter && withShots.some((p) => hand(p) === "LEFT") && (
+            <Text style={[t.type.caption, { color: c.textTertiary }]}>
+              All batters are drawn as a right-hander sees the field. Pick a left-hander to see theirs mirrored.
+            </Text>
+          )}
+        </View>
+      )}
       <View style={{ height: 1, backgroundColor: c.stroke }} />
       {header(["O", "M", "R", "W"], [40, 32, 36, 32], "Bowling")}
       {inn.bowling.map((p) => (

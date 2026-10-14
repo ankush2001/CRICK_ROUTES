@@ -155,7 +155,8 @@ export default function TeamsScreen() {
         <IconButton icon="share" label="Import shared team" onPress={() => router.push("/share")} />
       }
     >
-      <ErrorText message={error} />
+      {/* While a team or player is open, the error shows next to its Save button instead. */}
+      <ErrorText message={team || player ? "" : error} />
       {!!error && (
         <Button title="Reload saved roster" disabled={busy} onPress={refresh} />
       )}
@@ -253,9 +254,17 @@ export default function TeamsScreen() {
               <Card title="Your teams">
                 {!roster.teams.length && (
                   <EmptyState
+                    art="teams"
                     title="No teams yet"
                     message="Add your club or net group once. Matches keep their own snapshot of each team."
-                  />
+                  >
+                    <Button
+                      variant="quiet"
+                      icon="play"
+                      title="Or set up a whole first match"
+                      onPress={() => router.push("/first-match")}
+                    />
+                  </EmptyState>
                 )}
                 {roster.teams.map((t) => (
                   <ListRow
@@ -341,6 +350,7 @@ export default function TeamsScreen() {
                       }
                     />
                   ))}
+                  <ErrorText message={error} />
                   <Button
                     variant="primary"
                     title="Save team"
@@ -489,6 +499,7 @@ export default function TeamsScreen() {
                       }
                     />
                   ))}
+                  <ErrorText message={error} />
                   <Button
                     variant="primary"
                     title="Save player"

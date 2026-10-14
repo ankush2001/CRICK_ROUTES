@@ -15,6 +15,9 @@ jest.mock("../src/data/database", () => ({
         players: [{ id: "p1", name: "Ravi Kumar", role: "batter" }],
         revision: 1,
       }),
+      save: async () => {
+        throw new Error("The roster changed. Reload before saving your edits.");
+      },
     },
     matches: { list: async () => [] },
   }),
@@ -35,5 +38,12 @@ describe("Teams", () => {
     expect(await screen.findByText("Batter")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: /Ravi Kumar/ }));
     expect(await screen.findByText("Player profile")).toBeTruthy();
+  });
+  it("shows a save error next to Save, not off-screen at the top (Quinn)", async () => {
+    await render(<TeamsScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: /AC · Aces/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save team" }));
+    const errors = await screen.findAllByText("The roster changed. Reload before saving your edits.");
+    expect(errors).toHaveLength(1);
   });
 });

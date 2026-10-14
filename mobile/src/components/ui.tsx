@@ -58,6 +58,8 @@ export function Screen({
           paddingBottom: t.space.xxl,
         }}
         keyboardShouldPersistTaps="handled"
+        // Keeps the focused field above the keyboard on every screen (Quinn: Teams).
+        automaticallyAdjustKeyboardInsets
       >
         <View
           style={{

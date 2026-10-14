@@ -7,8 +7,27 @@ Stream M (Platform: Zara, Leo). The founder's console setup is in [docs/FIREBASE
 | `firestore.rules` | Security rules. Anything not named here is denied. |
 | `firestore.indexes.json` | Composite indexes for "my matches" queries. |
 | `firebase.json` | Points the CLI and the emulator at the files above, and Hosting at `hosting/` (with its security headers). |
-| `hosting/` | The live follow web page (decision #7): `index.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
-| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), plus `web.test.js` for `follow-core.js` (plain Node). |
+| `hosting/` | The website. **Landing page** at `/` (`index.html`, `privacy.html`, `404.html`, `assets/`: `site.css`, `site.js`, `boot.js`, optimised images; Growth, Lena). **Live follow page** (decision #7) at `/follow` and `/m/<code>`: `follow.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
+| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), `web.test.js` for `follow-core.js` (plain Node), `site.test.js` (the website's files and headers, plain Node) and `hosting.test.js` (routes and headers against the Hosting emulator). |
+
+## Website layout
+
+| URL | Serves | Search engines | CSP |
+|---|---|---|---|
+| `/`, `/privacy` | Landing page, privacy policy | indexed | strict: `default-src 'none'`, self-hosted files only |
+| `/?m=<code>` | Landing page, whose first script (`assets/boot.js`) forwards to `/follow?m=<code>` | — | strict |
+| `/follow?m=<code>`, `/m/<code>` | Live follow page | `noindex` (header and meta) | allows `www.gstatic.com` (Firebase library) and Firestore |
+| anything else | `404.html` | `noindex` (meta) | strict (meta) |
+
+**Why the follow page moved:** the app shares `https://<project>.web.app/?m=<code>` (`LiveLink.url`
+in `ios/CrickRoutes/Data/SyncService.swift`), so links already sent point at `/`. Hosting rewrites
+and redirects can't match a query string, so `/` stays the landing page and a tiny blocking
+script forwards any visit with `?m=` to `/follow`. New links can point at `/follow?m=` directly
+(a one-line app change: append `follow` to `followBaseURL`); both keep working.
+
+**Rules for the website:** no inline scripts or styles (the CSP forbids them), no third-party
+files, no analytics or cookies, every image has alt text, example data is labelled, and copy
+follows `marketing/promise.md` §4. `site.test.js` checks these.
 
 ## Running the tests
 
@@ -17,7 +36,7 @@ Needs Node 22+ and Java 21+ (the emulator is a Java program).
 ```
 cd firebase
 npm ci
-npm test        # starts the emulator, runs tests/*.test.js, stops it
+npm test        # starts the Firestore and Hosting emulators, runs tests/*.test.js, stops them
 ```
 
 The tests use a `demo-` project id, so they never touch a real Firebase project. CI runs them in

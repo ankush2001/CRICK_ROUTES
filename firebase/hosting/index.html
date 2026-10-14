@@ -3,40 +3,305 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="light dark">
-  <title>Live score · Crick Routes</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="follow.js"></script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#06100C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F4F2EA" media="(prefers-color-scheme: light)">
+  <title>Crick Routes: cricket scoring and net sessions, no ads</title>
+  <meta name="description" content="Score matches ball by ball, own your career stats and look back at your net sessions on your iPhone. No ads. Your own stats free forever.">
+  <link rel="canonical" href="https://crickroutes.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Crick Routes">
+  <meta property="og:title" content="Crick Routes: score the match, study the nets">
+  <meta property="og:description" content="Ball-by-ball scoring, career stats that are yours and on-device analysis of your net sessions (beta). No ads. Coming to the App Store.">
+  <meta property="og:url" content="https://crickroutes.com/">
+  <meta property="og:image" content="https://crickroutes.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Crick Routes app icon, a cricket pitch with the ball in volt green, next to the app's welcome screen: Score the match. Study the nets.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/boot.js"></script>
+  <script src="/assets/site.js" defer></script>
 </head>
 <body>
-  <main>
-    <header class="brand">Crick Routes <span>live score</span></header>
+  <a class="skip" href="#main">Skip to content</a>
 
-    <section id="loading" aria-live="polite">
-      <p class="muted">Loading the live score…</p>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="Crick Routes home">
+        <img src="/assets/img/logo-96.webp" width="32" height="32" alt="">
+        <span>Crick Routes</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#honest">Honesty</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a class="btn btn-small" href="#waitlist">Join the waitlist</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow enter e1">Coming to the App Store · iPhone</p>
+          <h1 id="hero-title" class="enter e2">Score the match.<br><span class="volt">Study the nets.</span></h1>
+          <p class="lede enter e3">Crick Routes is a cricket app for club, turf and academy players. Score ball by ball, keep career stats that belong to you, and look back at your net sessions with analysis that runs on your iPhone.</p>
+          <div class="cta enter e4">
+            <a class="btn" href="#waitlist">Join the waitlist</a>
+            <a class="btn btn-ghost" href="#features">See what's inside</a>
+          </div>
+          <p class="fine enter e5">No ads. Your own stats, free forever. Android is planned.</p>
+        </div>
+
+        <div class="hero-art enter e3" aria-hidden="true">
+          <svg class="pitch" viewBox="0 0 320 420" focusable="false">
+            <defs>
+              <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="turf-a"/>
+                <stop offset="1" class="turf-b"/>
+              </linearGradient>
+            </defs>
+            <rect class="turf" x="0" y="0" width="320" height="420" rx="36" fill="url(#turf)"/>
+            <g class="stripes">
+              <rect x="0" y="60" width="320" height="40"/>
+              <rect x="0" y="140" width="320" height="40"/>
+              <rect x="0" y="220" width="320" height="40"/>
+              <rect x="0" y="300" width="320" height="40"/>
+            </g>
+            <polygon class="strip" points="128,40 192,40 236,390 84,390"/>
+            <g class="creases">
+              <line x1="112" y1="66" x2="208" y2="66"/>
+              <line x1="70" y1="352" x2="250" y2="352"/>
+              <line x1="80" y1="372" x2="240" y2="372"/>
+            </g>
+            <g class="stumps">
+              <rect x="152" y="54" width="3" height="12" rx="1"/>
+              <rect x="158.5" y="54" width="3" height="12" rx="1"/>
+              <rect x="165" y="54" width="3" height="12" rx="1"/>
+              <rect x="146" y="360" width="5" height="16" rx="1"/>
+              <rect x="157.5" y="360" width="5" height="16" rx="1"/>
+              <rect x="169" y="360" width="5" height="16" rx="1"/>
+            </g>
+            <g class="trail">
+              <circle cx="160" cy="80" r="2"/><circle cx="160" cy="104" r="2"/>
+              <circle cx="160" cy="128" r="2"/><circle cx="160" cy="152" r="2"/>
+              <circle cx="160" cy="176" r="2"/><circle cx="160" cy="200" r="2"/>
+              <circle cx="160" cy="224" r="2"/><circle cx="160" cy="248" r="2"/>
+              <circle cx="160" cy="272" r="2"/><circle cx="160" cy="296" r="2"/>
+              <circle cx="160" cy="320" r="2"/>
+            </g>
+            <circle class="bounce-ring" cx="160" cy="232" r="22"/>
+            <ellipse class="ball-shadow" cx="160" cy="236" rx="9" ry="3"/>
+            <circle class="ball" cx="160" cy="232" r="10"/>
+          </svg>
+          <figure class="phone phone-hero">
+            <picture>
+              <source srcset="/assets/img/welcome-light.webp" media="(prefers-color-scheme: light)">
+              <img src="/assets/img/welcome-dark.webp" width="560" height="1218" alt="" fetchpriority="high">
+            </picture>
+          </figure>
+        </div>
+      </div>
     </section>
 
-    <section id="message" hidden>
-      <h1 id="message-title"></h1>
-      <p id="message-body" class="muted"></p>
+    <!-- What it does -->
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">What it does</p>
+        <h2 id="features-title" class="reveal">Three jobs, done properly.</h2>
+        <ul class="cards">
+          <li class="card reveal">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>
+            <h3>Score every ball</h3>
+            <p>A one-thumb scoring pad with Undo always on screen. Every ball is saved the moment you score it, and it all works without internet.</p>
+          </li>
+          <li class="card reveal">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+            <h3>Look back at your nets <span class="tag">Beta</span></h3>
+            <p>Record a session or pick a video. On-device analysis finds each delivery and measures your movement, and says how sure it is.</p>
+          </li>
+          <li class="card reveal">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+            <h3>Let people follow along</h3>
+            <p>Share a live score link that family and friends open in any browser, no app needed. Players are shown by their initials.</p>
+          </li>
+        </ul>
+      </div>
     </section>
 
-    <section id="live" hidden>
-      <h1 id="title"></h1>
-      <p id="status" class="status" aria-live="polite"></p>
-      <div id="totals" class="totals" aria-live="polite"></div>
-      <p id="chase" class="chase"></p>
-      <div id="current" class="current" hidden></div>
-      <div id="cards"></div>
-      <p class="muted small" id="updated"></p>
-      <p class="muted small" id="expiry"></p>
-      <p class="muted small">Players are shown by their initials. This page updates by itself as each ball is scored.</p>
+    <!-- Scoring -->
+    <section class="section feature" aria-labelledby="scoring-title">
+      <div class="wrap split">
+        <div class="split-copy reveal">
+          <p class="eyebrow">Match scoring</p>
+          <h2 id="scoring-title">Scoring you can trust, stats that are yours.</h2>
+          <ul class="ticks">
+            <li><strong>Fix any ball, even after the match.</strong> Runs, extras, batter, bowler or dismissal. Every change is logged and marked "Edited" for everyone in the match.</li>
+            <li><strong>Never lose a match.</strong> If your phone dies mid-chase, the match is there when you open the app again. Automatic backups too.</li>
+            <li><strong>Your formats.</strong> T20, T10, quick matches, box cricket and house rules.</li>
+            <li><strong>Career stats and leaderboards.</strong> Batting and bowling careers, form, wagon wheels. Export any scorecard as PDF or CSV.</li>
+            <li><strong>Share the knock.</strong> Cards for WhatsApp and Instagram: the match, an innings or a best knock.</li>
+          </ul>
+        </div>
+        <figure class="shot-pair reveal">
+          <img class="shot shot-card" src="/assets/img/scorecard-story.webp" width="540" height="960" loading="lazy" decoding="async" alt="An innings share card: Riverside Rangers 168 for 7 in 20 overs against Harbour Hawks, with batting and bowling figures. Players are listed by initials. Labelled Example data and Edited.">
+          <figcaption>Example data</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <footer class="muted small">Scored with Crick Routes. No ads, no tracking.</footer>
+    <!-- Analysis -->
+    <section class="section feature alt" aria-labelledby="analysis-title">
+      <div class="wrap split split-rev">
+        <div class="split-copy reveal">
+          <p class="eyebrow">Net sessions <span class="tag">Beta</span></p>
+          <h2 id="analysis-title">See your batting, measured on your phone.</h2>
+          <ul class="ticks">
+            <li><strong>Body movement.</strong> On-device pose analysis finds each delivery and measures first movement, front-foot stride, head stability and balance.</li>
+            <li><strong>Length, after a quick calibration.</strong> Tap six points on the painted creases (about 20 seconds per video) and the app shows where each ball pitched, as a length strip.</li>
+            <li><strong>Ball speed, as an estimate.</strong> From behind the bowler, with its likely range (for example "≈ 112 km/h · 104–120"). It hasn't been checked against a radar gun yet, and it says so.</li>
+            <li><strong>Every number shows how sure it is</strong> and how many balls it's based on. If something can't be measured, the app says "not measurable" instead of guessing.</li>
+            <li><strong>A guided camera</strong> picks your iPhone's highest frame rate and shows framing guides.</li>
+          </ul>
+        </div>
+        <div class="shot-pair two reveal">
+          <figure>
+            <img class="shot" src="/assets/img/calibration.webp" width="460" height="1000" loading="lazy" decoding="async" alt="The calibration screen: six points tapped on the painted creases of a pitch, with the message: the taps fit the pitch.">
+            <figcaption>Calibrate once</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="/assets/img/length-strip.webp" width="460" height="1000" loading="lazy" decoding="async" alt="An analysis screen with a Length card marked Beta: median length 5.6 metres from the batter's stumps, Low confidence, 4 balls, and a length strip from yorker to short. Example session.">
+            <figcaption>Example session</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live follow -->
+    <section class="section feature" aria-labelledby="follow-title">
+      <div class="wrap split">
+        <div class="split-copy reveal">
+          <p class="eyebrow">Live follow</p>
+          <h2 id="follow-title">The score, ball by ball, in any browser.</h2>
+          <ul class="ticks">
+            <li><strong>One link.</strong> The scorer shares it; anyone with it sees the live score update as each ball is scored. No app, no sign-up.</li>
+            <li><strong>Unlisted, and it expires.</strong> Only people with the link can open it. It stops after the time the scorer picks (up to 7 days), or the moment they turn it off.</li>
+            <li><strong>Juniors stay private.</strong> Players are shown by their initials on the live page and on share cards.</li>
+          </ul>
+          <p class="note">Live links use the app's free Google sign-in. It's built, and switches on for the beta.</p>
+        </div>
+        <figure class="shot-pair reveal">
+          <img class="shot" src="/assets/img/share-card.webp" width="414" height="900" loading="lazy" decoding="async" alt="The share card screen in the app: choose a square or story size, with a best knock card for TW, 74 off 48 balls. Labelled Example data.">
+          <figcaption>Example data</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Honesty and privacy -->
+    <section id="honest" class="section honest" aria-labelledby="honest-title">
+      <div class="wrap split split-rev">
+        <div class="split-copy reveal">
+          <p class="eyebrow">Our promise</p>
+          <h2 id="honest-title">Honest numbers. Your data stays yours.</h2>
+          <ul class="promise">
+            <li><span class="num">0</span><div><strong>ads, ever.</strong> Not in the app, not on this site. No tracking code in either.</div></li>
+            <li><span class="num">0</span><div><strong>paywalls on your own stats.</strong> Scoring, scorecards and career stats stay free, forever.</div></li>
+            <li><span class="num">0</span><div><strong>videos uploaded.</strong> Analysis runs on your iPhone. Videos leave it only if you share, save or export them.</div></li>
+          </ul>
+          <div class="honest-box">
+            <h3>What we won't claim</h3>
+            <p>The analysis is in beta. We don't quote accuracy figures we haven't measured. Where we have checked a number against labelled clips, the app's "How accurate is this?" card shows exactly what was checked and how small the sample is. Where we haven't, it says "Not checked yet".</p>
+          </div>
+        </div>
+        <figure class="shot-pair reveal">
+          <picture>
+            <source srcset="/assets/img/promise-light.webp" media="(prefers-color-scheme: light)">
+            <img class="shot" src="/assets/img/promise-dark.webp" width="560" height="1218" loading="lazy" decoding="async" alt="The app's promise screen: 0 ads, ever. 0 paywalls on your own stats. 0 videos leave your phone unless you share them.">
+          </picture>
+          <figcaption>In the app</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Coming next -->
+    <section class="section" aria-labelledby="next-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">Coming next</p>
+        <h2 id="next-title" class="reveal">Not in the app yet. We'll ship each one when it works.</h2>
+        <ul class="cards cards-plain">
+          <li class="card reveal"><h3>Line and full pitch map</h3><p>Where each ball pitched across the strip, not only its length, once it passes our accuracy checks.</p></li>
+          <li class="card reveal"><h3>Coaching notes</h3><p>Short summaries written only from what was measured, with nothing made up. In development.</p></li>
+          <li class="card reveal"><h3>Android</h3><p>A native Android app is planned. Tell us you're on Android when you join the waitlist.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Waitlist -->
+    <section id="waitlist" class="section waitlist" aria-labelledby="waitlist-title">
+      <div class="wrap waitlist-in reveal">
+        <h2 id="waitlist-title">Be first on the beta.</h2>
+        <p>We're starting with a small group of clubs and players. Email us and we'll invite you when there's a place. We'll only write to you about the beta.</p>
+        <a class="btn btn-big" href="mailto:hello@crickroutes.com?subject=Crick%20Routes%20beta%20waitlist&amp;body=Hi%2C%20I%27d%20like%20to%20join%20the%20Crick%20Routes%20beta.%0A%0ACity%3A%20%0AI%20mostly%20(score%20matches%20%2F%20bat%20at%20nets%20%2F%20coach%20%2F%20I%27m%20a%20parent)%3A%20%0AiPhone%20or%20Android%3A%20%0A">Join the waitlist</a>
+        <p class="fine">Opens your email app. Or write to <a href="mailto:hello@crickroutes.com">hello@crickroutes.com</a>.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="wrap narrow">
+        <h2 id="faq-title" class="reveal">Questions</h2>
+        <div class="faq">
+          <details class="reveal">
+            <summary>Is it free?</summary>
+            <p>Yes. There are no ads and no in-app purchases today. Scoring, scorecards and your career stats will always be free. If we add a paid plan one day, it will only add new things.</p>
+          </details>
+          <details class="reveal">
+            <summary>Does it work offline?</summary>
+            <p>Scoring, stats, backups and video analysis all work without internet. Live links and cloud backup need a connection.</p>
+          </details>
+          <details class="reveal">
+            <summary>How accurate is the video analysis?</summary>
+            <p>It's a beta. Every number shows a confidence level and how many balls it's based on, and confidence is capped until it has been checked properly. We don't quote an overall accuracy figure. When we have one, we'll publish how we measured it.</p>
+          </details>
+          <details class="reveal">
+            <summary>Where do my videos go?</summary>
+            <p>Nowhere, unless you choose. They stay inside the app on your phone. You can save one to Photos or export it yourself.</p>
+          </details>
+          <details class="reveal">
+            <summary>Can my child use it?</summary>
+            <p>Children can use it with a parent. Please only record your own child, with their agreement, and keep videos private. Players are shown by their initials on live links and share cards.</p>
+          </details>
+          <details class="reveal">
+            <summary>Can I delete my data?</summary>
+            <p>Yes, from inside the app: delete your account and its data at any time. See the <a href="/privacy">privacy policy</a> for what that covers.</p>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
-  <noscript><p class="muted">This page needs JavaScript to show the live score.</p></noscript>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <div class="brand">
+        <img src="/assets/img/logo-96.webp" width="28" height="28" alt="">
+        <span>Crick Routes</span>
+      </div>
+      <ul class="footer-links">
+        <li><a href="/privacy">Privacy policy</a></li>
+        <li><a href="mailto:hello@crickroutes.com">Contact</a></li>
+      </ul>
+      <p class="fine">No ads, no cookies, no tracking on this site. Screens shown use example data. © 2026 Crick Routes.</p>
+    </div>
+  </footer>
 </body>
 </html>

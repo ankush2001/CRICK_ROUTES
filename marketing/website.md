@@ -1,7 +1,24 @@
 # Landing page copy (draft)
 
-**Status: draft, needs the founder's yes.** Copy only: no site is built or published. Publishing
-it, the domain, and where waitlist sign-ups are stored are all founder decisions. Owner: Lena.
+**Status: built, not deployed (2026-10-14), needs the founder's yes.** The site is
+`firebase/hosting/index.html` (landing), `privacy.html` and `404.html`, on Firebase Hosting next
+to the live follow page (now at `/follow`; layout in [firebase/README.md](../firebase/README.md#website-layout)).
+Publishing it, the domain (crickroutes.com) and the waitlist inbox are founder decisions. Owner: Lena.
+
+**What the built page uses from this draft, and what changed (to match the app on main, m26+):**
+- Waitlist is option (b), a `mailto:hello@crickroutes.com` link with a pre-filled subject and the
+  questions in the body. No form, no backend, nothing stored by the site.
+- Hero headline is the app's own welcome line, "Score the match. Study the nets."
+- Net sessions now include **length (beta, after calibration)** and **ball speed (beta, an
+  estimate with its range, "not checked against a radar gun yet")**: both shipped after this
+  draft. Line and the full pitch map stay under "Coming next".
+- **Live follow** is described as a feature with a note that it needs the app's Google sign-in,
+  which is built and switches on for the beta (Firebase must be set up first).
+- **Coaching notes** (AI summaries from measured facts) are under "Coming next, in development":
+  nothing of it is in the app yet.
+- Screens shown: welcome, promise, calibration, length strip (example session), an innings share
+  card and the share-card screen, each captioned "Example data", "Example session" or "In the app".
+- No accuracy figures anywhere; the FAQ says confidence is capped until checked.
 
 **Site rules (to keep the promise true):** no ads, no analytics or tracking scripts, no
 third-party pixels, no cookie banner needed because there are no cookies. Fonts self-hosted or

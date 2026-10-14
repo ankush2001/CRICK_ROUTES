@@ -3,7 +3,7 @@
 // no ads, no cookies: the only requests are this site, Google's Firebase library and Firestore.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getFirestore, connectFirestoreEmulator, doc, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
-import { matchIdFromUrl, scoreboard } from './follow-core.js';
+import { matchIdFromUrl, scoreboard, snapshotKind } from './follow-core.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -28,6 +28,7 @@ function message(title, body) {
 const EXPIRED = ['Link expired', 'This live link has expired or the scorer turned it off. Ask them for a new one.'];
 
 let match = null;
+let offline = false;
 let lineup = {};
 let stopAll = () => {};
 
@@ -99,7 +100,11 @@ function render() {
     card.append(bat, el('p', 'muted small', inn.extras), bowl);
     return card;
   }));
-  $('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+  if (offline) {
+    $('updated').textContent = 'Offline: showing the last score received. It updates again when you\'re back online.';
+  } else {
+    $('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+  }
   show('live');
 }
 
@@ -119,12 +124,22 @@ async function start() {
   } catch {
     return message('Can\'t load the live score', 'The page couldn\'t connect. Check your internet and refresh.');
   }
+  // The SDK's default memory cache, on purpose: no IndexedDB copy of the match left on a
+  // viewer's device, and a reload costs only about 1 + players reads (docs/FIREBASE.md "Caching").
   const db = getFirestore(initializeApp(config));
   // Local preview against the Firestore emulator (firebase/README.md); never on the real site.
   if (['localhost', '127.0.0.1'].includes(location.hostname)) connectFirestoreEmulator(db, '127.0.0.1', 8080);
   const failed = () => { stopAll(); message(...EXPIRED); };
-  const unsubMatch = onSnapshot(doc(db, 'matches', id), (snap) => {
-    if (!snap.exists()) return failed();
+  // With metadata changes, the page also hears when it goes offline or comes back.
+  const unsubMatch = onSnapshot(doc(db, 'matches', id), { includeMetadataChanges: true }, (snap) => {
+    const kind = snapshotKind(snap.exists(), snap.metadata.fromCache);
+    if (kind === 'gone') return failed();
+    if (kind === 'waiting') {
+      // Offline before the first answer: an unknown match isn't an expired one.
+      if (!match) $('loading').querySelector('p').textContent = 'Waiting for a connection…';
+      return;
+    }
+    offline = kind === 'offline';
     match = snap.data();
     render();
   }, failed);

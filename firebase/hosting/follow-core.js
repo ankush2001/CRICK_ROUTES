@@ -138,3 +138,17 @@ export function scoreboard(match, lineup, nowMs) {
   }
   return board;
 }
+
+/**
+ * What a match snapshot from Firestore means. Offline, Firestore answers from its cache: a
+ * document it has never seen then reads as "doesn't exist", which isn't the same as a link that
+ * expired or was turned off (the server refuses those). So:
+ * - 'match': there's data from the server to show;
+ * - 'offline': there's data, but from the cache (the last score received, maybe stale);
+ * - 'waiting': nothing yet and no answer from the server: keep waiting, don't say "expired";
+ * - 'gone': the server says there's no such match (or it was deleted).
+ */
+export function snapshotKind(exists, fromCache) {
+  if (exists) return fromCache ? 'offline' : 'match';
+  return fromCache ? 'waiting' : 'gone';
+}

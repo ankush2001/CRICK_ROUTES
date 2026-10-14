@@ -4,7 +4,9 @@ const { withAppDelegate, withInfoPlist } = require("expo/config-plugins");
 // ExpoAppSceneDelegate for this, but its prebuild template does not use it yet: the app delegate
 // must hand over its React Native factory and leave window creation to the scene delegate.
 const sceneDelegateClass = "EXExpoAppSceneDelegate";
-const appDelegateWindowStart = /\n#if os\(iOS\) \|\| os\(tvOS\)\n\s*window = UIWindow\(frame: UIScreen\.main\.bounds\)\n\s*factory\.startReactNative\([\s\S]*?\)\n#endif\n/;
+// Other plugins (e.g. @react-native-firebase/app's FirebaseApp.configure()) may insert generated
+// lines inside this block; they are captured and kept.
+const appDelegateWindowStart = /\n#if os\(iOS\) \|\| os\(tvOS\)\n\s*window = UIWindow\(frame: UIScreen\.main\.bounds\)\n([\s\S]*?)\s*factory\.startReactNative\([\s\S]*?\)\n#endif\n/;
 
 function withSceneAppDelegate(config) {
   return withAppDelegate(config, (mod) => {
@@ -19,7 +21,11 @@ function withSceneAppDelegate(config) {
       }
       source = source
         .replace(declaration, "class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {")
-        .replace(appDelegateWindowStart, "\n    // ExpoAppSceneDelegate creates the window and starts React Native.\n");
+        .replace(
+          appDelegateWindowStart,
+          (_match, kept) =>
+            `\n${kept.trim() ? `${kept.trimEnd()}\n` : ""}    // ExpoAppSceneDelegate creates the window and starts React Native.\n`,
+        );
     }
     mod.modResults.contents = source;
     return mod;

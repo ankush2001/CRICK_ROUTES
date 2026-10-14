@@ -8,6 +8,8 @@
   },
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-crick-routes \"node --test tests/*.test.js\"",
+    "load": "firebase emulators:exec --only firestore --project demo-crick-routes \"node load/run.js\"",
+    "load:attach": "node load/run.js",
     "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "devDependencies": {

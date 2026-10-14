@@ -16,6 +16,7 @@ const hidden = [
   "settings",
   "share",
   "cloud",
+  "first-match",
 ] as const;
 
 export default function Layout() {

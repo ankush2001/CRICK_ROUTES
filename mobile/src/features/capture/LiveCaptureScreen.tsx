@@ -51,17 +51,20 @@ export default function LiveCaptureScreen() {
       }
   }
   return (
-    <Screen title="Live bowling speed">
+    <Screen title="Live bowling speed" eyebrow="Beta">
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
       <LiveCapturePanel defaultHand={hand} onFinished={finish} />
       {saved && (
-        <Body>
-          Recording saved. Open Analysis to review the full video and reconcile
-          live estimates.
+        <Body tone="primary" size="callout">
+          Recording saved. Analyse it in Analysis to check each live speed
+          against the full video.
         </Body>
       )}
       <Button
-        title="Open saved recordings"
+        variant={saved ? "primary" : "secondary"}
+        icon="analysis"
+        title="Open Analysis"
         onPress={() => router.navigate("/analysis")}
       />
     </Screen>

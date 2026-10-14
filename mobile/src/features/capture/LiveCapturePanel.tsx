@@ -277,7 +277,9 @@ export function LiveCapturePanel({
       )}
       {!ready && (
         <Button
-          title="Set up native live camera"
+          variant="primary"
+          icon="camera"
+          title="Set up the live camera"
           disabled={busy}
           onPress={() =>
             void act(async () => {
@@ -325,7 +327,7 @@ export function LiveCapturePanel({
             onSelect={setBowlerType}
           />
           <Button
-            title="Take pitch calibration snapshot"
+            title="Take a picture to calibrate"
             disabled={busy}
             onPress={() =>
               void act(async () => {
@@ -410,12 +412,14 @@ export function LiveCapturePanel({
             </Body>
           )}
           <Button
-            title="Undo tap"
+            variant="quiet"
+            title="Undo last tap"
             disabled={busy || !points.length}
             onPress={() => setPoints(points.slice(0, -1))}
           />
           <Button
-            title="Fit pitch calibration"
+            variant="primary"
+            title="Use these six points"
             disabled={busy || points.length !== 6}
             onPress={() =>
               void act(async () => {
@@ -491,6 +495,7 @@ export function LiveCapturePanel({
       )}
       {recording ? (
         <Button
+          variant="destructive"
           title="Stop and save recording"
           disabled={busy}
           onPress={() =>
@@ -501,6 +506,7 @@ export function LiveCapturePanel({
         />
       ) : (
         <Button
+          variant="primary"
           title="Start live recording"
           disabled={busy || !ready || !calibrated || hasPending}
           onPress={() =>

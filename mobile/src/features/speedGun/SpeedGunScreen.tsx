@@ -8,7 +8,12 @@ import {
   Choices,
   ErrorText,
   Screen,
+  EmptyState,
+  ListRow,
+  Tag,
 } from "../../components/ui";
+import { ConfidenceBadge } from "../../components/ConfidenceBadge";
+import type { ConfidenceLevel } from "../../components/confidence";
 import { database } from "../../data/database";
 import type { Session } from "../../data/sessionRepository";
 import { shareJSON } from "../../data/portableFiles";
@@ -116,34 +121,33 @@ export default function SpeedGunScreen() {
         })
       : null;
   return (
-    <Screen title="Bowler practice">
+    <Screen title="Speed history" eyebrow="Bowling practice">
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
-      <Card title="Speed gun · Beta">
-        <Body>{capability}</Body>
-        <Body>
-          Use measured video analysis to save and review a spell. Every speed
-          includes its likely range. Results are estimates and are not yet
-          validated against a radar gun.
-        </Body>
-        <Body>
-          The practice count includes detected deliveries; it cannot determine
-          wides or no-balls.
+      <Card title="Ball speed" micro="Beta">
+        <Tag kind="beta" />
+        <Body size="callout">{capability}</Body>
+        <Body size="callout">
+          Spells come from your analysed videos. Every speed is a likely range,
+          and none are checked against a radar gun yet. The ball count can&apos;t
+          tell wides or no-balls apart.
         </Body>
         <Button
-          title="Record or analyze a video"
+          icon="analysis"
+          title="Record or analyse a video"
           onPress={() => router.push("/analysis")}
         />
       </Card>
       <Card title="Save a measured spell">
         {!candidates.length && (
-          <Body>
-            No measured sessions yet. Analyze a calibrated recording first.
-            Simulated examples and manually entered speeds are never used as
-            measured practice results.
-          </Body>
+          <EmptyState
+            art="gauge"
+            title="No measured sessions yet"
+            message="Analyse a calibrated video from behind the bowler first. Example sessions and typed-in speeds never count."
+          />
         )}
         <Choices
-          label="Analyzed session"
+          label="Analysed session"
           values={candidates.map((s) => ({
             id: s.id,
             name: `${s.title} · ${new Date(s.result.createdAt).toLocaleDateString()}`,
@@ -189,10 +193,11 @@ export default function SpeedGunScreen() {
               selected={ballType}
               onSelect={setBallType}
             />
-            <Body>
-              Changing this label does not recalculate the source analysis.
+            <Body size="caption">
+              This is a label only; it doesn&apos;t change the measured speeds.
             </Body>
             <Button
+              variant="primary"
               title="Save spell"
               disabled={busy || !bowlerId}
               onPress={() =>
@@ -224,24 +229,35 @@ export default function SpeedGunScreen() {
       </Card>
       <Card title="Spell history">
         {!saved.length && (
-          <Body>
-            Saved spells appear here. Their numbers follow the latest reviewed
-            analysis.
+          <Body size="callout">
+            Saved spells show here. Their numbers follow your latest review of
+            the analysis.
           </Body>
         )}
         {saved.map((s) => (
-          <Button
+          <ListRow
             key={s.id}
-            title={`${roster.find((p) => p.id === s.bowlerPlayerId)?.name ?? sessions.find((x) => x.id === s.sessionId)?.result.context.bowlers.find((b) => b.id === s.bowlerId)?.name ?? "Bowler"} · ${new Date(s.recordedAt).toLocaleString()}`}
-            selected={selected?.id === s.id}
+            icon="speed"
+            title={
+              roster.find((p) => p.id === s.bowlerPlayerId)?.name ??
+              sessions
+                .find((x) => x.id === s.sessionId)
+                ?.result.context.bowlers.find((b) => b.id === s.bowlerId)?.name ??
+              "Bowler"
+            }
+            caption={`${new Date(s.recordedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${selected?.id === s.id ? " · Showing below" : ""}`}
             onPress={() => setSelected(s)}
           />
         ))}
       </Card>
       {selected && (
         <>
-          <Card title="Selected spell">
-            <Body>{selected.ballType ?? "Ball type not recorded"}</Body>
+          <Card title="This spell" focusOnMount>
+            <Body size="caption">
+              {selected.ballType
+                ? `${selected.ballType === "LEATHER" ? "Leather" : "Tennis"} ball`
+                : "Ball type not recorded"}
+            </Body>
             {!chosen && (
               <Body>
                 The source analysis was removed. No stale speed statistics are
@@ -255,7 +271,8 @@ export default function SpeedGunScreen() {
               </Body>
             )}
             <Button
-              title="Remove saved spell"
+              variant="destructive"
+              title="Remove from history"
               disabled={busy}
               onPress={() =>
                 Alert.alert(
@@ -278,6 +295,7 @@ export default function SpeedGunScreen() {
             />
             {spell && (
               <Button
+                icon="share"
                 title="Share spell summary"
                 onPress={() =>
                   run(async () => {
@@ -330,10 +348,13 @@ export function SpellSummary({ spell }: { spell: SpeedSpell }) {
           </Body>
         )}
         {stats.median && (
-          <Body>
-            Median {speedText(stats.median.speed)} · {stats.median.sampleSize}{" "}
-            measured balls · {stats.median.level.toLowerCase()} confidence
-          </Body>
+          <>
+            <Body tone="primary">{`Median ${speedText(stats.median.speed)}`}</Body>
+            <ConfidenceBadge
+              level={stats.median.level.toLowerCase() as ConfidenceLevel}
+              sampleSize={stats.median.sampleSize}
+            />
+          </>
         )}
         {stats.fastest && (
           <Body>

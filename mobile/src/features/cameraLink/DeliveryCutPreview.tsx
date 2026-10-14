@@ -27,31 +27,15 @@ export function DeliveryCutPreview({
         : 1;
   const plan = planDeliveryCuts(result.deliveries, durationSeconds, factor);
   return (
-    <Card title="Delivery cut plan">
-      <Body>
-        {plan.segments.length} clip windows · {plan.keptSeconds.toFixed(1)} of{" "}
-        {plan.originalSeconds.toFixed(1)} seconds retained. Windows use the
-        video playback timeline and include real-time lead-in and follow-through
-        around each delivery.
-      </Body>
-      {plan.segments.map((s, i) => (
-        <Body key={i}>
-          {i + 1}. {s.start.toFixed(2)}–{s.end.toFixed(2)} seconds ·{" "}
-          {s.deliveryIDs.join(", ")}
-        </Body>
-      ))}
-      <Body>
-        Export a new video containing these delivery windows. The original
-        recording stays intact.
+    <Card title="Just the deliveries" micro="Short video">
+      <Body size="callout">
+        {`${plan.segments.length} ${plan.segments.length === 1 ? "clip" : "clips"}, ${plan.keptSeconds.toFixed(0)} of ${plan.originalSeconds.toFixed(0)} seconds: each ball with a little run-up and follow-through. The original video isn't changed.`}
       </Body>
       <ErrorText message={error} />
       {videoUri && (
         <Button
-          title={
-            busy
-              ? "Exporting delivery video…"
-              : "Export and share delivery video"
-          }
+          icon="share"
+          title={busy ? "Making the video…" : "Share a video of just the deliveries"}
           disabled={busy || !plan.segments.length}
           onPress={() => {
             if (active.current) return;
@@ -91,13 +75,15 @@ export function DeliveryCutPreview({
       )}
       {busy && (
         <Button
-          title="Cancel video export"
+          variant="quiet"
+          title="Cancel"
           onPress={() => active.current?.abort()}
         />
       )}
 
       <Button
-        title="Share cut windows (JSON)"
+        variant="quiet"
+        title="Share the cut times (file)"
         disabled={!plan.segments.length}
         onPress={() => {
           void shareJSON("delivery-cut-plan", {

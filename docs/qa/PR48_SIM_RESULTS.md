@@ -35,10 +35,14 @@ The host machine was badly overloaded throughout: load averages of 60 to 108 fro
 |---|---|
 | Create 2 teams × 11 players (Teams) | **Done**, with bugs #1 to #4. Both teams show 11 players (`04-teams-two-teams-11-each.png`). |
 | Open a saved team / player (old crash) | **Pass:** a saved player's profile and "Edit player" open without a crash. |
-| T20 over: 4, 6, Wd, Nb, W, Undo/Redo, shot sheet | see below |
-| Scorecard wagon wheel, batter wheel, left-hander mirror | see below |
-| Sunlight persistence across a relaunch | see below |
-| Light mode, largest text size (Home + scoring) | see below |
-| Tab taps on icon vs label | see below |
+| T20 over: 4, 6, Wd, Nb, W, Undo/Redo, shot sheet | **Not run.** The host overload stopped the simulator (see the caveat). Covered by device checklist steps 3 to 11. |
+| Scorecard wagon wheel, batter wheel, left-hander mirror, ball-editor set/clear shot | **Not run.** Device checklist step 15. |
+| Sunlight persistence across a relaunch, Shot placement setting | **Not run.** Device checklist step 12. |
+| Light mode, largest text size (Home + scoring) | **Not run.** Needs a simulator pass. |
+| Tab taps on icon vs label | **Partial.** Teams icon taps switched tabs, but one icon tap was ignored straight after a drag gesture (inconclusive). Analysis icon not tested. |
 
-Automated checks on `qa/pr48` (= #51 + docs): see the PR description.
+## Automated checks
+On PR #48's head (2026-10-13): `pnpm typecheck` passed, and `pnpm test` passed (core 132, mobile 119). `test:screens` had **1 failure**: `scoring persistence UI › rejects a scoring write if the account changed after opening` exceeded the 5 s Jest timeout. It was the first test in a cold run while Metro was starting, so it's likely load-related, but worth a `jest.setTimeout` or a rerun in CI. Lint didn't run because the chain stopped at that failure. I didn't rerun on #51 because the host load was too high to give meaningful timings. Theo's PR body reports everything green.
+
+## Still to do (next simulator slot)
+In this order: (a) the over with the shot sheet and Undo/Redo, (b) the wagon wheels, (c) Sunlight persistence, (d) light mode and the largest text size, (e) tab taps. The two teams of 11 (Mumbai Strikers, Chennai Kings) are already saved on the simulator, so the next pass can start at Matches › New match. Note: player "R" (Mumbai, first in the order) is still being edited. It was meant to become a left-hander for the mirrored-wheel check.

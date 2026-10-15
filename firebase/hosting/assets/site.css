@@ -54,7 +54,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* scroll-padding-top keeps anchor targets (#features, #faq...) clear of the sticky top bar. */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 76px; }
 
 body {
   margin: 0;
@@ -147,8 +148,14 @@ p { margin: 0 0 1em; }
 }
 .hero-in { position: relative; display: grid; gap: 40px; align-items: center; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 18px; }
-.hero-art { position: relative; display: flex; justify-content: center; align-items: center; min-height: 420px; }
-.pitch { width: min(78vw, 300px); height: auto; filter: drop-shadow(var(--shadow)); }
+/* On phones the pitch is decoration, so it stays short enough that the features start within
+   about one screen of the hero copy. */
+.hero-art { position: relative; display: flex; justify-content: center; align-items: center; min-height: 0; }
+.pitch { width: min(56vw, 220px); height: auto; filter: drop-shadow(var(--shadow)); }
+@media (min-width: 600px) {
+  .hero-art { min-height: 420px; }
+  .pitch { width: min(78vw, 300px); }
+}
 .phone-hero { position: absolute; right: max(0px, calc(50% - 230px)); bottom: -10px; width: min(42vw, 190px); margin: 0; }
 
 @media (min-width: 900px) {

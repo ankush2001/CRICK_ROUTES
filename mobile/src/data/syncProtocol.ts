@@ -57,6 +57,8 @@ export function initials(name: string) {
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
       .split(/[^A-Za-z']+/)
+      // A leading apostrophe ("'Ace") would make initials the rules reject (^[A-Z]...).
+      .map((w) => w.replace(/^'+/, ""))
       .filter(Boolean)
       .map((w) => w[0])
       .slice(0, 3)

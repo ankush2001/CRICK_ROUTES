@@ -60,6 +60,17 @@ describe("cloud protocol", () => {
     expect(initials("Ana-María López")).toBe("AML");
     expect(initials("अंकुश चौधरी")).toMatch(/^[A-Z]{1,3}$/);
     expect(initials("123")).toBe("X");
+    // Always what the rules accept for a line-up publicName: ^[A-Z][A-Z. ]{0,5}$
+    for (const name of [
+      "'Ace Ventura",
+      "O'Brien",
+      "राहुल",
+      "Zoë D'Souza",
+      "  ",
+      "a b c d e f g",
+    ])
+      expect(initials(name)).toMatch(/^[A-Z][A-Z. ]{0,5}$/);
+    expect(initials("'Ace Ventura")).toBe("AV");
   });
   it("emits native/web summary contract with sequence tied to exact event prefix", () => {
     const s = matchSummary(match, 12);

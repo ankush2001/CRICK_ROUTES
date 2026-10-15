@@ -91,6 +91,12 @@ export function authService(store: IdentityStore) {
       update((book) => {
         const a = book.accounts.find((a) => a.id === id);
         if (!a || !uid) throw new Error("Choose an account first.");
+        // Relinking would silently hide everything synced under the old cloud account
+        // (sync records are per uid). A different cloud account needs its own local profile.
+        if (a.firebaseUID && a.firebaseUID !== uid)
+          throw new Error(
+            "This profile is linked to a different cloud account. Sign in with that account, or create a new local profile for this one.",
+          );
         if (
           book.accounts.some(
             (other) => other.id !== id && other.firebaseUID === uid,

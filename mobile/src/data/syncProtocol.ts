@@ -190,6 +190,44 @@ export function matchSummary(match: Match, seq: number) {
     ),
   };
 }
+/**
+ * The web follow link for a cloud match: `<base>/follow?m=<id>`. `base` is
+ * EXPO_PUBLIC_FOLLOW_BASE_URL when set (for example a custom domain), else the project's
+ * default Hosting site. Links shared before the page moved (`<base>/?m=<id>`) keep working:
+ * the site forwards them to /follow (firebase/hosting/assets/boot.js).
+ */
+export function followLink(
+  id: string,
+  base: unknown,
+  projectId: string | undefined,
+): string {
+  const clean = parseFollowID(id);
+  let root =
+    typeof base === "string" && base.trim()
+      ? base.trim()
+      : projectId
+        ? `https://${projectId}.web.app`
+        : "";
+  if (!root)
+    throw new Error("The live follow site isn't configured in this build.");
+  if (!/^https:\/\/[^/?#\s]+(\/[^?#\s]*)?$/.test(root))
+    throw new Error("The live follow site address must start with https://.");
+  root = root.replace(/\/+$/, "");
+  if (root.endsWith("/follow")) root = root.slice(0, -"/follow".length);
+  return `${root}/follow?m=${clean}`;
+}
+/**
+ * What a match snapshot means to someone following it. Offline, Firestore answers from its
+ * cache, and a match it has never seen reads as missing: that's "waiting", not an expired link.
+ * The server's answer for a deleted, expired or switched-off link is a permission error.
+ */
+export function followSnapshotState(
+  exists: boolean,
+  fromCache: boolean,
+): "match" | "offline" | "waiting" | "gone" {
+  if (exists) return fromCache ? "offline" : "match";
+  return fromCache ? "waiting" : "gone";
+}
 export function parseFollowID(text: string) {
   let id = text.trim();
   if (!/^[A-Za-z0-9]{12,40}$/.test(id)) {

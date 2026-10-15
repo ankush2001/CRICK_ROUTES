@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { cloudActive, cloudEpoch, guardCloudRemote } from "./cloudLifecycle";
 import { database } from "./database";
 import { cloudAuth, cloudConfigured } from "./firebaseAuth";
@@ -9,6 +10,8 @@ import {
   matchDetails,
   operationType,
   parseFollowID,
+  followLink,
+  followSnapshotState,
   rebuildCloudMatch,
   type Fields,
   type RemoteEvent,
@@ -170,6 +173,12 @@ export async function firestoreRemote(
     ...remote,
     async setFollow(id: string, enabled: boolean) {
       await check();
+      // Build the link first, so a misconfigured site never leaves a link on that nobody got.
+      const url = followLink(
+        id,
+        Constants.expoConfig?.extra?.followBaseURL,
+        db.app.options.projectId,
+      );
       const expiresAt = new Date(Date.now() + 6 * 24 * 60 * 60 * 1000);
       await sdk.updateDoc(ref(id), {
         follow: enabled
@@ -177,7 +186,7 @@ export async function firestoreRemote(
           : { enabled: false },
         updatedAt: sdk.serverTimestamp(),
       });
-      return `https://${db.app.options.projectId}.web.app/?m=${id}`;
+      return url;
     },
     async setScorers(id: string, uids: string[]) {
       await check();
@@ -360,8 +369,12 @@ export async function listenFollow(
   };
   const stopMatch = sdk.onSnapshot(
     sdk.doc(db, `matches/${id}`),
+    { includeMetadataChanges: true },
     (snap) => {
-      if (!snap.exists()) {
+      const state = followSnapshotState(snap.exists(), snap.metadata.fromCache);
+      // Offline before the server answers: an unknown match isn't an unavailable one.
+      if (state === "waiting") return;
+      if (state === "gone") {
         current = null;
         error(new Error("This follow link is unavailable."));
         return;

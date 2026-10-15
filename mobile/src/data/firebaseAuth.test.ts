@@ -1,4 +1,8 @@
-import { beginPhoneSignIn, signInGoogle } from "./firebaseAuth";
+import {
+  beginPhoneSignIn,
+  deleteCloudAccount,
+  signInGoogle,
+} from "./firebaseAuth";
 import { beforeEach, it, expect, vi } from "vitest";
 const f = vi.hoisted(() => ({
   current: "local",
@@ -9,6 +13,10 @@ const f = vi.hoisted(() => ({
   signIn: vi.fn(),
   google: vi.fn(),
   confirm: vi.fn(),
+  reauth: vi.fn(),
+  deleteData: vi.fn(),
+  lastSignIn: new Date().toISOString() as string | undefined,
+  providers: ["google.com"],
 }));
 vi.mock("expo-constants", () => ({
   default: {
@@ -33,7 +41,15 @@ vi.mock("./auth", () => ({
   },
 }));
 vi.mock("@react-native-firebase/auth", () => ({
-  getAuth: () => ({ currentUser: { uid: f.uid } }),
+  getAuth: () => ({
+    currentUser: {
+      uid: f.uid,
+      metadata: { lastSignInTime: f.lastSignIn },
+      providerData: f.providers.map((providerId) => ({ providerId })),
+    },
+  }),
+  reauthenticateWithCredential: f.reauth,
+  deleteUser: vi.fn(),
   signOut: f.signOut,
   signInWithPhoneNumber: async () => ({ confirm: f.confirm }),
   GoogleAuthProvider: { credential: (token: string) => token },
@@ -47,8 +63,23 @@ vi.mock("@react-native-google-signin/google-signin", () => ({
     signIn: f.google,
   },
 }));
+vi.mock("./database", () => ({
+  database: async () => ({
+    sync: {
+      markDeleting: vi.fn(),
+      clearQueue: vi.fn(),
+      markDeleted: vi.fn(),
+    },
+  }),
+}));
+vi.mock("./cloudDeletion", () => ({ deleteCloudData: f.deleteData }));
+vi.mock("./cloudFirestore", () => ({ deleteOwnedCloudDocuments: vi.fn() }));
+vi.mock("./syncEngine", () => ({ waitForSyncUser: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
+  f.lastSignIn = new Date().toISOString();
+  f.providers = ["google.com"];
+  f.reauth.mockResolvedValue({ user: { uid: "cloud" } });
   f.enabled = true;
   f.current = "local";
   f.confirm.mockResolvedValue({ user: { uid: "cloud" } });
@@ -90,4 +121,60 @@ it("signs out a result if the local account changed in flight", async () => {
 it("links successful Google sign in to the active local profile", async () => {
   expect(await signInGoogle("local")).toBe(true);
   expect(f.link).toHaveBeenCalledWith("local", "cloud");
+});
+const minutesAgo = (m: number) =>
+  new Date(Date.now() - m * 60 * 1000).toISOString();
+it("deletes straight away after a recent sign-in", async () => {
+  f.lastSignIn = minutesAgo(1);
+  await deleteCloudAccount("local");
+  expect(f.google).not.toHaveBeenCalled();
+  expect(f.reauth).not.toHaveBeenCalled();
+  expect(f.deleteData).toHaveBeenCalledTimes(1);
+});
+it("reauthenticates an old Google sign-in before deleting anything", async () => {
+  f.lastSignIn = minutesAgo(30);
+  f.reauth.mockImplementation(async () => {
+    expect(f.deleteData).not.toHaveBeenCalled();
+    return { user: { uid: "cloud" } };
+  });
+  await deleteCloudAccount("local");
+  expect(f.google).toHaveBeenCalledTimes(1);
+  expect(f.reauth).toHaveBeenCalledWith(
+    expect.objectContaining({ uid: "cloud" }),
+    "private-token",
+  );
+  expect(f.deleteData).toHaveBeenCalledTimes(1);
+});
+it("deletes nothing when the Google reauthentication is cancelled", async () => {
+  f.lastSignIn = minutesAgo(30);
+  f.google.mockResolvedValue({ type: "cancelled" });
+  await expect(deleteCloudAccount("local")).rejects.toThrow(
+    "Nothing has been deleted",
+  );
+  expect(f.deleteData).not.toHaveBeenCalled();
+});
+it("deletes nothing when a different Google account is picked", async () => {
+  f.lastSignIn = minutesAgo(30);
+  f.reauth.mockRejectedValue(
+    Object.assign(new Error("user-mismatch"), { code: "auth/user-mismatch" }),
+  );
+  await expect(deleteCloudAccount("local")).rejects.toThrow("user-mismatch");
+  expect(f.deleteData).not.toHaveBeenCalled();
+});
+it("asks a phone user to verify again, before deleting anything", async () => {
+  f.lastSignIn = minutesAgo(30);
+  f.providers = ["phone"];
+  await expect(deleteCloudAccount("local")).rejects.toThrow(
+    "verify your phone number again",
+  );
+  expect(f.google).not.toHaveBeenCalled();
+  expect(f.deleteData).not.toHaveBeenCalled();
+});
+it("treats a missing or future sign-in time as not recent", async () => {
+  f.providers = ["phone"];
+  for (const value of [undefined, "not a date", minutesAgo(-10)]) {
+    f.lastSignIn = value;
+    await expect(deleteCloudAccount("local")).rejects.toThrow("verify");
+  }
+  expect(f.deleteData).not.toHaveBeenCalled();
 });

@@ -216,6 +216,20 @@ test('the copy stays honest: beta is labelled, nothing we have not measured is c
   // Things the shipped Expo app doesn't do (yet) stay out of the feature sections.
   const features = landing.split('Coming next')[0];
   assert.doesNotMatch(features, /wagon wheel|share card|leaderboard|How accurate is this/i, 'not in the Expo app on main');
+  // Pitch placement and speed have beta code but no device or accuracy acceptance yet
+  // (docs/migration/parity.md), so they are "in testing" under Coming next, not features.
+  assert.doesNotMatch(features, /ball speed|how fast|where (the|each) ball (pitched|landed)|radar gun/i, 'pitch and speed stay under Coming next');
+  assert.match(landing.split('Coming next')[1], /In testing/);
+  // Practice-clip links are chosen by the player, not matched automatically.
+  assert.match(features, /You choose the clip/);
+  assert.match(features, /No account needed/);
+});
+
+test('on phones, anchor links land below the sticky top bar', () => {
+  const css = read('assets/site.css');
+  const bar = Number(css.match(/\.topbar-in \{[^}]*min-height: (\d+)px/)[1]);
+  const pad = Number(css.match(/html \{[^}]*scroll-padding-top: (\d+)px/)[1]);
+  assert.ok(pad >= bar, `scroll-padding-top ${pad}px clears the ${bar}px top bar`);
 });
 
 test('the images are optimised', () => {

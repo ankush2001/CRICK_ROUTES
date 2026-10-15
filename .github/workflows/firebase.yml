@@ -5,10 +5,10 @@ name: Firestore rules
 
 on:
   pull_request:
-    paths: ["firebase/**", ".github/workflows/firebase.yml"]
+    paths: ["firebase/**", "mobile/src/data/cloud*.ts", ".github/workflows/firebase.yml"]
   push:
     branches: [main]
-    paths: ["firebase/**", ".github/workflows/firebase.yml"]
+    paths: ["firebase/**", "mobile/src/data/cloud*.ts", ".github/workflows/firebase.yml"]
   workflow_dispatch:
 
 concurrency:

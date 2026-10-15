@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Live score · Crick Routes</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/follow.js"></script>
+</head>
+<body>
+  <main>
+    <header class="brand">Crick Routes <span>live score</span></header>
+
+    <section id="loading" aria-live="polite">
+      <p class="muted">Loading the live score…</p>
+    </section>
+
+    <section id="message" hidden>
+      <h1 id="message-title"></h1>
+      <p id="message-body" class="muted"></p>
+    </section>
+
+    <section id="live" hidden>
+      <h1 id="title"></h1>
+      <p id="status" class="status" aria-live="polite"></p>
+      <div id="totals" class="totals" aria-live="polite"></div>
+      <p id="chase" class="chase"></p>
+      <div id="current" class="current" hidden></div>
+      <div id="cards"></div>
+      <p class="muted small" id="updated"></p>
+      <p class="muted small" id="expiry"></p>
+      <p class="muted small">Players are shown by their initials. This page updates by itself as each ball is scored.</p>
+    </section>
+
+    <footer class="muted small">Scored with Crick Routes. No ads, no tracking.</footer>
+  </main>
+  <noscript><p class="muted">This page needs JavaScript to show the live score.</p></noscript>
+</body>
+</html>

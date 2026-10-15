@@ -1,14 +1,43 @@
-# firebase/: Firestore data model and security rules
+# firebase/: Firestore data model, security rules and the website
 
-Current shared Expo setup is in [EXPO_SETUP.md](EXPO_SETUP.md). Firebase adapters and the setup script exist, but no project was provisioned/deployed and no real provider sign-in was tested during migration. The rules/web-follow emulator suite passed 63 tests; remote CI is billing-blocked. [docs/FIREBASE.md](../docs/FIREBASE.md) retains original iOS implementation context.
+Current shared Expo setup is in [EXPO_SETUP.md](EXPO_SETUP.md). The development project `crick-routes-dev` is provisioned there; real-device sign-in and sync checks are in [docs/qa/FIREBASE_USER_CHECKLIST.md](../docs/qa/FIREBASE_USER_CHECKLIST.md). Remote CI is billing-blocked, so run the suite locally. [docs/FIREBASE.md](../docs/FIREBASE.md) retains original iOS implementation context.
 
 | File | What |
 |---|---|
 | `firestore.rules` | Security rules. Anything not named here is denied. |
-| `firestore.indexes.json` | Composite indexes for "my matches" queries. |
-| `firebase.json` | Points the CLI and the emulator at the files above, and Hosting at `hosting/` (with its security headers). |
-| `hosting/` | The live follow web page (decision #7): `index.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
-| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`), plus `web.test.js` for `follow-core.js` (plain Node). |
+| `firestore.indexes.json` | No composite indexes (every query uses one field), plus field overrides that exempt big, unqueried maps from indexing. See "Indexes" below. |
+| `firebase.json` | Points the CLI and the emulator at the files above, and Hosting at `hosting/` (routes, security headers, caching). |
+| `hosting/` | The website. **Landing page** at `/` (`index.html`, `privacy.html` (draft), `404.html`, `assets/`: `site.css`, `site.js`, `boot.js`, icons). **Live follow page** (decision #7) at `/follow` and `/m/<code>`: `follow.html`, `follow.js` (Firebase calls), `follow-core.js` (the logic, no browser code), `style.css`. |
+| `tests/*.test.js` | Rules tests against the Firestore emulator (`node:test` + `@firebase/rules-unit-testing`); `web.test.js` (`follow-core.js`), `site.test.js` (the website's files, copy and headers), `headers.test.js` (Hosting headers and caching) and `indexes.test.js` (indexes vs the queries in `mobile/src/data/`) in plain Node; `hosting.test.js` (routes and headers against the Hosting emulator). |
+| `load/run.js` | Load test on the emulator: concurrent scorers and live followers (`npm run load`). Emulator numbers are not production numbers. |
+
+## Website
+
+| URL | Serves | Search engines | CSP |
+|---|---|---|---|
+| `/`, `/privacy` | Landing page, privacy policy (draft) | **noindex for now** (header, meta, `robots.txt`) | strict: `default-src 'none'`, self-hosted files only |
+| `/?m=<code>` | Landing page, whose first script (`assets/boot.js`) forwards to `/follow?m=<code>` | noindex | strict |
+| `/follow?m=<code>`, `/m/<code>` | Live follow page | noindex (header and meta), always | allows `www.gstatic.com` (Firebase library) and Firestore |
+| anything else | `404.html` | noindex (meta) | strict (meta) |
+
+**Follow links.** The Expo app shares `<EXPO_PUBLIC_FOLLOW_BASE_URL>/follow?m=<code>` (default `https://<project>.web.app`, see `followLink` in `mobile/src/data/syncProtocol.ts`). Links sent before this change point at `/?m=<code>`; Hosting can't redirect on a query string, so `/` stays the landing page and a tiny blocking script forwards any visit with `?m=` to `/follow`. The app's own "Follow" box accepts all three forms (`/?m=`, `/follow?m=`, `/m/<code>`).
+
+**Going public is the founder's decision.** Until then the whole site sends `X-Robots-Tag: noindex, nofollow`, the landing pages carry a robots meta tag, `robots.txt` disallows everything and there's no sitemap, canonical URL, contact address or store link (the domain and the email address aren't confirmed). `site.test.js` enforces this; going public means changing it there on purpose.
+
+**Rules for the website:** no inline scripts or styles (the CSP forbids them), no third-party files, no analytics or cookies, every image has alt text, nothing that isn't in the Expo app on `main` is described as a feature, and copy follows `marketing/promise.md` §4. Colours are the Floodlit and Day tokens in `docs/UI_DIRECTION.md` §2.1.
+
+## Indexes
+
+Every query the clients run uses one field, so Firestore's automatic single-field indexes serve them all:
+
+| Query | Where |
+|---|---|
+| `matches` where `ownerAccountID ==` | `listMatches`, `deleteOwnedCloudDocuments` |
+| `matches` where `scorerAccountIDs array-contains` | `listMatches` |
+| `teams`, `players` where `ownerAccountID ==` | `restoreRoster`, `deleteOwnedCloudDocuments` |
+| `matches/{id}/events` ordered by `seq` | `downloadCloudMatch` |
+
+`events.payload`, `matches.summary`, `matches.config` and `matches.teams` are exempt from single-field indexing: none is queried, `summary` is rewritten with every ball, and a long `reset` payload could otherwise pass Firestore's 40,000 index entries per document. Deploying this file doesn't remove the two old composite indexes from an existing project unless the deploy prompt is confirmed (or `--force`); they're harmless but cost a write per match.
 
 ## Running the tests
 
@@ -17,7 +46,7 @@ Needs Node 22+ and Java 21+ (the emulator is a Java program).
 ```
 cd firebase
 npm ci
-npm test        # starts the emulator, runs tests/*.test.js, stops it
+npm test        # starts the Firestore and Hosting emulators, runs tests/*.test.js, stops them
 ```
 
 The tests use a `demo-` project id, so they never touch a real Firebase project. CI runs them in

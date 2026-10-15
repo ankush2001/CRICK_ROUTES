@@ -1,139 +1,102 @@
-# Landing page copy (draft)
+# Website: landing page review and crickroutes.com steps (draft)
 
-> **Current context — 2026-10-12:** Unpublished draft material originally written against the native client. The current product is the shared Expo app for Android and iPhone; Android standalone/emulator checks passed, iPhone testing is deferred, and store release is not established. Recheck every availability/privacy claim against [current parity](../docs/migration/parity.md) and [validation](../docs/migration/validation.md) before publication. Implemented beta analytics is not validated accuracy; Firebase is not provisioned.
+**Status (2026-10-15): built, not deployed, not public.** The page is `firebase/hosting/index.html`
+(plus `privacy.html`, `404.html` and `assets/`) on `feature/backend-landing` (PR #54). It replaces
+the earlier copy-only draft in this file, which described a waitlist and the old SwiftUI app.
+Owner of the copy: Lena. Honesty and privacy review: Maya. Hosting and headers: Zara.
 
-**Status: draft, needs the founder's yes.** Copy only: no site is built or published. Publishing
-it, the domain, and where waitlist sign-ups are stored are all founder decisions. Owner: Lena.
+**Nothing here is published, bought or configured.** Deploying, going public, the domain and a
+contact address each need the founder's yes, separately.
 
-**Site rules (to keep the promise true):** no ads, no analytics or tracking scripts, no
-third-party pixels, no cookie banner needed because there are no cookies. Fonts self-hosted or
-system. Example data on the page is labelled. No photos of identifiable children.
+## Site rules (these keep the promise true)
 
----
+- No ads, no analytics, no cookies, no third-party scripts or fonts. `firebase/tests/site.test.js`
+  enforces this, along with the strict CSP.
+- `noindex` everywhere (header, meta tag, `robots.txt`) until the founder approves going public.
+- No store, TestFlight, email or form links until they exist. The page says "Coming soon".
+- Feature sections describe only what the Expo app on `main` does. Anything with code but no
+  device or accuracy acceptance goes under **Coming next**, labelled.
+- Words to avoid: `promise.md` §4. No accuracy figures. Beta stays beta.
 
-## Hero
+## Copy review (Phase B, 2026-10-15)
 
-**Headline:** Score your matches. Own your stats. Look back at your nets.
+I checked Zara's page against `promise.md`, `docs/migration/parity.md`, the app source in
+`mobile/src/features/` and `docs/COMPETITOR_TEARDOWN.md`. It was already honest and on-palette.
+Changes, each as its own commit on `feature/backend-landing`:
 
-**Sub:** Crick Routes is a cricket app for club, turf and academy players. No ads. Your own stats,
-free forever.
+| Change | Why |
+|---|---|
+| Pitch placement and ball speed moved from the "Net sessions" feature list to **Coming next**, tagged "In testing". | Both have beta code in the Expo app (calibration taps, ranged speed, "not validated against a radar gun" note), but parity.md lists device and accuracy acceptance as open, the iPhone native camera linkage is still unverified, and `marketing/README.md` says to publish only what's verified in a release build. |
+| New tick under Net sessions: **From the match back to the nets** (link a practice clip to a scored dismissal; "You choose the clip"). | It ships (`features/dismissals`), and the teardown's summary point 4 says nobody joins match data to nets video for the same player. Worded so it doesn't suggest automatic matching. |
+| **No account needed** added to the hero small print and the scoring list. | Teardown summary point 5: NV Play, Play-Cricket and CricClubs gate on an account; CricHeroes uses phone sign-in. Ours scores with no account. |
+| Features heading "Three jobs, done properly." became "Score it. Study it. Follow it live." | "Done properly" oversells a beta. The new line names the three things plainly. |
+| Phones: shorter hero pitch illustration, and `scroll-padding-top` so `#features` / `#faq` don't land under the sticky bar. | At 375 px the decorative pitch pushed the features about a full screen down. |
 
-**Primary button:** Join the waitlist
-**Secondary link:** See what's in the app ↓
+Kept as is: "Fix any ball, even after the match" (the teardown's most-repeated rival complaint),
+the promise block, the "What we won't claim" box, the FAQ, and the live-follow section. Live follow
+is real code, but it needs Firebase deployed for production users, which is part of "coming soon".
 
-**Image idea:** iPhone showing the scoring pad mid-chase, with a small "Example match" label;
-beside it, a share card (players by initials). Dark "floodlit" background.
+Positioning notes for later (not on the page yet): Manhattan and worm charts are table stakes
+for rivals and we don't have them, so don't invite a feature-by-feature comparison. Don't name
+competitors in public copy.
 
-**Small print under the hero:** Android and iPhone app in development. Android test builds are available; iPhone testing and store release are pending.
+## Screenshots for the site (planned, not captured)
 
----
+The page has no app screenshots on purpose: the old ones showed the SwiftUI app. Add them once
+the new UI (PR #48, `feature/expo-ui-recovery`) is on `main`, in this order:
 
-## Features
+1. Scoring pad mid-over, with Undo visible. Caption strip: "Example match".
+2. Edit a past ball, with the "Edited" mark.
+3. Net session analysis with a confidence badge and a "not measurable" row. Founder's own clip
+   only, on a real phone, never the simulated example sessions.
+4. Dismissals list with a linked practice clip.
 
-### Score ball by ball, and trust it
-A one-thumb scoring pad with Undo always on screen. Every ball is saved the moment you score it,
-so a dead phone doesn't cost you the match. Works without internet.
+Rules: as in `screenshots-plan.md` (example data labelled, no identifiable minors, dark
+"Floodlit" appearance). On the site: WebP, under 120 KB each, `loading="lazy"`, `width`/`height`
+set and real `alt` text. `site.test.js` already checks the size budget and alt text.
 
-### Fix any ball, even after the match
-Wrong bowler for three overs? Fix it in one place. Every change is logged and marked "Edited"
-for everyone in the match.
+## crickroutes.com: steps (prepared, not done)
 
-### Career stats that are yours
-Batting and bowling careers, form, wagon wheels and leaderboards. Export any scorecard as a PDF
-or CSV.
+**Ownership check (2026-10-15):** `whois` at the .com registry returns *No match for
+"CRICKROUTES.COM"*, so it isn't registered, and the founder doesn't own it yet. Registering it costs money, so
+it's the founder's call. Check availability again on the day, since this can change.
 
-### Share the knock
-Cards for WhatsApp and Instagram: the match, an innings or a best knock. Players are shown by
-their initials.
+If the founder registers it (any registrar), these are the steps. Each runs only after a yes.
 
-### Look back at your nets (beta)
-Record a net session or pick a video. On-device analysis (beta) finds each delivery and measures
-your first movement, stride, head stability and balance, and shows how sure it is and how many
-balls each number is based on. It's in beta, and it doesn't track the ball yet.
+1. **Pick the Firebase project.** Hosting is set up on `crick-routes-dev` today. A public domain
+   would normally point at a production project, not the dev one. *Founder/Dev decision.*
+2. **Deploy the site** to that project: `firebase deploy --only hosting` from `firebase/`
+   (the coordinator does this; Lena doesn't deploy).
+3. **Add the custom domain:** Firebase console › Hosting › *Add custom domain* › `crickroutes.com`,
+   and tick *redirect* for `www.crickroutes.com` → `crickroutes.com`.
+4. **Verify ownership:** add the **TXT** record the console shows at the registrar's DNS.
+5. **Point the domain:** add the **A** records (and any other records) the console shows, exactly
+   as shown. Don't copy IP addresses from old docs. Remove any registrar parking records for
+   `@` and `www`.
+6. **Wait for the certificate.** Firebase issues the HTTPS certificate itself, which can take up
+   to a day. Check `https://crickroutes.com/` and `https://crickroutes.com/follow?m=test`.
+7. **Point the app's follow links at it** (optional): set `EXPO_PUBLIC_FOLLOW_BASE_URL=https://crickroutes.com`
+   for the next build (`mobile/app.config.ts`). Links already shared on `*.web.app` keep working,
+   because both hosts serve the same site.
+8. **Update the site tests on purpose:** `site.test.js` forbids `crickroutes.com` and a canonical
+   URL in the pages while the domain is unconfirmed. Once it's live, add `<link rel="canonical">`
+   and `og:url` and change that test in the same PR.
 
-### Your videos stay on your phone
-Analysis runs on your iPhone. Videos leave it only if you share, save or export them.
+Not needed: Firebase Auth "authorized domains". The website has no sign-in; the follow page
+reads public match data without signing in.
 
----
+**Email** (`hello@crickroutes.com` or similar) needs a mail provider for the domain, which may
+cost money. Until there's a confirmed, monitored address, the site and the privacy page carry no
+contact address.
 
-## Coming next
+## Going public: checklist (founder's yes first)
 
-*Not in the app yet. We'll only ship each one when it works.*
-- **Sign in with Google and sync** your teams and matches between devices.
-- **Live score links** your family can open in a browser, no app needed.
-- **Ball tracking:** first the pitch map, then line, length and speed, each only after it passes
-  our accuracy checks.
-
----
-
-## Our promise
-
-(From `promise.md` §3.)
-- **No ads, ever.** Not in the app, not on this site.
-- **Your stats, free forever.** Scoring, scorecards and career stats never go behind a paywall.
-- **Your videos stay on your phone** unless you choose to share them.
-- **Honest numbers.** Every measurement shows how sure it is, and "not measurable" beats a guess.
-
----
-
-## FAQ
-
-**Is it free?**
-Yes. There are no ads and no in-app purchases today. Scoring, scorecards and your career stats
-will always be free. If we add a paid plan one day, it will only add new things.
-
-**Does it work offline?**
-Scoring, stats, backups and video analysis all work without internet.
-
-**Is the video analysis accurate?**
-It's a beta. Every number shows a confidence level and how many balls it's based on, and we
-haven't yet checked it against labelled clips, so we don't quote an accuracy figure. When we do,
-we'll publish how we measured it.
-
-**Does it track the ball, show a pitch map or measure speed?**
-Not yet. We're working on it, and it will only appear in the app once it passes our accuracy
-checks. Until then the app says "not measurable".
-
-**Where do my videos go?**
-Nowhere, unless you choose. They stay inside the app on your phone. You can save one to Photos or
-export it yourself.
-
-**Can my child use it?**
-Children can use it with a parent. Please only record your own child, with their agreement, and
-keep videos private. A junior-safe mode with parent consent is planned.
-
-**Android?**
-Planned. Join the waitlist and tick "Android" to hear when it's ready.
-
-**Can I delete my data?**
-Yes, from inside the app: delete your account and its data at any time.
-
-**Who makes it?**
-[Founder's short bio, written by the founder.]
-
----
-
-## Waitlist call to action
-
-**Headline:** Be first on the beta
-
-**Text:** We're starting with a small group of clubs and players. Leave your email and we'll
-invite you when there's a place.
-
-**Fields:** email (required) · city · "I mostly…" (score matches / bat at nets / coach / I'm a
-parent) · iPhone or Android
-**Consent line (required checkbox):** "Email me about the Crick Routes beta. I can unsubscribe any
-time." No pre-ticked boxes.
-**Button:** Join the waitlist
-**After submit:** "Thanks. We'll be in touch, and only about the beta."
-**Footer:** Privacy policy · Support · Contact
-
-**Where sign-ups go (founder decision):** (a) Firestore with the existing Firebase project
-(first-party, free on Spark; needs Firebase set up), (b) a plain `mailto:` link (₹0, no data
-stored by us), or (c) a form service (adds a third party, so it must be named in the privacy
-policy). I recommend (a), or (b) until Firebase exists.
-
-## Page meta
-- **Title:** Crick Routes: cricket scoring and net sessions, no ads
-- **Description (≤ 155 chars):** Score matches ball by ball, own your career stats and look back
-  at your net sessions on your iPhone. No ads. Your own stats free forever.
+1. Founder approves the copy on the deployed dev URL, on a phone and on a desktop.
+2. Maya reviews the privacy page; the founder approves it and adds a contact address.
+3. Remove `noindex`: the `**` `X-Robots-Tag` header and the landing-page entries in
+   `firebase.json`, the robots meta tags in `index.html`/`privacy.html`, and `Disallow: /` in
+   `robots.txt`. **Keep** `noindex` on `/follow`, `/follow.html` and `/m/**`. Update the
+   noindex test in `site.test.js` in the same PR.
+4. Add a sitemap with `/` and `/privacy` only.
+5. When the app is in a store, replace "Coming soon" with the official store badge and link,
+   and update the "no store links" test.

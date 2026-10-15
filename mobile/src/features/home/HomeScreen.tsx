@@ -53,7 +53,8 @@ export default function HomeScreen() {
   const [matches, setMatches] = useState<StoredMatch[]>([]),
     [sessions, setSessions] = useState<Session[]>([]),
     [error, setError] = useState(""),
-    [loaded, setLoaded] = useState(false);
+    [loaded, setLoaded] = useState(false),
+    [teamCount, setTeamCount] = useState<number | null>(null);
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -61,11 +62,16 @@ export default function HomeScreen() {
         .then(async (db) => ({
           matches: await db.matches.list(),
           sessions: await db.sessions.list(),
+          // Only used to offer the guided first match; Home works without it.
+          teams: await Promise.resolve(db.roster?.get())
+            .then((r) => r?.teams.length ?? null)
+            .catch(() => null),
         }))
         .then((v) => {
           if (live) {
             setMatches(v.matches);
             setSessions(v.sessions);
+            setTeamCount(v.teams);
             setError("");
           }
         })
@@ -88,7 +94,8 @@ export default function HomeScreen() {
   // With no live match, the tile for whatever the player did last is the primary action.
   const lastMatch = matches.map((m) => m.match.config.date).sort().at(-1) ?? "",
     lastSession = sessions.map((s) => s.result.createdAt).sort().at(-1) ?? "",
-    primaryTile: "score" | "nets" | null = active.length
+    firstRun = teamCount !== null && teamCount < 2 && !matches.length,
+    primaryTile: "score" | "nets" | null = active.length || firstRun
       ? null
       : lastSession > lastMatch
         ? "nets"
@@ -105,6 +112,19 @@ export default function HomeScreen() {
       {active.map((m, i) => (
         <LiveMatchCard key={m.match.config.id} stored={m} primary={i === 0} />
       ))}
+      {firstRun && (
+        <Card micro="Start here" title="Set up your first match">
+          <Body size="callout">
+            Two team names and how many overs, then you&apos;re at the toss. Player names can wait.
+          </Body>
+          <Button
+            variant="primary"
+            icon="play"
+            title="Set up your first match"
+            onPress={() => router.push("/first-match")}
+          />
+        </Card>
+      )}
       {link && <NetsMiddleCard link={link} />}
       <Row gap={t.space.s} style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
         <Tile

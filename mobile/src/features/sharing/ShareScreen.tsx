@@ -30,6 +30,8 @@ import { database } from "../../data/database";
 import { pickJSON, shareJSON } from "../../data/portableFiles";
 import type { Roster } from "../../data/rosterRepository";
 import { matchCSV } from "@crick-routes/core/src/scoring/csv";
+// Exports show each player's current roster name; the stored match is never rewritten.
+import { withRosterNames } from "../../data/playerNames";
 import { shareScorecard, shareCSV } from "./shareScorecard";
 export default function ShareScreen() {
   const { matchId, teamId } = useLocalSearchParams<{
@@ -195,7 +197,7 @@ export default function ShareScreen() {
                 disabled={busy}
                 onPress={() =>
                   void run(() =>
-                    shareCSV(payload.match.config.id, matchCSV(payload.match)),
+                    shareCSV(payload.match.config.id, matchCSV(withRosterNames(payload.match, roster?.players ?? []))),
                   )
                 }
               />
@@ -204,7 +206,7 @@ export default function ShareScreen() {
                 icon="share"
                 title="Share scorecard (PDF)"
                 disabled={busy}
-                onPress={() => void run(() => shareScorecard(payload.match))}
+                onPress={() => void run(() => shareScorecard(withRosterNames(payload.match, roster?.players ?? [])))}
               />
               <Button
                 icon="swap"

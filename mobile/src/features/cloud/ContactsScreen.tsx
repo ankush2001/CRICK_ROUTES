@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Share } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import {
   Body,
   Button,
@@ -9,6 +9,7 @@ import {
   ErrorText,
   Field,
   Screen,
+  EmptyState,
 } from "../../components/ui";
 import { auth } from "../../data/auth";
 import { contacts } from "../../data/cloudContactsNative";
@@ -65,19 +66,26 @@ export default function ContactsScreen() {
     }
   }
   return (
-    <Screen title="Player contacts & invites">
+    <Screen title="Contacts & invites">
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
-      <Card title="Private to your profile">
-        <Body>
-          Numbers stay securely on this phone, visible only in the local profile
-          that saved them. They are excluded from cloud sync, shared matches and
-          backups.
+      <Card title="Private to you">
+        <Body size="callout">
+          Numbers stay on this phone, in the profile that saved them. They&apos;re
+          never synced, shared with a match or put in a backup.
         </Body>
-        <Body>
-          Invites do not grant scoring permission. A match owner adds the
-          recipient’s cloud account ID in Cloud & following.
+        <Body size="caption">
+          An invitation doesn&apos;t let someone score. The match owner adds them in
+          Cloud & following.
         </Body>
       </Card>
+      {!account && (
+        <EmptyState
+          art="teams"
+          title="Choose a profile first"
+          message="Contacts belong to a local profile. Create or pick one in Me."
+        />
+      )}
       {account && (
         <Card title="Save a player’s number">
           <Choices
@@ -90,10 +98,14 @@ export default function ContactsScreen() {
             label="Phone number with country code"
             value={phone}
             onChangeText={setPhone}
+            keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            autoComplete="tel"
           />
           <Button
-            title="Save contact"
-            disabled={busy || !player}
+            variant="primary"
+            title="Save number"
+            disabled={busy || !player || !phone.trim()}
             onPress={() =>
               run(async (id) => {
                 await contacts.set(id, player, phone);
@@ -108,9 +120,10 @@ export default function ContactsScreen() {
           key={c.playerId}
           title={players.find((p) => p.id === c.playerId)?.name ?? "Player"}
         >
-          <Body>{c.phone}</Body>
+          <Body tone="primary">{c.phone}</Body>
           <Button
-            title="Share invitation"
+            icon="share"
+            title="Send an invitation"
             disabled={busy}
             onPress={() =>
               run(async () => {
@@ -122,7 +135,8 @@ export default function ContactsScreen() {
             }
           />
           <Button
-            title="Remove private number"
+            variant="destructive"
+            title="Remove the number"
             disabled={busy}
             onPress={() => run((id) => contacts.remove(id, c.playerId))}
           />

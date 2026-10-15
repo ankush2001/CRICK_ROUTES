@@ -19,10 +19,12 @@ jest.mock("react-native/Libraries/Utilities/useColorScheme", () => ({
 }));
 let mockMatches: { match: Match; revision: number }[] = [];
 let mockSessions: unknown[] = [];
+let mockTeams: unknown[] | null = null;
 jest.mock("../src/data/database", () => ({
   database: async () => ({
     matches: { list: async () => mockMatches },
     sessions: { list: async () => mockSessions },
+    ...(mockTeams ? { roster: { get: async () => ({ teams: mockTeams, players: [], revision: 0 }) } } : {}),
   }),
 }));
 
@@ -52,6 +54,7 @@ function liveMatch() {
 beforeEach(() => {
   mockMatches = [];
   mockSessions = [];
+  mockTeams = null;
   (router.navigate as jest.Mock).mockClear();
 });
 
@@ -67,6 +70,12 @@ describe("Home", () => {
     expect(screen.getByRole("button", { name: "Score a match" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Record nets" })).toBeTruthy();
     expect(screen.queryByText(/Live match/)).toBeNull();
+  });
+  it("offers the guided first match on a fresh phone", async () => {
+    mockTeams = [];
+    await render(<HomeScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Set up your first match" }));
+    expect(router.push).toHaveBeenCalledWith("/first-match");
   });
   it("puts an unfinished match first with its score and this over", async () => {
     mockMatches = [{ match: liveMatch(), revision: 1 }];

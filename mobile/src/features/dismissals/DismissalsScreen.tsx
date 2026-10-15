@@ -20,8 +20,14 @@ import {
   Body,
   Button,
   Choices,
+  Chip,
   ErrorText,
+  EmptyState,
+  IconButton,
+  Row,
+  Tag,
 } from "../../components/ui";
+import { Sheet } from "../../components/Sheet";
 const clipID = (ref: NetClipRef) => `${ref.sessionID}/${ref.deliveryID ?? ""}`;
 export default function DismissalsScreen() {
   const params = useLocalSearchParams<{
@@ -150,11 +156,23 @@ export default function DismissalsScreen() {
     });
   }
   return (
-    <Screen title={`${name} · Dismissals`}>
+    <Screen
+      title="Dismissals"
+      eyebrow={name}
+      trailing={
+        <IconButton
+          icon="reload"
+          label="Reload"
+          disabled={busy}
+          onPress={() => void refresh().catch((e) => setError(String(e)))}
+        />
+      }
+    >
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
-      <Body>
-        Manually chosen practice clips beside scored dismissals. Links stay on
-        this phone and are excluded from backups and cloud sync.
+      <Body size="callout">
+        How {name} got out in scored matches, next to net clips you choose. Links
+        stay on this phone; they&apos;re not in backups or cloud sync.
       </Body>
       <Choices
         label="Match format"
@@ -169,11 +187,6 @@ export default function DismissalsScreen() {
           setTarget(null);
         }}
       />
-      <Button
-        title="Reload"
-        disabled={busy}
-        onPress={() => void refresh().catch((e) => setError(String(e)))}
-      />
       {!loaded ? (
         <Body>Loading dismissals…</Body>
       ) : (
@@ -182,20 +195,21 @@ export default function DismissalsScreen() {
             title={`${model.total} dismissals · ${filter === "houseRules" ? "House rules" : filter === "all" ? "All formats" : "Standard cricket"}`}
           >
             {model.counts.map(([kind, n]) => (
-              <Body key={kind}>
-                {dismissalName(kind)} · {n} of {model.total}
+              <Body key={kind} tone="primary">
+                {`${dismissalName(kind)}: ${n} of ${model.total}`}
               </Body>
             ))}
-            <Body>
-              {model.linkedCount} of {model.total} dismissals have linked clips.
-            </Body>
-            <Body>
-              Retirements are excluded. Caught behind means caught by the player
-              listed as wicket-keeper. These counts do not establish what caused
-              a dismissal.
-            </Body>
+            {!!model.total && (
+              <Body size="caption">
+                {`${model.linkedCount} of ${model.total} have net clips linked. Retirements aren't counted. Caught behind means caught by the listed wicket-keeper. Counts show what happened, not why.`}
+              </Body>
+            )}
             {!model.total && (
-              <Body>No dismissals in the selected format yet.</Body>
+              <EmptyState
+                art="stumps"
+                title="No dismissals yet"
+                message="When this player is out in a scored match, it shows here."
+              />
             )}
           </Card>
           {model.rows.map((d) => {
@@ -225,6 +239,7 @@ export default function DismissalsScreen() {
                 {record && clips(record)}
                 {permitted(d) ? (
                   <Button
+                    icon="analysis"
                     title={record ? "Change linked clips" : "Link net clips"}
                     disabled={busy}
                     onPress={() => {
@@ -238,6 +253,7 @@ export default function DismissalsScreen() {
                   </Body>
                 )}
                 <Button
+                  variant="quiet"
                   title="Open scorecard"
                   onPress={() =>
                     router.push({
@@ -286,19 +302,23 @@ export default function DismissalsScreen() {
           })}
         </>
       )}
+      <Sheet
+        visible={!!target}
+        title={target ? `Link clips · ${dismissalName(target.howOut)}` : "Link clips"}
+        onClose={() => setTarget(null)}
+      >
       {target && (
-        <Card
-          title={`Link clips · ${dismissalName(target.howOut)} · Ball ${target.label}`}
-        >
-          <Body>
-            Choose net sessions or individual balls recorded for {name}.
-            Unavailable links remain until explicitly removed.
+        <>
+          <Body size="callout">
+            {`Ball ${target.label}. Choose whole net sessions or single balls recorded for ${name}. Links to clips that are gone stay until you remove them.`}
           </Body>
           {shownSessions.map((s) => (
             <Card
               key={s.id}
-              title={`${s.title}${s.result.engine.isSimulated ? " · Simulated" : ""}`}
+              title={s.title}
             >
+              {s.result.engine.isSimulated && <Tag kind="simulated" />}
+              <Row>
               {[
                 { sessionID: s.id },
                 ...s.result.deliveries
@@ -307,7 +327,7 @@ export default function DismissalsScreen() {
               ].map((ref: NetClipRef) => {
                 const id = clipID(ref);
                 return (
-                  <Button
+                  <Chip
                     key={id}
                     title={
                       ref.deliveryID
@@ -326,14 +346,16 @@ export default function DismissalsScreen() {
                   />
                 );
               })}
+              </Row>
             </Card>
           ))}
           {!shownSessions.length && (
             <>
-              <Body>
-                No net sessions linked to this batter yet. Select the batter
-                when analysing a practice video.
-              </Body>
+              <EmptyState
+                art="camera"
+                title={`No net sessions for ${name} yet`}
+                message="When you analyse a practice video, pick this player in Session options."
+              />
               <Button
                 title={`Analyse a video of ${name}`}
                 onPress={() =>
@@ -346,6 +368,7 @@ export default function DismissalsScreen() {
             </>
           )}
           <Button
+            variant="primary"
             title="Save linked clips"
             disabled={busy}
             onPress={() =>
@@ -369,7 +392,8 @@ export default function DismissalsScreen() {
           />
           {recordFor(target) && (
             <Button
-              title="Unlink all clips for this dismissal"
+              variant="destructive"
+              title="Unlink all clips"
               disabled={busy}
               onPress={() =>
                 void run(async (current) => {
@@ -381,12 +405,14 @@ export default function DismissalsScreen() {
             />
           )}
           <Button
+            variant="quiet"
             title="Cancel"
             disabled={busy}
             onPress={() => setTarget(null)}
           />
-        </Card>
+        </>
       )}
+      </Sheet>
     </Screen>
   );
 }

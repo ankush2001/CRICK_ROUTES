@@ -102,22 +102,21 @@ export function CameraImportReview({
   return (
     <>
       <ErrorText message={error} />
-      <Body>
+      <Body tone="primary">
         {info
           ? captureSummary(info)
           : saved
             ? "Confirm this video’s recording speed before analysis."
             : "Reading saved camera settings…"}
       </Body>
-      <Body>
-        {source === "phone"
-          ? "Recorded with this phone."
-          : "Imported file · camera controls and a live external-camera preview are unavailable."}{" "}
-        {recognized.evidence === "fileName"
-          ? "Camera brand was inferred from the original filename."
-          : recognized.evidence === "metadata"
-            ? "Camera identified from video metadata."
-            : ""}
+      <Body size="caption">
+        {`${source === "phone" ? "Recorded with this phone." : "Imported file."} ${
+          recognized.evidence === "fileName"
+            ? "Camera worked out from the file name."
+            : recognized.evidence === "metadata"
+              ? "Camera read from the video's details."
+              : ""
+        }`}
       </Body>
       <Choices
         label="Camera"
@@ -141,7 +140,11 @@ export function CameraImportReview({
         disabled={disabled}
         onSelect={(v) => setLens(v as LensMode)}
       />
-      {note && <Body>{note}</Body>}
+      {!!note && (
+        <Body tone="warning" size="callout">
+          {note}
+        </Body>
+      )}
       <Choices
         label={
           decision.kind === "ask"
@@ -152,7 +155,7 @@ export function CameraImportReview({
           { id: "1x", name: "Normal" },
           { id: "4x", name: "4× slow motion" },
           { id: "8x", name: "8× slow motion" },
-          { id: "unsure", name: "Not sure · assume normal" },
+          { id: "unsure", name: "Not sure (use normal)" },
         ]}
         selected={answer ?? (info ? `${info.captureRate.factor}x` : "")}
         disabled={disabled || !saved}
@@ -164,15 +167,12 @@ export function CameraImportReview({
             .catch((e) => setError(e.message));
         }}
       />
-      <Body>
-        File playback runs at {facts.fileFPS.toFixed(2)} fps. Confirmed slow
-        motion changes the real capture rate and measured speeds. “Not sure”
-        uses normal speed and is never remembered.
+      <Body size="caption">
+        {`The file plays at ${facts.fileFPS.toFixed(2)} fps. Slow motion changes the real frame rate, and so the speeds. “Not sure” uses normal speed and isn't remembered.`}
       </Body>
       {info?.rateSource === "remembered" && (
-        <Body>
-          Using your previous answer for {cameraNames[camera]}; change it if
-          this recording used another mode.
+        <Body size="caption">
+          {`Using your last answer for ${cameraNames[camera]}. Change it if this clip was filmed differently.`}
         </Body>
       )}
     </>

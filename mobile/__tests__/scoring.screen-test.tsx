@@ -27,6 +27,7 @@ jest.mock("expo-haptics", () => ({
 }));
 const mockSave = jest.fn<(match: Match, revision: number) => Promise<number>>();
 let mockMatch: Match;
+let mockRoster: Match["players"] | null = null;
 let mockParams: { matchId?: string } = {};
 let mockPrefs: { haptics: boolean; sunlight?: boolean; shotPlacement?: "off" | "boundaries" | "every" } | null = null;
 const mockPrefSave = jest.fn(async (p: unknown) => p);
@@ -43,7 +44,7 @@ jest.mock("../src/data/database", () => ({
       save: (m: Match, r: number) => mockSave(m, r),
     },
     roster: {
-      get: async () => ({ teams: mockMatch.teams, players: mockMatch.players, revision: 1 }),
+      get: async () => ({ teams: mockMatch.teams, players: mockRoster ?? mockMatch.players, revision: 1 }),
     },
     ...(mockPrefs
       ? {
@@ -62,6 +63,7 @@ beforeEach(() => {
   mockAccount = null;
   mockParams = {};
   mockPrefs = null;
+  mockRoster = null;
   notify.mockClear();
   mockPrefSave.mockClear();
   mockSave.mockReset();
@@ -491,5 +493,32 @@ describe("wagon wheels", () => {
     await open();
     await fireEvent.press(screen.getAllByRole("button", { name: new RegExp(`^${striker()}`) })[0]);
     expect(await screen.findByLabelText(`Wagon wheel, ${striker()}`)).toBeTruthy();
+  });
+});
+
+describe("renamed roster players show in past matches (non-destructive)", () => {
+  it("uses the roster name on the scorecard and in the Undo announcement, and never rewrites events", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    const striker = mockMatch.teams[0].playerIDs[0],
+      stored = mockMatch.players.find((p) => p.id === striker)!.name,
+      before = JSON.stringify(mockMatch.events);
+    const bowlerId = mockMatch.teams[1].playerIDs[0];
+    mockRoster = mockMatch.players
+      .filter((p) => p.id !== bowlerId)
+      .map((p) => (p.id === striker ? { ...p, name: "Kohli" } : p));
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    expect(screen.getAllByLabelText(/^Kohli, (on strike, )?4/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(stored)).toBeNull();
+    // A player not in the roster keeps the stored name.
+    const bowler = mockMatch.players.find((p) => p.id === bowlerId)!.name;
+    expect(screen.getAllByText(bowler).length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith("Undone: Four to Kohli. Redo available."));
+    // What's saved is the stored match minus the ball: names in it are untouched.
+    const saved = mockSave.mock.calls.at(-1)![0];
+    expect(saved.players.find((p) => p.id === striker)!.name).toBe(stored);
+    expect(JSON.stringify(mockMatch.events)).toBe(before);
+    spy.mockRestore();
   });
 });

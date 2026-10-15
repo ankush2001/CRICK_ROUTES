@@ -45,6 +45,7 @@ import { WagonWheel } from "../../components/WagonWheel";
 import type { WheelShot } from "../../components/wagonWheelText";
 import { placementWords } from "../../components/fieldGeometry";
 import { Sheet } from "../../components/Sheet";
+import { withRosterNames } from "../../data/playerNames";
 import { ShotSheet, placementFor } from "./ShotSheet";
 import { Bails, OverIntoBook, RopeSweep, SpringIn } from "./moments";
 import { setShot, shotPromptWords, shotRequestFor, wheelShots, type ShotRequest } from "./shots";
@@ -382,7 +383,7 @@ export default function MatchScreen() {
     if (!active || lock.current) return false;
     const step = undoWithRedo(active.match, redo.stack);
     if (!step) return false;
-    const words = eventWords(active.match);
+    const words = eventWords(withRosterNames(active.match, rosterPlayers));
     setShotRequest(null);
     const ok = await save(step.match, active.revision);
     if (ok) {
@@ -476,7 +477,7 @@ export default function MatchScreen() {
     return (
       <ScoringView
         key={active.match.config.id}
-        stored={active}
+        stored={{ ...active, match: withRosterNames(active.match, rosterPlayers) }}
         error={error}
         busy={busy}
         readOnly={readOnly}
@@ -539,21 +540,26 @@ export default function MatchScreen() {
         </View>
       ) : (
         <EmptyState
+          art="scorebook"
           title="No matches yet. Toss up?"
-          message="Pick two teams below and score ball by ball. Everything stays on this phone."
-        />
+          message={
+            teams.length < 2
+              ? "Scoring needs two teams. Set them up once and reuse them. Everything stays on this phone."
+              : "Pick two teams below and score ball by ball. Everything stays on this phone."
+          }
+        >
+          {teams.length < 2 && <FirstMatchButton />}
+        </EmptyState>
       )}
-      <SectionHeader title="New match" />
+      {(teams.length >= 2 || saved.length > 0) && <SectionHeader title="New match" />}
       {teams.length < 2 ? (
-        <Card>
-          <Body>Scoring needs two teams. Set them up once and reuse them.</Body>
-          <Button
-            variant="primary"
-            icon="teams"
-            title="Create two teams first"
-            onPress={() => router.navigate("/teams")}
-          />
-        </Card>
+        // With no matches the empty state above already says this and holds the button.
+        saved.length > 0 && (
+          <Card>
+            <Body>Scoring needs two teams. Set them up once and reuse them.</Body>
+            <FirstMatchButton />
+          </Card>
+        )
       ) : (
         <>
           <Card micro="Teams">
@@ -605,6 +611,18 @@ export default function MatchScreen() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** Teams, players and the toss as one guided flow (Mei's /first-match). */
+function FirstMatchButton() {
+  return (
+    <Button
+      variant="primary"
+      icon="teams"
+      title="Set up your first match"
+      onPress={() => router.push("/first-match")}
+    />
   );
 }
 

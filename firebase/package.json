@@ -1,13 +1,15 @@
 {
   "name": "crick-routes-firebase",
   "private": true,
-  "description": "Firestore security rules and their emulator tests (stream M). See README.md.",
+  "description": "Firestore security rules, the website (landing page and live follow page) and their emulator tests. See README.md.",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-crick-routes \"node --test tests/*.test.js\"",
+    "test": "firebase emulators:exec --only firestore,hosting --project demo-crick-routes \"node --test tests/*.test.js\"",
+    "load": "firebase emulators:exec --only firestore --project demo-crick-routes \"node load/run.js\"",
+    "load:attach": "node load/run.js",
     "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "devDependencies": {

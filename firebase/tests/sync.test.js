@@ -3,7 +3,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, orderBy, writeBatch, serverTimestamp, Timestamp,
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, writeBatch, serverTimestamp, Timestamp,
 } from 'firebase/firestore';
 import {
   makeEnv, db, seedMatch, appendEvent, matchDoc, summaryDoc, hoursFromNow, OWNER, SCORER, STRANGER,
@@ -154,4 +154,54 @@ test('the owner deletes a match and its line-up in one batch; its events stay, u
   await assertFails(deleteDoc(doc(fs, 'matches', 'm1', 'events', '1')));
   await assertFails(getDocs(collection(db(env, null), 'matches', 'm1', 'events')));
   await assertFails(getDocs(collection(fs, 'matches', 'm1', 'events')));
+});
+
+// ---------- What the Expo app's account deletion runs (mobile/src/data/cloudFirestore.ts) ----------
+
+test('delete account, step by step as the Expo app runs it, then the live link and data are gone', async () => {
+  await seedLiveMatch('m1', { enabled: true, expiresAt: hoursFromNow(24) });
+  const fs = db(env, OWNER);
+  await assertSucceeds(setDoc(doc(fs, 'users', OWNER), { displayName: 'Sam Carter', initials: 'SC', localAccountID: 'acc_sam', createdAt: Timestamp.now(), updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(fs, 'users', OWNER, 'private', 'contact'), { phone: '+919800000000' }));
+  await assertSucceeds(setDoc(doc(fs, 'teams', `${OWNER}_t1`), { ownerAccountID: OWNER, memberAccountIDs: [], name: 'Rangers', localID: 't1', updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(fs, 'players', `${OWNER}_p1`), { ownerAccountID: OWNER, displayName: 'Aarav Sharma', initials: 'AS', isJunior: true, localID: 'p1', bowlingStyle: 'rightArmFast', updatedAt: serverTimestamp() }));
+
+  // 1. Owned matches: the line-up in batches, then the match document on its own.
+  const owned = await assertSucceeds(getDocs(query(collection(fs, 'matches'), where('ownerAccountID', '==', OWNER))));
+  for (const m of owned.docs) {
+    const lineup = await assertSucceeds(getDocs(collection(fs, 'matches', m.id, 'lineup')));
+    const batch = writeBatch(fs);
+    lineup.docs.forEach((p) => batch.delete(p.ref));
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(deleteDoc(m.ref));
+  }
+  // 2. Teams and players, 3. private docs, 4. the profile.
+  for (const name of ['teams', 'players']) {
+    const docs = await assertSucceeds(getDocs(query(collection(fs, name), where('ownerAccountID', '==', OWNER))));
+    const batch = writeBatch(fs);
+    docs.docs.forEach((d) => batch.delete(d.ref));
+    await assertSucceeds(batch.commit());
+  }
+  const priv = await assertSucceeds(getDocs(collection(fs, 'users', OWNER, 'private')));
+  const batch = writeBatch(fs);
+  priv.docs.forEach((d) => batch.delete(d.ref));
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(deleteDoc(doc(fs, 'users', OWNER)));
+
+  // The live link stops at once, for followers and for the remaining scorer.
+  await assertFails(getDoc(doc(db(env, null), 'matches', 'm1')));
+  await assertFails(getDocs(collection(db(env, null), 'matches', 'm1', 'lineup')));
+  await assertFails(getDoc(doc(db(env, SCORER), 'matches', 'm1')));
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const left = await getDocs(collection(ctx.firestore(), 'matches', 'm1', 'lineup'));
+    if (!left.empty) throw new Error('line-up left behind');
+    if ((await getDoc(doc(ctx.firestore(), 'users', OWNER))).exists()) throw new Error('profile left behind');
+  });
+});
+
+test('a scorer cannot run the owner\'s deletion on a shared match', async () => {
+  await seedLiveMatch('m1', { enabled: true, expiresAt: hoursFromNow(24) });
+  const fs = db(env, SCORER);
+  await assertFails(deleteDoc(doc(fs, 'matches', 'm1', 'lineup', 'p1')));
+  await assertFails(deleteDoc(doc(fs, 'matches', 'm1')));
 });

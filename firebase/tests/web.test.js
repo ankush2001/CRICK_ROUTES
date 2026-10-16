@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  matchIdFromUrl, linkState, nameOf, dismissalText, chaseText, scoreboard, expiryText,
+  matchIdFromUrl, linkState, nameOf, dismissalText, chaseText, scoreboard, expiryText, snapshotKind,
 } from '../hosting/follow-core.js';
 
 const NOW = Date.UTC(2026, 9, 1, 12, 0, 0);
@@ -127,4 +127,11 @@ test('a finished match shows the result and no live panel', () => {
 test('before the first ball, or while the summary catches up, it says so', () => {
   assert.equal(scoreboard(match({ summary: undefined }), lineup, NOW).status, 'Waiting for the first ball');
   assert.equal(scoreboard(match({ summary: { v: 1, seq: 9, status: 'unreadable' } }), lineup, NOW).status, 'The score is being updated');
+});
+
+test('offline, a match the cache has never seen is "waiting", not "expired"', () => {
+  assert.equal(snapshotKind(true, false), 'match');
+  assert.equal(snapshotKind(true, true), 'offline');   // the last score received, maybe stale
+  assert.equal(snapshotKind(false, true), 'waiting');  // no answer from the server yet
+  assert.equal(snapshotKind(false, false), 'gone');    // the server says it isn't there
 });

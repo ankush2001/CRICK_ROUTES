@@ -10,6 +10,8 @@ import {
   matchSummary,
   initials,
   parseFollowID,
+  followLink,
+  followSnapshotState,
   rebuildCloudMatch,
 } from "./syncProtocol";
 const match = decodeMatch(fixture.match);
@@ -58,6 +60,17 @@ describe("cloud protocol", () => {
     expect(initials("Ana-María López")).toBe("AML");
     expect(initials("अंकुश चौधरी")).toMatch(/^[A-Z]{1,3}$/);
     expect(initials("123")).toBe("X");
+    // Always what the rules accept for a line-up publicName: ^[A-Z][A-Z. ]{0,5}$
+    for (const name of [
+      "'Ace Ventura",
+      "O'Brien",
+      "राहुल",
+      "Zoë D'Souza",
+      "  ",
+      "a b c d e f g",
+    ])
+      expect(initials(name)).toMatch(/^[A-Z][A-Z. ]{0,5}$/);
+    expect(initials("'Ace Ventura")).toBe("AV");
   });
   it("emits native/web summary contract with sequence tied to exact event prefix", () => {
     const s = matchSummary(match, 12);
@@ -70,6 +83,41 @@ describe("cloud protocol", () => {
     expect(parseFollowID(id)).toBe(id);
     expect(parseFollowID("https://crick-routes.web.app/?m=" + id)).toBe(id);
     expect(() => parseFollowID("../users/foo")).toThrow();
+  });
+  it("reads old and new follow link shapes", () => {
+    const id = "AbCdEfGhIjKlMnOpQr12";
+    expect(
+      parseFollowID("https://crick-routes-dev.web.app/follow?m=" + id),
+    ).toBe(id);
+    expect(parseFollowID("https://crick-routes-dev.web.app/m/" + id)).toBe(id);
+    expect(parseFollowID("https://crick-routes-dev.web.app/?m=" + id)).toBe(id);
+  });
+  it("builds /follow links from the configured base URL or the project's site", () => {
+    const id = "AbCdEfGhIjKlMnOpQr12";
+    expect(followLink(id, null, "crick-routes-dev")).toBe(
+      `https://crick-routes-dev.web.app/follow?m=${id}`,
+    );
+    expect(followLink(id, "https://crick-routes-dev.web.app/", "x")).toBe(
+      `https://crick-routes-dev.web.app/follow?m=${id}`,
+    );
+    expect(followLink(id, "https://example.test/follow", "x")).toBe(
+      `https://example.test/follow?m=${id}`,
+    );
+    expect(followLink(id, "  ", "proj")).toBe(
+      `https://proj.web.app/follow?m=${id}`,
+    );
+    expect(() => followLink(id, "http://insecure.test", "x")).toThrow("https");
+    expect(() => followLink(id, "https://x.test/?m=1", "x")).toThrow("https");
+    expect(() => followLink(id, null, undefined)).toThrow("configured");
+    expect(() => followLink("../users", null, "proj")).toThrow();
+    // Round trip: the app's own Follow box reads what it shares.
+    expect(parseFollowID(followLink(id, null, "proj"))).toBe(id);
+  });
+  it("tells an offline cache miss apart from a link that is gone", () => {
+    expect(followSnapshotState(true, false)).toBe("match");
+    expect(followSnapshotState(true, true)).toBe("offline");
+    expect(followSnapshotState(false, true)).toBe("waiting");
+    expect(followSnapshotState(false, false)).toBe("gone");
   });
   it("rejects a gapped cloud history instead of showing an incorrect score", () => {
     const d = { ...matchDetails(match, "owner"), lastSeq: 2 };

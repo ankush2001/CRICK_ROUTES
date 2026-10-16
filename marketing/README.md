@@ -13,7 +13,7 @@ founder's yes, separately, before it leaves the repo.
 | [screenshots-plan.md](screenshots-plan.md) | 8 screenshots: screen, caption, why, and launch flags to capture each | Draft – needs founder yes (not captured) |
 | [launch-plan.md](launch-plan.md) | Blockers, phases (TestFlight beta → India → UK/AU/US), channels, 8-week calendar, KPIs without tracking SDKs, budget | Draft – needs founder yes |
 | [promise.md](promise.md) | "Our promise" copy for Mei's in-app screen (#13), plus store and website versions | Draft – needs founder yes |
-| [website.md](website.md) | One-page landing site copy: hero, features, coming next, promise, FAQ, waitlist | Draft – needs founder yes (not built) |
+| [website.md](website.md) | Landing page review (page built in `firebase/hosting/`), site screenshots plan, crickroutes.com steps, going-public checklist | Built on PR #54, not deployed or public – needs founder yes |
 | [social-starter.md](social-starter.md) | 10 Instagram + WhatsApp posts with image ideas | Draft – needs founder yes per post |
 | [interview-guide.md](interview-guide.md) | 8–10 user interviews and a 5-question in-app survey | Draft – needs founder yes before recruiting |
 

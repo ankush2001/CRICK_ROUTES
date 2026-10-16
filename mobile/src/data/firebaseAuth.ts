@@ -81,6 +81,58 @@ export async function signInGoogle(accountId: string): Promise<boolean> {
   }
   return true;
 }
+/** Firebase refuses to delete a user whose sign-in is older than about 5 minutes. */
+export const RECENT_SIGN_IN_MS = 4 * 60 * 1000;
+export class CancelledDeletion extends Error {}
+/**
+ * Settle Firebase's recent-sign-in rule *before* anything is deleted, so the cloud data is
+ * never removed while the sign-in itself can't be (requires-recent-login). Google users are
+ * reauthenticated with the same Google account; phone users are asked to verify again first.
+ */
+async function ensureRecentSignIn(
+  sdk: Awaited<ReturnType<typeof cloudAuth>>["sdk"],
+  user: NonNullable<
+    Awaited<ReturnType<typeof cloudAuth>>["instance"]["currentUser"]
+  >,
+  accountId: string,
+  now = Date.now(),
+) {
+  const last = Date.parse(user.metadata?.lastSignInTime ?? "");
+  if (
+    Number.isFinite(last) &&
+    now - last >= 0 &&
+    now - last < RECENT_SIGN_IN_MS
+  )
+    return;
+  const providers = (user.providerData ?? []).map((p) => p.providerId);
+  if (providers.includes("google.com")) {
+    const webClientId = Constants.expoConfig?.extra?.googleWebClientId;
+    if (typeof webClientId !== "string" || !webClientId)
+      throw new Error(
+        "Google sign-in needs the Firebase web OAuth client ID in this build. Nothing has been deleted.",
+      );
+    const { GoogleSignin } =
+      await import("@react-native-google-signin/google-signin");
+    GoogleSignin.configure({ webClientId });
+    await GoogleSignin.signOut();
+    const response = await GoogleSignin.signIn();
+    if (response.type !== "success" || !response.data.idToken)
+      throw new CancelledDeletion(
+        "Deletion cancelled. Nothing has been deleted.",
+      );
+    if ((await auth.get()).currentId !== accountId)
+      throw new Error("The account changed. Nothing has been deleted.");
+    // Fails (user-mismatch) if a different Google account was picked: nothing is deleted.
+    await sdk.reauthenticateWithCredential(
+      user,
+      sdk.GoogleAuthProvider.credential(response.data.idToken),
+    );
+    return;
+  }
+  throw new Error(
+    "For your security, verify your phone number again in Cloud sign-in, then delete within 4 minutes. Nothing has been deleted.",
+  );
+}
 /** Deletion requires Firebase's recent-login check; local identity is retained on failure. */
 export async function deleteCloudAccount(accountId: string) {
   const book = await auth.get(),
@@ -91,6 +143,7 @@ export async function deleteCloudAccount(accountId: string) {
   const user = instance.currentUser;
   if (!user || user.uid !== account.firebaseUID)
     throw new Error("Sign in to this cloud account before deleting it.");
+  await ensureRecentSignIn(sdk, user, accountId);
   const { database } = await import("./database");
   const { deleteCloudData } = await import("./cloudDeletion");
   const { deleteOwnedCloudDocuments } = await import("./cloudFirestore");

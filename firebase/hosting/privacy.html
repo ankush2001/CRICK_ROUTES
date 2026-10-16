@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark light">
+  <title>Privacy policy (draft) · Crick Routes</title>
+  <meta name="description" content="Draft: what the Crick Routes app and website collect, where it's kept, who can see it and how to delete it. No ads, no tracking.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="Crick Routes home">
+        <img src="/assets/img/logo-96.webp" width="32" height="32" alt="">
+        <span>Crick Routes</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav"><li><a class="btn btn-small btn-ghost" href="/">Back to home</a></li></ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="doc">
+    <div class="wrap narrow">
+      <h1>Privacy policy</h1>
+      <p class="note"><strong>Draft for review.</strong> This describes the app as built today. It isn't final until the founder approves it, and it will gain contact details before the app is released.</p>
+      <p class="fine">Draft of 15 October 2026. Applies to the Crick Routes app (iPhone and Android) and this website.</p>
+
+      <p><strong>The short version.</strong> Crick Routes has no ads and no analytics, advertising or crash-reporting code, in the app or on this site, and we don't sell or rent anyone's data. Your videos and their analysis stay on your phone. Most of the app works with nothing leaving your phone at all. If you choose to sign in, the matches you choose to back up, plus your teams and players if you back them up, are stored in our cloud database, and you can delete them from the app.</p>
+
+      <h2>1. What stays on your phone</h2>
+      <p>Without signing in, everything you create stays on your phone:</p>
+      <ul>
+        <li><strong>Videos and their analysis.</strong> Analysis runs on the phone. Videos are never uploaded. They leave the phone only if you share, save or export them yourself.</li>
+        <li><strong>Your profiles</strong> (the names you give them), kept in the phone's secure storage.</li>
+        <li><strong>Teams, players, matches, scorecards and stats</strong>, plus the backups the app keeps.</li>
+        <li><strong>Players' phone numbers</strong>, if you add them for invitations. These stay on this phone, in secure storage, and are never uploaded.</li>
+        <li><strong>Matches you follow</strong> through a live link: just the match code and a title.</li>
+      </ul>
+
+      <h2>2. Phone permissions</h2>
+      <ul>
+        <li><strong>Camera:</strong> to record your batting and to scan Crick Routes QR codes. Recordings stay in the app.</li>
+        <li><strong>Microphone:</strong> to record sound with your videos. It stays in the video, on your phone.</li>
+        <li><strong>Photos:</strong> to open the videos you select and to save recordings when you ask.</li>
+      </ul>
+
+      <h2>3. If you sign in</h2>
+      <p>Signing in is optional. You can sign in with Google or with your phone number. We use Google Firebase (Authentication and the Firestore database) to keep your account and the data you choose to back up:</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Who can see it</th></tr></thead>
+          <tbody>
+            <tr><td>For Google sign-in: your Google account's name, email address and a sign-in id. For phone sign-in: your phone number and a sign-in id.</td><td>To sign you in</td><td>You, and the Crick Routes team through the Firebase console</td></tr>
+            <tr><td>Your profile: the profile name and its initials</td><td>So your backup knows whose it is</td><td>You</td></tr>
+            <tr><td>Teams and players you back up (names, roles, batting hand; no phone numbers)</td><td>Backup and restore</td><td>You</td></tr>
+            <tr><td>Matches you turn cloud on for: details, squads, the ball-by-ball record and the live score</td><td>Backup, scoring together and live links</td><td>You and the match's scorers, and anyone with its live link while the link is on (see below)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Videos are never part of this. Players' phone numbers are never stored in the database. Your sign-in phone number is held by Firebase Authentication only, not in the match or player records.</p>
+
+      <h2>4. Live score links</h2>
+      <p>A scorer can turn on a live link for a match. It lasts 6 days, and the scorer can turn it off at any time. While it's on, anyone with the link can see that match's score, ball by ball, without signing in. Players are shown by their initials. Links are unlisted: they can't be searched for, and the page tells search engines not to index it. When the link expires or is turned off, the page stops showing the match.</p>
+      <p>The live page loads Google's Firebase code and reads the score from Google's Firestore service, so Google receives the viewer's IP address as part of serving it. It sets no cookies and has no analytics.</p>
+
+      <h2>5. This website</h2>
+      <p>This site has no cookies, no analytics, no ads and no third-party scripts. It's hosted on Google Firebase Hosting, which, like any web host, processes visitors' IP addresses to deliver the pages and may keep short-term server logs for security and reliability.</p>
+
+      <h2>6. Who we share data with</h2>
+      <p>We don't sell, rent or share your data for advertising. The only company that processes it for us is Google, as the provider of Firebase (sign-in, the cloud database and web hosting), and only if you use those parts. We'd disclose data only if the law required it.</p>
+
+      <h2>7. Deleting your data</h2>
+      <ul>
+        <li><strong>In the app:</strong> Me › Delete account and data. It tells you what will be deleted before you confirm. If the profile is signed in, the app first asks you to confirm your sign-in, then deletes the matches you own in the cloud (and their live links), your backed-up teams and players, your cloud profile and your sign-in, and then the data on the phone.</li>
+        <li><strong>Ball-by-ball records</strong> of a deleted match can't be erased from the app, because that record is append-only so nobody can quietly rewrite a scorecard. Once the match is deleted, nobody can read them. Erasing them completely needs an administrator clean-up.</li>
+        <li><strong>Videos</strong> are deleted with the profile's data, or when you delete the app.</li>
+      </ul>
+
+      <h2>8. Children</h2>
+      <p>Children can use Crick Routes with a parent or guardian. Please only record your own child, with their agreement, and keep videos private. On live links, every player is shown by their initials. We don't knowingly collect a child's personal data in the cloud except as part of a match a parent, coach or scorer chose to back up.</p>
+
+      <h2>9. Your rights</h2>
+      <p>You can ask us for a copy of your data, to correct it, or to delete it, and you can withdraw your consent at any time by signing out or deleting your account. Most of this you can do yourself in the app (scorecards export as PDF or CSV). If you're in India, this includes your rights under the Digital Personal Data Protection Act, 2023.</p>
+
+      <h2>10. Changes</h2>
+      <p>If this policy changes, we'll update this page and the date at the top, and tell you in the app if the change matters.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <div class="brand">
+        <img src="/assets/img/logo-96.webp" width="28" height="28" alt="">
+        <span>Crick Routes</span>
+      </div>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+      </ul>
+      <p class="fine">No ads, no cookies, no tracking on this site. © 2026 Crick Routes.</p>
+    </div>
+  </footer>
+</body>
+</html>

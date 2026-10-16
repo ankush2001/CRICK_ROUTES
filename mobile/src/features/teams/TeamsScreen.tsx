@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import type {
   ScoringPlayer,
@@ -12,13 +12,12 @@ import {
 import { database } from "../../data/database";
 import type { Roster } from "../../data/rosterRepository";
 import type { StoredMatch } from "../../data/matchRepository";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import {
   Screen,
   Card,
   Body,
   Button,
-  Field,
   Choices,
   ErrorText,
   IconButton,
@@ -28,6 +27,8 @@ import {
   EmptyState,
 } from "../../components/ui";
 import { useTheme, withAlpha } from "../../design";
+import { PlayerEditorSheet, TeamEditorSheet } from "./TeamEditor";
+import { nextColour } from "./teamEditing";
 
 const initials = (name: string) =>
   name
@@ -70,10 +71,6 @@ const choiceWords: Record<string, string> = {
   spin: "Spin",
   none: "Doesn't bowl",
 };
-const optionalChoices = (values: string[]) => [
-  { id: "", name: "Not set" },
-  ...values.map((id) => ({ id, name: choiceWords[id] ?? id })),
-];
 export default function TeamsScreen() {
   const [roster, setRoster] = useState<Roster | null>(null),
     [matches, setMatches] = useState<StoredMatch[]>([]),
@@ -124,29 +121,34 @@ export default function TeamsScreen() {
     }
   }
   function editPlayer(p: ScoringPlayer) {
+    setError("");
     setPlayer({ ...p });
     setMemberships(
       roster!.teams.filter((t) => t.playerIDs.includes(p.id)).map((t) => t.id),
     );
     setTeam(null);
-    setProfile(null);
   }
-  const knownPlayers = [
-    ...new Map(
-      [
-        ...matches.flatMap((r) => r.match.players),
-        ...(roster?.players ?? []),
-      ].map((p) => [p.id, p]),
-    ).values(),
-  ];
+  // Statistics only change when the roster or matches do, never while you type.
+  const knownPlayers = useMemo(
+    () => [
+      ...new Map(
+        [
+          ...matches.flatMap((r) => r.match.players),
+          ...(roster?.players ?? []),
+        ].map((p) => [p.id, p]),
+      ).values(),
+    ],
+    [matches, roster],
+  );
+  const leaders = useMemo(
+    () => leaderboard("runs", knownPlayers, matches.map((m) => m.match)),
+    [knownPlayers, matches],
+  );
   const selected = knownPlayers.find((p) => p.id === profile),
-    stats = profile
-      ? careerStats(
-          matches.map((m) => m.match),
-          profile,
-          filter,
-        )
-      : null;
+    stats = useMemo(
+      () => (profile ? careerStats(matches.map((m) => m.match), profile, filter) : null),
+      [profile, matches, filter],
+    );
   return (
     <Screen
       title="Teams"
@@ -155,8 +157,75 @@ export default function TeamsScreen() {
         <IconButton icon="share" label="Import shared team" onPress={() => router.push("/share")} />
       }
     >
-      {/* While a team or player is open, the error shows next to its Save button instead. */}
+      {/* While a team or player is open, the error shows in its sheet, next to Save. */}
       <ErrorText message={team || player ? "" : error} />
+      {roster && team && (
+        <TeamEditorSheet
+          key={team.id}
+          initial={team}
+          isSaved={roster.teams.some((t) => t.id === team.id)}
+          teams={roster.teams}
+          players={roster.players}
+          busy={busy}
+          error={error}
+          onClose={() => {
+            setTeam(null);
+            setError("");
+          }}
+          onSave={(next) =>
+            void save({
+              ...roster,
+              teams: [...roster.teams.filter((t) => t.id !== next.id), next],
+            })
+          }
+          onShare={(t) => {
+            setTeam(null);
+            router.push({ pathname: "/share", params: { teamId: t.id } });
+          }}
+          onDelete={(t) =>
+            void save({ ...roster, teams: roster.teams.filter((x) => x.id !== t.id) })
+          }
+        />
+      )}
+      {roster && player && (
+        <PlayerEditorSheet
+          key={player.id}
+          initial={player}
+          initialTeams={memberships}
+          isSaved={roster.players.some((p) => p.id === player.id)}
+          teams={roster.teams}
+          busy={busy}
+          error={error}
+          onClose={() => {
+            setPlayer(null);
+            setError("");
+          }}
+          onSave={(next, teamIds) =>
+            void save({
+              ...roster,
+              players: [...roster.players.filter((p) => p.id !== next.id), next],
+              teams: roster.teams.map((t) => ({
+                ...t,
+                playerIDs: teamIds.includes(t.id)
+                  ? t.playerIDs.includes(next.id)
+                    ? t.playerIDs
+                    : [...t.playerIDs, next.id]
+                  : t.playerIDs.filter((id) => id !== next.id),
+              })),
+            })
+          }
+          onDelete={(gone) =>
+            void save({
+              ...roster,
+              players: roster.players.filter((p) => p.id !== gone.id),
+              teams: roster.teams.map((t) => ({
+                ...t,
+                playerIDs: t.playerIDs.filter((id) => id !== gone.id),
+              })),
+            })
+          }
+        />
+      )}
       {!!error && (
         <Button title="Reload saved roster" disabled={busy} onPress={refresh} />
       )}
@@ -173,11 +242,14 @@ export default function TeamsScreen() {
                 onPress={() => setProfile(null)}
               />
               <Card title={selected.name} micro="Player profile">
-                <Body>
-                  {[selected.role, selected.battingHand, selected.bowlingStyle]
-                    .filter(Boolean)
-                    .join(" · ") || "Player profile"}
-                </Body>
+                {[selected.role, selected.battingHand, selected.bowlingStyle].some(Boolean) && (
+                  <Body>
+                    {[selected.role, selected.battingHand, selected.bowlingStyle]
+                      .filter((v): v is NonNullable<typeof v> => !!v)
+                      .map((v) => choiceWords[v] ?? v)
+                      .join(" · ")}
+                  </Body>
+                )}
                 <Choices
                   label="Statistics format"
                   values={[
@@ -274,6 +346,7 @@ export default function TeamsScreen() {
                     caption={`${t.shortName} · ${t.playerIDs.length} ${t.playerIDs.length === 1 ? "player" : "players"}`}
                     accessibilityLabel={`${t.shortName} · ${t.name} · ${t.playerIDs.length} players`}
                     onPress={() => {
+                      setError("");
                       setTeam({ ...t, playerIDs: [...t.playerIDs] });
                       setPlayer(null);
                     }}
@@ -284,135 +357,18 @@ export default function TeamsScreen() {
                   icon="plus"
                   title="New team"
                   onPress={() => {
+                    setError("");
                     setTeam({
                       id: uid("team"),
                       name: "",
                       shortName: "",
-                      colorHex: "#F97316",
+                      colorHex: nextColour(roster.teams),
                       playerIDs: [],
                     });
                     setPlayer(null);
                   }}
                 />
               </Card>
-              {team && (
-                <Card title="Team details">
-                  <Field
-                    label="Team name"
-                    value={team.name}
-                    onChangeText={(name) => setTeam({ ...team, name })}
-                    maxLength={80}
-                  />
-                  <Field
-                    label="Abbreviation"
-                    value={team.shortName}
-                    onChangeText={(shortName) =>
-                      setTeam({ ...team, shortName: shortName.toUpperCase() })
-                    }
-                    maxLength={6}
-                  />
-                  <Choices
-                    label="Team colour"
-                    values={[
-                      "#F97316",
-                      "#38BDF8",
-                      "#EF4444",
-                      "#818CF8",
-                      "#14B8A6",
-                      "#EAB308",
-                    ].map((id, i) => ({
-                      id,
-                      name: [
-                        "Ember",
-                        "Sky",
-                        "Crimson",
-                        "Indigo",
-                        "Teal",
-                        "Gold",
-                      ][i],
-                    }))}
-                    selected={team.colorHex}
-                    onSelect={(colorHex) => setTeam({ ...team, colorHex })}
-                  />
-                  <Body size="callout">Select players in batting order.</Body>
-                  {roster.players.map((p) => (
-                    <Button
-                      key={p.id}
-                      title={`${team.playerIDs.includes(p.id) ? `${team.playerIDs.indexOf(p.id) + 1}. ` : ""}${p.name}`}
-                      selected={team.playerIDs.includes(p.id)}
-                      onPress={() =>
-                        setTeam({
-                          ...team,
-                          playerIDs: team.playerIDs.includes(p.id)
-                            ? team.playerIDs.filter((id) => id !== p.id)
-                            : [...team.playerIDs, p.id],
-                        })
-                      }
-                    />
-                  ))}
-                  <ErrorText message={error} />
-                  <Button
-                    variant="primary"
-                    title="Save team"
-                    disabled={busy}
-                    onPress={() =>
-                      void save({
-                        ...roster,
-                        teams: [
-                          ...roster.teams.filter((t) => t.id !== team.id),
-                          team,
-                        ],
-                      })
-                    }
-                  />
-                  <Button
-                    variant="quiet"
-                    title="Cancel"
-                    onPress={() => setTeam(null)}
-                    disabled={busy}
-                  />
-                  {roster.teams.some((t) => t.id === team.id) && (
-                    <>
-                      <Button
-                        icon="share"
-                        title="Share saved team"
-                        disabled={busy}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/share",
-                            params: { teamId: team.id },
-                          })
-                        }
-                      />
-                      <Button
-                        variant="destructive"
-                        title="Delete team"
-                        disabled={busy}
-                        onPress={() =>
-                          Alert.alert(
-                            "Delete team?",
-                            "Past matches keep their team snapshots.",
-                            [
-                              { text: "Cancel", style: "cancel" },
-                              {
-                                text: "Delete",
-                                style: "destructive",
-                                onPress: () =>
-                                  void save({
-                                    ...roster,
-                                    teams: roster.teams.filter(
-                                      (t) => t.id !== team.id,
-                                    ),
-                                  }),
-                              },
-                            ],
-                          )
-                        }
-                      />
-                    </>
-                  )}
-                </Card>
-              )}
               <Card title="Players">
                 {!roster.players.length && (
                   <Body size="callout">No players yet. Add them once and pick them for any team.</Body>
@@ -446,129 +402,8 @@ export default function TeamsScreen() {
                   onPress={() => editPlayer({ id: uid("player"), name: "" })}
                 />
               </Card>
-              {player && (
-                <Card title="Player details">
-                  <Field
-                    label="Player name"
-                    value={player.name}
-                    onChangeText={(name) => setPlayer({ ...player, name })}
-                    maxLength={120}
-                  />
-                  {(["role", "battingHand", "bowlingStyle"] as const).map(
-                    (key) => (
-                      <Choices
-                        key={key}
-                        label={
-                          {
-                            role: "Role",
-                            battingHand: "Batting hand",
-                            bowlingStyle: "Bowling style",
-                          }[key]
-                        }
-                        values={optionalChoices(
-                          {
-                            role: [
-                              "batter",
-                              "bowler",
-                              "allRounder",
-                              "wicketKeeper",
-                            ],
-                            battingHand: ["RIGHT", "LEFT"],
-                            bowlingStyle: ["pace", "spin", "none"],
-                          }[key],
-                        )}
-                        selected={player[key] ?? ""}
-                        onSelect={(v) =>
-                          setPlayer({ ...player, [key]: v || undefined })
-                        }
-                      />
-                    ),
-                  )}
-                  <Body size="callout">Teams</Body>
-                  {roster.teams.map((t) => (
-                    <Button
-                      key={t.id}
-                      title={t.name}
-                      selected={memberships.includes(t.id)}
-                      onPress={() =>
-                        setMemberships(
-                          memberships.includes(t.id)
-                            ? memberships.filter((id) => id !== t.id)
-                            : [...memberships, t.id],
-                        )
-                      }
-                    />
-                  ))}
-                  <ErrorText message={error} />
-                  <Button
-                    variant="primary"
-                    title="Save player"
-                    disabled={busy}
-                    onPress={() =>
-                      void save({
-                        ...roster,
-                        players: [
-                          ...roster.players.filter((p) => p.id !== player.id),
-                          player,
-                        ],
-                        teams: roster.teams.map((t) => ({
-                          ...t,
-                          playerIDs: memberships.includes(t.id)
-                            ? t.playerIDs.includes(player.id)
-                              ? t.playerIDs
-                              : [...t.playerIDs, player.id]
-                            : t.playerIDs.filter((id) => id !== player.id),
-                        })),
-                      })
-                    }
-                  />
-                  <Button
-                    variant="quiet"
-                    title="Cancel"
-                    disabled={busy}
-                    onPress={() => setPlayer(null)}
-                  />
-                  {roster.players.some((p) => p.id === player.id) && (
-                    <Button
-                      variant="destructive"
-                      title="Delete player"
-                      disabled={busy}
-                      onPress={() =>
-                        Alert.alert(
-                          "Delete player?",
-                          "Past scorecards and career records remain intact.",
-                          [
-                            { text: "Cancel", style: "cancel" },
-                            {
-                              text: "Delete",
-                              style: "destructive",
-                              onPress: () =>
-                                void save({
-                                  ...roster,
-                                  players: roster.players.filter(
-                                    (p) => p.id !== player.id,
-                                  ),
-                                  teams: roster.teams.map((t) => ({
-                                    ...t,
-                                    playerIDs: t.playerIDs.filter(
-                                      (id) => id !== player.id,
-                                    ),
-                                  })),
-                                }),
-                            },
-                          ],
-                        )
-                      }
-                    />
-                  )}
-                </Card>
-              )}
               <Card title="Run leaders · standard cricket">
-                {leaderboard(
-                  "runs",
-                  knownPlayers,
-                  matches.map((m) => m.match),
-                ).map((row, i) => (
+                {leaders.map((row, i) => (
                   <ListRow
                     key={row.player}
                     leading={<RankNumeral rank={i + 1} />}

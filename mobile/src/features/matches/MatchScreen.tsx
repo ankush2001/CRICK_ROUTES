@@ -42,6 +42,8 @@ import { Sheet } from "../../components/Sheet";
 import { BallsSheet, type BallsView } from "./BallsSheet";
 import { withRosterNames } from "../../data/playerNames";
 import { ShotSheet } from "./ShotSheet";
+import { OverCard } from "./OverCard";
+import { usualNextBowler } from "./ballList";
 import { Bails, OverIntoBook, RopeSweep, SpringIn } from "./moments";
 import { setShot, shotPromptWords, shotRequestFor, wheelShots, type ShotRequest } from "./shots";
 import type {
@@ -120,11 +122,15 @@ export function ballAnnouncement(next: StoredMatch["match"], event: MatchEvent):
   else if (state.isFreeHit) parts.push("Free hit next.");
   if (state.prompt === "newBatter") parts.push("Choose the next batter.");
   if (state.prompt === "newBowler") {
-    const over = inn?.overs.filter((o) => o.isComplete).at(-1);
+    // One announcement with the end-of-over card: the over, then who bowls next by default.
+    const over = inn?.overs.filter((o) => o.isComplete).at(-1),
+      usual = usualNextBowler(state),
+      who = usual ? next.players.find((p) => p.id === usual)?.name : null;
+    const ask = who ? `${who} to bowl next, or pick another.` : "Choose the next bowler.";
     parts.push(
       over
-        ? `Over ${over.number}: ${over.runs} ${over.runs === 1 ? "run" : "runs"}${over.wickets ? `, ${over.wickets} ${over.wickets === 1 ? "wicket" : "wickets"}` : ""}. Choose the next bowler.`
-        : "Over complete. Choose the next bowler.",
+        ? `Over ${over.number}: ${over.runs} ${over.runs === 1 ? "run" : "runs"}${over.wickets ? `, ${over.wickets} ${over.wickets === 1 ? "wicket" : "wickets"}` : ""}. ${ask}`
+        : `Over complete. ${ask}`,
     );
   }
   return parts.join(" ");
@@ -300,7 +306,7 @@ export default function MatchScreen() {
             key: Date.now(),
           });
         announce(
-          `${ballAnnouncement(next, recorded)}${request ? " Where did it go? Pick a region, or Skip." : ""}`,
+          `${ballAnnouncement(withRosterNames(next, rosterPlayers), recorded)}${request ? " Where did it go? Pick a region, or Skip." : ""}`,
         );
       }
       void queueMatchForSync(next).catch(() =>
@@ -728,6 +734,20 @@ function ScoringBody({
     [unlocked, setUnlocked] = useState(false),
     [wheelFor, setWheelFor] = useState<string | null>(null);
   const live = state.prompt === null && !!inn && !inn.isComplete;
+  // End of an over: the check card shows above the pad and the pad stays live; the next ball
+  // brings on the selected bowler first.
+  const overBreak = state.prompt === "newBowler" && !!inn && !inn.isComplete;
+  const finishedOver = overBreak ? inn!.overs.filter((o) => o.isComplete).at(-1) : undefined;
+  const breakKey = finishedOver ? `${state.innings.length}-${finishedOver.number}` : "";
+  const [picked, setPicked] = useState<{ key: string; id: string } | null>(null);
+  const nextBowler = overBreak
+    ? picked?.key === breakKey && state.eligibleBowlers.includes(picked.id)
+      ? picked.id
+      : usualNextBowler(state)
+    : null;
+  /** A ball from the pad or the delivery sheet; at an over break, the next bowler comes on first. */
+  const sendBall = (e: MatchEvent): Promise<boolean> =>
+    overBreak && nextBowler ? onEvents([{ type: "newBowler", player: nextBowler }, e]) : onEvent(e);
   const shots = wheelShots(m);
   /** Opens one ball in the ball list sheet (from the ball list, the scorecard wheel). */
   const openBall = (eventIndex: number) => {
@@ -811,7 +831,7 @@ function ScoringBody({
               Saving…
             </Text>
           )}
-          <Prompts state={state} stored={stored} busy={busy} name={name} onEvent={fire} />
+          {!overBreak && <Prompts state={state} stored={stored} busy={busy} name={name} onEvent={fire} />}
           {inn && <Pulse key={state.innings.length} inn={inn} />}
           <MatchCorrections match={m} busy={busy} onEvent={fire} />
           {state.innings.map((i, index) => (
@@ -873,19 +893,34 @@ function ScoringBody({
           <Button title="Reload match" icon="reload" disabled={saving} onPress={onReload} />
         )}
         {!!undone && !readOnly && <RedoBar words={undone} count={redoCount} disabled={saving} onRedo={onRedo} />}
-        {live && (
+        {overBreak && !!finishedOver && !readOnly && (
+          <OverCard
+            key={breakKey}
+            over={finishedOver}
+            bowlerName={name(finishedOver.bowler)}
+            figures={inn!.bowling.find((b) => b.player === finishedOver.bowler)}
+            eligible={state.eligibleBowlers}
+            selected={nextBowler}
+            name={name}
+            busy={saving}
+            onSelect={(id) => setPicked({ key: breakKey, id })}
+            onLooksRight={() => nextBowler && fire({ type: "newBowler", player: nextBowler })}
+            onFix={() => openBalls(finishedOver.number)}
+          />
+        )}
+        {(live || (overBreak && !!nextBowler)) && (
           <Keypad
             match={m}
             state={state}
             busy={busy}
             readOnly={readOnly}
             canUndo={!readOnly && m.events.length > 0}
-            onEvent={fire}
+            onEvent={(e) => void sendBall(e)}
             onUndo={onUndo}
             onSheet={setSheet}
           />
         )}
-        {!live && m.events.length > 0 && (
+        {!live && !(overBreak && !!nextBowler) && m.events.length > 0 && (
           <Button
             title="Undo last event"
             icon="undo"
@@ -904,7 +939,7 @@ function ScoringBody({
         onClose={() => setSheet(null)}
         onRecord={async (e) => {
           // The sheet stays open until the save succeeds, so a failure never loses the input.
-          if (await onEvent(e)) setSheet(null);
+          if (await sendBall(e)) setSheet(null);
         }}
       />
       <BallsSheet

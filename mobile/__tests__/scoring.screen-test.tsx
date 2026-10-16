@@ -599,3 +599,105 @@ describe("one-tap fixes from the score", () => {
     alert.mockRestore();
   });
 });
+
+describe("end-of-over check card", () => {
+  const lastSaved = () => mockSave.mock.calls.at(-1)![0];
+  const nameOf = (id: string) => mockMatch.players.find((p) => p.id === id)!.name;
+  const dots = (m: Match, n: number) =>
+    Array.from({ length: n }).reduce<Match>((x) => record(x, { type: "ball", batRuns: 0 }), m);
+  /** Three overs a side, three bowlers, five balls into the first over. */
+  const nearOverEnd = (maxOversPerBowler?: number) => {
+    let m = createMatch({
+      id: "m1",
+      date: "2026-10-16T00:00:00Z",
+      teams: [
+        { id: "a", name: "Aces", shortName: "AC" },
+        { id: "b", name: "Bees", shortName: "BE" },
+      ],
+      overs: 3,
+      playersPerSide: 3,
+      format: "standard",
+      maxOversPerBowler,
+    });
+    m = record(m, { type: "toss", winner: "a", decision: "bat" });
+    m = record(m, {
+      type: "startInnings",
+      batting: "a",
+      striker: m.teams[0].playerIDs[0],
+      nonStriker: m.teams[0].playerIDs[1],
+      bowler: m.teams[1].playerIDs[0],
+    });
+    return dots(m, 5);
+  };
+  it("appears when an over ends, with one announcement, and Looks right brings on the usual bowler", async () => {
+    mockMatch = nearOverEnd();
+    const [b1] = mockMatch.teams[1].playerIDs;
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    spy.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    expect(await screen.findByTestId("overCard")).toBeTruthy();
+    const chips = screen.getAllByRole("button", { name: /^Next bowler: / });
+    expect(chips.filter((b) => b.props.accessibilityState?.selected)).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: `Next bowler: ${nameOf(b1)}` })).toBeNull(); // no consecutive overs
+    expect(spy.mock.calls).toHaveLength(1);
+    expect(spy.mock.calls[0][0]).toMatch(/^1 run\. Aces 1 for 0, 1\.0 over\. Over 1: 1 run\. .+ to bowl next, or pick another\.$/);
+    expect(screen.getByLabelText(/^Over 1 complete: 1 run\. .*Next bowler: /)).toBeTruthy();
+    // The pad stays live during the card.
+    expect(screen.getByRole("button", { name: "Four" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Looks right" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(lastSaved().events.at(-1)).toMatchObject({ type: "newBowler" });
+    expect((lastSaved().events.at(-1) as { player: string }).player).not.toBe(b1);
+    expect(screen.queryByTestId("overCard")).toBeNull();
+    spy.mockRestore();
+  });
+  it("is accepted by the next run key, with the bowler picked on the card, in one save", async () => {
+    mockMatch = nearOverEnd();
+    const b3 = mockMatch.teams[1].playerIDs[2];
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    await screen.findByTestId("overCard");
+    await fireEvent.press(screen.getByRole("button", { name: `Next bowler: ${nameOf(b3)}` }));
+    await fireEvent.press(screen.getByRole("button", { name: "2 runs" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(lastSaved().events.slice(-2)).toMatchObject([
+      { type: "newBowler", player: b3 },
+      { type: "ball", batRuns: 2 },
+    ]);
+    expect(screen.queryByTestId("overCard")).toBeNull();
+  });
+  it("preselects the bowler from two overs ago", async () => {
+    let m = nearOverEnd();
+    const [b1, b2] = m.teams[1].playerIDs;
+    m = dots(m, 1);
+    m = record(m, { type: "newBowler", player: b2 });
+    mockMatch = dots(m, 5);
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Dot ball" }));
+    await screen.findByTestId("overCard");
+    expect(screen.getByRole("button", { name: `Next bowler: ${nameOf(b1)}` }).props.accessibilityState.selected).toBe(true);
+  });
+  it("leaves out bowlers who have used up their overs", async () => {
+    let m = nearOverEnd(1);
+    const [b1, b2, b3] = m.teams[1].playerIDs;
+    m = dots(m, 1);
+    m = record(m, { type: "newBowler", player: b2 });
+    mockMatch = dots(m, 5);
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Dot ball" }));
+    await screen.findByTestId("overCard");
+    expect(screen.queryByRole("button", { name: `Next bowler: ${nameOf(b1)}` })).toBeNull();
+    expect(screen.queryByRole("button", { name: `Next bowler: ${nameOf(b2)}` })).toBeNull();
+    expect(screen.getByRole("button", { name: `Next bowler: ${nameOf(b3)}` }).props.accessibilityState.selected).toBe(true);
+  });
+  it("Fix a ball opens that over in the ball list", async () => {
+    mockMatch = nearOverEnd();
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    await screen.findByTestId("overCard");
+    await fireEvent.press(screen.getByRole("button", { name: "Fix a ball" }));
+    expect(await screen.findByTestId("balls.over.1")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Ball 0\.\d/ })).toHaveLength(6);
+  });
+});

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react-native";
+import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react-native";
 import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
 import { day, sunlight } from "../src/design/palette";
 import * as Haptics from "expo-haptics";
@@ -520,5 +520,82 @@ describe("renamed roster players show in past matches (non-destructive)", () => 
     expect(saved.players.find((p) => p.id === striker)!.name).toBe(stored);
     expect(JSON.stringify(mockMatch.events)).toBe(before);
     spy.mockRestore();
+  });
+});
+
+describe("one-tap fixes from the score", () => {
+  const lastSaved = () => mockSave.mock.calls.at(-1)![0];
+  /** Aces all out for 0, Bees chase it down: a finished match. */
+  const finished = () => {
+    let m = record(mockMatch, { type: "ball", batRuns: 0, wicket: { kind: "bowled", batter: mockMatch.teams[0].playerIDs[0] } });
+    m = record(m, {
+      type: "startInnings",
+      batting: "b",
+      striker: m.teams[1].playerIDs[0],
+      nonStriker: m.teams[1].playerIDs[1],
+      bowler: m.teams[0].playerIDs[0],
+    });
+    return record(m, { type: "ball", batRuns: 1 });
+  };
+  it("opens the innings grouped by over, and a ball opens the shot and correction editor", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    mockMatch = record(mockMatch, { type: "ball", extra: "wide" });
+    await open();
+    await fireEvent.press(screen.getByTestId("scoring.score"));
+    expect(await screen.findByTestId("balls.over.1")).toBeTruthy();
+    expect(screen.getByText("Innings 1, ball by ball")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: /^Ball 0\.1: Four/ }));
+    expect(await screen.findByTestId("shotEditor.field")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save correction" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "All balls" }));
+    expect(await screen.findByTestId("balls.over.1")).toBeTruthy();
+  });
+  it("saves a fix as a correction (marked Edited) with no haptic", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 1 });
+    await open();
+    await fireEvent.press(screen.getByTestId("scoring.score"));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
+    await fireEvent.changeText(screen.getByLabelText("Corrected bat runs"), "4");
+    await fireEvent(screen.getByLabelText("Boundary"), "valueChange", true);
+    await fireEvent.press(screen.getByRole("button", { name: "Save correction" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(lastSaved().events.at(-1)).toMatchObject({ type: "correction", edit: "ball", target: 2, ball: { batRuns: 4, isBoundary: true } });
+    // An edit never replays the celebration.
+    expect(notify).not.toHaveBeenCalled();
+  });
+  it("can give the whole over to another bowler", async () => {
+    mockMatch = started(3);
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 1 });
+    const other = mockMatch.teams[1].playerIDs[1];
+    await open();
+    await fireEvent.press(screen.getByTestId("scoring.score"));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
+    const bowlerChoice = within(screen.getByLabelText("Bowler for this delivery")).getByRole("button", {
+      name: mockMatch.players.find((p) => p.id === other)!.name,
+    });
+    await fireEvent.press(bowlerChoice);
+    await fireEvent.press(screen.getByRole("button", { name: "All of over 1" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save correction" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(lastSaved().events.at(-1)).toMatchObject({ type: "correction", edit: "overBowler", innings: 1, overs: [1], bowler: other });
+  });
+  it("opens a finished match read only, and Edit asks once", async () => {
+    mockMatch = finished();
+    const alert = jest
+      .spyOn(Alert, "alert")
+      .mockImplementation((_t, _m, buttons) => buttons?.find((b) => b.text === "Edit")?.onPress?.());
+    await open();
+    await fireEvent.press(screen.getByTestId("scoring.score"));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
+    expect(screen.queryByRole("button", { name: "Save correction" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Edit" }));
+    expect(alert).toHaveBeenCalledWith("Edit a finished match?", "Editing a finished match changes its stats.", expect.anything());
+    expect(await screen.findByRole("button", { name: "Save correction" })).toBeTruthy();
+    // Once unlocked, other balls open for editing without asking again.
+    await fireEvent.press(screen.getByRole("button", { name: "All balls" }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
+    expect(await screen.findByRole("button", { name: "Save correction" })).toBeTruthy();
+    expect(alert).toHaveBeenCalledTimes(1);
+    alert.mockRestore();
   });
 });

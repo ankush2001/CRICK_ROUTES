@@ -3,7 +3,7 @@ import { auth } from "../../data/auth";
 import type { Account } from "../../data/authService";
 import { canScore } from "@crick-routes/core/src/scoring/access";
 import { queueMatchForSync } from "../../data/cloudSync";
-import { CorrectionPanel, MatchCorrections } from "./CorrectionPanel";
+import { MatchCorrections } from "./CorrectionPanel";
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import {
   Alert,
@@ -31,22 +31,17 @@ import { database } from "../../data/database";
 import type { StoredMatch } from "../../data/matchRepository";
 import type { Preferences, ShotPrompt } from "../../data/preferencesRepository";
 import {
-  shotPlacement as shotPlacementOf,
-  shotRegion as shotRegionOf,
-  strokeTypes,
   type ShotPlacement,
-  type StrokeType,
 } from "@crick-routes/core/src/scoring/shots";
-import { FieldMap, FieldSides } from "../../components/FieldMap";
-import { strokeWords } from "../../components/wagonWheelText";
 
 import { redoFromStack, undoWithRedo, type RedoStack } from "@crick-routes/core/src/scoring/undoHistory";
 import { WagonWheel } from "../../components/WagonWheel";
 import type { WheelShot } from "../../components/wagonWheelText";
 import { placementWords } from "../../components/fieldGeometry";
 import { Sheet } from "../../components/Sheet";
+import { BallsSheet, type BallsView } from "./BallsSheet";
 import { withRosterNames } from "../../data/playerNames";
-import { ShotSheet, placementFor } from "./ShotSheet";
+import { ShotSheet } from "./ShotSheet";
 import { Bails, OverIntoBook, RopeSweep, SpringIn } from "./moments";
 import { setShot, shotPromptWords, shotRequestFor, wheelShots, type ShotRequest } from "./shots";
 import type {
@@ -324,12 +319,19 @@ export default function MatchScreen() {
   }
   /** Records an event. Any new event skips an open "Where did it go?" sheet and clears Redo. */
   async function event(e: MatchEvent): Promise<boolean> {
-    if (!active || lock.current) return false;
+    return events([e]);
+  }
+  /**
+   * Records several events in one save (the next bowler, then the ball; a ball fix, then the
+   * over's bowler). Only the last one is "recorded" for the haptic, moment and announcement.
+   */
+  async function events(list: MatchEvent[]): Promise<boolean> {
+    if (!active || lock.current || !list.length) return false;
     setShotRequest(null);
     try {
-      const next = record(active.match, e);
+      const next = list.reduce((m, e) => record(m, e), active.match);
       clearRedo();
-      return await save(next, active.revision, e);
+      return await save(next, active.revision, list.at(-1));
     } catch (err) {
       setError(message(err));
       return false;
@@ -497,6 +499,7 @@ export default function MatchScreen() {
         onRedo={() => void redoLast()}
         spokenPromptRef={spokenPromptRef}
         onEvent={event}
+        onEvents={events}
         onUndo={() => void undoLast()}
         onReload={reload}
         onBack={() => {
@@ -663,6 +666,7 @@ function ScoringView(props: {
   moment: Moment;
   /** Resolves true once the event is saved (the delivery sheet stays open until then). */
   onEvent: (e: MatchEvent) => Promise<boolean>;
+  onEvents: (list: MatchEvent[]) => Promise<boolean>;
   onUndo: () => void;
   onReload: () => void;
   onBack: () => void;
@@ -693,6 +697,7 @@ function ScoringBody({
   readOnly,
   moment,
   onEvent,
+  onEvents,
   onUndo,
   onReload,
   onBack,
@@ -719,10 +724,19 @@ function ScoringBody({
   const hand = (id: string | null) => m.players.find((p) => p.id === id)?.battingHand ?? null;
   const [sheet, setSheet] = useState<SheetMode | null>(null),
     [actions, setActions] = useState(false),
-    [edit, setEdit] = useState<number | null>(null),
+    [balls, setBalls] = useState<BallsView | null>(null),
+    [unlocked, setUnlocked] = useState(false),
     [wheelFor, setWheelFor] = useState<string | null>(null);
   const live = state.prompt === null && !!inn && !inn.isComplete;
   const shots = wheelShots(m);
+  /** Opens one ball in the ball list sheet (from the ball list, the scorecard wheel). */
+  const openBall = (eventIndex: number) => {
+    const d = deliveries(m).find((x) => x.eventIndex === eventIndex);
+    if (d) setBalls({ innings: d.innings, over: d.over, edit: eventIndex });
+  };
+  /** Opens the ball list at an innings (and an over), e.g. from the score header. */
+  const openBalls = (over: number | null = null) =>
+    setBalls({ innings: Math.max(0, state.innings.length - 1), over, edit: null });
   /** Fire and forget: key handlers must not hand the save's promise back to the press. */
   const fire = (e: MatchEvent) => {
     void onEvent(e);
@@ -740,7 +754,6 @@ function ScoringBody({
   }, [state.prompt, spokenPromptRef]);
   const asking =
     !readOnly && shotRequest && shotRequest.eventIndex === m.events.length - 1 ? shotRequest : null;
-  const editing = edit !== null ? deliveries(m).find((d) => d.eventIndex === edit) : undefined;
   const wheelLine = wheelFor && inn ? inn.batting.find((b) => b.player === wheelFor) : undefined;
   return (
     <SafeAreaView edges={["top", "left", "right", "bottom"]} style={{ flex: 1, backgroundColor: c.background }}>
@@ -781,6 +794,7 @@ function ScoringBody({
               inn={inn}
               moment={moment}
               onBatter={(player) => setWheelFor(player)}
+              onOpenBalls={() => openBalls()}
             />
           ) : (
             <Card micro={formatWords[m.config.format ?? "standard"]} title="Ready to play">
@@ -809,7 +823,7 @@ function ScoringBody({
               hand={hand}
               teams={m.teams}
               shots={shots.filter((s) => s.innings === index)}
-              onOpenBall={busy ? undefined : setEdit}
+              onOpenBall={busy ? undefined : openBall}
             />
           ))}
           <Card title="Ball by ball" micro="Tap a ball to place the shot or correct it">
@@ -821,7 +835,7 @@ function ScoringBody({
                   title={`${d.innings + 1} · ${d.label} · ${name(d.striker)}`}
                   caption={`${describeBall(d.ball, d.isEdited).label}${d.bowler ? ` · ${name(d.bowler)} bowling` : ""}${d.ball.shot ? ` · ${placementWords(d.ball.shot as ShotPlacement)}` : ""}`}
                   disabled={busy}
-                  onPress={() => setEdit(d.eventIndex)}
+                  onPress={() => openBall(d.eventIndex)}
                 />
               ))
             ) : (
@@ -893,26 +907,21 @@ function ScoringBody({
           if (await onEvent(e)) setSheet(null);
         }}
       />
-      <Sheet visible={!!editing} title={editing ? `Ball ${editing.label} · ${name(editing.striker)}` : "Ball"} onClose={() => setEdit(null)}>
-        {!!editing && (
-          <>
-            <ShotEditor
-              key={`shot-${editing.eventIndex}-${stored.revision}`}
-              delivery={editing}
-              hand={hand(editing.striker)}
-              busy={busy}
-              onSave={(shot) => onPlaceShot(editing.eventIndex, shot)}
-            />
-            <CorrectionPanel
-              key={`${editing.eventIndex}-${stored.revision}`}
-              match={m}
-              eventIndex={editing.eventIndex}
-              busy={busy}
-              onEvent={fire}
-            />
-          </>
-        )}
-      </Sheet>
+      <BallsSheet
+        view={balls}
+        setView={setBalls}
+        match={m}
+        state={state}
+        name={name}
+        hand={hand}
+        busy={busy}
+        revision={stored.revision}
+        unlocked={unlocked}
+        onUnlock={() => setUnlocked(true)}
+        onEvent={fire}
+        onEvents={(list) => void onEvents(list)}
+        onPlaceShot={onPlaceShot}
+      />
       <Sheet
         visible={!!wheelFor}
         title={wheelFor ? `${name(wheelFor)}${wheelLine ? ` · ${wheelLine.runs} (${wheelLine.balls})` : ""}` : "Wagon wheel"}
@@ -1039,63 +1048,6 @@ function RedoBar({
   );
 }
 
-/**
- * Edit where a past ball went, without a correction (a placement never changes the score, so
- * the ball isn't marked Edited). Tap the field to set it; Clear removes it.
- */
-function ShotEditor({
-  delivery,
-  hand,
-  busy,
-  onSave,
-}: {
-  delivery: ReturnType<typeof deliveries>[number];
-  hand: string | null;
-  busy: boolean;
-  onSave: (shot: ShotPlacement | null) => Promise<boolean>;
-}) {
-  const t = useTheme();
-  const ball = delivery.ball,
-    current = ball.shot ? shotPlacementOf(ball.shot) : null,
-    placeable = ball.extra !== "wide" && ball.wicket?.kind !== "retiredOut";
-  const [stroke, setStroke] = useState<StrokeType | "auto">(current?.type ?? "auto");
-  if (!placeable)
-    return (
-      <Card micro="Where did it go?">
-        <Body size="callout">A wide or a retirement has no shot to place.</Body>
-      </Card>
-    );
-  return (
-    <Card micro="Where did it go?" title={current ? placementWords(current) : "Not placed"}>
-      <Choices
-        label="Stroke"
-        values={[{ id: "auto", name: "Auto" }, ...strokeTypes.map((s) => ({ id: s, name: strokeWords[s] }))]}
-        selected={stroke}
-        onSelect={(v) => {
-          setStroke(v as StrokeType | "auto");
-          if (current)
-            void onSave({ ...current, type: v === "auto" ? shotRegionOf(current.angleDeg).defaultShot : (v as StrokeType) });
-        }}
-        disabled={busy}
-      />
-      <FieldMap
-        hand={hand}
-        marker={current}
-        disabled={busy}
-        testID="shotEditor.field"
-        onPlace={(at) => void onSave(placementFor({ boundary: !!ball.isBoundary }, at, stroke))}
-      />
-      <FieldSides hand={hand} />
-      {!!current && (
-        <Button title="Clear placement" icon="close" disabled={busy} onPress={() => void onSave(null)} />
-      )}
-      <Text style={[t.type.caption, { color: t.color.textSecondary }]}>
-        Where it went never changes the score, so the ball is not marked as edited.
-      </Text>
-    </Card>
-  );
-}
-
 /** Score, overs, run rate, chase, batters, bowler and this over, in one card. */
 function ScoreHeader({
   stored,
@@ -1103,6 +1055,7 @@ function ScoreHeader({
   inn,
   moment,
   onBatter,
+  onOpenBalls,
 }: {
   stored: StoredMatch;
   state: MatchState;
@@ -1110,6 +1063,8 @@ function ScoreHeader({
   moment: Moment;
   /** Opens that batter's wagon wheel. */
   onBatter: (player: string) => void;
+  /** Tap the score: the ball list, for one-tap fixes. */
+  onOpenBalls: () => void;
 }) {
   const t = useTheme(),
     c = t.color,
@@ -1211,11 +1166,14 @@ function ScoreHeader({
         }}
       />
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: t.space.s }}>
-        <View
+        <Pressable
           accessible
+          accessibilityRole="button"
           accessibilityLabel={spoken}
+          accessibilityHint="Opens the innings ball by ball, to fix any ball"
           testID="scoring.score"
-          style={{ flex: 1, gap: 2 }}
+          onPress={onOpenBalls}
+          style={({ pressed }) => ({ flex: 1, gap: 2, opacity: pressed ? 0.75 : 1 })}
         >
           <Row gap={6}>
             {!!team?.colorHex && (
@@ -1245,7 +1203,7 @@ function ScoreHeader({
               ({inn.oversText})
             </Text>
           </View>
-        </View>
+        </Pressable>
         <View style={{ alignItems: "flex-end", gap: 2, minWidth: 64 }}>
           {callout ? (
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: t.space.xs }}>

@@ -24,6 +24,7 @@ import { target, useTheme, withAlpha } from "../design";
 import { Icon, type IconName } from "./Icon";
 import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
 import { announce, focusOn } from "./a11y";
+import { KeyboardReveal, useKeepFocusedFieldVisible, useRevealOnFocus } from "./keyboard";
 
 /**
  * Shared building blocks for every screen (docs/UI_DIRECTION.md §2.4). Colours, type and spacing
@@ -46,12 +47,16 @@ export function Screen({
   trailing?: ReactNode;
 }>) {
   const t = useTheme();
+  const scroll = useRef<ScrollView>(null);
+  const reveal = useKeepFocusedFieldVisible(scroll);
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
       style={{ flex: 1, backgroundColor: t.color.background }}
     >
+      <KeyboardReveal.Provider value={reveal}>
       <ScrollView
+        ref={scroll}
         contentContainerStyle={{
           padding: t.space.m,
           gap: t.space.m,
@@ -86,6 +91,7 @@ export function Screen({
         </View>
         {children}
       </ScrollView>
+      </KeyboardReveal.Provider>
     </SafeAreaView>
   );
 }
@@ -367,11 +373,17 @@ export function Field({
   value,
   onChangeText,
   keyboardType,
+  error,
   ...rest
 }: {
   label: string;
   value: string;
   onChangeText: (value: string) => void;
+  /** What's wrong with this field, shown under it and read with it ("Give the team a name"). */
+  error?: string;
+  autoFocus?: boolean;
+  onSubmitEditing?: TextInputProps["onSubmitEditing"];
+  submitBehavior?: TextInputProps["submitBehavior"];
   maxLength?: number;
   multiline?: boolean;
   placeholder?: string;
@@ -383,6 +395,7 @@ export function Field({
   autoCapitalize?: TextInputProps["autoCapitalize"];
 }) {
   const t = useTheme();
+  const revealOnFocus = useRevealOnFocus();
   return (
     <View style={{ gap: 6 }}>
       {/* The input carries the label for screen readers, so this copy is hidden. */}
@@ -395,8 +408,11 @@ export function Field({
       </Text>
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={error || undefined}
+        aria-invalid={!!error}
         value={value}
         onChangeText={onChangeText}
+        onFocus={revealOnFocus}
         keyboardType={keyboardType}
         placeholderTextColor={t.color.textTertiary}
         style={[
@@ -408,12 +424,21 @@ export function Field({
             color: t.color.textPrimary,
             backgroundColor: t.color.backgroundRaised,
             borderRadius: t.radius.control,
-            borderWidth: 1,
-            borderColor: t.color.strokeStrong,
+            borderWidth: error ? 2 : 1,
+            borderColor: error ? t.color.wicket : t.color.strokeStrong,
           },
         ]}
         {...rest}
       />
+      {!!error && (
+        <Text
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          style={[t.type.caption, { color: t.color.wicket }]}
+        >
+          {error}
+        </Text>
+      )}
     </View>
   );
 }

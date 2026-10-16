@@ -18,6 +18,7 @@ it("defaults to private recording retention and validates persisted analysis pre
       autoSavePhotos: false,
       haptics: true,
       sunlight: false,
+      shotPlacement: "boundaries",
     });
     await r.save({ defaultHand: "LEFT", autoSavePhotos: true });
     expect(await r.get()).toEqual({
@@ -25,6 +26,7 @@ it("defaults to private recording retention and validates persisted analysis pre
       autoSavePhotos: true,
       haptics: true,
       sunlight: false,
+      shotPlacement: "boundaries",
     });
     await r.save({ defaultHand: "LEFT", autoSavePhotos: true, haptics: false });
     expect((await r.get()).haptics).toBe(false);
@@ -36,6 +38,17 @@ it("defaults to private recording retention and validates persisted analysis pre
     await expect(
       r.save({ defaultHand: "LEFT", autoSavePhotos: true, sunlight: "yes" as unknown as boolean }),
     ).rejects.toThrow();
+    // Shot placement: the three choices round-trip; anything else is refused.
+    for (const shotPlacement of ["off", "every", "boundaries"] as const) {
+      await r.save({ ...(await r.get()), shotPlacement });
+      expect((await r.get()).shotPlacement).toBe(shotPlacement);
+    }
+    await expect(
+      r.save({ defaultHand: "LEFT", autoSavePhotos: true, shotPlacement: "always" as "off" }),
+    ).rejects.toThrow();
+    // A save from before shot placement existed reads as boundaries only.
+    await r.save({ defaultHand: "LEFT", autoSavePhotos: true, haptics: false });
+    expect((await r.get()).shotPlacement).toBe("boundaries");
     await expect(
       r.save({ defaultHand: "other" as "LEFT", autoSavePhotos: true }),
     ).rejects.toThrow();

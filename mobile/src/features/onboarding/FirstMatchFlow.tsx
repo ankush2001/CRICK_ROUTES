@@ -15,6 +15,7 @@ import {
 } from "../../components/ui";
 import { StripProgress } from "../../components/Strip";
 import { announce } from "../../components/a11y";
+import { KeyboardReveal, useKeepFocusedFieldVisible } from "../../components/keyboard";
 import { useTheme } from "../../design";
 import { auth } from "../../data/auth";
 import { database } from "../../data/database";
@@ -47,6 +48,8 @@ export default function FirstMatchFlow() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const scroll = useRef<ScrollView>(null);
+  const reveal = useKeepFocusedFieldVisible(scroll);
   const shortA = shortNameFor(teamA.trim() || "Home"),
     shortB = shortNameFor(teamB.trim() || "Away", shortA),
     n = Number(players);
@@ -106,7 +109,9 @@ export default function FirstMatchFlow() {
       <View style={{ paddingHorizontal: t.space.m }}>
         <StripProgress steps={3} current={step} label={steps[step]} />
       </View>
+      <KeyboardReveal.Provider value={reveal}>
       <ScrollView
+        ref={scroll}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: t.space.m, gap: t.space.m }}
@@ -168,6 +173,7 @@ export default function FirstMatchFlow() {
         )}
         <ErrorText message={error} />
       </ScrollView>
+      </KeyboardReveal.Provider>
       <View
         style={{
           padding: t.space.m,

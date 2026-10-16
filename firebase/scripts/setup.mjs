@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Repeatable development setup. No billing, Cloud Functions or video Storage is enabled.
 import { spawnSync } from "node:child_process";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -110,9 +110,9 @@ try {
         a.platform === platform &&
         (platform === "WEB"
           ? a.displayName === name
-          : platform === "IOS"
-            ? a.bundleId === value
-            : a.packageName === value),
+          : // Newer CLIs report the bundle ID / package name as `namespace`.
+            (platform === "IOS" ? a.bundleId : a.packageName) === value ||
+            a.namespace === value),
     );
     if (!existing)
       existing = call([
@@ -124,6 +124,8 @@ try {
     if (file) {
       const configDir = resolve(root, "../mobile/firebase");
       mkdirSync(configDir, { recursive: true });
+      // apps:sdkconfig refuses to overwrite; the file is fully re-downloadable.
+      rmSync(resolve(configDir, file), { force: true });
       call([
         "apps:sdkconfig",
         platform,

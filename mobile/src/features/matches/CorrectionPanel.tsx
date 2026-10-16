@@ -12,11 +12,17 @@ import {
 import { dismissalWords, extraWords, worded } from "./words";
 import {
   deliveries,
+  normalBall,
   type Match,
   type MatchEvent,
   type Ball,
   type Dismissal,
 } from "@crick-routes/core/src/scoring/match";
+/** The scoring part of a ball, to tell whether a correction changes it (shot and type aside). */
+const ballKey = (b: Ball) => {
+  const n = normalBall(b);
+  return JSON.stringify([n.batRuns, n.extra, n.extraRuns, n.isBoundary, n.wicket?.kind ?? null, n.wicket?.batter ?? null, n.wicket?.fielder ?? null]);
+};
 const extras = ["none", "wide", "noBall", "bye", "legBye"];
 const dismissals = [
   "none",
@@ -34,13 +40,17 @@ export function CorrectionPanel({
   eventIndex,
   busy,
   onEvent,
+  onEvents,
 }: {
   match: Match;
   eventIndex: number;
   busy: boolean;
   onEvent: (event: MatchEvent) => void;
+  /** Saves several corrections at once (a ball fix and the over's bowler). */
+  onEvents?: (events: MatchEvent[]) => void;
 }) {
   const d = deliveries(match).find((d) => d.eventIndex === eventIndex)!;
+  const [bowlerScope, setBowlerScope] = useState<"ball" | "over">("ball");
   const [runs, setRuns] = useState(String(d.ball.batRuns ?? 0)),
     [extra, setExtra] = useState(d.ball.extra ?? "none"),
     [extraRuns, setExtraRuns] = useState(String(d.ball.extraRuns ?? 0)),
@@ -112,11 +122,23 @@ export function CorrectionPanel({
         selected={bowler}
         onSelect={setBowler}
       />
+      {!!bowler && bowler !== d.bowler && (
+        <Choices
+          label="Bowler change applies to"
+          values={[
+            { id: "ball", name: "This ball only" },
+            { id: "over", name: `All of over ${d.over}` },
+          ]}
+          selected={bowlerScope}
+          onSelect={(v) => setBowlerScope(v as "ball" | "over")}
+        />
+      )}
       <Button
         variant="primary"
         title="Save correction"
         disabled={busy}
         onPress={() => {
+          const wholeOver = bowlerScope === "over" && !!bowler && bowler !== d.bowler;
           const ball: Ball = {
             batRuns: Number(runs),
             extra: extra === "none" ? null : (extra as Ball["extra"]),
@@ -135,16 +157,31 @@ export function CorrectionPanel({
             // on a wide, which can't have one.
             ...(d.ball.shot && extra !== "wide" ? { shot: d.ball.shot } : {}),
           };
-          onEvent({
+          const at = new Date().toISOString();
+          const ballFix: MatchEvent = {
             type: "correction",
             edit: "ball",
             target: eventIndex,
-            at: new Date().toISOString(),
+            at,
             ball,
             ...(striker !== d.striker ? { striker } : {}),
-            ...(bowler !== d.bowler ? { bowler } : {}),
+            ...(bowler !== d.bowler && !wholeOver ? { bowler } : {}),
             ...(newBatter ? { newBatter } : {}),
-          });
+          };
+          if (!wholeOver) return onEvent(ballFix);
+          // The whole over to another bowler is core's overBowler edit (1-based innings and over).
+          const overFix: MatchEvent = {
+            type: "correction",
+            edit: "overBowler",
+            innings: d.innings + 1,
+            overs: [d.over],
+            bowler,
+            at,
+          };
+          const ballChanged =
+            striker !== d.striker || !!newBatter || ballKey(ball) !== ballKey(d.ball);
+          if (ballChanged && onEvents) onEvents([ballFix, overFix]);
+          else onEvent(overFix);
         }}
       />
     </Card>
@@ -199,8 +236,8 @@ export function MatchCorrections({
                 onEvent({
                   type: "correction",
                   edit: "overBowler",
-                  innings: Number(innings) - 1,
-                  overs: overs.split(",").map((v) => Number(v.trim()) - 1),
+                  innings: Number(innings),
+                  overs: overs.split(",").map((v) => Number(v.trim())),
                   bowler,
                   at: new Date().toISOString(),
                 })

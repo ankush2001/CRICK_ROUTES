@@ -43,6 +43,8 @@ import { BallsSheet, type BallsView } from "./BallsSheet";
 import { withRosterNames } from "../../data/playerNames";
 import { ShotSheet } from "./ShotSheet";
 import { OverCard } from "./OverCard";
+import { NamePlayersCard, QuickMatchCard } from "./QuickMatch";
+import { planQuickMatch, renamePlayers, unnamedPlayers } from "./quickMatchPlan";
 import { usualNextBowler } from "./ballList";
 import { Bails, OverIntoBook, RopeSweep, SpringIn } from "./moments";
 import { setShot, shotPromptWords, shotRequestFor, wheelShots, type ShotRequest } from "./shots";
@@ -434,6 +436,46 @@ export default function MatchScreen() {
       })
       .catch((e) => setError(message(e)));
   }
+  /** Quick match: new teams and placeholder players go to the roster, then scoring starts. */
+  async function quickStart(input: { teamNames: [string, string]; overs: number; playersPerSide: number }) {
+    if (lock.current) return;
+    try {
+      const db = await database(),
+        roster = await db.roster.get();
+      const plan = planQuickMatch({
+        id: `match_${Date.now()}`,
+        date: new Date().toISOString(),
+        ...input,
+        roster,
+      });
+      if (plan.newTeams.length) {
+        const next = await db.roster.save({
+          ...roster,
+          teams: [...roster.teams, ...plan.newTeams],
+          players: [...roster.players, ...plan.newPlayers],
+        });
+        setTeams(next.teams);
+        setRosterPlayers(next.players);
+      }
+      await save(plan.match, 0);
+    } catch (e) {
+      setError(message(e));
+    }
+  }
+  /** "Name your players": new names go to the roster; matches show them (playerNames.ts). */
+  async function renamePlaceholders(names: Record<string, string>): Promise<boolean> {
+    try {
+      const db = await database(),
+        roster = await db.roster.get();
+      const next = await db.roster.save({ ...roster, players: renamePlayers(roster.players, names) });
+      setRosterPlayers(next.players);
+      announce("Names saved.");
+      return true;
+    } catch (e) {
+      setError(message(e));
+      return false;
+    }
+  }
   function create() {
     try {
       const selected = [
@@ -506,6 +548,8 @@ export default function MatchScreen() {
         spokenPromptRef={spokenPromptRef}
         onEvent={event}
         onEvents={events}
+        unnamed={unnamedPlayers(active.match, rosterPlayers)}
+        onRenamePlayers={renamePlaceholders}
         onUndo={() => void undoLast()}
         onReload={reload}
         onBack={() => {
@@ -551,26 +595,19 @@ export default function MatchScreen() {
         <EmptyState
           art="scorebook"
           title="No matches yet. Toss up?"
-          message={
-            teams.length < 2
-              ? "Scoring needs two teams. Set them up once and reuse them. Everything stays on this phone."
-              : "Pick two teams below and score ball by ball. Everything stays on this phone."
-          }
-        >
-          {teams.length < 2 && <FirstMatchButton />}
-        </EmptyState>
+          message="Type two team names below and start scoring; name the players after. Everything stays on this phone."
+        />
       )}
-      {(teams.length >= 2 || saved.length > 0) && <SectionHeader title="New match" />}
-      {teams.length < 2 ? (
-        // With no matches the empty state above already says this and holds the button.
-        saved.length > 0 && (
-          <Card>
-            <Body>Scoring needs two teams. Set them up once and reuse them.</Body>
-            <FirstMatchButton />
-          </Card>
-        )
-      ) : (
+      <SectionHeader title="New match" />
+      <QuickMatchCard
+        teams={teams}
+        busy={busy || loading}
+        onStart={(input) => void quickStart(input)}
+        onGuided={() => router.push("/first-match")}
+      />
+      {teams.length >= 2 && (
         <>
+          <SectionHeader title="Full setup: rules, rosters, format" />
           <Card micro="Teams">
             <Choices label="First team" values={teams} selected={a} onSelect={setA} />
             <Choices label="Second team" values={teams} selected={b} onSelect={setB} />
@@ -623,17 +660,6 @@ export default function MatchScreen() {
   );
 }
 
-/** Teams, players and the toss as one guided flow (Mei's /first-match). */
-function FirstMatchButton() {
-  return (
-    <Button
-      variant="primary"
-      icon="teams"
-      title="Set up your first match"
-      onPress={() => router.push("/first-match")}
-    />
-  );
-}
 
 function MatchRow({ row, onPress }: { row: StoredMatch; onPress: () => void }) {
   const t = useTheme();
@@ -673,6 +699,9 @@ function ScoringView(props: {
   /** Resolves true once the event is saved (the delivery sheet stays open until then). */
   onEvent: (e: MatchEvent) => Promise<boolean>;
   onEvents: (list: MatchEvent[]) => Promise<boolean>;
+  /** Roster players in this match still called by a placeholder name. */
+  unnamed: ScoringPlayer[];
+  onRenamePlayers: (names: Record<string, string>) => Promise<boolean>;
   onUndo: () => void;
   onReload: () => void;
   onBack: () => void;
@@ -704,6 +733,8 @@ function ScoringBody({
   moment,
   onEvent,
   onEvents,
+  unnamed,
+  onRenamePlayers,
   onUndo,
   onReload,
   onBack,
@@ -826,6 +857,7 @@ function ScoringBody({
               <Body>You can still correct earlier deliveries below.</Body>
             </Card>
           )}
+          {!!state.result && <NamePlayersCard match={m} unnamed={unnamed} busy={saving} onSave={onRenamePlayers} />}
           {saving && (
             <Text accessibilityLiveRegion="polite" style={[t.type.caption, { color: c.textSecondary }]}>
               Saving…

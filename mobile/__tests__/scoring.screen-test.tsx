@@ -28,6 +28,7 @@ jest.mock("expo-haptics", () => ({
 const mockSave = jest.fn<(match: Match, revision: number) => Promise<number>>();
 let mockMatch: Match;
 let mockRoster: Match["players"] | null = null;
+const mockRosterSave = jest.fn<(r: unknown) => void>();
 let mockParams: { matchId?: string } = {};
 let mockPrefs: { haptics: boolean; sunlight?: boolean; shotPlacement?: "off" | "boundaries" | "every" } | null = null;
 const mockPrefSave = jest.fn(async (p: unknown) => p);
@@ -45,6 +46,11 @@ jest.mock("../src/data/database", () => ({
     },
     roster: {
       get: async () => ({ teams: mockMatch.teams, players: mockRoster ?? mockMatch.players, revision: 1 }),
+      save: async (r: { players: Match["players"] }) => {
+        mockRosterSave(r);
+        mockRoster = r.players;
+        return { ...r, revision: 2 };
+      },
     },
     ...(mockPrefs
       ? {
@@ -64,6 +70,7 @@ beforeEach(() => {
   mockParams = {};
   mockPrefs = null;
   mockRoster = null;
+  mockRosterSave.mockClear();
   notify.mockClear();
   mockPrefSave.mockClear();
   mockSave.mockReset();
@@ -699,5 +706,58 @@ describe("end-of-over check card", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Fix a ball" }));
     expect(await screen.findByTestId("balls.over.1")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^Ball 0\.\d/ })).toHaveLength(6);
+  });
+});
+
+describe("quick match and naming players later", () => {
+  type SavedRoster = { teams: { id: string; name: string }[]; players: { id: string; name: string }[] };
+  const listScreen = async () => {
+    await render(<MatchScreen />);
+    return screen.findByRole("button", { name: "Start scoring" });
+  };
+  it("starts scoring straight away with placeholder players saved to the roster", async () => {
+    await listScreen();
+    await fireEvent.changeText(screen.getByLabelText("Team 1 name"), "Lions");
+    await fireEvent.changeText(screen.getByLabelText("Team 2 name"), "Tigers");
+    await fireEvent.changeText(screen.getByLabelText("Players a side"), "3");
+    await fireEvent.press(screen.getByRole("button", { name: "Start scoring" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    const roster = mockRosterSave.mock.calls[0][0] as SavedRoster;
+    expect(roster.teams.map((t) => t.name).slice(-2)).toEqual(["Lions", "Tigers"]);
+    expect(roster.players.slice(-6).map((p) => p.name)).toEqual([
+      "LIO Player 1", "LIO Player 2", "LIO Player 3", "TIG Player 1", "TIG Player 2", "TIG Player 3",
+    ]);
+    const [match, revision] = mockSave.mock.calls[0];
+    expect(revision).toBe(0);
+    expect(match.players.map((p) => p.id)).toEqual(roster.players.slice(-6).map((p) => p.id));
+    expect(await screen.findByText("Ready to play")).toBeTruthy();
+  });
+  it("uses saved teams picked from the chips, without adding to the roster", async () => {
+    await listScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Use Aces" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Use Bees" }));
+    await fireEvent.changeText(screen.getByLabelText("Players a side"), "2");
+    await fireEvent.press(screen.getByRole("button", { name: "Start scoring" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(mockRosterSave).not.toHaveBeenCalled();
+    expect(mockSave.mock.calls[0][0].teams.map((t) => t.id)).toEqual(["a", "b"]);
+  });
+  it("offers to name placeholder players after the match, in one sheet", async () => {
+    let m = record(mockMatch, { type: "ball", batRuns: 0, wicket: { kind: "bowled", batter: mockMatch.teams[0].playerIDs[0] } });
+    m = record(m, { type: "startInnings", batting: "b", striker: m.teams[1].playerIDs[0], nonStriker: m.teams[1].playerIDs[1], bowler: m.teams[0].playerIDs[0] });
+    mockMatch = record(m, { type: "ball", batRuns: 1 });
+    const first = mockMatch.players.find((p) => p.id === mockMatch.teams[0].playerIDs[0])!;
+    await open();
+    expect(await screen.findByText("4 players have a placeholder name")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Name players" }));
+    await fireEvent.changeText(await screen.findByLabelText(first.name), "Kohli");
+    await fireEvent.press(screen.getByRole("button", { name: "Save names" }));
+    await waitFor(() => expect(mockRosterSave).toHaveBeenCalledTimes(1));
+    const roster = mockRosterSave.mock.calls[0][0] as SavedRoster;
+    expect(roster.players.find((p) => p.id === first.id)!.name).toBe("Kohli");
+    // The match itself is never rewritten; it shows the roster name.
+    expect(mockSave).not.toHaveBeenCalled();
+    expect(await screen.findByText("3 players have a placeholder name")).toBeTruthy();
+    expect(screen.getAllByText("Kohli").length).toBeGreaterThan(0);
   });
 });

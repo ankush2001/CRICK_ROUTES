@@ -24,10 +24,14 @@ import {
   Choices,
   ErrorText,
 } from "../../components/ui";
+import { announce } from "../../components/a11y";
+import { day } from "../../design/palette";
 import { database } from "../../data/database";
 import { pickJSON, shareJSON } from "../../data/portableFiles";
 import type { Roster } from "../../data/rosterRepository";
 import { matchCSV } from "@crick-routes/core/src/scoring/csv";
+// Exports show each player's current roster name; the stored match is never rewritten.
+import { withRosterNames } from "../../data/playerNames";
 import { shareScorecard, shareCSV } from "./shareScorecard";
 export default function ShareScreen() {
   const { matchId, teamId } = useLocalSearchParams<{
@@ -103,6 +107,7 @@ export default function ShareScreen() {
       setIncoming(decodeShare(code));
       setError("");
       setScanning(false);
+      announce("Code read. Review the import below.");
     } catch (e) {
       setError(
         e instanceof Error
@@ -120,23 +125,38 @@ export default function ShareScreen() {
   }
   return (
     <Screen title="Share & import">
-      <Button title="Back" onPress={() => router.back()} />
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
-      {!!notice && <Body>{notice}</Body>}
+      {!!notice && (
+        <Body tone="primary" size="callout">
+          {notice}
+        </Body>
+      )}
       {payload && (
-        <Card title="Share a saved copy">
-          <Body>
-            Includes player names and match details. Player contact details,
-            videos and account credentials are excluded.
+        <Card
+          micro={payload.kind === "team" ? "Team" : "Match"}
+          title={
+            payload.kind === "team"
+              ? payload.team.name
+              : payload.match.teams.map((t) => t.name).join(" v ")
+          }
+        >
+          <Body size="callout">
+            Shares names and match details only: no contact details, videos or
+            sign-in details.
           </Body>
           {code && code.length <= QR_CAPACITY ? (
             <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={`QR code for ${payload.kind === "team" ? `the team ${payload.team.name}` : payload.match.teams.map((t) => t.name).join(" versus ")}. Another phone can scan it from Share & import.`}
               style={{
                 alignSelf: "center",
-                backgroundColor: "white",
+                // QR codes need a white quiet zone in every mode.
+                backgroundColor: day.surface,
                 padding: 16,
+                borderRadius: 16,
               }}
-              accessibilityLabel="QR code for this saved copy"
             >
               <QRCode value={code} size={240} ecl="L" />
             </View>
@@ -146,6 +166,8 @@ export default function ShareScreen() {
             </Body>
           )}
           <Button
+            variant={payload.kind === "team" ? "primary" : "secondary"}
+            icon="share"
             title="Share code"
             disabled={busy}
             onPress={() =>
@@ -155,7 +177,7 @@ export default function ShareScreen() {
             }
           />
           <Button
-            title="Export JSON file"
+            title="Export as a file"
             disabled={busy}
             onPress={() =>
               void run(() =>
@@ -171,21 +193,24 @@ export default function ShareScreen() {
           {payload.kind !== "team" && (
             <>
               <Button
-                title="Share CSV scorecard"
+                title="Share scorecard (CSV)"
                 disabled={busy}
                 onPress={() =>
                   void run(() =>
-                    shareCSV(payload.match.config.id, matchCSV(payload.match)),
+                    shareCSV(payload.match.config.id, matchCSV(withRosterNames(payload.match, roster?.players ?? []))),
                   )
                 }
               />
               <Button
-                title="Share PDF scorecard"
+                variant="primary"
+                icon="share"
+                title="Share scorecard (PDF)"
                 disabled={busy}
-                onPress={() => void run(() => shareScorecard(payload.match))}
+                onPress={() => void run(() => shareScorecard(withRosterNames(payload.match, roster?.players ?? [])))}
               />
               <Button
-                title="Prepare scorer handover copy"
+                icon="swap"
+                title="Hand over scoring"
                 disabled={busy}
                 onPress={() =>
                   void run(async () => {
@@ -217,7 +242,8 @@ export default function ShareScreen() {
               {payload.kind === "handover" && (
                 <>
                   <Button
-                    title="Handover complete · stop scoring here"
+                    variant="destructive"
+                    title="Handed over: stop scoring on this phone"
                     disabled={busy}
                     onPress={() =>
                       void run(async () => {
@@ -237,9 +263,9 @@ export default function ShareScreen() {
                       })
                     }
                   />
-                  <Body>
-                    This transfers a local scoring copy. Manage cloud scorer
-                    access separately in Cloud & following.
+                  <Body size="caption">
+                    The other phone scans this code and carries on scoring. Cloud
+                    scorer access is managed in Cloud & following.
                   </Body>
                 </>
               )}
@@ -247,7 +273,7 @@ export default function ShareScreen() {
           )}
         </Card>
       )}
-      <Card title="Import a shared team or match">
+      <Card title="Import a team or match">
         <Field
           label="Paste share code"
           value={text}
@@ -255,12 +281,12 @@ export default function ShareScreen() {
           multiline
         />
         <Button
-          title="Review pasted code"
+          title="Check the code"
           disabled={busy || !text.trim()}
           onPress={() => inspect(text)}
         />
         <Button
-          title="Import JSON file"
+          title="Import a file"
           disabled={busy}
           onPress={() =>
             void run(async () => {
@@ -275,7 +301,9 @@ export default function ShareScreen() {
           }
         />
         <Button
-          title="Scan QR code"
+          variant={payload ? "secondary" : "primary"}
+          icon="camera"
+          title="Scan a QR code"
           disabled={busy}
           onPress={() =>
             void run(async () => {
@@ -303,12 +331,12 @@ export default function ShareScreen() {
                 inspect(data);
               }}
             />
-            <Button title="Stop scanning" onPress={() => setScanning(false)} />
+            <Button variant="quiet" title="Stop scanning" onPress={() => setScanning(false)} />
           </>
         )}
       </Card>
       {incoming && roster && (
-        <Card title="Review import">
+        <Card title="Review import" focusOnMount>
           <Body>
             {incoming.kind === "team"
               ? `${incoming.team.name} · ${incoming.players.length} players`
@@ -331,7 +359,8 @@ export default function ShareScreen() {
             </Body>
           )}
           <Button
-            title="Confirm import"
+            variant="primary"
+            title="Import"
             disabled={busy}
             onPress={() =>
               void run(async () => {
@@ -385,7 +414,8 @@ export default function ShareScreen() {
             }
           />
           <Button
-            title="Cancel import"
+            variant="quiet"
+            title="Cancel"
             disabled={busy}
             onPress={() => setIncoming(null)}
           />

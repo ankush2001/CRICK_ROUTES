@@ -1,8 +1,54 @@
 # Crick Routes — Design language v0.1
 
-> **Current context — 2026-10-12:** Design principles and tokens remain reference material. The current UI is React Native in `mobile/src/features/`, with shared tokens in `mobile/src/design/tokens.ts`; SwiftUI/Compose implementation sections below describe the preserved clients. Full accessibility and visual parity remain in [migration acceptance](migration/parity.md).
+> **Current context — 2026-10-13:** The live UI is React Native in `mobile/src/`. Its look is defined in one place, `mobile/src/design/` (palettes, type, spacing, motion, `useTheme()`), and built from the shared components in `mobile/src/components/`. The direction is [UI_DIRECTION.md](UI_DIRECTION.md) ("Under lights, on the strip", approved by the founder on 2026-10-13). SwiftUI/Compose sections below describe the preserved clients and remain the reference for behaviour. See **Expo UI recovery** below for the audit, what's done and what's left.
 
-Tokens: [`design/tokens.json`](../design/tokens.json) (source of truth for both platforms).
+Tokens: [`design/tokens.json`](../design/tokens.json) (source of truth for the preserved Swift and Android clients). The Expo app's Floodlit/Day/Sunlight palettes live in `mobile/src/design/palette.ts` until the founder decides whether `tokens.json` changes too (UI_DIRECTION §7.2).
+
+## Expo UI recovery (2026-10-13)
+
+The founder found the Expo app "very very bad" next to the SwiftUI app. Mei audited each destination against the SwiftUI screens (`ios/CrickRoutes/Features/`, CRDesign) and rebuilt the design layer, Home and live scoring first. Inputs: [UI_DIRECTION.md](UI_DIRECTION.md) (Jai) and [A11Y_AUDIT.md](A11Y_AUDIT.md) (Ivy).
+
+### Audit (before this pass)
+
+| Area | SwiftUI original | Expo app on 2026-10-12 |
+|---|---|---|
+| Tokens | Light and dark (`Color.dynamic`), Dynamic Type text styles, rounded tabular numerals | Dark values only, app locked to dark (`userInterfaceStyle: "dark"`); hard-coded sizes and `#FFB547` |
+| Buttons | Primary (volt, 54 pt, one per screen), secondary (tinted capsule), chips with a visible selected state | One volt `Button` for everything (Save, Delete, Cancel, run keys, list rows); selection was a "✓ " in the title |
+| Cards | `surface` + 1 px `surfaceStroke`, micro labels, one big numeral per block | Card → title → grey paragraph → buttons everywhere; no stroke, no hierarchy |
+| Navigation | `TabView` with SF Symbols, order Home · Matches · Analyse · Teams · Me | Five words, no icons (`tabBarIcon: () => null`) |
+| Home | Greeting, live match card with score, latest session, one primary "Start analysis", recent sessions | A counts paragraph and four volt buttons |
+| Scoring | Glass score header, this over as ball chips, partnership/recent overs, fixed 4-column 78 pt keypad, red OUT, amber extras, outlined Undo, rare actions in a menu, haptics | Flex-wrap of generic buttons in a long scroll; no Wicket key; Undo below the whole scorecard; enum ids as labels (`noBall`, `runOut`) |
+| Analysis / Teams / Me | Section headers, list rows, stat blocks, confidence badges | Lists of volt buttons; raw status codes; "Confidence 78%" instead of the badge |
+| Empty states | `ContentUnavailableView` with one line | Plain text or nothing |
+| Large text | `CRAdaptiveStack`, capped numerals, Large Content Viewer on keys | Text scaled, layouts didn't adapt |
+| Bug | — | "Text strings must be rendered within a `<Text>` component": a stray `{" "}` in Teams › saved team |
+
+### What changed
+
+- **Design layer** (`mobile/src/design/`): `palette.ts` (Floodlit, Day, Sunlight; every text colour at least 4.5:1 on every surface, unit-tested), `theme.tsx` (type scale with SF Pro Rounded tabular numerals via `ui-rounded`, spacing, radius, touch targets, motion, `useTheme()`, `ThemeOverride`, `useReducedMotion()`), `haptics.ts` + `scoringFeedback.ts`. The app follows the phone's appearance (`userInterfaceStyle: "automatic"`).
+- **Components** (`mobile/src/components/`): `Button` variants (primary, secondary, quiet, destructive), `Chip`/`Choices` (selected = filled + volt outline + tick, `accessibilityState.selected`), `Toggle` (a real switch), `Disclosure`, `Field`/`NumberField` (keyboard types, label not read twice), `ErrorText` (announced on iOS), `Card` (stroke, micro label, team stripe), `SectionHeader`, `StatBlock`, `ListRow`, `Tag`, `EmptyState` ("fresh pitch" strip), `IconButton`; `Icon` (our own SVG cricket set: strip, camera-with-ball, scorebook, helmet…), `BallGlyph` (scorer's notation), `Strip` (progress and hero strip), `ConfidenceBadge`, `a11y.ts` (`announce`, spoken scores).
+- **Tab bar:** icons, original order (Home · Matches · Analysis · Teams · Me), themed.
+- **Home:** greeting and "Your cricket"; live match card (score, this over in glyphs, Resume scoring as the primary); **Nets ↔ middle** card only when a real (non-simulated) session is linked to a batter, with "Score your next match…" when the match half is missing; two tiles (Score a match, Record nets; the one you did last is primary); recent sessions as rows; Tools. Counts paragraph and the squad/backup cards removed.
+- **Live scoring:** score header (team, innings, format, score in the 56 pt rounded numeral, CRR or the FOUR/SIX/WICKET word, chase line, batters with a volt strike marker, bowler figures, this over with empty slots, FREE HIT); partnership and recent overs; fixed keypad `0 1 2 3 / 4 6 Wd Nb / B LB OUT Undo` (78 pt, no volt on any key, capped at 1.35× text); wall keys above it for box cricket; byes/leg byes/wicket in a delivery sheet; swap strike, retire, share, reload, end innings (destructive) and **Sunlight mode** in Match actions (remembered on this phone, founder decision 2026-10-13). Moments: header flash and score roll (fades with Reduce Motion). VoiceOver hears "Four. Aces 24 for 1, 3.2 overs." after each ball. **Haptics** (founder decision): success for a four or six, warning for a wicket, never on undo or replay; toggle in Settings › Scoring (default on).
+- **Teams:** list rows with initials discs and team-colour rings, stat blocks on the profile, words for roles, destructive delete. **Analysis:** status words, session `ConfidenceBadge`, themed pitch map (hollow = low confidence, volt = selected), rows for sessions and the review deck, empty state, primary "Import video for analysis". **Me:** settings in the header, rows for cloud and contacts, per-session confidence badges in practice progress, phone/one-time-code keyboards, "Keep a backup" primary only when the last backup is over 7 days old.
+
+### Cycle 2 (2026-10-13/14): Analysis, remaining screens, "make it easy"
+
+- **Analysis** (`features/analysis/`): the tab opens with a 3-step recording guide (`StepGuide`) and a **How to record** sheet whose numbers come from HOW_TO_RECORD.md. A session (`SessionView`) has a sticky video and **ball strip** (one tick per delivery: contact shape, ball number, volt when selected), insight cards (Focus area / Strength, badge, **Watch the N balls** = an evidence reel with Next ball), and **Pitch map · Deliveries · Skills** segments. Review is a sheet (`ReviewSheet`): what was measured with a badge each, **Looks right** as the primary, Previous/Next, "Not a delivery", and the correction tucked behind a disclosure. Export, delete, linking a player and the video tools are in **Session options**. Analysis setup shows the real pipeline stages on the strip ("Checking the video → Saving the video on this phone → Finding and measuring deliveries → Done"); no timers.
+- **Pitch map:** one adjustable element for VoiceOver (swipe up/down steps through balls read in words, double-tap reviews), contact shape + colour (`ContactMarker`), volt for the selected ball. **Low confidence is hollow and dashed at full opacity**, not faded: fading broke 3:1 on the light pitch (Maya B2). This replaces `encoding.confidence.lowStyle` ("hollow + 50% opacity") for the Expo app.
+- **`marker` token** in every palette (chalk under lights, ink by day and in Sunlight) for creases and marks on the pitch and turf. Contrast tests require marker and every contact colour on the pitch to be at least 3:1 in all three palettes. Floodlit `wicket` moved one step to `#FF7B7B` for this.
+- **Set up your first match** (`features/onboarding/`, route `/first-match`): team names → overs, players per side and rules (chips with defaults) → optional player names, then straight to the toss. Blank names become "ACE Player 3" placeholders saved to the roster (score now, name later). Home offers it on a fresh phone; the Teams empty state links to it.
+- **Remaining screens** use the components and plain copy: Settings, Share & import (one primary per area; the QR code is a focusable image), Cloud & following, Contacts, Dismissals (link clips in a sheet, balls as chips), Speed history (median with its badge), Live speed, Camera Link and camera import.
+- **Components added** (backward-compatible): `Segmented`, `StepGuide`, `Sheet` (a real modal so VoiceOver focus moves into it), `ContactMarker`, `EmptyArt` (strip, stumps, camera, scorebook, teams, gauge, cloud, share: each screen gets its own drawing via `EmptyState art`), `Card focusOnMount`, `useScreenReader`, `focusOn`. Disabled controls stay at full opacity with secondary text and a dashed outline. A forced palette also sets the status bar.
+- **Accessibility:** M7 (opened panels are sheets or move focus to their heading), M8 (pitch map), M9 (switches for voice callouts and camera clips), M11 (with VoiceOver on, calibration explains that it needs sight and offers Skip; no point is ever guessed) are done outside `features/matches`. Tab labels cap at 1.3×.
+
+### Remaining (in order)
+
+1. **Device check** by Quinn on the founder's iPhone in light, dark, Sunlight and the largest text size, with VoiceOver: `ui-rounded`, the sticky video, the keypad at AX sizes, haptics.
+2. **Matches** (Theo, `feature/wagon-wheel`): wagon wheel, signature moments, Maya's scoring should-fix items, M7 for the correction panel, and pointing "Create two teams first" at `/first-match`.
+3. Markers dropping onto the pitch map when analysis finishes (moment 4); the season strip on Me; the team sheet (batting order with role icons).
+4. Bold Text; grouping the six "this over" glyphs into one VoiceOver stop.
+5. Founder decisions: whether `design/tokens.json` takes the new palette and the `marker` token; `expo-blur`; Reanimated; Nunito for Android numerals.
 
 ## Concept: *floodlit*
 

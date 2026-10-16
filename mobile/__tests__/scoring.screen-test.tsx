@@ -1,24 +1,524 @@
-import React from 'react';
-import {describe,it,expect,jest,beforeEach} from '@jest/globals';
-import {render,screen,fireEvent,waitFor,act} from '@testing-library/react-native';
-import {createMatch} from '../src/features/matches/matchSetup';
-import {record,type Match} from '@crick-routes/core/src/scoring/match';
-import MatchScreen from '../src/features/matches/MatchScreen';
-let mockAccount:{id:string}|null=null;
-jest.mock('../src/data/auth',()=>({auth:{get:async()=>({currentId:mockAccount?.id??null,accounts:mockAccount?[mockAccount]:[]})}}));
-jest.mock('../src/data/cloudSync',()=>({queueMatchForSync:async()=>{}}));
-const mockSave=jest.fn<(match:Match,revision:number)=>Promise<number>>();
-let mockMatch:Match;
-let mockParams:{matchId?:string}={};
-jest.mock('expo-router',()=>({router:{navigate:jest.fn()},useLocalSearchParams:()=>mockParams,useFocusEffect:(callback:()=>void)=>require('react').useEffect(callback,[callback])}));
-jest.mock('../src/data/database',()=>({database:async()=>({matches:{get:async()=>({match:mockMatch,revision:1}),list:async()=>[{match:mockMatch,revision:1}],save:(m:Match,r:number)=>mockSave(m,r)},roster:{get:async()=>({teams:mockMatch.teams,players:mockMatch.players,revision:1})}})}));
-beforeEach(()=>{mockAccount=null;mockParams={};mockSave.mockReset();mockSave.mockResolvedValue(2);mockMatch=createMatch({id:'m1',date:'2026-10-12T00:00:00Z',teams:[{id:'a',name:'Aces',shortName:'AC'},{id:'b',name:'Bees',shortName:'BE'}],overs:2,playersPerSide:2,format:'standard'});mockMatch=record(mockMatch,{type:'toss',winner:'a',decision:'bat'});mockMatch=record(mockMatch,{type:'startInnings',batting:'a',striker:mockMatch.teams[0].playerIDs[0],nonStriker:mockMatch.teams[0].playerIDs[1],bowler:mockMatch.teams[1].playerIDs[0]});});
-async function open(){await render(<MatchScreen/>);await fireEvent.press(await screen.findByRole('button',{name:/AC v BE/}));}
-describe('scoring persistence UI',()=>{
- it('rejects a scoring write if the account changed after opening',async()=>{mockAccount={id:'owner'};mockMatch.config.ownerAccountID='owner';await open();mockAccount={id:'other'};await fireEvent.press(screen.getByRole('button',{name:'4'}));await waitFor(()=>expect(screen.getByText('Only the match owner or an assigned scorer can change this match.')).toBeTruthy());expect(mockSave).not.toHaveBeenCalled();});
- it('shows owned matches as read only for other accounts',async()=>{mockMatch.config.ownerAccountID='owner';await open();expect(screen.getByText(/Read only/)).toBeTruthy();await fireEvent.press(screen.getByRole('button',{name:'4'}));expect(mockSave).not.toHaveBeenCalled();});
- it('records retirement without adding a delivery',async()=>{await open();await fireEvent.press(screen.getByRole('button',{name:'Retire striker hurt'}));await waitFor(()=>expect(mockSave).toHaveBeenCalledTimes(1));expect(mockSave.mock.calls[0][0].events.at(-1)).toEqual({type:'retiredHurt',player:mockMatch.teams[0].playerIDs[0]});});
- it('accepts a delivery only once while the durable save is pending',async()=>{let resolve!:(n:number)=>void;mockSave.mockImplementation(()=>new Promise<number>(r=>{resolve=r;}));await open();const button=screen.getByRole('button',{name:'4'});await fireEvent.press(button);await fireEvent.press(button);expect(mockSave).toHaveBeenCalledTimes(1);expect(screen.getByText('0/0')).toBeTruthy();await act(async()=>resolve(2));expect(screen.getByText('4/0')).toBeTruthy();});
- it('shows a failed save and retains the last accepted score',async()=>{mockSave.mockRejectedValue(new Error('Disk full'));await open();await fireEvent.press(screen.getByRole('button',{name:'4'}));await waitFor(()=>expect(screen.getByText('Disk full')).toBeTruthy());expect(screen.getByText('0/0')).toBeTruthy();});
- it('resumes the match selected from the Home card',async()=>{mockParams={matchId:'m1'};await render(<MatchScreen/>);expect(await screen.findByRole('button',{name:'Dot'})).toBeTruthy();});
+import React from "react";
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react-native";
+import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
+import { day, sunlight } from "../src/design/palette";
+import * as Haptics from "expo-haptics";
+import { createMatch } from "../src/features/matches/matchSetup";
+import { record, type Match } from "@crick-routes/core/src/scoring/match";
+import MatchScreen from "../src/features/matches/MatchScreen";
+import { direction, fieldGeometry } from "../src/components/fieldGeometry";
+
+let mockAccount: { id: string } | null = null;
+jest.mock("../src/data/auth", () => ({
+  auth: {
+    get: async () => ({
+      currentId: mockAccount?.id ?? null,
+      accounts: mockAccount ? [mockAccount] : [],
+    }),
+  },
+}));
+jest.mock("../src/data/cloudSync", () => ({ queueMatchForSync: async () => {} }));
+jest.mock("expo-haptics", () => ({
+  notificationAsync: jest.fn(async () => {}),
+  impactAsync: jest.fn(async () => {}),
+  NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
+  ImpactFeedbackStyle: { Heavy: "heavy", Medium: "medium", Light: "light" },
+}));
+const mockSave = jest.fn<(match: Match, revision: number) => Promise<number>>();
+let mockMatch: Match;
+let mockRoster: Match["players"] | null = null;
+let mockParams: { matchId?: string } = {};
+let mockPrefs: { haptics: boolean; sunlight?: boolean; shotPlacement?: "off" | "boundaries" | "every" } | null = null;
+const mockPrefSave = jest.fn(async (p: unknown) => p);
+jest.mock("expo-router", () => ({
+  router: { navigate: jest.fn(), push: jest.fn() },
+  useLocalSearchParams: () => mockParams,
+  useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]),
+}));
+jest.mock("../src/data/database", () => ({
+  database: async () => ({
+    matches: {
+      get: async () => ({ match: mockMatch, revision: 1 }),
+      list: async () => [{ match: mockMatch, revision: 1 }],
+      save: (m: Match, r: number) => mockSave(m, r),
+    },
+    roster: {
+      get: async () => ({ teams: mockMatch.teams, players: mockRoster ?? mockMatch.players, revision: 1 }),
+    },
+    ...(mockPrefs
+      ? {
+          preferences: {
+            get: async () => ({ defaultHand: "RIGHT", autoSavePhotos: false, sunlight: false, ...mockPrefs }),
+            save: (p: unknown) => mockPrefSave(p),
+          },
+        }
+      : {}),
+  }),
+}));
+
+const notify = Haptics.notificationAsync as unknown as jest.Mock;
+
+beforeEach(() => {
+  mockAccount = null;
+  mockParams = {};
+  mockPrefs = null;
+  mockRoster = null;
+  notify.mockClear();
+  mockPrefSave.mockClear();
+  mockSave.mockReset();
+  mockSave.mockResolvedValue(2);
+  mockMatch = started(2);
+});
+
+/** Aces batting against Bees, toss and openers done. */
+function started(playersPerSide: number): Match {
+  let m = createMatch({
+    id: "m1",
+    date: "2026-10-12T00:00:00Z",
+    teams: [
+      { id: "a", name: "Aces", shortName: "AC" },
+      { id: "b", name: "Bees", shortName: "BE" },
+    ],
+    overs: 2,
+    playersPerSide,
+    format: "standard",
+  });
+  m = record(m, { type: "toss", winner: "a", decision: "bat" });
+  return record(m, {
+    type: "startInnings",
+    batting: "a",
+    striker: m.teams[0].playerIDs[0],
+    nonStriker: m.teams[0].playerIDs[1],
+    bowler: m.teams[1].playerIDs[0],
+  });
+}
+
+async function open() {
+  await render(<MatchScreen />);
+  await fireEvent.press(await screen.findByRole("button", { name: /Aces v Bees/ }));
+}
+
+describe("scoring persistence UI", () => {
+  it("rejects a scoring write if the account changed after opening", async () => {
+    mockAccount = { id: "owner" };
+    mockMatch.config.ownerAccountID = "owner";
+    await open();
+    mockAccount = { id: "other" };
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await waitFor(() =>
+      expect(
+        screen.getByText("Only the match owner or an assigned scorer can change this match."),
+      ).toBeTruthy(),
+    );
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+  it("shows owned matches as read only for other accounts", async () => {
+    mockMatch.config.ownerAccountID = "owner";
+    await open();
+    expect(screen.getByText(/Read only/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+  it("records retirement from the match actions without adding a delivery", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "More actions" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Retire striker hurt" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(mockSave.mock.calls[0][0].events.at(-1)).toEqual({
+      type: "retiredHurt",
+      player: mockMatch.teams[0].playerIDs[0],
+    });
+  });
+  it("accepts a delivery only once while the durable save is pending", async () => {
+    let resolve!: (n: number) => void;
+    mockSave.mockImplementation(() => new Promise<number>((r) => { resolve = r; }));
+    await open();
+    const button = screen.getByRole("button", { name: "Four" });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("0/0")).toBeTruthy();
+    await act(async () => resolve(2));
+    expect(screen.getByText("4/0")).toBeTruthy();
+  });
+  it("shows a failed save and retains the last accepted score", async () => {
+    mockSave.mockRejectedValue(new Error("Disk full"));
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await waitFor(() => expect(screen.getByText("Disk full")).toBeTruthy());
+    expect(screen.getByText("0/0")).toBeTruthy();
+  });
+  it("resumes the match selected from the Home card", async () => {
+    mockParams = { matchId: "m1" };
+    await render(<MatchScreen />);
+    expect(await screen.findByRole("button", { name: "Dot ball" })).toBeTruthy();
+  });
+});
+
+describe("scoring keypad, announcements and haptics", () => {
+  it("has the 4-column pad with spoken labels", async () => {
+    await open();
+    for (const name of [
+      "Dot ball", "1 run", "2 runs", "3 runs", "Four", "Six",
+      "Wide", "No-ball", "Byes", "Leg byes", "Wicket", "Undo last event",
+    ])
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+  });
+  it("announces the ball and the new score", async () => {
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await waitFor(() =>
+      // A four opens "Where did it go?" (boundaries only by default), said in the same breath.
+      expect(spy).toHaveBeenCalledWith(
+        "Four. Aces 4 for 0, 0.1 overs. Where did it go? Pick a region, or Skip.",
+      ),
+    );
+    spy.mockRestore();
+  });
+  it("plays a success haptic for a four and a six", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("success"));
+    notify.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Six" }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("success"));
+  });
+  it("plays no haptic for other runs or extras", async () => {
+    await open();
+    for (const name of ["Dot ball", "1 run", "3 runs", "Wide"]) {
+      await fireEvent.press(screen.getByRole("button", { name }));
+      await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    }
+    expect(notify).not.toHaveBeenCalled();
+  });
+  it("plays a warning haptic for a wicket recorded from the OUT key", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Wicket" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Bowled" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Record wicket: Bowled" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(mockSave.mock.calls[0][0].events.at(-1)).toMatchObject({
+      type: "ball",
+      wicket: { kind: "bowled" },
+    });
+    expect(notify).toHaveBeenCalledWith("warning");
+  });
+  it("plays no haptic when a boundary is undone, and undoes in one tap", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    const alert = jest.spyOn(Alert, "alert");
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(mockSave.mock.calls[0][0].events.at(-1)?.type).toBe("startInnings");
+    expect(alert).not.toHaveBeenCalled(); // founder decision: no confirmation, Redo instead
+    expect(notify).not.toHaveBeenCalled();
+    alert.mockRestore();
+  });
+  it("never announces a failed undo as done, and offers no Redo (Maya B1)", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    mockSave.mockRejectedValue(new Error("Save conflict: reload this match before scoring again."));
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    spy.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    await waitFor(() =>
+      expect(screen.getByText("Save conflict: reload this match before scoring again.")).toBeTruthy(),
+    );
+    expect(spy.mock.calls.flat().some((m) => /Undone/.test(String(m)))).toBe(false);
+    expect(screen.getByText("4/0")).toBeTruthy();
+    expect(screen.queryByTestId("redoBar")).toBeNull();
+    spy.mockRestore();
+  });
+  it("offers Reload right where a save conflict is shown (Maya should-fix 3)", async () => {
+    mockSave.mockRejectedValue(new Error("Save conflict: reload this match before scoring again."));
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Reload match" }));
+    await waitFor(() => expect(screen.queryByText(/Save conflict/)).toBeNull());
+  });
+});
+
+describe("one-tap Undo with a Redo bar", () => {
+  const striker = () => mockMatch.players.find((p) => p.id === mockMatch.teams[0].playerIDs[0])!.name;
+  /** The match as the screen last saved it. */
+  const lastSaved = () => mockSave.mock.calls.at(-1)![0];
+  it("names what was undone, announces it, and Redo restores the identical match", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    const original = mockMatch.events;
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    expect(await screen.findByText(`Undone: Four to ${striker()}`)).toBeTruthy();
+    expect(spy).toHaveBeenCalledWith(`Undone: Four to ${striker()}. Redo available.`);
+    expect(screen.getByText("0/0")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: `Redo Four to ${striker()}` }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(lastSaved().events).toEqual(original);
+    expect(screen.getByText("4/0")).toBeTruthy();
+    expect(screen.queryByTestId("redoBar")).toBeNull();
+    // Redo restores a boundary silently: no haptic, no celebration.
+    expect(notify).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it("stacks several undos and redoes them in order", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    mockMatch = record(mockMatch, { type: "ball", extra: "wide" });
+    const original = mockMatch.events;
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    expect(await screen.findByText("Undone: Wide")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    expect(await screen.findByText(`Undone: Four to ${striker()} (+1 more)`)).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: `Redo Four to ${striker()}` }));
+    expect(await screen.findByText("Undone: Wide")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Redo Wide" }));
+    await waitFor(() => expect(screen.queryByTestId("redoBar")).toBeNull());
+    expect(lastSaved().events).toEqual(original);
+  });
+  it("clears Redo when a new ball is recorded", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 2 });
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    expect(await screen.findByTestId("redoBar")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("redoBar")).toBeNull();
+  });
+  it("names non-ball events", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    expect(await screen.findByText("Undone: Start of innings")).toBeTruthy();
+  });
+});
+
+describe("Maya's scoring should-fixes", () => {
+  it("speaks exactly one announcement after a wicket (the prompt isn't repeated)", async () => {
+    mockMatch = started(3);
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    spy.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Wicket" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Bowled" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Record wicket: Bowled" }));
+    await waitFor(() => expect(screen.getAllByText("Next batter").length).toBeGreaterThan(0));
+    expect(spy.mock.calls).toEqual([["Wicket, bowled. Aces 0 for 1, 0.1 overs. Choose the next batter."]]);
+    spy.mockRestore();
+  });
+  it("keeps the delivery sheet open with its input when the save fails", async () => {
+    mockSave.mockRejectedValueOnce(new Error("Disk full"));
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Wicket" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Bowled" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Record wicket: Bowled" }));
+    await waitFor(() => expect(screen.getAllByText("Disk full").length).toBeGreaterThan(0));
+    // Still open, still on Bowled: one more tap retries.
+    await fireEvent.press(screen.getByRole("button", { name: "Record wicket: Bowled" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Record wicket: Bowled" })).toBeNull());
+  });
+  it("keeps the keys at full strength while a save is pending", async () => {
+    let resolve!: (n: number) => void;
+    mockSave.mockImplementation(() => new Promise<number>((r) => { resolve = r; }));
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    const key = screen.getByRole("button", { name: "2 runs" });
+    expect(StyleSheet.flatten(key.props.style).opacity).toBe(1);
+    await act(async () => resolve(2));
+  });
+  it("respects the haptics setting", async () => {
+    mockPrefs = { haptics: false };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe("Sunlight mode is remembered on this phone", () => {
+  const scoreColour = () => StyleSheet.flatten(screen.getByText("0/0").props.style).color;
+  it("opens scoring in Sunlight when it was on last time", async () => {
+    mockPrefs = { haptics: true, sunlight: true };
+    await open();
+    expect(scoreColour()).toBe(sunlight.textPrimary);
+  });
+  it("opens in the normal palette when it was off", async () => {
+    mockPrefs = { haptics: true, sunlight: false };
+    await open();
+    expect(scoreColour()).toBe(day.textPrimary); // the test renderer reports light mode
+  });
+  it("saves the Match actions toggle", async () => {
+    mockPrefs = { haptics: true, sunlight: false };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "More actions" }));
+    await fireEvent(screen.getByLabelText("Sunlight mode"), "valueChange", true);
+    await waitFor(() =>
+      expect(mockPrefSave).toHaveBeenCalledWith(expect.objectContaining({ sunlight: true, haptics: true })),
+    );
+    expect(scoreColour()).toBe(sunlight.textPrimary);
+  });
+});
+
+describe("Where did it go? (shot placement)", () => {
+  /** A tap at `view` degrees on the field, `t` of the way to the rope, on a field `width` wide. */
+  const tapAt = (width: number, view: number, t: number) => {
+    const g = fieldGeometry(width),
+      d = direction(view),
+      r = g.reach(d, 1) * t;
+    return { nativeEvent: { locationX: g.origin.x + d.x * r, locationY: g.origin.y + d.y * r } };
+  };
+  const lastSaved = () => mockSave.mock.calls.at(-1)![0];
+
+  it("asks after a boundary by default, not after a single", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("shotSheet")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    expect(await screen.findByTestId("shotSheet")).toBeTruthy();
+  });
+  it("asks after every scoring shot when set; a dot never asks and the next key skips", async () => {
+    mockPrefs = { haptics: true, shotPlacement: "every" };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "2 runs" }));
+    expect(await screen.findByTestId("shotSheet")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Dot ball" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("shotSheet")).toBeNull();
+  });
+  it("never asks when it's off", async () => {
+    mockPrefs = { haptics: true, shotPlacement: "off" };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Six" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("shotSheet")).toBeNull();
+  });
+  it("saves one field tap on the ball just recorded, without changing the score", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    const field = await screen.findByTestId("shotSheet.field");
+    const four = lastSaved();
+    await fireEvent.press(field, tapAt(220, 58, 0.9));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    const placed = lastSaved();
+    expect(placed.events).toHaveLength(four.events.length);
+    expect(placed.events.at(-1)).toMatchObject({
+      type: "ball",
+      batRuns: 4,
+      isBoundary: true,
+      // A boundary always reaches the rope; the stroke defaults from the region.
+      shot: { angleDeg: 58, distance: "boundary", type: "drive" },
+    });
+    expect(screen.queryByTestId("shotSheet")).toBeNull();
+    expect(screen.getByText("4/0")).toBeTruthy();
+  });
+  it("uses the stroke picked before the tap", async () => {
+    mockPrefs = { haptics: true, shotPlacement: "every" };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "2 runs" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Stroke: Pull" }));
+    await fireEvent.press(screen.getByTestId("shotSheet.field"), tapAt(220, -100, 0.7));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(lastSaved().events.at(-1)).toMatchObject({ shot: { angleDeg: -100, distance: "outer", type: "pull" } });
+  });
+  it("Skip is one tap and saves nothing", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Skip" }));
+    expect(screen.queryByTestId("shotSheet")).toBeNull();
+    expect(mockSave).toHaveBeenCalledTimes(1);
+  });
+  it("pressing the next run key skips it, so no shot lands on the wrong ball", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await screen.findByTestId("shotSheet");
+    await fireEvent.press(screen.getByRole("button", { name: "1 run" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("shotSheet")).toBeNull();
+    expect(lastSaved().events.some((e) => e.type === "ball" && e.shot)).toBe(false);
+  });
+  it("offers named regions instead of the drawing (the VoiceOver path)", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Pick a region from a list" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cover, off side, boundary" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(lastSaved().events.at(-1)).toMatchObject({ shot: { angleDeg: 58, distance: "boundary", type: "drive" } });
+  });
+  it("sets and clears a past ball's shot without a correction", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 2 });
+    const before = mockMatch.events.length;
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: /^1 · 0\.1/ }));
+    await fireEvent.press(await screen.findByTestId("shotEditor.field"), tapAt(300, -58, 0.8));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(lastSaved().events).toHaveLength(before);
+    expect(lastSaved().events.at(-1)).toMatchObject({ shot: { angleDeg: -58, distance: "outer", type: "flick" } });
+    await fireEvent.press(await screen.findByRole("button", { name: "Clear placement" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect(lastSaved().events.at(-1)).not.toHaveProperty("shot");
+  });
+});
+
+describe("wagon wheels", () => {
+  const placed = () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true, shot: { angleDeg: 58, distance: "boundary", type: "drive" } });
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 2, shot: { angleDeg: -60, distance: "outer", type: "flick" } });
+  };
+  const striker = () => mockMatch.players.find((p) => p.id === mockMatch.teams[0].playerIDs[0])!.name;
+  it("puts an innings wheel on the scorecard with a spoken summary and runs by region", async () => {
+    placed();
+    await open();
+    const wheel = screen.getByLabelText("Wagon wheel, Innings 1");
+    expect(wheel.props.accessibilityRole).toBe("adjustable");
+    expect(wheel.props.accessibilityValue.text).toBe(
+      "Innings 1, 6 runs from 2 placed shots: 4 through cover, 2 through mid-wicket. 67 percent of runs on the off side.",
+    );
+    expect(screen.getByLabelText("Cover: 4 runs from 1 shot, 67 percent, 1 four")).toBeTruthy();
+  });
+  it("steps through the balls with VoiceOver and opens the chosen one", async () => {
+    placed();
+    await open();
+    const wheel = screen.getByLabelText("Wagon wheel, Innings 1");
+    await fireEvent(wheel, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    expect(screen.getByLabelText("Wagon wheel, Innings 1").props.accessibilityValue.text).toMatch(
+      /^0\.1: Four, cover, drive, boundary/,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Open this ball" }));
+    expect(await screen.findByText(/^Ball 0\.1/)).toBeTruthy();
+  });
+  it("opens this batter's wheel from the batter row", async () => {
+    placed();
+    await open();
+    await fireEvent.press(screen.getAllByRole("button", { name: new RegExp(`^${striker()}`) })[0]);
+    expect(await screen.findByLabelText(`Wagon wheel, ${striker()}`)).toBeTruthy();
+  });
+});
+
+describe("renamed roster players show in past matches (non-destructive)", () => {
+  it("uses the roster name on the scorecard and in the Undo announcement, and never rewrites events", async () => {
+    mockMatch = record(mockMatch, { type: "ball", batRuns: 4, isBoundary: true });
+    const striker = mockMatch.teams[0].playerIDs[0],
+      stored = mockMatch.players.find((p) => p.id === striker)!.name,
+      before = JSON.stringify(mockMatch.events);
+    const bowlerId = mockMatch.teams[1].playerIDs[0];
+    mockRoster = mockMatch.players
+      .filter((p) => p.id !== bowlerId)
+      .map((p) => (p.id === striker ? { ...p, name: "Kohli" } : p));
+    const spy = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open();
+    expect(screen.getAllByLabelText(/^Kohli, (on strike, )?4/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(stored)).toBeNull();
+    // A player not in the roster keeps the stored name.
+    const bowler = mockMatch.players.find((p) => p.id === bowlerId)!.name;
+    expect(screen.getAllByText(bowler).length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole("button", { name: "Undo last event" }));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith("Undone: Four to Kohli. Redo available."));
+    // What's saved is the stored match minus the ball: names in it are untouched.
+    const saved = mockSave.mock.calls.at(-1)![0];
+    expect(saved.players.find((p) => p.id === striker)!.name).toBe(stored);
+    expect(JSON.stringify(mockMatch.events)).toBe(before);
+    spy.mockRestore();
+  });
 });

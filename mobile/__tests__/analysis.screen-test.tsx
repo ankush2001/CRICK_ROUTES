@@ -1,0 +1,101 @@
+import React from "react";
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+import { decodeAnalysis, evaluateAnalysis } from "@crick-routes/core/src/analysis";
+import sample from "../../contract/fixtures/session-nets-pace-rhb.json";
+import AnalysisScreen from "../src/features/analysis/AnalysisScreen";
+
+const result = decodeAnalysis(sample);
+const mockSession = { id: "s1", revision: 1, title: "Nets · 12 Oct", result };
+const mockSave = jest.fn(async (s: typeof mockSession) => ({ ...s, revision: s.revision + 1 }));
+let mockParams: Record<string, string> = {};
+
+jest.mock("expo-router", () => ({
+  router: { navigate: jest.fn(), push: jest.fn() },
+  useLocalSearchParams: () => mockParams,
+  useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]),
+}));
+jest.mock("expo-video", () => ({
+  useVideoPlayer: () => ({ status: "idle", currentTime: 0, play: () => {}, seekBy: () => {}, pause: () => {} }),
+  VideoView: () => null,
+}));
+jest.mock("expo-media-library", () => ({
+  Asset: class {},
+  Query: class {},
+  AssetField: {},
+  MediaType: { VIDEO: "video" },
+  getPermissionsAsync: async () => ({ granted: false, canAskAgain: true }),
+  requestPermissionsAsync: async () => ({ granted: false, canAskAgain: true }),
+}));
+jest.mock("../src/data/auth", () => ({ auth: { get: async () => ({ currentId: null, accounts: [] }) } }));
+jest.mock("../src/data/database", () => ({
+  database: async () => ({
+    sessions: { list: async () => [mockSession], save: (s: typeof mockSession) => mockSave(s) },
+    preferences: { get: async () => ({ defaultHand: "RIGHT", autoSavePhotos: false, haptics: true, sunlight: false }) },
+    videoDrafts: { list: async () => [] },
+    roster: { get: async () => ({ teams: [], players: [], revision: 0 }) },
+    cameraLink: { settings: async () => ({ lookForClips: false, lastCheck: null, answers: {} }) },
+  }),
+}));
+
+beforeEach(() => {
+  mockParams = {};
+  mockSave.mockClear();
+});
+
+async function openSession() {
+  mockParams = { sessionId: "s1" };
+  await render(<AnalysisScreen />);
+  await screen.findByRole("tab", { name: "Pitch map" });
+}
+
+describe("Analysis", () => {
+  it("starts with a short 3-step guide and How to record", async () => {
+    await render(<AnalysisScreen />);
+    expect(await screen.findByLabelText(/Step 1 of 3: Set up the phone/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "How to record" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Nets · 12 Oct/ })).toBeTruthy();
+  });
+  it("shows a session with the ball strip, segments and an honest simulated tag", async () => {
+    await openSession();
+    expect(screen.getByLabelText("Simulated analysis. Not based on your real batting.")).toBeTruthy();
+    for (const name of ["Pitch map", "Deliveries", "Skills"])
+      expect(screen.getByRole("tab", { name })).toBeTruthy();
+    // One ball-strip tick per delivery.
+    expect(screen.getAllByRole("button", { name: /^Ball \d+ · / }).length).toBeGreaterThanOrEqual(result.deliveries.length);
+  });
+  it("makes the pitch map one adjustable element for VoiceOver", async () => {
+    await openSession();
+    const map = screen.getByRole("adjustable", { name: "Pitch map" });
+    await fireEvent(map, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    await waitFor(() =>
+      expect(screen.getByRole("adjustable", { name: "Pitch map" }).props.accessibilityValue.text).toMatch(/^Ball \d+ · /),
+    );
+  });
+  it("reviews a ball from Deliveries and saves Looks right", async () => {
+    await openSession();
+    await fireEvent.press(screen.getByRole("tab", { name: "Deliveries" }));
+    const first = result.deliveries[0]!;
+    await fireEvent.press(screen.getAllByRole("button", { name: new RegExp(`^Ball ${first.index} · `) }).at(-1)!);
+    // The review sheet for this ball is open before we confirm it.
+    expect(await screen.findByRole("header", { name: `Ball ${first.index}` })).toBeTruthy();
+    await fireEvent.press(await screen.findByRole("button", { name: "Looks right" }));
+    // The save goes through the database mock asynchronously; allow for a loaded machine.
+    await waitFor(() => expect(mockSave).toHaveBeenCalled(), { timeout: 5000 });
+    const saved = mockSave.mock.calls[0]![0];
+    expect(saved.result.deliveries.find((d) => d.id === first.id)?.reviewState).toBe("CONFIRMED");
+  });
+  it("watches the evidence for an insight when one is detected", async () => {
+    await openSession();
+    const detected = evaluateAnalysis(result).patterns.some(
+      (p) => p.status === "detected" && p.evidenceIds.length,
+    );
+    const watch = screen.queryAllByRole("button", { name: /^Watch the \d+ balls?$/ });
+    if (!detected) {
+      expect(screen.getByText(/Nothing stood out in this session/)).toBeTruthy();
+      return;
+    }
+    await fireEvent.press(watch[0]!);
+    expect(await screen.findByRole("button", { name: "Next ball" })).toBeTruthy();
+  });
+});

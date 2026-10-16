@@ -1,3 +1,4 @@
+import { floodlit } from "../../design/palette";
 import { File } from "expo-file-system";
 import {
   prepareBallAnalysis,
@@ -16,7 +17,15 @@ import {
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { requireNativeView, requireOptionalNativeModule } from "expo";
-import { Card, Body, Button, Choices, ErrorText } from "../../components/ui";
+import {
+  Card,
+  Body,
+  Button,
+  Choices,
+  ErrorText,
+  Toggle,
+  useScreenReader,
+} from "../../components/ui";
 import { calibrationFromTaps, fitVideoPoint, tapLabels } from "./captureTiming";
 import {
   speedEstimate,
@@ -84,6 +93,7 @@ export function LiveCapturePanel({
     liveRequest = useRef<BallRequest | null>(null),
     measuredReadings = useRef(new Map<number, LiveSpeedBall>());
   const [viewEpoch, setViewEpoch] = useState(0);
+  const screenReader = useScreenReader();
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [recording, setRecording] = useState(false),
@@ -255,7 +265,7 @@ export function LiveCapturePanel({
           void deliver(JSON.parse(e.nativeEvent.json));
         }}
       />
-      <Body>{format}</Body>
+      <Body size="caption">{format}</Body>
       {notice && <Body>{notice}</Body>}
       {latest && (
         <Body>
@@ -267,7 +277,9 @@ export function LiveCapturePanel({
       )}
       {!ready && (
         <Button
-          title="Set up native live camera"
+          variant="primary"
+          icon="camera"
+          title="Set up the live camera"
           disabled={busy}
           onPress={() =>
             void act(async () => {
@@ -285,14 +297,12 @@ export function LiveCapturePanel({
       )}
       {ready && (
         <>
-          <Button
-            title={
-              voice
-                ? "Voice callouts on · tap to mute"
-                : "Voice callouts off · tap to enable"
-            }
+          <Toggle
+            label="Voice callouts"
+            caption="Says each ball's speed out loud"
+            value={voice}
             disabled={busy}
-            onPress={() => setVoice(!voice)}
+            onValueChange={setVoice}
           />
           <Choices
             label="Ball type"
@@ -317,7 +327,7 @@ export function LiveCapturePanel({
             onSelect={setBowlerType}
           />
           <Button
-            title="Take pitch calibration snapshot"
+            title="Take a picture to calibrate"
             disabled={busy}
             onPress={() =>
               void act(async () => {
@@ -339,6 +349,7 @@ export function LiveCapturePanel({
               resizeMode="contain"
               style={{ width: "100%", height: 300 }}
             />
+            {!screenReader && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
@@ -358,6 +369,7 @@ export function LiveCapturePanel({
                 if (p) setPoints([...points, p]);
               }}
             />
+            )}
             {points.map((p, i) => {
               const scale = Math.min(
                   viewSize.width / snapshot.width,
@@ -376,27 +388,38 @@ export function LiveCapturePanel({
                     width: 20,
                     height: 20,
                     borderRadius: 10,
-                    backgroundColor: "#C3F953",
+                    backgroundColor: floodlit.accent,
                   }}
                 >
-                  <Text style={{ textAlign: "center", color: "#101820" }}>
+                  <Text allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
                     {i + 1}
                   </Text>
                 </View>
               );
             })}
           </View>
-          <Body>
-            {points.length}/6 ·{" "}
-            {tapLabels[points.length] ?? "All taps collected"}
-          </Body>
+          {screenReader ? (
+            <Body>
+              Calibration needs sight: someone has to tap six points on the
+              stumps and creases. Ask someone to tap them, or record without
+              calibration; live speed then says it needs calibrating instead
+              of guessing.
+            </Body>
+          ) : (
+            <Body>
+              {points.length}/6 ·{" "}
+              {tapLabels[points.length] ?? "All taps collected"}
+            </Body>
+          )}
           <Button
-            title="Undo tap"
+            variant="quiet"
+            title="Undo last tap"
             disabled={busy || !points.length}
             onPress={() => setPoints(points.slice(0, -1))}
           />
           <Button
-            title="Fit pitch calibration"
+            variant="primary"
+            title="Use these six points"
             disabled={busy || points.length !== 6}
             onPress={() =>
               void act(async () => {
@@ -472,6 +495,7 @@ export function LiveCapturePanel({
       )}
       {recording ? (
         <Button
+          variant="destructive"
           title="Stop and save recording"
           disabled={busy}
           onPress={() =>
@@ -482,6 +506,7 @@ export function LiveCapturePanel({
         />
       ) : (
         <Button
+          variant="primary"
           title="Start live recording"
           disabled={busy || !ready || !calibrated || hasPending}
           onPress={() =>

@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { Card, Body, Button, Field, Choices } from "../../components/ui";
+import {
+  Card,
+  Body,
+  Button,
+  Field,
+  NumberField,
+  Choices,
+  Toggle,
+  Disclosure,
+} from "../../components/ui";
+import { dismissalWords, extraWords, worded } from "./words";
 import {
   deliveries,
   type Match,
@@ -7,14 +17,6 @@ import {
   type Ball,
   type Dismissal,
 } from "@crick-routes/core/src/scoring/match";
-import {
-  shotPlacement,
-  shotRegions,
-  strokeTypes,
-  placedShots,
-  shotZones,
-  type ShotDistance,
-} from "@crick-routes/core/src/scoring/shots";
 const extras = ["none", "wide", "noBall", "bye", "legBye"];
 const dismissals = [
   "none",
@@ -27,8 +29,6 @@ const dismissals = [
   "retiredOut",
   "obstructingField",
 ];
-const options = (values: readonly string[]) =>
-  values.map((id) => ({ id, name: id }));
 export function CorrectionPanel({
   match,
   eventIndex,
@@ -51,45 +51,27 @@ export function CorrectionPanel({
     [striker, setStriker] = useState(d.striker),
     [bowler, setBowler] = useState(d.bowler ?? ""),
     [newBatter, setNewBatter] = useState("");
-  const existingShot = d.ball.shot ? shotPlacement(d.ball.shot) : null;
-  const [region, setRegion] = useState(
-      existingShot
-        ? (shotRegions.find(
-            (r) =>
-              r.lower <= existingShot.angleDeg &&
-              existingShot.angleDeg < r.upper,
-          )?.id ?? "thirdMan")
-        : "",
-    ),
-    [distance, setDistance] = useState<ShotDistance>(
-      existingShot?.distance ?? "inner",
-    ),
-    [stroke, setStroke] = useState(existingShot?.type ?? "drive");
   return (
     <Card title={`Correct ball ${d.label}`}>
       <Body>
         Edits replay the match. Invalid changes leave the saved score intact.
       </Body>
-      <Field label="Corrected bat runs" value={runs} onChangeText={setRuns} />
-      <Field
+      <NumberField label="Corrected bat runs" value={runs} onChangeText={setRuns} />
+      <NumberField
         label="Corrected additional extras"
         value={extraRuns}
         onChangeText={setExtraRuns}
       />
       <Choices
         label="Corrected extra"
-        values={options(extras)}
+        values={worded(extras, extraWords)}
         selected={extra}
         onSelect={setExtra}
       />
-      <Button
-        title="Boundary"
-        selected={boundary}
-        onPress={() => setBoundary(!boundary)}
-      />
+      <Toggle label="Boundary" value={boundary} onValueChange={setBoundary} />
       <Choices
         label="Corrected dismissal"
-        values={options(dismissals)}
+        values={worded(dismissals, dismissalWords)}
         selected={wicket}
         onSelect={setWicket}
       />
@@ -130,36 +112,11 @@ export function CorrectionPanel({
         selected={bowler}
         onSelect={setBowler}
       />
-      <Choices
-        label="Shot region"
-        values={[
-          { id: "", name: "No placement" },
-          ...shotRegions.map((r) => ({ id: r.id, name: r.title })),
-        ]}
-        selected={region}
-        onSelect={setRegion}
-      />
-      {!!region && (
-        <>
-          <Choices
-            label="Shot distance"
-            values={options(["inner", "outer", "boundary"])}
-            selected={distance}
-            onSelect={(v) => setDistance(v as ShotDistance)}
-          />
-          <Choices
-            label="Stroke"
-            values={options(strokeTypes)}
-            selected={stroke}
-            onSelect={(v) => setStroke(v as typeof stroke)}
-          />
-        </>
-      )}
       <Button
+        variant="primary"
         title="Save correction"
         disabled={busy}
         onPress={() => {
-          const r = shotRegions.find((r) => r.id === region);
           const ball: Ball = {
             batRuns: Number(runs),
             extra: extra === "none" ? null : (extra as Ball["extra"]),
@@ -174,23 +131,9 @@ export function CorrectionPanel({
                     ...(fielder ? { fielder } : {}),
                   },
             ...(d.ball.wall ? { wall: d.ball.wall } : {}),
-            ...(r
-              ? {
-                  shot: {
-                    angleDeg:
-                      existingShot &&
-                      shotRegions.find(
-                        (v) =>
-                          v.lower <= existingShot.angleDeg &&
-                          existingShot.angleDeg < v.upper,
-                      )?.id === r.id
-                        ? existingShot.angleDeg
-                        : r.centreAngle,
-                    distance,
-                    type: stroke,
-                  },
-                }
-              : {}),
+            // Where it went is set above (no correction needed); a correction keeps it, except
+            // on a wide, which can't have one.
+            ...(d.ball.shot && extra !== "wide" ? { shot: d.ball.shot } : {}),
           };
           onEvent({
             type: "correction",
@@ -222,39 +165,24 @@ export function MatchCorrections({
     [bowler, setBowler] = useState(""),
     [first, setFirst] = useState(""),
     [second, setSecond] = useState("");
-  const zones = shotZones(placedShots(match));
   return (
     <>
-      <Button
-        title={
-          expanded
-            ? "Hide advanced corrections"
-            : "Advanced corrections and shot zones"
-        }
-        onPress={() => setExpanded(!expanded)}
+      <Disclosure
+        title="Advanced corrections"
+        expanded={expanded}
+        onToggle={() => setExpanded(!expanded)}
       />
       {expanded && (
         <>
-          <Card title="Shot zones">
-            <Body>
-              {zones.totalShots} placed shots · {zones.totalRuns} runs
-            </Body>
-            {zones.zones
-              .filter((z) => z.shots)
-              .map((z) => (
-                <Body key={z.region.id}>
-                  {z.region.title}: {z.runs} runs from {z.shots} shots
-                </Body>
-              ))}
-          </Card>
           <Card title="Correct over bowler">
-            <Field
+            <NumberField
               label="Innings number"
               value={innings}
               onChangeText={setInnings}
             />
             <Field
               label="Over numbers, separated by commas"
+              keyboardType="numbers-and-punctuation"
               value={overs}
               onChangeText={setOvers}
             />

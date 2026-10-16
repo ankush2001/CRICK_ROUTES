@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Body, Button, Choices, Field } from "../../components/ui";
+import { Body, Choices, Field, NumberField, Toggle } from "../../components/ui";
 import type { HouseRules } from "@crick-routes/core/src/scoring/types";
 export interface RuleSettings {
   ballsPerOver: string;
@@ -38,7 +38,7 @@ export function MatchRules({
   const rules = (patch: Partial<HouseRules>) =>
     onChange({ ...value, houseRules: { ...value.houseRules, ...patch } });
   return (
-    <View>
+    <View style={{ gap: 12 }}>
       <Field
         label="Venue (optional)"
         value={value.venue}
@@ -47,7 +47,7 @@ export function MatchRules({
       {(
         ["ballsPerOver", "maxOversPerBowler", "wideRuns", "noBallRuns"] as const
       ).map((key, i) => (
-        <Field
+        <NumberField
           key={key}
           label={
             [
@@ -63,7 +63,9 @@ export function MatchRules({
       ))}
       {house && (
         <>
-          <Body>Custom house rules</Body>
+          <Body tone="primary" size="headline">
+            Custom house rules
+          </Body>
           {(
             [
               "lastManStanding",
@@ -72,13 +74,21 @@ export function MatchRules({
               "retiredCanReturn",
             ] as const
           ).map((key, i) => (
-            <Button
+            <Toggle
               key={key}
-              title={`${["Last batter stands alone", "Re-bowl no balls", "Free hit after a no-ball", "Retired batters may return"][i]}: ${value.houseRules[key] ? "On" : "Off"}`}
-              onPress={() => rules({ [key]: !value.houseRules[key] })}
+              label={
+                [
+                  "Last batter stands alone",
+                  "Re-bowl no balls",
+                  "Free hit after a no-ball",
+                  "Retired batters may return",
+                ][i]
+              }
+              value={!!value.houseRules[key]}
+              onValueChange={(on) => rules({ [key]: on })}
             />
           ))}
-          <Field
+          <NumberField
             label="Retire at runs (blank = no limit)"
             value={value.retireAt}
             onChangeText={(v) => set("retireAt", v)}

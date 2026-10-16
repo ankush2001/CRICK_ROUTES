@@ -77,16 +77,10 @@ export function CapturePanel({
     }
   }
   return (
-    <Card title="Record a session">
-      <Body>
-        Use a stable tripod, landscape framing and good light. Keep the batter’s
-        full body in view. For pitch length and ranged speed, record from behind
-        the bowler with both sets of stumps visible. This camera records silent
-        video; actual frame rate is read from the saved file.
-      </Body>
-      <Body>
-        Live speed measurement and 240 fps recording are not connected to this
-        Expo camera yet.
+    <Card title="Record with this phone">
+      <Body size="callout">
+        Records silent video. 240 fps and live speed aren’t connected to this
+        camera yet, so for ball speed record in the Camera app’s Slo-mo and import it.
       </Body>
       <ErrorText message={error} />
       {pending && (
@@ -105,6 +99,8 @@ export function CapturePanel({
       )}
       {!open ? (
         <Button
+          variant="primary"
+          icon="camera"
           title="Open camera"
           onPress={() => {
             void (async () => {
@@ -137,11 +133,13 @@ export function CapturePanel({
           <View>
             {recording ? (
               <Button
+                variant="destructive"
                 title="Stop and save recording"
                 onPress={() => camera.current?.stopRecording()}
               />
             ) : (
               <Button
+                variant="primary"
                 title="Start recording"
                 disabled={!ready || !!pending}
                 onPress={() => void record()}
@@ -149,6 +147,7 @@ export function CapturePanel({
             )}
           </View>
           <Button
+            variant="quiet"
             title="Close camera"
             disabled={recording}
             onPress={() => setOpen(false)}

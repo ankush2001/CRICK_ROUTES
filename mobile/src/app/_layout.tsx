@@ -1,11 +1,26 @@
 import { useEffect } from "react";
-import { AppState } from "react-native";
+import { AppState, Text } from "react-native";
 import { retryCloudSync } from "../data/cloudSync";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { colors } from "../design/tokens";
+import { useTheme } from "../design";
+import { Icon, type IconName } from "../components/Icon";
+import { tabs } from "../navigation";
+
+const hidden = [
+  "dismissals",
+  "live-capture",
+  "speed-gun",
+  "contacts",
+  "settings",
+  "share",
+  "cloud",
+  "first-match",
+] as const;
+
 export default function Layout() {
+  const t = useTheme();
   useEffect(() => {
     const retry = () => {
       void retryCloudSync().catch(() => {
@@ -20,29 +35,47 @@ export default function Layout() {
   }, []);
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={t.dark ? "light" : "dark"} />
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: colors.accent,
-          tabBarInactiveTintColor: colors.textSecondary,
-          tabBarStyle: { backgroundColor: colors.backgroundRaised },
-          tabBarLabelStyle: { fontSize: 13 },
-          tabBarIcon: () => null,
+          sceneStyle: { backgroundColor: t.color.background },
+          tabBarActiveTintColor: t.color.accent,
+          tabBarInactiveTintColor: t.color.textSecondary,
+          tabBarStyle: {
+            backgroundColor: t.color.backgroundRaised,
+            borderTopColor: t.color.stroke,
+          },
+          tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+          tabBarAllowFontScaling: true,
         }}
       >
-        <Tabs.Screen name="index" options={{ title: "Home" }} />
-        <Tabs.Screen name="analysis" options={{ title: "Analysis" }} />
-        <Tabs.Screen name="matches" options={{ title: "Matches" }} />
-        <Tabs.Screen name="teams" options={{ title: "Teams" }} />
-        <Tabs.Screen name="dismissals" options={{ href: null }} />
-        <Tabs.Screen name="live-capture" options={{ href: null }} />
-        <Tabs.Screen name="speed-gun" options={{ href: null }} />
-        <Tabs.Screen name="contacts" options={{ href: null }} />
-        <Tabs.Screen name="settings" options={{ href: null }} />
-        <Tabs.Screen name="share" options={{ href: null }} />
-        <Tabs.Screen name="cloud" options={{ href: null }} />
-        <Tabs.Screen name="me" options={{ title: "Me" }} />
+        {tabs.map((tab) => (
+          <Tabs.Screen
+            key={tab.route}
+            name={tab.route}
+            options={{
+              title: tab.title,
+              tabBarAccessibilityLabel: tab.title,
+              // Labels grow with text size but stop at 1.3x so "Analysis" never truncates (A11Y S2).
+              tabBarLabel: ({ color }) => (
+                <Text
+                  maxFontSizeMultiplier={1.3}
+                  numberOfLines={1}
+                  style={{ color: String(color), fontSize: 12, fontWeight: "600" }}
+                >
+                  {tab.title}
+                </Text>
+              ),
+              tabBarIcon: ({ color, focused }) => (
+                <Icon name={tab.icon as IconName} color={String(color)} filled={focused} size={26} />
+              ),
+            }}
+          />
+        ))}
+        {hidden.map((name) => (
+          <Tabs.Screen key={name} name={name} options={{ href: null }} />
+        ))}
       </Tabs>
     </SafeAreaProvider>
   );

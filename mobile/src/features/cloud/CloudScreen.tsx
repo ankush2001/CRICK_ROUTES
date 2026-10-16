@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Share, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import {
   Body,
   Button,
@@ -8,6 +8,8 @@ import {
   ErrorText,
   Field,
   Screen,
+  EmptyState,
+  ListRow,
 } from "../../components/ui";
 import { database } from "../../data/database";
 import { publicScore } from "../../data/cloudScore";
@@ -187,23 +189,29 @@ export default function CloudScreen() {
       );
   }
   return (
-    <Screen title="Cloud & following">
+    <Screen title="Cloud & following" eyebrow="Optional">
+      <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => router.back()} />
       <ErrorText message={error} />
-      <Card title="Your data, on your phone">
-        <Body>
-          {cloudConfigured()
-            ? identityLabel
-            : "This build is local-only. Cloud sign-in and live following become available after Firebase is configured in a development build."}
-        </Body>
-        <Body>
-          Upload is optional. Player names in live links use initials; videos
-          stay on this phone. A connection is needed to send pending changes.
-        </Body>
-      </Card>
+      {cloudConfigured() ? (
+        <Card title="Your data, on your phone">
+          <Body size="callout">{identityLabel}</Body>
+          <Body size="caption">
+            Uploading is optional. Live links show players by initials, and videos
+            never leave this phone. Pending changes send when you&apos;re online.
+          </Body>
+        </Card>
+      ) : (
+        <EmptyState
+          art="cloud"
+          title="Cloud isn't set up in this build"
+          message="Everything works on this phone. Cloud backup and live links arrive once the cloud is switched on for the app."
+        />
+      )}
       {cloudConfigured() && (
         <>
           <Card title="Sync & collaboration">
             <Button
+              icon="reload"
               title="Refresh cloud matches"
               disabled={busy}
               onPress={() =>
@@ -216,7 +224,9 @@ export default function CloudScreen() {
               }
             />
             <Button
-              title="Back up roster & profile"
+              variant="primary"
+              icon="shield"
+              title="Back up teams & profile"
               disabled={busy}
               onPress={() =>
                 run(async () => {
@@ -230,7 +240,7 @@ export default function CloudScreen() {
               }
             />
             <Button
-              title="Restore missing cloud players & teams"
+              title="Restore teams & players from the cloud"
               disabled={busy}
               onPress={() =>
                 run(async () => {
@@ -379,7 +389,8 @@ export default function CloudScreen() {
                 {r && r.status === "synced" && (
                   <>
                     <Button
-                      title="Share 6-day live link"
+                      icon="share"
+                      title="Share a live link (6 days)"
                       disabled={busy}
                       onPress={() =>
                         run(async () => {
@@ -392,7 +403,8 @@ export default function CloudScreen() {
                       }
                     />
                     <Button
-                      title="Turn off live link"
+                      variant="destructive"
+                      title="Turn off the live link"
                       disabled={busy}
                       onPress={() =>
                         run(async () => {
@@ -429,8 +441,9 @@ export default function CloudScreen() {
               onChangeText={setId}
             />
             <Button
+              variant="primary"
               title="Follow"
-              disabled={busy}
+              disabled={busy || !id.trim()}
               onPress={() =>
                 run(async () => {
                   const clean = parseFollowID(id),
@@ -442,16 +455,19 @@ export default function CloudScreen() {
               }
             />
             {following.map((f) => (
-              <View key={f.id}>
-                <Button
+              <View key={f.id} style={{ gap: 4 }}>
+                <ListRow
+                  icon="ball"
                   title={f.title}
+                  caption={watch === f.id ? "Showing below" : "Tap to see the score"}
                   onPress={() => {
                     setLive(null);
                     setWatch(f.id);
                   }}
                 />
                 <Button
-                  title="Remove from following"
+                  variant="quiet"
+                  title="Stop following"
                   onPress={() =>
                     run(async () => {
                       await (await database()).sync.unfollow(f.id);
@@ -477,34 +493,33 @@ function LiveScore({ data }: { data: Fields }) {
       </Body>
       {score.ready && (
         <>
-          <Body>
-            Batting: {score.striker} / {score.nonStriker} · Bowling:{" "}
-            {score.bowler}
+          <Body tone="primary">
+            {`Batting: ${score.striker} and ${score.nonStriker} · Bowling: ${score.bowler}`}
           </Body>
-          <Body>This over: {score.thisOver || "—"}</Body>
+          <Body>{`This over: ${score.thisOver || "no balls yet"}`}</Body>
           {score.innings.map((i, n) => (
             <Card
               key={n}
               title={`${i.team}: ${i.runs}/${i.wickets} (${i.overs})`}
             >
-              <Body>Batting</Body>
+              <Body size="caption">Batting</Body>
               {i.batters.map((b, n) => (
-                <Body key={n}>
-                  {b.name}: {b.runs} ({b.balls}) · {b.dismissal}
+                <Body key={n} tone="primary" size="callout">
+                  {`${b.name}: ${b.runs} off ${b.balls}${b.dismissal ? ` · ${b.dismissal}` : ""}`}
                 </Body>
               ))}
-              <Body>Bowling · overs / maidens / runs / wickets</Body>
+              <Body size="caption">Bowling</Body>
               {i.bowlers.map((b, n) => (
-                <Body key={n}>
-                  {b.name}: {b.overs} / {b.maidens} / {b.runs} / {b.wickets}
+                <Body key={n} tone="primary" size="callout">
+                  {`${b.name}: ${b.overs} overs, ${b.maidens} maidens, ${b.runs} runs, ${b.wickets} wickets`}
                 </Body>
               ))}
             </Card>
           ))}
         </>
       )}
-      <Body>
-        Link expires {new Date(Number(data.expiresAt)).toLocaleString()}
+      <Body size="caption">
+        {`Link expires ${new Date(Number(data.expiresAt)).toLocaleString()}`}
       </Body>
     </Card>
   );

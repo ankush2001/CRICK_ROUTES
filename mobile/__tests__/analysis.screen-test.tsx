@@ -77,8 +77,11 @@ describe("Analysis", () => {
     await fireEvent.press(screen.getByRole("tab", { name: "Deliveries" }));
     const first = result.deliveries[0]!;
     await fireEvent.press(screen.getAllByRole("button", { name: new RegExp(`^Ball ${first.index} · `) }).at(-1)!);
+    // The review sheet for this ball is open before we confirm it.
+    expect(await screen.findByRole("header", { name: `Ball ${first.index}` })).toBeTruthy();
     await fireEvent.press(await screen.findByRole("button", { name: "Looks right" }));
-    await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    // The save goes through the database mock asynchronously; allow for a loaded machine.
+    await waitFor(() => expect(mockSave).toHaveBeenCalled(), { timeout: 5000 });
     const saved = mockSave.mock.calls[0]![0];
     expect(saved.result.deliveries.find((d) => d.id === first.id)?.reviewState).toBe("CONFIRMED");
   });

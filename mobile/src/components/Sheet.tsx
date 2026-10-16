@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
-import { Modal, ScrollView, Text, View } from "react-native";
+import { useRef, type ReactNode } from "react";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, View } from "react-native";
 import { useTheme } from "../design";
 import { IconButton } from "./ui";
+import { KeyboardReveal, useKeepFocusedFieldVisible } from "./keyboard";
 
 /**
  * A page sheet over the current screen (review a ball, a drill, a guide). It is a real modal,
@@ -22,6 +23,8 @@ export function Sheet({
   footer?: ReactNode;
 }) {
   const t = useTheme();
+  const scroll = useRef<ScrollView>(null);
+  const reveal = useKeepFocusedFieldVisible(scroll);
   return (
     <Modal
       visible={visible}
@@ -29,7 +32,12 @@ export function Sheet({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View style={{ flex: 1, backgroundColor: t.color.backgroundRaised }}>
+      {/* The sheet shrinks above the keyboard so its fields and its Save stay visible. */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={{ flex: 1, backgroundColor: t.color.backgroundRaised }}
+      >
+      <KeyboardReveal.Provider value={reveal}>
         <View
           style={{ flexDirection: "row", alignItems: "center", padding: t.space.m, gap: t.space.s }}
         >
@@ -42,6 +50,7 @@ export function Sheet({
           <IconButton icon="close" label="Close" onPress={onClose} />
         </View>
         <ScrollView
+          ref={scroll}
           contentContainerStyle={{
             padding: t.space.m,
             paddingTop: 0,
@@ -64,7 +73,8 @@ export function Sheet({
             {footer}
           </View>
         )}
-      </View>
+      </KeyboardReveal.Provider>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

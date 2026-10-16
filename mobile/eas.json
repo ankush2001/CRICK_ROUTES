@@ -1,22 +1,38 @@
 {
-  "cli": { "appVersionSource": "local" },
+  "cli": {
+    "appVersionSource": "local"
+  },
   "build": {
-    "base": { "node": "24.19.0", "pnpm": "11.25.0" },
+    "base": {
+      "node": "24.19.0",
+      "pnpm": "11.25.0"
+    },
     "development": {
       "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "development"
     },
     "development-simulator": {
       "extends": "development",
-      "ios": { "simulator": true }
+      "ios": {
+        "simulator": true
+      }
     },
     "preview": {
       "extends": "base",
       "distribution": "internal",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "preview"
     },
-    "production": { "extends": "base" }
+    "production": {
+      "extends": "base",
+      "channel": "production"
+    }
   }
 }

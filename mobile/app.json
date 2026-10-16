@@ -38,6 +38,18 @@
         "projectId": "439815c7-ea22-4d16-ab77-3591533d1f6d"
       }
     },
-    "owner": "ankush2026"
+    "owner": "ankush2026",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/439815c7-ea22-4d16-ab77-3591533d1f6d",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "preview"
+      }
+    }
   }
 }

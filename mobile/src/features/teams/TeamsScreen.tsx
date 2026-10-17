@@ -25,9 +25,11 @@ import {
   StatBlock,
   Row,
   EmptyState,
+  wholeWords,
 } from "../../components/ui";
 import { useTheme, withAlpha, plural } from "../../design";
 import { PlayerEditorSheet, TeamEditorSheet } from "./TeamEditor";
+import { announce } from "../../components/a11y";
 import { nextColour } from "./teamEditing";
 
 const initials = (name: string) =>
@@ -54,7 +56,7 @@ function Initials({ name, color }: { name: string; color?: string }) {
         borderColor: color ?? t.color.strokeStrong,
       }}
     >
-      <Text style={[t.type.headline, { color: t.color.textPrimary }]}>{initials(name)}</Text>
+      <Text {...wholeWords} style={[t.type.headline, { color: t.color.textPrimary }]}>{initials(name)}</Text>
     </View>
   );
 }
@@ -75,6 +77,7 @@ export default function TeamsScreen() {
   const [roster, setRoster] = useState<Roster | null>(null),
     [matches, setMatches] = useState<StoredMatch[]>([]),
     [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [team, setTeam] = useState<ScoringTeam | null>(null),
     [player, setPlayer] = useState<ScoringPlayer | null>(null),
@@ -104,15 +107,19 @@ export default function TeamsScreen() {
     };
   }, []);
   useFocusEffect(refresh);
-  async function save(next: Roster) {
+  /** Saves the roster; `done` is the confirmation shown and spoken afterwards (panel #8). */
+  async function save(next: Roster, done = "Saved.") {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    setNotice("");
     try {
       setRoster(await (await database()).roster.save(next));
       setTeam(null);
       setPlayer(null);
       setError("");
+      setNotice(done);
+      announce(done);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to save roster.");
     } finally {
@@ -159,6 +166,11 @@ export default function TeamsScreen() {
     >
       {/* While a team or player is open, the error shows in its sheet, next to Save. */}
       <ErrorText message={team || player ? "" : error} />
+      {!!notice && !team && !player && (
+        <Body tone="primary" size="callout">
+          {notice}
+        </Body>
+      )}
       {roster && team && (
         <TeamEditorSheet
           key={team.id}
@@ -176,14 +188,14 @@ export default function TeamsScreen() {
             void save({
               ...roster,
               teams: [...roster.teams.filter((t) => t.id !== next.id), next],
-            })
+            }, `Saved ${next.name}.`)
           }
           onShare={(t) => {
             setTeam(null);
             router.push({ pathname: "/share", params: { teamId: t.id } });
           }}
           onDelete={(t) =>
-            void save({ ...roster, teams: roster.teams.filter((x) => x.id !== t.id) })
+            void save({ ...roster, teams: roster.teams.filter((x) => x.id !== t.id) }, `Deleted ${t.name}.`)
           }
         />
       )}
@@ -212,7 +224,7 @@ export default function TeamsScreen() {
                     : [...t.playerIDs, next.id]
                   : t.playerIDs.filter((id) => id !== next.id),
               })),
-            })
+            }, `Saved ${next.name}.`)
           }
           onDelete={(gone) =>
             void save({
@@ -222,7 +234,7 @@ export default function TeamsScreen() {
                 ...t,
                 playerIDs: t.playerIDs.filter((id) => id !== gone.id),
               })),
-            })
+            }, `Deleted ${gone.name}.`)
           }
         />
       )}
@@ -428,7 +440,7 @@ export default function TeamsScreen() {
 function RankNumeral({ rank }: { rank: number }) {
   const t = useTheme();
   return (
-    <Text style={[t.type.number, { width: 32, textAlign: "center", color: t.color.textSecondary }]}>
+    <Text {...wholeWords} style={[t.type.number, { width: 32, textAlign: "center", color: t.color.textSecondary }]}>
       {rank}
     </Text>
   );
@@ -436,5 +448,5 @@ function RankNumeral({ rank }: { rank: number }) {
 
 function RunsValue({ value }: { value: number }) {
   const t = useTheme();
-  return <Text style={[t.type.number, { color: t.color.textPrimary }]}>{value}</Text>;
+  return <Text {...wholeWords} style={[t.type.number, { color: t.color.textPrimary }]}>{value}</Text>;
 }

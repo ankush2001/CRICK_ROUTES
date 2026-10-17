@@ -165,7 +165,8 @@ export default function MeScreen() {
           variant={book?.accounts.length ? "secondary" : "primary"}
           icon="plus"
           title="Create local profile"
-          disabled={busy || !name.trim()}
+          loading={busy}
+            disabled={!name.trim()}
           onPress={() =>
             void run(async () => {
               await signOutCloud();
@@ -435,7 +436,7 @@ export default function MeScreen() {
         <Button
           icon="share"
           title="Export portable backup"
-          disabled={busy}
+          loading={busy}
           onPress={() =>
             void run(async () => {
               await shareJSON(
@@ -456,7 +457,7 @@ export default function MeScreen() {
           }
           icon="shield"
           title="Keep a backup on this phone"
-          disabled={busy}
+          loading={busy}
           onPress={() =>
             void run(async () => {
               const db = await database();

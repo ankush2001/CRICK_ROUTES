@@ -228,7 +228,7 @@ export default function CloudScreen() {
               variant="primary"
               icon="shield"
               title="Back up teams & profile"
-              disabled={busy}
+              loading={busy}
               onPress={() =>
                 run(async () => {
                   const identity = await cloudIdentity(),
@@ -444,7 +444,8 @@ export default function CloudScreen() {
             <Button
               variant="primary"
               title="Follow"
-              disabled={busy || !id.trim()}
+              loading={busy}
+            disabled={!id.trim()}
               onPress={() =>
                 run(async () => {
                   const clean = parseFollowID(id),

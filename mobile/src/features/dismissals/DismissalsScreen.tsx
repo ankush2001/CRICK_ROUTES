@@ -371,7 +371,7 @@ export default function DismissalsScreen() {
           <Button
             variant="primary"
             title="Save linked clips"
-            disabled={busy}
+            loading={busy}
             onPress={() =>
               void run(async (current) => {
                 await (

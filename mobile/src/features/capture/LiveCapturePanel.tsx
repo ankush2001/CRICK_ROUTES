@@ -25,6 +25,7 @@ import {
   ErrorText,
   Toggle,
   useScreenReader,
+  wholeWords,
 } from "../../components/ui";
 import { calibrationFromTaps, fitVideoPoint, tapLabels } from "./captureTiming";
 import {
@@ -391,7 +392,7 @@ export function LiveCapturePanel({
                     backgroundColor: floodlit.accent,
                   }}
                 >
-                  <Text allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
+                  <Text {...wholeWords} allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
                     {i + 1}
                   </Text>
                 </View>

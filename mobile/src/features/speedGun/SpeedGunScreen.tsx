@@ -11,6 +11,7 @@ import {
   EmptyState,
   ListRow,
   Tag,
+  wholeWords,
 } from "../../components/ui";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import type { ConfidenceLevel } from "../../components/confidence";
@@ -199,7 +200,8 @@ export default function SpeedGunScreen() {
             <Button
               variant="primary"
               title="Save spell"
-              disabled={busy || !bowlerId}
+              loading={busy}
+            disabled={!bowlerId}
               onPress={() =>
                 run(async () => {
                   const id = `speed_${source.id}_${bowlerId}`,
@@ -324,6 +326,7 @@ export function SpellSummary({ spell }: { spell: SpeedSpell }) {
     <>
       <Card title={spell.bowlerName ?? "Spell summary"}>
         <Text
+        {...wholeWords}
           accessibilityLabel={
             last?.speed
               ? `${speedSpoken(last.speed)}. Beta estimate.`

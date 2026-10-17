@@ -9,6 +9,7 @@ const result = decodeAnalysis(sample);
 const mockSession = { id: "s1", revision: 1, title: "Nets · 12 Oct", result };
 const mockSave = jest.fn(async (s: typeof mockSession) => ({ ...s, revision: s.revision + 1 }));
 let mockParams: Record<string, string> = {};
+let mockList: (typeof mockSession)[] = [];
 
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
@@ -30,7 +31,15 @@ jest.mock("expo-media-library", () => ({
 jest.mock("../src/data/auth", () => ({ auth: { get: async () => ({ currentId: null, accounts: [] }) } }));
 jest.mock("../src/data/database", () => ({
   database: async () => ({
-    sessions: { list: async () => [mockSession], save: (s: typeof mockSession) => mockSave(s) },
+    sessions: {
+      list: async () => mockList,
+      save: (s: typeof mockSession) => mockSave(s),
+      importResult: async (r: typeof result) => {
+        const imported = { id: r.sessionId, revision: 1, title: "NETS · 10/12/2026", result: r };
+        mockList = [imported];
+        return imported;
+      },
+    },
     preferences: { get: async () => ({ defaultHand: "RIGHT", autoSavePhotos: false, haptics: true, sunlight: false }) },
     videoDrafts: { list: async () => [] },
     roster: { get: async () => ({ teams: [], players: [], revision: 0 }) },
@@ -40,6 +49,7 @@ jest.mock("../src/data/database", () => ({
 
 beforeEach(() => {
   mockParams = {};
+  mockList = [mockSession];
   mockSave.mockClear();
 });
 
@@ -97,5 +107,15 @@ describe("Analysis", () => {
     }
     await fireEvent.press(watch[0]!);
     expect(await screen.findByRole("button", { name: "Next ball" })).toBeTruthy();
+  });
+  it("opens the example session with visible feedback (panel #8)", async () => {
+    mockList = [];
+    await render(<AnalysisScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Try the example session" }));
+    // The example opens: the session view with its segments and the simulated tag.
+    expect(await screen.findByRole("tab", { name: "Pitch map" })).toBeTruthy();
+    expect(screen.getByLabelText("Simulated analysis. Not based on your real batting.")).toBeTruthy();
+    // Its old automatic title reads as words.
+    expect(screen.getByText(/^Nets · /)).toBeTruthy();
   });
 });

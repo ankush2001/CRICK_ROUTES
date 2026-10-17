@@ -12,6 +12,7 @@ import {
   ErrorText,
   Field,
   useScreenReader,
+  wholeWords,
 } from "../../components/ui";
 import { StripProgress } from "../../components/Strip";
 
@@ -388,7 +389,7 @@ function AnalysisSetupSession({
                       borderColor: floodlit.onAccent,
                     }}
                   >
-                    <Text allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
+                    <Text {...wholeWords} allowFontScaling={false} style={{ textAlign: "center", color: floodlit.onAccent }}>
                       {index + 1}
                     </Text>
                   </View>

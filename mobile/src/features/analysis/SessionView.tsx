@@ -24,6 +24,7 @@ import {
   Segmented,
   Tag,
   EmptyState,
+  wholeWords,
 } from "../../components/ui";
 import { Sheet } from "../../components/Sheet";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
@@ -118,6 +119,7 @@ export function SessionView({
         <View style={{ flexDirection: "row", alignItems: "center", gap: t.space.xs, padding: t.space.m, paddingBottom: t.space.xs }}>
           <IconButton icon="chevronLeft" label="All sessions" disabled={busy} onPress={onBack} />
           <Text
+        {...wholeWords}
             accessibilityRole="header"
             numberOfLines={2}
             style={[t.type.headline, { color: c.textPrimary, flex: 1, textAlign: "center" }]}
@@ -153,11 +155,11 @@ export function SessionView({
             onSelect={choose}
           />
           {reel ? (
-            <Row style={{ justifyContent: "space-between" }}>
-              <Text style={[t.type.caption, { color: c.textPrimary, fontWeight: "600", flexShrink: 1 }]}>
+            <Row stackWhenLarge style={{ justifyContent: "space-between" }}>
+              <Text {...wholeWords} style={[t.type.caption, { color: c.textPrimary, fontWeight: "600", flexShrink: 1 }]}>
                 {`${reel.title} · ball ${Math.max(1, reel.ids.indexOf(selected ?? "") + 1)} of ${reel.ids.length}`}
               </Text>
-              <Row>
+              <Row stackWhenLarge>
                 <Button
                   title="Next ball"
                   disabled={reel.ids.indexOf(selected ?? "") >= reel.ids.length - 1}
@@ -167,8 +169,8 @@ export function SessionView({
               </Row>
             </Row>
           ) : current ? (
-            <Row style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
-              <Text numberOfLines={2} style={[t.type.caption, { color: c.textPrimary, flex: 1 }]}>
+            <Row stackWhenLarge style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+              <Text {...wholeWords} numberOfLines={2} style={[t.type.caption, { color: c.textPrimary, flex: 1 }]}>
                 {deliverySummary(current)}
               </Text>
               <Button title="Review" onPress={() => openReview(current.id)} />
@@ -405,7 +407,7 @@ function BallStrip({
             }}
           >
             <ContactMarker kind={contactKind(d.contact?.quality?.value)} low={d.overallConfidence < 0.6} size={14} />
-            <Text style={[t.type.caption, { color: c.textPrimary, fontWeight: "700" }]}>{d.index}</Text>
+            <Text {...wholeWords} style={[t.type.caption, { color: c.textPrimary, fontWeight: "700" }]}>{d.index}</Text>
           </Pressable>
         );
       })}
@@ -510,14 +512,14 @@ function SkillCard({
       {measured ? (
         <>
           <Row style={{ alignItems: "baseline" }}>
-            <Text maxFontSizeMultiplier={1.3} style={[t.type.display, { color: t.color.textPrimary }]}>
+            <Text {...wholeWords} maxFontSizeMultiplier={1.3} style={[t.type.display, { color: t.color.textPrimary }]}>
               {m.score === null
                 ? m.distribution?.[0]
                   ? `${m.distribution[0].percent}%`
                   : "—"
                 : `${m.score}`}
             </Text>
-            <Text style={[t.type.callout, { color: t.color.textSecondary }]}>
+            <Text {...wholeWords} style={[t.type.callout, { color: t.color.textSecondary }]}>
               {m.score === null ? words(m.distribution?.[0]?.direction) : "out of 100"}
             </Text>
           </Row>

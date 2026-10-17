@@ -15,6 +15,7 @@ import {
   Tag,
   Row,
   MicroLabel,
+  wholeWords,
 } from "../../components/ui";
 import { BallGlyph } from "../../components/BallGlyph";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
@@ -85,7 +86,10 @@ export default function HomeScreen() {
       };
     }, []),
   );
-  const active = matches.filter((m) => !replay(m.match).result);
+  // Each unfinished match once, even if storage returns it twice (panel #6).
+  const active = [...new Map(matches.map((m) => [m.match.config.id, m])).values()].filter(
+    (m) => !replay(m.match).result,
+  );
   const link = netsMiddle(
     sessions,
     matches.map((m) => m.match),
@@ -125,7 +129,7 @@ export default function HomeScreen() {
         </Card>
       )}
       {link && <NetsMiddleCard link={link} />}
-      <Row gap={t.space.s} style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
+      <Row testID="home.tiles" gap={t.space.s} stackWhenLarge style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
         <Tile
           icon="matches"
           title="Score a match"
@@ -234,8 +238,8 @@ function Tile({
         <Icon name={icon} color={fg} size={24} />
       </View>
       <View style={{ gap: 2 }}>
-        <Text style={[t.type.headline, { color: fg }]}>{title}</Text>
-        <Text style={[t.type.caption, { color: primary ? fg : c.textSecondary }]}>
+        <Text {...wholeWords} style={[t.type.headline, { color: fg }]}>{title}</Text>
+        <Text {...wholeWords} style={[t.type.caption, { color: primary ? fg : c.textSecondary }]}>
           {caption}
         </Text>
       </View>
@@ -262,23 +266,23 @@ function LiveMatchCard({ stored, primary }: { stored: StoredMatch; primary: bool
     <Card>
       <Row style={{ justifyContent: "space-between" }}>
         <Tag kind="live" text="Live match" />
-        <Text style={[t.type.caption, { color: c.textSecondary }]}>
+        <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary }]}>
           {shortDate(m.config.date)}
         </Text>
       </Row>
-      <Text accessibilityRole="header" style={[t.type.headline, { color: c.textPrimary }]}>
+      <Text {...wholeWords} accessibilityRole="header" style={[t.type.headline, { color: c.textPrimary }]}>
         {title}
       </Text>
       <View accessible accessibilityLabel={spoken} style={{ gap: t.space.xs }}>
         {inn ? (
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: t.space.xs, flexWrap: "wrap" }}>
-            <Text style={[t.type.caption, { color: c.textSecondary, fontWeight: "600" }]}>
+            <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary, fontWeight: "600" }]}>
               {batting?.shortName}
             </Text>
-            <Text maxFontSizeMultiplier={1.3} style={[t.type.display, { color: c.textPrimary }]}>
+            <Text {...wholeWords} maxFontSizeMultiplier={1.3} style={[t.type.display, { color: c.textPrimary }]}>
               {inn.runs}/{inn.wickets}
             </Text>
-            <Text style={[t.type.number, { color: c.textSecondary }]}>({inn.oversText})</Text>
+            <Text {...wholeWords} style={[t.type.number, { color: c.textSecondary }]}>({inn.oversText})</Text>
           </View>
         ) : (
           <Body>Awaiting toss</Body>
@@ -349,7 +353,7 @@ function NetsMiddleCard({ link }: { link: NetsMiddle }) {
             <MicroLabel>From the nets</MicroLabel>
             {link.nets ? (
               <>
-                <Text style={[t.type.headline, { color: c.textPrimary }]}>{link.nets.title}</Text>
+                <Text {...wholeWords} style={[t.type.headline, { color: c.textPrimary }]}>{link.nets.title}</Text>
                 <ConfidenceBadge
                   level={link.nets.confidence.toLowerCase() as ConfidenceLevel}
                   sampleSize={link.nets.sampleSize}
@@ -369,7 +373,7 @@ function NetsMiddleCard({ link }: { link: NetsMiddle }) {
           <>
             <MicroLabel>In matches</MicroLabel>
             {link.middle ? (
-              <Text style={[t.type.headline, { color: c.textPrimary }]}>
+              <Text {...wholeWords} style={[t.type.headline, { color: c.textPrimary }]}>
                 {link.middle.of < 3
                   ? // Too few dismissals to call it a pattern (Maya, nice-to-have).
                     `Last out: ${link.middle.last} (${link.middle.of} ${link.middle.of === 1 ? "dismissal" : "dismissals"} so far)`

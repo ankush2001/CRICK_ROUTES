@@ -105,7 +105,8 @@ export default function ContactsScreen() {
           <Button
             variant="primary"
             title="Save number"
-            disabled={busy || !player || !phone.trim()}
+            loading={busy}
+            disabled={!player || !phone.trim()}
             onPress={() =>
               run(async (id) => {
                 await contacts.set(id, player, phone);

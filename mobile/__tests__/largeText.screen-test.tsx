@@ -1,9 +1,11 @@
 import React from "react";
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { renderRouter } from "expo-router/testing-library";
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, fireEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import Layout from "../src/app/_layout";
+import { Toggle } from "../src/components/ui";
+import { FieldCanvas } from "../src/components/FieldMap";
 import HomeScreen from "../src/features/home/HomeScreen";
 import TeamsScreen from "../src/features/teams/TeamsScreen";
 import { createMatch } from "../src/features/matches/matchSetup";
@@ -144,5 +146,27 @@ describe("largest text sizes (panel #4)", () => {
     mockFontScale = 3;
     await view.rerender(<HomeScreen />);
     expect(flat()?.flexDirection).toBe("column");
+  });
+});
+
+describe("whole-row switches and field labels", () => {
+  it("toggles when the row's words are tapped, not only the switch (panel #9)", async () => {
+    const changes: boolean[] = [];
+    await render(<Toggle label="Sunlight mode" value={false} onValueChange={(v) => changes.push(v)} />);
+    await fireEvent.press(screen.getByText("Sunlight mode", { includeHiddenElements: true }));
+    expect(changes).toEqual([true]);
+    // VoiceOver still finds exactly one switch with the name.
+    expect(screen.getAllByLabelText("Sunlight mode")).toHaveLength(1);
+  });
+  it("scales region labels, and hides them at the largest sizes where the region list carries them", async () => {
+    mockFontScale = 1.5;
+    // SVG text isn't a host <Text>, so look at the rendered tree.
+    const view = await render(<FieldCanvas width={300} />);
+    const tree = () => JSON.stringify(view.toJSON());
+    expect(tree()).toContain("Cover");
+    expect(tree()).toMatch(/"fontSize":"?17/); // 11 pt x 1.5
+    mockFontScale = 3;
+    await view.rerender(<FieldCanvas width={300} />);
+    expect(tree()).not.toContain("Cover");
   });
 });

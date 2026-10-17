@@ -584,14 +584,20 @@ export function Toggle({
   caption?: string;
 }) {
   const t = useTheme();
+  // The whole row toggles, not just the switch (panel #9: the Sunlight switch answered on half
+  // its row). The Switch stays the one accessible element, so VoiceOver reads it once.
   return (
-    <View
-      style={{
+    <Pressable
+      accessible={false}
+      disabled={disabled}
+      onPress={() => onValueChange(!value)}
+      style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: t.space.s,
         minHeight: target.min,
-      }}
+        opacity: pressed && !disabled ? 0.8 : 1,
+      })}
     >
       <View style={{ flex: 1, gap: 2 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <Text style={[t.type.body, { color: t.color.textPrimary }]}>{label}</Text>
@@ -609,7 +615,7 @@ export function Toggle({
         thumbColor={t.dark && value ? t.color.onAccent : undefined}
         ios_backgroundColor={t.color.strokeStrong}
       />
-    </View>
+    </Pressable>
   );
 }
 

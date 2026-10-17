@@ -327,6 +327,34 @@ deliveries will be example data.
   import by hand. Analyse goes to the session setup (pitch map preselected), then the check.
 - Brand names describe compatibility only; SF Symbols, no camera makers' logos or photos.
 
+## Junior privacy and labels (cycle 4e, panel #10)
+
+- **Junior (under 18):** a whole-row toggle in the player editor, captioned "Shares, PDFs and
+  follow links show initials only." The profile shows a neutral *Junior · initials on shares* tag
+  and the player row says *Junior*. The flag lives on this phone only (`mobile_junior_players`):
+  not in backups, sync or the match itself. A deleted player keeps the flag, because their past
+  scorecards still name them.
+- **What "initials" means:** `initialsOf` in `mobile/src/data/privacy.ts`: the first letter of
+  up to three words, accents stripped, digits and emoji dropped ("Seán O'Brien" → "S O").
+- **Every share on the Share screen** (QR code, share code for a match, team or handover, the
+  exported file, CSV, PDF) shows juniors by initials. `shareScorecard` privatises every PDF itself;
+  other match exports call `shareableMatch(match)` once, right before building output. If the
+  junior list can't be read, nothing is shared (fail closed). Portable backups keep full names:
+  they restore your own data.
+- **Practice clips:** opening a junior's session asks first ("Open a junior's practice clip?")
+  unless the current profile is that junior's. Once per visit.
+- **Follow links:** next to *Share a live link*, one plain paragraph says who can follow (anyone
+  with the link, no sign-in, 6 days or until turned off) and what they see (score, team names,
+  date, venue, every player by initials). It's the `followAudience` string; a test ties it to
+  `syncProtocol.lineup()`. Change both together.
+- **Header icons get a word:** `IconButton` takes `text` (one word: *Import*, *More*, *Reload*,
+  *Settings*) and `hint`. Above the large-text cap there's no room, so it falls back to a round
+  icon with its spoken label and hint.
+- **Not colour alone:** team rows show the short name in the ring; player rows name the team's
+  short name next to the ring colour; the live badge says *LIVE MATCH*.
+- **Photos scan:** the Camera Link card says what it reads (name, date and length of new videos,
+  up to 200 at a time, on the phone) before the toggle asks for access.
+
 ## Brand mark and opening
 
 Founder's picks, 2026-10-03: icon **2 · The Strip** and opening **C · Thumb-first** (following light

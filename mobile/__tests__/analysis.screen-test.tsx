@@ -14,6 +14,7 @@ const mockSession: { id: string; revision: number; title: string; result: typeof
   result,
 };
 const mockJuniors = new Set<string>();
+const mockRequestPhotos = jest.fn(async () => ({ granted: false, canAskAgain: true }));
 const mockSave = jest.fn(async (s: typeof mockSession) => ({ ...s, revision: s.revision + 1 }));
 let mockParams: Record<string, string> = {};
 let mockList: (typeof mockSession)[] = [];
@@ -33,7 +34,7 @@ jest.mock("expo-media-library", () => ({
   AssetField: {},
   MediaType: { VIDEO: "video" },
   getPermissionsAsync: async () => ({ granted: false, canAskAgain: true }),
-  requestPermissionsAsync: async () => ({ granted: false, canAskAgain: true }),
+  requestPermissionsAsync: () => mockRequestPhotos(),
 }));
 jest.mock("../src/data/auth", () => ({ auth: { get: async () => ({ currentId: null, accounts: [] }) } }));
 jest.mock("../src/data/database", () => ({
@@ -165,5 +166,16 @@ describe("a junior's practice clip on a shared phone (panel #10)", () => {
     expect(await screen.findByRole("tab", { name: "Pitch map" })).toBeTruthy();
     expect(alert).not.toHaveBeenCalled();
     alert.mockRestore();
+  });
+});
+
+describe("the camera clip scan (panel #10)", () => {
+  it("says what it reads from Photos before it asks", async () => {
+    mockRequestPhotos.mockClear();
+    await render(<AnalysisScreen />);
+    expect(await screen.findByText(/reads only the name, date and length of videos/)).toBeTruthy();
+    expect(mockRequestPhotos).not.toHaveBeenCalled();
+    await fireEvent(screen.getByLabelText("Look for new camera clips"), "valueChange", true);
+    await waitFor(() => expect(mockRequestPhotos).toHaveBeenCalledTimes(1));
   });
 });

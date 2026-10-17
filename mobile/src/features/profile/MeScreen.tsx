@@ -1,3 +1,4 @@
+import { humanDate, humanDateLong, humanDateTime, plural } from "../../design";
 import { Directory, Paths } from "expo-file-system";
 import { contacts } from "../../data/cloudContactsNative";
 import { deleteOwnedVideo, shareJSON } from "../../data/portableFiles";
@@ -105,7 +106,7 @@ export default function MeScreen() {
     const db = await database(),
       outcome = await db.backups.restore(value);
     setNotice(
-      `Imported ${outcome.importedMatches} matches and ${outcome.importedSessions} sessions. ${outcome.conflicts.length} existing records kept because they differ.`,
+      `Imported ${plural(outcome.importedMatches, "match")} and ${plural(outcome.importedSessions, "session")}. ${outcome.conflicts.length ? `${plural(outcome.conflicts.length, "existing record")} kept because they differ.` : ""}`,
     );
     setBackups(await db.backups.list());
     setSessions(await db.sessions.list());
@@ -164,7 +165,8 @@ export default function MeScreen() {
           variant={book?.accounts.length ? "secondary" : "primary"}
           icon="plus"
           title="Create local profile"
-          disabled={busy || !name.trim()}
+          loading={busy}
+            disabled={!name.trim()}
           onPress={() =>
             void run(async () => {
               await signOutCloud();
@@ -390,11 +392,11 @@ export default function MeScreen() {
                       <View
                         key={i}
                         accessible
-                        accessibilityLabel={`${new Date(p.date).toLocaleDateString(undefined, { day: "numeric", month: "long" })}: ${p.score} out of 100, ${confidenceText(p.confidence.toLowerCase() as ConfidenceLevel, p.sampleSize).spoken}`}
+                        accessibilityLabel={`${humanDateLong(p.date)}: ${p.score} out of 100, ${confidenceText(p.confidence.toLowerCase() as ConfidenceLevel, p.sampleSize).spoken}`}
                         style={{ flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" }}
                       >
                         <Body size="callout" tone="primary" style={{ minWidth: 72 }}>
-                          {new Date(p.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                          {humanDate(p.date)}
                         </Body>
                         <Body size="headline" tone="primary">{`${p.score}/100`}</Body>
                         <ConfidenceBadge
@@ -434,7 +436,7 @@ export default function MeScreen() {
         <Button
           icon="share"
           title="Export portable backup"
-          disabled={busy}
+          loading={busy}
           onPress={() =>
             void run(async () => {
               await shareJSON(
@@ -455,7 +457,7 @@ export default function MeScreen() {
           }
           icon="shield"
           title="Keep a backup on this phone"
-          disabled={busy}
+          loading={busy}
           onPress={() =>
             void run(async () => {
               const db = await database();
@@ -478,7 +480,7 @@ export default function MeScreen() {
         {backups.map((b) => (
           <Button
             key={b.id}
-            title={`Restore ${new Date(b.createdAt).toLocaleString()} · ${b.reason}`}
+            title={`Restore ${humanDateTime(b.createdAt)} · ${b.reason}`}
             disabled={busy}
             onPress={() =>
               Alert.alert(

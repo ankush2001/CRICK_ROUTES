@@ -74,7 +74,7 @@ export function ReviewSheet({
               disabled={busy}
               onPress={() => review({ type: "confirm" })}
             />
-            <Row style={{ flexWrap: "nowrap" }}>
+            <Row stackWhenLarge style={{ flexWrap: "nowrap" }}>
               <View style={{ flex: 1 }}>
                 <Button icon="chevronLeft" title="Previous" disabled={!onPrevious} onPress={() => onPrevious?.()} />
               </View>

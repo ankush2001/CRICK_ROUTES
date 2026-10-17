@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
 import Svg, { ClipPath, Circle, Defs, Ellipse, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { shotRegion, shotRegions, viewAngle, type ShotDistance, type ShotPlacement } from "@crick-routes/core/src/scoring/shots";
-import { useTheme, withAlpha } from "../design";
+import { useFontScale, useTheme, withAlpha } from "../design";
 import { fieldGeometry, lineKind, lineWidth, placementWords, type FieldGeometry, type LineKind, type Point } from "./fieldGeometry";
 import type { WheelShot } from "./wagonWheelText";
 
@@ -48,7 +48,12 @@ export function FieldCanvas({
   labels?: boolean;
 }) {
   const t = useTheme(),
-    c = t.color;
+    c = t.color,
+    fontScale = useFontScale();
+  // Region labels grow with the text size; past 1.6x they'd overlap the rim, so they step
+  // aside and the named region list (the accessible path) carries them (4a-scoring note).
+  const labelSize = Math.round(11 * Math.min(Math.max(fontScale, 1), 1.6)),
+    showLabels = labels && fontScale <= 1.6;
   const g = fieldGeometry(width),
     { centre, a, b } = g;
   const rope = t.dark ? c.chalk : c.strokeStrong;
@@ -85,7 +90,7 @@ export function FieldCanvas({
       <Ellipse cx={centre.x} cy={centre.y} rx={a * 0.5} ry={b * 0.5} fill="none" stroke={withAlpha(rope, 0.7)} strokeWidth={1} strokeDasharray="4 4" />
       <Ellipse cx={centre.x} cy={centre.y} rx={a} ry={b} fill="none" stroke={rope} strokeWidth={2} />
       <Pitch g={g} />
-      {labels &&
+      {showLabels &&
         shotRegions.map((r) => {
           const p = g.point(viewAngle(r.centreAngle, hand), 0.8);
           const on = r.id === highlight;
@@ -93,8 +98,8 @@ export function FieldCanvas({
             <SvgText
               key={r.id}
               x={p.x}
-              y={p.y + 4}
-              fontSize={11}
+              y={p.y + labelSize / 3}
+              fontSize={labelSize}
               fontWeight={on ? "800" : "600"}
               fill={on ? c.textPrimary : c.textSecondary}
               textAnchor="middle"

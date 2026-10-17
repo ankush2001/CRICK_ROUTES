@@ -1,3 +1,4 @@
+import { plural } from "../../design";
 import { auth } from "../../data/auth";
 import { canScore } from "@crick-routes/core/src/scoring/access";
 import { receiveSharedMatch } from "../../data/shareAccess";
@@ -339,7 +340,7 @@ export default function ShareScreen() {
         <Card title="Review import" focusOnMount>
           <Body>
             {incoming.kind === "team"
-              ? `${incoming.team.name} · ${incoming.players.length} players`
+              ? `${incoming.team.name} · ${plural(incoming.players.length, "player")}`
               : `${incoming.match.teams.map((t) => t.name).join(" v ")} · ${incoming.match.events.length} scoring events`}
           </Body>
           {incoming.kind === "team" ? (

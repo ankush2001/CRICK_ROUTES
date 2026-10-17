@@ -1,3 +1,4 @@
+import { humanDateTime, plural } from "../../design";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Share, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -227,7 +228,7 @@ export default function CloudScreen() {
               variant="primary"
               icon="shield"
               title="Back up teams & profile"
-              disabled={busy}
+              loading={busy}
               onPress={() =>
                 run(async () => {
                   const identity = await cloudIdentity(),
@@ -443,7 +444,8 @@ export default function CloudScreen() {
             <Button
               variant="primary"
               title="Follow"
-              disabled={busy || !id.trim()}
+              loading={busy}
+            disabled={!id.trim()}
               onPress={() =>
                 run(async () => {
                   const clean = parseFollowID(id),
@@ -511,7 +513,7 @@ function LiveScore({ data }: { data: Fields }) {
               <Body size="caption">Bowling</Body>
               {i.bowlers.map((b, n) => (
                 <Body key={n} tone="primary" size="callout">
-                  {`${b.name}: ${b.overs} overs, ${b.maidens} maidens, ${b.runs} runs, ${b.wickets} wickets`}
+                  {`${b.name}: ${b.overs} overs, ${plural(Number(b.maidens), "maiden")}, ${plural(Number(b.runs), "run")}, ${plural(Number(b.wickets), "wicket")}`}
                 </Body>
               ))}
             </Card>
@@ -519,7 +521,7 @@ function LiveScore({ data }: { data: Fields }) {
         </>
       )}
       <Body size="caption">
-        {`Link expires ${new Date(Number(data.expiresAt)).toLocaleString()}`}
+        {`Link expires ${humanDateTime(Number(data.expiresAt))}`}
       </Body>
     </Card>
   );

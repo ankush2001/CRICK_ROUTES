@@ -12,6 +12,7 @@ import {
   IconButton,
   NumberField,
   Row,
+  wholeWords,
 } from "../../components/ui";
 import { StripProgress } from "../../components/Strip";
 import { announce } from "../../components/a11y";
@@ -99,8 +100,8 @@ export default function FirstMatchFlow() {
     <SafeAreaView edges={["top", "left", "right", "bottom"]} style={{ flex: 1, backgroundColor: c.background }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: t.space.s, padding: t.space.m, paddingBottom: t.space.xs }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[t.type.callout, { color: c.textSecondary }]}>{`Step ${step + 1} of 3`}</Text>
-          <Text accessibilityRole="header" style={[t.type.title, { color: c.textPrimary }]}>
+          <Text {...wholeWords} style={[t.type.callout, { color: c.textSecondary }]}>{`Step ${step + 1} of 3`}</Text>
+          <Text {...wholeWords} accessibilityRole="header" style={[t.type.title, { color: c.textPrimary }]}>
             Your first match
           </Text>
         </View>
@@ -188,7 +189,7 @@ export default function FirstMatchFlow() {
         ) : (
           <Button variant="primary" icon="play" title={busy ? "Saving…" : "Start match"} disabled={busy} onPress={() => void start()} />
         )}
-        <Row style={{ justifyContent: "space-between" }}>
+        <Row stackWhenLarge style={{ justifyContent: "space-between" }}>
           {step > 0 ? (
             <Button variant="quiet" icon="chevronLeft" title="Back" onPress={() => go(step - 1)} />
           ) : (

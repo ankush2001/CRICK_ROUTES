@@ -4,7 +4,7 @@ import { retryCloudSync } from "../data/cloudSync";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useTheme } from "../design";
+import { largeTextAt, useFontScale, useTheme } from "../design";
 import { Icon, type IconName } from "../components/Icon";
 import { tabs } from "../navigation";
 
@@ -21,6 +21,9 @@ const hidden = [
 
 export default function Layout() {
   const t = useTheme();
+  // Above the 1.3x cap the tab bar shows icons only (each keeps its spoken name), so labels
+  // never break mid-word ("Matc/hes", panel #4).
+  const iconsOnly = useFontScale() > largeTextAt;
   useEffect(() => {
     const retry = () => {
       void retryCloudSync().catch(() => {
@@ -48,6 +51,7 @@ export default function Layout() {
           },
           tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
           tabBarAllowFontScaling: true,
+          tabBarShowLabel: !iconsOnly,
         }}
       >
         {tabs.map((tab) => (
@@ -68,7 +72,7 @@ export default function Layout() {
                 </Text>
               ),
               tabBarIcon: ({ color, focused }) => (
-                <Icon name={tab.icon as IconName} color={String(color)} filled={focused} size={26} />
+                <Icon name={tab.icon as IconName} color={String(color)} filled={focused} size={iconsOnly ? 30 : 26} />
               ),
             }}
           />

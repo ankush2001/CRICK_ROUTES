@@ -1,3 +1,4 @@
+import { humanDate, humanDateTime, plural, sessionTitle } from "../../design";
 import { CameraLinkPanel } from "../cameraLink/CameraLinkPanel";
 import { auth } from "../../data/auth";
 import { saveVideoToPhotos } from "../../data/photoExport";
@@ -63,6 +64,8 @@ export default function AnalysisScreen() {
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [guide, setGuide] = useState(false),
+    [opening, setOpening] = useState(false),
+    [exampleError, setExampleError] = useState(""),
     [startAt, setStartAt] = useState<string | null>(null),
     [players, setPlayers] = useState<{ id: string; name: string }[]>([]);
   const lock = useRef(false);
@@ -130,6 +133,27 @@ export default function AnalysisScreen() {
     const linked = batterId ? await (await database()).sessions.save({ ...saved, batterId }) : saved;
     setSessions((rows) => [linked, ...rows]);
     setActive(linked);
+  }
+  /**
+   * Opens the example session with visible feedback (panel #8: three people tapped it and saw
+   * nothing). It shows progress on the button, reuses the example if it's already saved, and
+   * reports a failure next to the button instead of at the top of the screen.
+   */
+  async function openExample() {
+    if (opening) return;
+    setOpening(true);
+    setExampleError("");
+    try {
+      const saved = (await (await database()).sessions.list()).find((s) => s.id === sample.sessionId);
+      if (saved) setActive(saved);
+      else await importData(sample);
+    } catch (e) {
+      setExampleError(
+        `The example couldn't open. ${e instanceof Error ? e.message : "Please try again."}`,
+      );
+    } finally {
+      setOpening(false);
+    }
   }
   async function keepVideo(videoUri: string) {
     const draft = {
@@ -206,7 +230,7 @@ export default function AnalysisScreen() {
           key={d.id}
           icon="camera"
           title={d.id === pending?.id ? "This video" : "Recorded video"}
-          caption={new Date(d.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+          caption={humanDateTime(d.createdAt)}
           disabled={analyzing}
           onPress={() => setPending(d)}
         />
@@ -226,7 +250,7 @@ export default function AnalysisScreen() {
                 revision: 0,
                 ownerAccountId: pending.ownerAccountId,
                 batterId,
-                title: `${result.context.mode} · ${new Date(result.createdAt).toLocaleDateString()}`,
+                title: sessionTitle(`${result.context.mode} · `, result.context.mode, result.createdAt),
                 result,
                 videoUri: pending.videoUri,
               });
@@ -269,8 +293,8 @@ export default function AnalysisScreen() {
           <ListRow
             key={s.id}
             icon="ball"
-            title={s.title}
-            caption={`${new Date(s.result.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${s.result.deliveries.length} balls · ${statusWords[s.result.status] ?? ""}`}
+            title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
+            caption={`${humanDate(s.result.createdAt)} · ${plural(s.result.deliveries.length, "ball")} · ${statusWords[s.result.status] ?? ""}`}
             trailing={s.result.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
             onPress={() => setActive(s)}
           />
@@ -282,17 +306,13 @@ export default function AnalysisScreen() {
           message="Record or import a video above and your sessions will show here."
         >
           <Button
-            variant="quiet"
-            title="Try the example session"
-            disabled={busy}
-            onPress={() =>
-              void run(async () => {
-                const existing = sessions.find((s) => s.id === sample.sessionId);
-                if (existing) setActive(existing);
-                else await importData(sample);
-              })
-            }
+            icon="play"
+            title={opening ? "Opening the example…" : "Try the example session"}
+            accessibilityHint="Opens a made-up session so you can see what an analysis looks like"
+            disabled={opening}
+            onPress={() => void openExample()}
           />
+          <ErrorText message={exampleError} />
         </EmptyState>
       )}
       <SectionHeader title="Tools" />
@@ -323,9 +343,10 @@ export default function AnalysisScreen() {
       {sessions.length > 0 && !sessions.some((s) => s.id === sample.sessionId) && (
         <Button
           variant="quiet"
-          title="Open the example session"
-          disabled={busy}
-          onPress={() => void run(() => importData(sample))}
+          icon="play"
+          title={opening ? "Opening the example…" : "Open the example session"}
+          disabled={opening}
+          onPress={() => void openExample()}
         />
       )}
       <Sheet visible={guide} title="How to record" onClose={() => setGuide(false)}>

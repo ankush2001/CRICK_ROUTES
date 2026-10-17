@@ -11,6 +11,7 @@ import {
   EmptyState,
   ListRow,
   Tag,
+  wholeWords,
 } from "../../components/ui";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import type { ConfidenceLevel } from "../../components/confidence";
@@ -30,7 +31,7 @@ import {
 } from "@crick-routes/core/src/speedGun";
 import type { ScoringPlayer } from "@crick-routes/core/src/scoring/types";
 import type { SavedSpell } from "./repository";
-import { useTheme } from "../../design";
+import { useTheme, humanDate, humanDateTime, sessionTitle } from "../../design";
 export default function SpeedGunScreen() {
   const [sessions, setSessions] = useState<Session[]>([]),
     [saved, setSaved] = useState<SavedSpell[]>([]),
@@ -150,7 +151,7 @@ export default function SpeedGunScreen() {
           label="Analysed session"
           values={candidates.map((s) => ({
             id: s.id,
-            name: `${s.title} · ${new Date(s.result.createdAt).toLocaleDateString()}`,
+            name: `${sessionTitle(s.title, s.result.context.mode, s.result.createdAt)} · ${humanDate(s.result.createdAt)}`,
           }))}
           selected={sessionId}
           onSelect={(id) => {
@@ -199,7 +200,8 @@ export default function SpeedGunScreen() {
             <Button
               variant="primary"
               title="Save spell"
-              disabled={busy || !bowlerId}
+              loading={busy}
+            disabled={!bowlerId}
               onPress={() =>
                 run(async () => {
                   const id = `speed_${source.id}_${bowlerId}`,
@@ -245,7 +247,7 @@ export default function SpeedGunScreen() {
                 ?.result.context.bowlers.find((b) => b.id === s.bowlerId)?.name ??
               "Bowler"
             }
-            caption={`${new Date(s.recordedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${selected?.id === s.id ? " · Showing below" : ""}`}
+            caption={`${humanDateTime(s.recordedAt)}${selected?.id === s.id ? " · Showing below" : ""}`}
             onPress={() => setSelected(s)}
           />
         ))}
@@ -324,6 +326,7 @@ export function SpellSummary({ spell }: { spell: SpeedSpell }) {
     <>
       <Card title={spell.bowlerName ?? "Spell summary"}>
         <Text
+        {...wholeWords}
           accessibilityLabel={
             last?.speed
               ? `${speedSpoken(last.speed)}. Beta estimate.`

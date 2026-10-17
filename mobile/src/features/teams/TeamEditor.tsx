@@ -51,7 +51,7 @@ export function TeamEditorSheet({
       footer={
         <>
           <ErrorText message={error} />
-          <Button variant="primary" title="Save team" disabled={busy} onPress={save} />
+          <Button variant="primary" title="Save team" loading={busy} onPress={save} />
           <Button variant="quiet" title="Cancel" disabled={busy} onPress={onClose} />
         </>
       }
@@ -191,7 +191,7 @@ export function PlayerEditorSheet({
       footer={
         <>
           <ErrorText message={error} />
-          <Button variant="primary" title="Save player" disabled={busy} onPress={save} />
+          <Button variant="primary" title="Save player" loading={busy} onPress={save} />
           <Button variant="quiet" title="Cancel" disabled={busy} onPress={onClose} />
         </>
       }

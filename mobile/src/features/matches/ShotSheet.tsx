@@ -80,7 +80,7 @@ export function ShotSheet({
   if (fullScreen)
     return (
       <SafeAreaView testID="shotSheet" edges={["top", "left", "right", "bottom"]} style={{ flex: 1, backgroundColor: c.backgroundRaised }}>
-        <ScrollView contentContainerStyle={{ padding: t.space.m, gap: t.space.s }} keyboardShouldPersistTaps="handled">
+        <ScrollView testID="shotSheet.fullScreen" contentContainerStyle={{ padding: t.space.m, gap: t.space.s }} keyboardShouldPersistTaps="handled">
           {body()}
         </ScrollView>
       </SafeAreaView>

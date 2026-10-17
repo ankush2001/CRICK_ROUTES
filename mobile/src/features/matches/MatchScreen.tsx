@@ -11,6 +11,7 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -69,7 +70,6 @@ import {
   MicroLabel,
   SectionHeader,
   EmptyState,
-  Toggle,
   Row,
 } from "../../components/ui";
 import { BallGlyph, describeBall } from "../../components/BallGlyph";
@@ -180,6 +180,8 @@ export function eventWords(match: StoredMatch["match"], index = match.events.len
 }
 
 const conflictMessage = /^Save conflict/;
+/** How long an error or notice banner stays before it clears itself. */
+export const bannerMs = 6000;
 /** How long the "Undone · Redo" bar stays when nothing else happens. */
 export const redoBarMs = 8000;
 
@@ -370,6 +372,13 @@ export default function MatchScreen() {
       .then((db) => db.preferences.save(next))
       .catch(() => setError("Shot placement changed for now but couldn't be saved."));
   }
+  // Every banner clears itself (panel #2: "Nothing changed." stayed and trapped people at large
+  // text). A save conflict stays a little longer, with its Reload button.
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => setError(""), conflictMessage.test(error) ? bannerMs * 2 : bannerMs);
+    return () => clearTimeout(timer);
+  }, [error]);
   // The Redo bar stays until the next action, or about 8 seconds.
   useEffect(() => {
     if (!redo.stack.length) return;
@@ -1017,6 +1026,7 @@ function ScoringBody({
         onEvent={fire}
         onEvents={(list) => void onEvents(list)}
         onPlaceShot={onPlaceShot}
+        error={error}
       />
       <Sheet
         visible={!!wheelFor}
@@ -1129,16 +1139,27 @@ function RedoBar({
         accessibilityHint={count > 1 ? `${count} events can be redone, newest first` : undefined}
         disabled={disabled}
         onPress={onRedo}
+        // A real button (panel #9: it was a small underlined word): outlined, full height, icon.
         style={({ pressed }) => ({
-          minHeight: target.min,
-          minWidth: 72,
+          minHeight: target.min - 8,
+          minWidth: 88,
+          margin: 4,
           paddingHorizontal: t.space.m,
+          flexDirection: "row",
+          gap: 6,
           alignItems: "center",
           justifyContent: "center",
-          opacity: pressed ? 0.7 : 1,
+          borderRadius: t.radius.control,
+          backgroundColor: pressed ? c.surface : c.backgroundRaised,
+          borderWidth: t.name === "sunlight" ? 2 : 1.5,
+          borderColor: c.textPrimary,
+          opacity: disabled ? 0.45 : 1,
         })}
       >
-        <Text style={[t.type.headline, { color: c.textPrimary, textDecorationLine: "underline" }]}>Redo</Text>
+        <View style={{ transform: [{ scaleX: -1 }] }}>
+          <Icon name="undo" size={18} color={c.textPrimary} />
+        </View>
+        <Text style={[t.type.headline, { color: c.textPrimary }]}>Redo</Text>
       </Pressable>
     </View>
   );
@@ -2015,7 +2036,22 @@ function DeliverySheet({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SheetFrame title={title} onClose={onClose}>
+      <SheetFrame
+        title={title}
+        onClose={onClose}
+        // Pinned, so "Record wicket" stays put when Batter out appears (panel #9).
+        footer={
+          <>
+            <ErrorText message={error} />
+            <Button
+              variant={dismissal !== "none" ? "destructive" : "primary"}
+              title={dismissal !== "none" ? `Record wicket: ${dismissalWords[dismissal]}` : "Record delivery"}
+              disabled={busy || (wicketMode && dismissal === "none")}
+              onPress={() => void onRecord(ball())}
+            />
+          </>
+        }
+      >
         {wicketMode && state.isFreeHit && (
           <Body tone="warning" size="callout">Free hit: only a run out counts.</Body>
         )}
@@ -2053,13 +2089,6 @@ function DeliverySheet({
             />
           </View>
         </Row>
-        <Button
-          variant={dismissal !== "none" ? "destructive" : "primary"}
-          title={dismissal !== "none" ? `Record wicket: ${dismissalWords[dismissal]}` : "Record delivery"}
-          disabled={busy || (wicketMode && dismissal === "none")}
-          onPress={() => void onRecord(ball())}
-        />
-        <ErrorText message={error} />
         <Text style={[t.type.caption, { color: c.textSecondary }]}>
           Recorded balls can be corrected later from Ball by ball.
         </Text>
@@ -2095,7 +2124,7 @@ function ActionsSheet({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SheetFrame title="Match actions" onClose={onClose}>
         <Card>
-          <Toggle
+          <RowSwitch
             label="Sunlight mode"
             caption="Black on white with heavier keys, for scoring in bright sun"
             value={sunlight}
@@ -2108,21 +2137,88 @@ function ActionsSheet({
             onSelect={(v) => setShotMode(v as ShotPrompt)}
           />
         </Card>
-        {items.map((item) => (
-          <Button
-            key={item.title}
-            title={item.title}
-            icon={item.icon}
-            variant={item.destructive ? "destructive" : "secondary"}
-            disabled={item.disabled}
-            onPress={() => {
-              onClose();
-              item.onPress();
-            }}
-          />
-        ))}
+        {items
+          .filter((item) => !item.destructive)
+          .map((item) => (
+            <Button
+              key={item.title}
+              title={item.title}
+              icon={item.icon}
+              disabled={item.disabled}
+              onPress={() => {
+                onClose();
+                item.onPress();
+              }}
+            />
+          ))}
+        {/* Destructive actions sit apart, under their own heading (panel #9: End innings was right under Reload). */}
+        <View style={{ marginTop: 24, gap: 8 }}>
+          <MicroLabel>Ends the innings</MicroLabel>
+          {items
+            .filter((item) => item.destructive)
+            .map((item) => (
+              <Button
+                key={item.title}
+                title={item.title}
+                icon={item.icon}
+                variant="destructive"
+                disabled={item.disabled}
+                onPress={() => {
+                  onClose();
+                  item.onPress();
+                }}
+              />
+            ))}
+        </View>
       </SheetFrame>
     </Modal>
+  );
+}
+
+/**
+ * An on/off setting where the whole row takes the tap (panel #9: the Sunlight switch only
+ * answered on one half). Spoken as one switch with its state.
+ */
+function RowSwitch({
+  label,
+  caption,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  caption?: string;
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={caption}
+      accessibilityState={{ checked: value }}
+      onPress={() => onValueChange(!value)}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: t.space.s,
+        minHeight: target.min,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[t.type.body, { color: t.color.textPrimary }]}>{label}</Text>
+        {!!caption && <Text style={[t.type.caption, { color: t.color.textSecondary }]}>{caption}</Text>}
+      </View>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Switch
+          value={value}
+          trackColor={{ true: t.color.accent, false: t.color.strokeStrong }}
+          thumbColor={t.dark && value ? t.color.onAccent : undefined}
+          ios_backgroundColor={t.color.strokeStrong}
+        />
+      </View>
+    </Pressable>
   );
 }
 
@@ -2130,10 +2226,13 @@ function SheetFrame({
   title,
   onClose,
   children,
+  footer,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Pinned under the scroll, so the main action never moves as the form above it grows. */
+  footer?: ReactNode;
 }) {
   const t = useTheme();
   return (
@@ -2160,6 +2259,20 @@ function SheetFrame({
       >
         {children}
       </ScrollView>
+      {!!footer && (
+        <View
+          style={{
+            padding: t.space.m,
+            paddingBottom: t.space.l,
+            gap: t.space.xs,
+            borderTopWidth: 1,
+            borderTopColor: t.color.stroke,
+            backgroundColor: t.color.backgroundRaised,
+          }}
+        >
+          {footer}
+        </View>
+      )}
     </View>
   );
 }

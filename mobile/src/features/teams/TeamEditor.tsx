@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Alert } from "react-native";
 import type { ScoringPlayer, ScoringTeam } from "@crick-routes/core/src/scoring/types";
-import { Body, Button, Chip, Choices, ErrorText, Field, Row } from "../../components/ui";
+import { Body, Button, Chip, Choices, ErrorText, Field, Row, Toggle } from "../../components/ui";
+import { juniorToggleCaption } from "../../data/privacy";
 import { Sheet } from "../../components/Sheet";
 import { playerErrors, suggestShortName, teamColours, teamErrors, type TeamErrors } from "./teamEditing";
 
@@ -157,6 +158,7 @@ const roleChoices = {
 export function PlayerEditorSheet({
   initial,
   initialTeams,
+  initialJunior = false,
   isSaved,
   teams,
   busy,
@@ -167,21 +169,24 @@ export function PlayerEditorSheet({
 }: {
   initial: ScoringPlayer;
   initialTeams: readonly string[];
+  /** Whether this phone treats the player as a junior (initials on anything shared). */
+  initialJunior?: boolean;
   isSaved: boolean;
   teams: readonly ScoringTeam[];
   busy: boolean;
   error: string;
-  onSave: (player: ScoringPlayer, teamIds: string[]) => void;
+  onSave: (player: ScoringPlayer, teamIds: string[], junior: boolean) => void;
   onDelete: (player: ScoringPlayer) => void;
   onClose: () => void;
 }) {
   const [player, setPlayer] = useState(initial),
     [memberships, setMemberships] = useState<string[]>([...initialTeams]),
+    [junior, setJunior] = useState(initialJunior),
     [nameError, setNameError] = useState<string | undefined>();
   const save = () => {
     const found = playerErrors(player).name;
     setNameError(found);
-    if (!found) onSave({ ...player, name: player.name.trim() }, memberships);
+    if (!found) onSave({ ...player, name: player.name.trim() }, memberships, junior);
   };
   return (
     <Sheet
@@ -219,6 +224,14 @@ export function PlayerEditorSheet({
           onSelect={(v) => setPlayer((p) => ({ ...p, [key]: v || undefined }))}
         />
       ))}
+      {/* Panel #10: a junior is shown by initials outside this phone. */}
+      <Toggle
+        label="Junior (under 18)"
+        caption={juniorToggleCaption}
+        value={junior}
+        disabled={busy}
+        onValueChange={setJunior}
+      />
       {teams.length > 0 && (
         <>
           <Body size="callout">Plays for</Body>

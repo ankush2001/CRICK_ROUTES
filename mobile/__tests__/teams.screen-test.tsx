@@ -9,6 +9,11 @@ type RosterArg = {
   players: { id: string; name: string }[];
 };
 const mockSave = jest.fn<(r: RosterArg) => Promise<RosterArg>>();
+const mockJuniors = new Set<string>();
+const mockSetJunior = jest.fn(async (id: string, junior: boolean) => {
+  if (junior) mockJuniors.add(id);
+  else mockJuniors.delete(id);
+});
 
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
@@ -25,10 +30,16 @@ jest.mock("../src/data/database", () => ({
       save: (r: RosterArg) => mockSave(r),
     },
     matches: { list: async () => [] },
+    privacy: {
+      juniors: async () => new Set(mockJuniors),
+      setJunior: (id: string, junior: boolean) => mockSetJunior(id, junior),
+    },
   }),
 }));
 
 beforeEach(() => {
+  mockJuniors.clear();
+  mockSetJunior.mockClear();
   mockSave.mockReset();
   mockSave.mockImplementation(async (r) => ({ ...r, revision: r.revision + 1 }));
 });
@@ -87,5 +98,35 @@ describe("Teams", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
     await waitFor(() => expect(mockSave).toHaveBeenCalled());
     expect(mockSave.mock.calls[0]![0].players.map((p) => p.name)).toContain("Rohit Sharma");
+  });
+});
+
+describe("Junior (under 18) on the player editor (panel #10)", () => {
+  it("explains itself in one line, saves the flag, and shows it on the profile", async () => {
+    await render(<TeamsScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: /Ravi Kumar/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit player" }));
+    const toggle = screen.getByLabelText("Junior (under 18)");
+    expect(toggle.props.accessibilityHint).toBe("Shares, PDFs and follow links show initials only.");
+    expect(toggle.props.value).toBe(false);
+    await fireEvent(toggle, "valueChange", true);
+    await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    expect(mockSetJunior).toHaveBeenCalledWith("p1", true);
+    // Saved before the roster, so a failed roster save can't leave the junior unprotected.
+    expect(mockSetJunior.mock.invocationCallOrder[0]!).toBeLessThan(mockSave.mock.invocationCallOrder[0]!);
+    // Still on the profile after saving.
+    expect(await screen.findByLabelText("Junior · initials on shares")).toBeTruthy();
+  });
+  it("opens with the saved flag on, and can turn it off", async () => {
+    mockJuniors.add("p1");
+    await render(<TeamsScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: /Ravi Kumar/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit player" }));
+    const toggle = screen.getByLabelText("Junior (under 18)");
+    expect(toggle.props.value).toBe(true);
+    await fireEvent(toggle, "valueChange", false);
+    await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
+    await waitFor(() => expect(mockSetJunior).toHaveBeenCalledWith("p1", false));
   });
 });

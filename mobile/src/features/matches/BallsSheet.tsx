@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { deliveries, type Delivery, type Match, type MatchEvent, type MatchState } from "@crick-routes/core/src/scoring/match";
 import {
@@ -13,7 +13,9 @@ import { BallGlyph, describeBall } from "../../components/BallGlyph";
 import { FieldMap, FieldSides } from "../../components/FieldMap";
 import { placementWords } from "../../components/fieldGeometry";
 import { strokeWords } from "../../components/wagonWheelText";
-import { Body, Button, Card, Choices, ErrorText, MicroLabel } from "../../components/ui";
+import { Body, Button, Card, Choices, Disclosure, ErrorText, MicroLabel } from "../../components/ui";
+import { Icon } from "../../components/Icon";
+import { announce } from "../../components/a11y";
 import { useTheme } from "../../design";
 import { CorrectionPanel } from "./CorrectionPanel";
 import { placementFor } from "./ShotSheet";
@@ -56,7 +58,7 @@ export function BallsSheet({
   unlocked: boolean;
   onUnlock: () => void;
   onEvent: (e: MatchEvent) => void;
-  onEvents: (list: MatchEvent[]) => void;
+  onEvents: (list: MatchEvent[]) => Promise<boolean>;
   onPlaceShot: (eventIndex: number, shot: ShotPlacement | null) => Promise<boolean>;
   /** The latest error, shown inside the sheet (the screen behind it is covered). */
   error?: string;
@@ -68,6 +70,16 @@ export function BallsSheet({
   const editing = view?.edit != null ? (ballsOf(match).find((d) => d.eventIndex === view.edit) ?? null) : null;
   const innings = editing?.innings ?? view?.innings ?? 0;
   const groups = view ? ballsByOver(match, innings) : [];
+  // The last fix, said plainly in the ball list ("Ball 0.6 fixed: 2 → 3 runs"); it clears itself.
+  const [fixed, setFixed] = useState<{ text: string; eventIndex: number } | null>(null),
+    [shotFor, setShotFor] = useState<number | null>(null);
+  // Where it went stays folded each time a ball opens.
+  const shotOpen = view?.edit != null && shotFor === view.edit;
+  useEffect(() => {
+    if (!fixed) return;
+    const timer = setTimeout(() => setFixed(null), 8000);
+    return () => clearTimeout(timer);
+  }, [fixed]);
   const askToEdit = () =>
     Alert.alert("Edit a finished match?", "Editing a finished match changes its stats.", [
       { text: "Cancel", style: "cancel" },
@@ -79,9 +91,28 @@ export function BallsSheet({
       title={editing ? `Ball ${editing.label} · ${name(editing.striker)}` : `Innings ${innings + 1}, ball by ball`}
       onClose={() => setView(null)}
     >
-      <ErrorText message={error} />
+      {!editing && <ErrorText message={error} />}
       {!!view && !editing && (
         <>
+          {!!fixed && (
+            <View
+              testID="fix.success"
+              accessibilityLiveRegion="polite"
+              style={{
+                flexDirection: "row",
+                gap: t.space.xs,
+                alignItems: "center",
+                padding: t.space.s,
+                borderRadius: t.radius.control,
+                backgroundColor: c.surfaceHigh,
+                borderWidth: 2,
+                borderColor: c.boundary,
+              }}
+            >
+              <Icon name="check" size={20} color={c.boundary} />
+              <Text style={[t.type.callout, { color: c.textPrimary, flex: 1, fontWeight: "600" }]}>{fixed.text}</Text>
+            </View>
+          )}
           {state.innings.length > 1 && (
             <Choices
               label="Innings"
@@ -136,6 +167,9 @@ export function BallsSheet({
                     })}
                   >
                     <BallGlyph ball={d.ball} edited={d.isEdited} size={30} />
+                    {d.isEdited && (
+                      <Text style={[t.type.micro, { color: c.warning, textTransform: "none", letterSpacing: 0 }]}>Edited</Text>
+                    )}
                   </Pressable>
                 ))}
               </View>
@@ -160,21 +194,34 @@ export function BallsSheet({
             </Card>
           ) : (
             <>
-              <ShotEditor
-                key={`shot-${editing.eventIndex}-${revision}`}
-                delivery={editing}
-                hand={hand(editing.striker)}
-                busy={busy}
-                onSave={(shot) => onPlaceShot(editing.eventIndex, shot)}
-              />
+              {/* The fix first; where it went second and folded away (panel #2). */}
               <CorrectionPanel
                 key={`${editing.eventIndex}-${revision}`}
                 match={match}
                 eventIndex={editing.eventIndex}
                 busy={busy}
-                onEvent={onEvent}
-                onEvents={onEvents}
+                error={error}
+                onSave={onEvents}
+                onSaved={(summary) => {
+                  setFixed({ text: summary, eventIndex: editing.eventIndex });
+                  announce(`${summary}.`);
+                  setView({ innings: editing.innings, over: editing.over, edit: null });
+                }}
               />
+              <Disclosure
+                title="Where did it go? (optional)"
+                expanded={shotOpen}
+                onToggle={() => setShotFor(shotOpen ? null : editing.eventIndex)}
+              />
+              {shotOpen && (
+                <ShotEditor
+                  key={`shot-${editing.eventIndex}-${revision}`}
+                  delivery={editing}
+                  hand={hand(editing.striker)}
+                  busy={busy}
+                  onSave={(shot) => onPlaceShot(editing.eventIndex, shot)}
+                />
+              )}
             </>
           )}
         </>

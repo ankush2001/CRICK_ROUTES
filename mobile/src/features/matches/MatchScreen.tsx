@@ -106,7 +106,20 @@ const message = (e: unknown) =>
           "invalidCorrection.overLengthChanged":
             "This edit would change a completed over’s length.",
           "invalidCorrection.newBatterNeeded":
-            "Select the batter who came in after the added wicket.",
+            "Pick who came in next: this fix adds a wicket.",
+          "invalidCorrection.invalidBall":
+            "That mix of runs, extras and wicket can't happen on one ball (for example a wide that's bowled).",
+          "invalidCorrection.consecutiveOvers":
+            "That bowler would bowl two overs in a row. Pick someone else.",
+          "invalidCorrection.overLimit": "That bowler would go over the overs limit.",
+          "invalidCorrection.playerAlreadyOut": "That batter is already out at this point.",
+          "invalidCorrection.playerNotBatting": "Only the two batters at the crease can face this ball.",
+          "invalidCorrection.inningsWouldEnd":
+            "This fix would end the innings before balls that were bowled after it.",
+          "invalidCorrection.inningsWouldNotEnd":
+            "This fix would leave the innings unfinished where the next one started.",
+          "invalidCorrection.laterEventInvalid": "This fix doesn't fit the balls that came after it.",
+          "invalidCorrection.overNotBowled": "That over hasn't been bowled.",
         } as Record<string, string>
       )[e.code] ?? `This action is not valid (${e.code}).`)
     : e instanceof Error
@@ -1024,7 +1037,7 @@ function ScoringBody({
         unlocked={unlocked}
         onUnlock={() => setUnlocked(true)}
         onEvent={fire}
-        onEvents={(list) => void onEvents(list)}
+        onEvents={onEvents}
         onPlaceShot={onPlaceShot}
         error={error}
       />

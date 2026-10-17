@@ -465,6 +465,7 @@ describe("Where did it go? (shot placement)", () => {
     const before = mockMatch.events.length;
     await open();
     await fireEvent.press(screen.getByRole("button", { name: /^1 · 0\.1/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /Where did it go\? \(optional\)/ }));
     await fireEvent.press(await screen.findByTestId("shotEditor.field"), tapAt(300, -58, 0.8));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
     expect(lastSaved().events).toHaveLength(before);
@@ -559,8 +560,11 @@ describe("one-tap fixes from the score", () => {
     expect(await screen.findByTestId("balls.over.1")).toBeTruthy();
     expect(screen.getByText("Innings 1, ball by ball")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: /^Ball 0\.1: Four/ }));
+    // The fix comes first; where it went is folded away below it.
+    expect(await screen.findByRole("button", { name: "Save fix" })).toBeTruthy();
+    expect(screen.queryByTestId("shotEditor.field")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: /Where did it go\? \(optional\)/ }));
     expect(await screen.findByTestId("shotEditor.field")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Save correction" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "All balls" }));
     expect(await screen.findByTestId("balls.over.1")).toBeTruthy();
   });
@@ -569,11 +573,12 @@ describe("one-tap fixes from the score", () => {
     await open();
     await fireEvent.press(screen.getByTestId("scoring.score"));
     await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
-    await fireEvent.changeText(screen.getByLabelText("Corrected bat runs"), "4");
-    await fireEvent(screen.getByLabelText("Boundary"), "valueChange", true);
-    await fireEvent.press(screen.getByRole("button", { name: "Save correction" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Runs off the bat: 4" }));
+    await fireEvent.press(screen.getByRole("button", { name: "The 4: Four (boundary)" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save fix" }));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
     expect(lastSaved().events.at(-1)).toMatchObject({ type: "correction", edit: "ball", target: 2, ball: { batRuns: 4, isBoundary: true } });
+    expect(await screen.findByText("Ball 0.1 fixed: 1 run → a four")).toBeTruthy();
     // An edit never replays the celebration.
     expect(notify).not.toHaveBeenCalled();
   });
@@ -584,12 +589,12 @@ describe("one-tap fixes from the score", () => {
     await open();
     await fireEvent.press(screen.getByTestId("scoring.score"));
     await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
-    const bowlerChoice = within(screen.getByLabelText("Bowler for this delivery")).getByRole("button", {
+    const bowlerChoice = within(screen.getByLabelText("Bowler")).getByRole("button", {
       name: mockMatch.players.find((p) => p.id === other)!.name,
     });
     await fireEvent.press(bowlerChoice);
     await fireEvent.press(screen.getByRole("button", { name: "All of over 1" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Save correction" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save fix" }));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
     expect(lastSaved().events.at(-1)).toMatchObject({ type: "correction", edit: "overBowler", innings: 1, overs: [1], bowler: other });
   });
@@ -601,14 +606,14 @@ describe("one-tap fixes from the score", () => {
     await open();
     await fireEvent.press(screen.getByTestId("scoring.score"));
     await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
-    expect(screen.queryByRole("button", { name: "Save correction" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save fix" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Edit" }));
     expect(alert).toHaveBeenCalledWith("Edit a finished match?", "Editing a finished match changes its stats.", expect.anything());
-    expect(await screen.findByRole("button", { name: "Save correction" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Save fix" })).toBeTruthy();
     // Once unlocked, other balls open for editing without asking again.
     await fireEvent.press(screen.getByRole("button", { name: "All balls" }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Ball 0\.1/ }));
-    expect(await screen.findByRole("button", { name: "Save correction" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Save fix" })).toBeTruthy();
     expect(alert).toHaveBeenCalledTimes(1);
     alert.mockRestore();
   });

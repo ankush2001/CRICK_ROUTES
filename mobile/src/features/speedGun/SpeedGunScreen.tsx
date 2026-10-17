@@ -19,6 +19,7 @@ import { database } from "../../data/database";
 import type { Session } from "../../data/sessionRepository";
 import { shareJSON } from "../../data/portableFiles";
 import { analysisEngine } from "../../data/nativeAnalysisEngine";
+import { juniorIds } from "../../data/privacyStore";
 import {
   reconcileSpell,
   spellStats,
@@ -44,6 +45,8 @@ export default function SpeedGunScreen() {
     [capability, setCapability] = useState(
       "Checking this build’s measurement capabilities…",
     ),
+    // Juniors on this phone; null until read (or if it can't be), which hides sharing.
+    [juniors, setJuniors] = useState<ReadonlySet<string> | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -55,7 +58,9 @@ export default function SpeedGunScreen() {
       d.roster.get(),
       analysisEngine.capabilities(),
     ]);
+    const j = await juniorIds().catch(() => null);
     if (!active()) return;
+    setJuniors(j);
     setSessions(s);
     setSaved(sp);
     setRoster(r.players);
@@ -295,7 +300,16 @@ export default function SpeedGunScreen() {
                 )
               }
             />
-            {spell && (
+            {/* No shareable junior speeds before #9 (DECISIONS 2026-10-06, Maya on 4e): a junior's
+                spell, or any spell while the junior list can't be read, isn't offered for sharing. */}
+            {spell && (!juniors || (selected.bowlerPlayerId && juniors.has(selected.bowlerPlayerId))) && (
+              <Body size="caption">
+                {juniors
+                  ? "Sharing is off for juniors' speeds."
+                  : "Sharing is off: couldn't check which players are juniors."}
+              </Body>
+            )}
+            {spell && !!juniors && !(selected.bowlerPlayerId && juniors.has(selected.bowlerPlayerId)) && (
               <Button
                 icon="share"
                 title="Share spell summary"

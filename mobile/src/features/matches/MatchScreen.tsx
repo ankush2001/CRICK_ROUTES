@@ -45,6 +45,8 @@ import { withRosterNames } from "../../data/playerNames";
 import { ShotSheet } from "./ShotSheet";
 import { OverCard } from "./OverCard";
 import { useScoringLayout } from "./layout";
+import { ShareScorecardButton } from "./ShareScorecardButton";
+import { afterSheetsClose } from "./shareTiming";
 import { NamePlayersCard, QuickMatchCard } from "./QuickMatch";
 import { planQuickMatch, renamePlayers, unnamedPlayers } from "./quickMatchPlan";
 import { usualNextBowler } from "./ballList";
@@ -573,6 +575,7 @@ export default function MatchScreen() {
         onEvents={events}
         unnamed={unnamedPlayers(active.match, rosterPlayers)}
         onRenamePlayers={renamePlaceholders}
+        onShareError={setError}
         onUndo={() => void undoLast()}
         onReload={reload}
         onBack={() => {
@@ -728,6 +731,7 @@ function ScoringView(props: {
   /** Roster players in this match still called by a placeholder name. */
   unnamed: ScoringPlayer[];
   onRenamePlayers: (names: Record<string, string>) => Promise<boolean>;
+  onShareError: (message: string) => void;
   onUndo: () => void;
   onReload: () => void;
   onBack: () => void;
@@ -761,6 +765,7 @@ function ScoringBody({
   onEvents,
   unnamed,
   onRenamePlayers,
+  onShareError,
   onUndo,
   onReload,
   onBack,
@@ -909,6 +914,7 @@ function ScoringBody({
           )}
           {!!state.result && (
             <Card micro="Result" title={state.result}>
+              <ShareScorecardButton match={m} primary onError={onShareError} />
               <Body>You can still correct earlier deliveries below.</Body>
             </Card>
           )}
@@ -921,6 +927,7 @@ function ScoringBody({
           {!overBreak && <Prompts state={state} stored={stored} busy={busy} name={name} onEvent={fire} />}
           {inn && <Pulse key={state.innings.length} inn={inn} />}
           <MatchCorrections match={m} busy={busy} onEvent={fire} />
+          {state.innings.length > 0 && !state.result && <ShareScorecardButton match={m} onError={onShareError} />}
           {state.innings.map((i, index) => (
             <Scorecard
               key={index}
@@ -1082,8 +1089,9 @@ function ScoringBody({
             title: "Share match / PDF",
             icon: "share",
             disabled: saving,
+            // Wait for this menu to finish closing, or iOS drops the next sheet (panel #5).
             onPress: () =>
-              router.push({ pathname: "/share", params: { matchId: m.config.id } }),
+              void afterSheetsClose().then(() => router.push({ pathname: "/share", params: { matchId: m.config.id } })),
           },
           {
             title: "Reload saved match",

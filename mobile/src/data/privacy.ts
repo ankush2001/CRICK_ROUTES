@@ -1,38 +1,50 @@
 import type { Match, ScoringPlayer } from "@crick-routes/core/src/scoring/types";
+import type { SharePayload } from "@crick-routes/core/src/scoring/transfer";
 import type { SqlDriver } from "./teamRepository";
 
 /**
  * Junior privacy (cycle 4e, usability panel #10).
  *
- * A player can be marked "Junior (under 18)" on this phone. Anything that leaves the phone
- * (share codes, PDF and CSV scorecards, team shares) then shows that player by initials only,
- * and their practice videos ask before opening when someone else's profile is in use.
+ * A player can be marked "Junior (under 18)" on this phone. The share code, QR code, match or
+ * team file, and PDF and CSV scorecards made on this phone then show that player by initials
+ * only, and their practice clips ask before opening when the current profile isn't theirs.
  *
- * The flag is device-local on purpose: it isn't part of the match contract, backups or sync,
- * so it never travels with the data it protects. Live follow links already publish initials for
- * everyone (`syncProtocol` sets `publicName: initials(...)`).
+ * The flag is stored on this phone only: it isn't part of the match contract, backups or sync.
+ * Live follow links already publish initials for every player (`syncProtocol.lineup`).
  *
- * Share code should call `privatiseMatch` / `privatisePlayers` with `juniorIds()` (privacyStore.ts)
- * right before building its output (Theo, 4d-share: PDF, CSV and image cards).
+ * Export code calls `privatiseMatch` / `privatisePayload` with `juniorIds()` (privacyStore.ts)
+ * right before building its output. `shareScorecard` does this itself for PDFs.
  */
 
-/** "Rohit Sharma" → "R S"; "Ana" → "A". Letters only, so nothing else of the name leaks. */
+/** Strips Latin accents after NFKD ("José" → "Jose"); other scripts keep their marks. */
+const latinMarks = /[̀-ͯ]/g;
+
+/**
+ * "Rohit Sharma" → "R S"; "Ana" → "A"; "Seán O'Brien" → "S O". At most three initials, so a
+ * long name doesn't become identifying. Digits, emoji and punctuation are dropped. A name with
+ * no letters becomes "Player".
+ */
 export function initialsOf(name: string): string {
-  const parts = name
+  const letters = name
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .split(/[^\p{L}']+/u)
-    .map((w) => w.replace(/^'+/, ""))
-    .filter(Boolean);
-  return parts.length ? parts.map((w) => w[0]!.toUpperCase()).join(" ") : "Player";
+    .replace(latinMarks, "")
+    .split(/[^\p{L}\p{M}']+/u)
+    .map((w) => w.replace(/^['\p{M}]+/u, ""))
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((w) => Array.from(w)[0]!.toLocaleUpperCase());
+  return letters.length ? letters.join(" ") : "Player";
 }
 
 /** The name to show outside the phone: initials for a junior, the name otherwise. */
-export function publicName(player: Pick<ScoringPlayer, "id" | "name">, juniors: ReadonlySet<string>): string {
+export function publicName(
+  player: Pick<ScoringPlayer, "id" | "name">,
+  juniors: ReadonlySet<string>,
+): string {
   return juniors.has(player.id) ? initialsOf(player.name) : player.name;
 }
 
-/** Players with juniors' names replaced by initials (for team shares). */
+/** Players with juniors' names replaced by initials. Everything else is unchanged. */
 export function privatisePlayers<T extends Pick<ScoringPlayer, "id" | "name">>(
   players: readonly T[],
   juniors: ReadonlySet<string>,
@@ -41,15 +53,22 @@ export function privatisePlayers<T extends Pick<ScoringPlayer, "id" | "name">>(
 }
 
 /**
- * A copy of a match for sharing: juniors appear by initials everywhere the match names them
- * (player list and roles stay; ids are unchanged so the scorecard still adds up).
+ * A copy of a match for sharing: juniors appear by initials (player names are the only place a
+ * match names a player). Ids, events, teams and scores are untouched, so the scorecard adds up.
  */
-export function privatiseMatch(match: Match, juniors: ReadonlySet<string>): Match {
+export function privatiseMatch<M extends Match>(match: M, juniors: ReadonlySet<string>): M {
   if (!match.players.some((p) => juniors.has(p.id))) return match;
   return { ...match, players: privatisePlayers(match.players, juniors) };
 }
 
-/** Whether a practice video should ask before opening: a junior's, seen from another profile. */
+/** A share code or file payload (team, match or scoring handover) with juniors by initials. */
+export function privatisePayload(payload: SharePayload, juniors: ReadonlySet<string>): SharePayload {
+  return payload.kind === "team"
+    ? { ...payload, players: privatisePlayers(payload.players, juniors) }
+    : { ...payload, match: privatiseMatch(payload.match, juniors) };
+}
+
+/** Whether a practice clip should ask before opening: a junior's, seen from another profile. */
 export function needsJuniorConfirm(
   batterId: string | undefined,
   juniors: ReadonlySet<string>,
@@ -57,6 +76,18 @@ export function needsJuniorConfirm(
 ): boolean {
   return !!batterId && juniors.has(batterId) && batterId !== currentPlayerId;
 }
+
+/** What the player screen says the junior switch does. Keep it true to the code above. */
+export const juniorToggleCaption = "Shares, PDFs and follow links show initials only.";
+
+/**
+ * Who can see a live follow link, in plain words. It must match what `syncProtocol` publishes
+ * and what `firebase/firestore.rules` lets a link read: the match document (team names, the
+ * date, venue and format), the ball-by-ball events and the lineup, where every player's
+ * `publicName` is their initials. Contact details are rejected by the rules; no video is sent.
+ */
+export const followAudience =
+  "Who can follow this match: anyone you send the link to, without signing in, for 6 days or until you turn it off. They see the score ball by ball, the team names, date and venue, and every player by initials only. No full names, contact details or videos.";
 
 export function privacyRepository(db: SqlDriver) {
   return {

@@ -12,6 +12,7 @@ import {
 import { database } from "../../data/database";
 import type { Roster } from "../../data/rosterRepository";
 import type { StoredMatch } from "../../data/matchRepository";
+import { CareerWheelSection } from "./CareerWheelSection";
 import { Text, View } from "react-native";
 import {
   Screen,
@@ -310,6 +311,7 @@ export default function TeamsScreen() {
                   />
                   <StatBlock label="Matches" value={String(stats.batting.matches)} />
                 </Row>
+                <CareerWheelSection player={selected} matches={matches.map((m) => m.match)} filter={filter} />
                 {stats.skippedMatchIds.length > 0 && (
                   <Body>
                     {stats.skippedMatchIds.length} unreadable matches excluded.

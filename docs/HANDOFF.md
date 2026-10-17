@@ -1,5 +1,7 @@
 # Handoff: current development entrypoint
 
+> **Newest state (2026-10-17):** read [HANDOFF_2026-10-17.md](HANDOFF_2026-10-17.md) first. It covers open PRs, in-flight work, the device and OTA setup, Firebase, and the next steps. The rest of this page is the 2026-10-12 baseline.
+
 Updated **2026-10-12**. Develop the shared React Native + Expo 57 app in `mobile/`, with TypeScript domain code in `packages/core/`. [Mobile setup](../mobile/README.md) is the command reference. Original `ios/CrickRoutes/` and root `android/` clients are preserved reference implementations. `ios/Packages/CRCore` remains an active Expo iOS engine dependency copied into CocoaPods by the module plugin; native Swift/Kotlin analysis and camera adapters remain necessary.
 
 ## Start here

@@ -635,7 +635,7 @@ export default function MatchScreen() {
             <Choices label="First team" values={teams} selected={a} onSelect={setA} />
             <Choices label="Second team" values={teams} selected={b} onSelect={setB} />
           </Card>
-          <Card micro="Format">
+          <Card>
             <Choices
               label="Format"
               values={worded(["standard", "box", "gully", "custom"], formatWords)}
@@ -697,15 +697,18 @@ function MatchRow({ row, onPress }: { row: StoredMatch; onPress: () => void }) {
   const spoken = inn
     ? `${spokenScore(inn.runs, inn.wickets)} after ${spokenOvers(inn.oversText)}`
     : "not started";
+  // At large text the score moves under the names, so the team names are never squeezed out
+  // (panel #4: Sam saw only "10/1 (1.0").
+  const { compact } = useScoringLayout();
   return (
     <ListRow
       icon={state.result ? "flag" : "ball"}
       iconColor={state.result ? t.color.textSecondary : t.color.wicket}
       title={title}
-      caption={`${date} · ${state.result ?? "Unfinished"}`}
+      caption={compact ? `${score} · ${date} · ${state.result ?? "Unfinished"}` : `${date} · ${state.result ?? "Unfinished"}`}
       accessibilityLabel={`${title}, ${spoken}, ${state.result ?? "unfinished"}`}
       trailing={
-        <Text style={[t.type.number, { color: t.color.textPrimary }]}>{score}</Text>
+        compact ? undefined : <Text style={[t.type.number, { color: t.color.textPrimary }]}>{score}</Text>
       }
       onPress={onPress}
     />

@@ -26,7 +26,7 @@ function scoredMatch() {
     overs: 2,
     playersPerSide: 3,
     format: "standard",
-    playerNames: ["Aarav Sharma", "Zed Khan", "Liam O'Neil", "Beth Ross"],
+    playerNames: ["Aarav Sharma, Liam O'Neil", "Zed Khan, Beth Ross"],
   });
   let match = record(plan.match, { type: "toss", winner: plan.teams[0].id, decision: "bat" });
   match = record(match, {

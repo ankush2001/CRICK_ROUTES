@@ -15,6 +15,12 @@ const mockSetJunior = jest.fn(async (id: string, junior: boolean) => {
   else mockJuniors.delete(id);
 });
 
+// React Native's test default is fontScale 2 (large text); one test below checks the default size.
+let mockFontScale = 2;
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: 375, height: 812, scale: 2, fontScale: mockFontScale }),
+}));
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
   useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]),
@@ -38,6 +44,7 @@ jest.mock("../src/data/database", () => ({
 }));
 
 beforeEach(() => {
+  mockFontScale = 2;
   mockJuniors.clear();
   mockSetJunior.mockClear();
   mockSave.mockReset();
@@ -56,7 +63,7 @@ describe("Teams", () => {
   });
   it("lists players with words for their role and opens a profile with one title", async () => {
     await render(<TeamsScreen />);
-    expect(await screen.findByText("Batter")).toBeTruthy();
+    expect(await screen.findByText("AC · Batter")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: /Ravi Kumar/ }));
     expect(await screen.findAllByText("Player profile")).toHaveLength(1);
   });
@@ -128,5 +135,20 @@ describe("Junior (under 18) on the player editor (panel #10)", () => {
     await fireEvent(toggle, "valueChange", false);
     await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
     await waitFor(() => expect(mockSetJunior).toHaveBeenCalledWith("p1", false));
+  });
+});
+
+describe("labels, not bare icons or colour alone (panel #10)", () => {
+  it("shows Import as a word next to the share icon, with a hint", async () => {
+    mockFontScale = 1;
+    await render(<TeamsScreen />);
+    const button = await screen.findByRole("button", { name: "Import shared team" });
+    expect(button.props.accessibilityHint).toBe("Opens Share & import, to add a team from another phone");
+    expect(screen.getByText("Import")).toBeTruthy();
+  });
+  it("names each player's team beside the ring colour, and says Junior", async () => {
+    mockJuniors.add("p1");
+    await render(<TeamsScreen />);
+    expect(await screen.findByText("AC · Batter · Junior")).toBeTruthy();
   });
 });

@@ -117,7 +117,7 @@ export default function MeScreen() {
       title="Me"
       eyebrow={current ? "Local profile" : undefined}
       trailing={
-        <IconButton icon="settings" label="Settings & videos" onPress={() => router.push("/settings")} />
+        <IconButton icon="settings" text="Settings" label="Settings & videos" onPress={() => router.push("/settings")} />
       }
     >
       <ErrorText message={error} />

@@ -592,7 +592,9 @@ export default function MatchScreen() {
       trailing={
         <IconButton
           icon="share"
+          text="Import"
           label="Import shared match"
+          hint="Opens Share & import, to add a match from another phone"
           disabled={busy}
           onPress={() => router.push("/share")}
         />
@@ -871,7 +873,13 @@ function ScoringBody({
         >
           {m.teams.map((x) => x.name).join(" v ")}
         </Text>
-        <IconButton icon="more" label="More actions" onPress={() => setActions(true)} />
+        <IconButton
+          icon="more"
+          text="More"
+          label="More actions"
+          hint="Sunlight mode, share, reload and other match actions"
+          onPress={() => setActions(true)}
+        />
       </View>
       {compact && !!inn && (
         <CompactScore

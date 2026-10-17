@@ -174,7 +174,13 @@ export default function TeamsScreen() {
       title="Teams"
       eyebrow="Teams & players"
       trailing={
-        <IconButton icon="share" label="Import shared team" onPress={() => router.push("/share")} />
+        <IconButton
+          icon="share"
+          text="Import"
+          label="Import shared team"
+          hint="Opens Share & import, to add a team from another phone"
+          onPress={() => router.push("/share")}
+        />
       }
     >
       {/* While a team or player is open, the error shows in its sheet, next to Save. */}
@@ -413,10 +419,20 @@ export default function TeamsScreen() {
                       />
                     }
                     title={p.name}
+                    // The team's short name sits next to the ring colour, so the team isn't
+                    // shown by colour alone (panel #10).
                     caption={
-                      [p.role, p.battingHand, p.bowlingStyle]
-                        .filter((v): v is NonNullable<typeof v> => !!v)
-                        .map((v) => choiceWords[v] ?? v)
+                      [
+                        roster.teams
+                          .filter((t) => t.playerIDs.includes(p.id))
+                          .map((t) => t.shortName || t.name)
+                          .join(", "),
+                        ...[p.role, p.battingHand, p.bowlingStyle]
+                          .filter((v): v is NonNullable<typeof v> => !!v)
+                          .map((v) => choiceWords[v] ?? v),
+                        juniors.has(p.id) ? "Junior" : "",
+                      ]
+                        .filter(Boolean)
                         .join(" · ") || undefined
                     }
                     onPress={() => {

@@ -126,7 +126,7 @@ export function SessionView({
           >
             {sessionTitle(active.title, active.result.context.mode, active.result.createdAt)}
           </Text>
-          <IconButton icon="more" label="Session options" onPress={() => setMore(true)} />
+          <IconButton icon="more" text="More" label="Session options" hint="Choose the batter, attach or export the video, or delete this session" onPress={() => setMore(true)} />
         </View>
         {/* Sticky: the video and the ball strip stay in view while you scroll the analysis. */}
         <View style={{ backgroundColor: c.background, paddingHorizontal: t.space.m, paddingBottom: t.space.xs, gap: t.space.xs }}>

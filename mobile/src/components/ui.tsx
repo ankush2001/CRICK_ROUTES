@@ -21,7 +21,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { largeTextAt, target, useLargeText, useTheme, withAlpha } from "../design";
+import { accessibilityTextAt, target, useFontScale, useLargeText, useTheme, withAlpha } from "../design";
 import { Icon, type IconName } from "./Icon";
 import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
 import { announce, focusOn } from "./a11y";
@@ -361,9 +361,9 @@ export function Button({
 
 /**
  * A header action. With `text` it shows the icon and a short visible word ("Import", "More"),
- * so nobody has to guess what a bare icon does (panel #10). At the large accessibility text
- * sizes there's no room for the word, so it becomes a round icon button; the spoken `label`
- * and `hint` are there at every size.
+ * so nobody has to guess what a bare icon does (panel #10). At the accessibility text sizes
+ * there's no room for the word, so it becomes a round icon button; the spoken `label` (which
+ * starts with the word, WCAG 2.5.3) and `hint` are there at every size.
  */
 export function IconButton({
   icon,
@@ -384,8 +384,10 @@ export function IconButton({
   disabled?: boolean;
 }) {
   const t = useTheme();
-  const large = useLargeText();
-  const showText = !!text && !large;
+  // The word stays through every standard size, xxxLarge included (Maya on 4e), and gives way
+  // only at the accessibility sizes, where the header has no room.
+  const fontScale = useFontScale();
+  const showText = !!text && fontScale <= accessibilityTextAt;
   const color = disabled ? t.color.textSecondary : t.color.textPrimary;
   return (
     <Pressable
@@ -416,7 +418,7 @@ export function IconButton({
         <Text
           {...wholeWords}
           numberOfLines={1}
-          maxFontSizeMultiplier={largeTextAt}
+          maxFontSizeMultiplier={accessibilityTextAt}
           style={[t.type.callout, { color, fontWeight: "600" }]}
         >
           {text}

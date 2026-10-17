@@ -146,6 +146,15 @@ describe("labels, not bare icons or colour alone (panel #10)", () => {
     expect(button.props.accessibilityHint).toBe("Opens Share & import, to add a team from another phone");
     expect(screen.getByText("Import")).toBeTruthy();
   });
+  it.each([
+    [1.35, "keeps the word at xxxLarge, a standard size", true],
+    [1.65, "drops the word at AX1, an accessibility size", false],
+  ])("fontScale %d: %s", async (scale, _what, shown) => {
+    mockFontScale = scale;
+    await render(<TeamsScreen />);
+    await screen.findByRole("button", { name: "Import shared team" });
+    expect(!!screen.queryByText("Import")).toBe(shown);
+  });
   it("names each player's team beside the ring colour, and says Junior", async () => {
     mockJuniors.add("p1");
     await render(<TeamsScreen />);

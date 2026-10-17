@@ -6,7 +6,7 @@ import { scorecardHTML } from "@crick-routes/core/src/scoring/scorecard";
 import { decodeShare, encodeShare } from "@crick-routes/core/src/scoring/transfer";
 import { planFirstMatch } from "../features/onboarding/firstMatch";
 import { withRosterNames } from "./playerNames";
-import { lineup } from "./syncProtocol";
+import { initials, lineup } from "./syncProtocol";
 import {
   followAudience,
   initialsOf,
@@ -145,6 +145,12 @@ describe("the follow text matches what a follow link publishes", () => {
     }
     expect(followAudience).toMatch(/initials only/);
     expect(followAudience).toMatch(/6 days/);
+    // The rules let anyone with the match id read it, so the text can't say "people you send it to".
+    expect(followAudience).toMatch(/anyone who has the link, including people it's forwarded to/);
+  });
+  it("uses the same initials as PDFs and share codes", () => {
+    for (const name of ["Rohit Sharma", "José Álvarez", "Seán O'Brien", "Mary-Jane Watson", "'Ace Hitter"])
+      expect(initials(name)).toBe(initialsOf(name).replace(/ /g, ""));
   });
 });
 

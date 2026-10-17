@@ -87,7 +87,7 @@ export const juniorToggleCaption = "Shares, PDFs and follow links show initials 
  * `publicName` is their initials. Contact details are rejected by the rules; no video is sent.
  */
 export const followAudience =
-  "Who can follow this match: anyone you send the link to, without signing in, for 6 days or until you turn it off. They see the score ball by ball, the team names, date and venue, and every player by initials only. No full names, contact details or videos.";
+  "Who can follow this match: anyone who has the link, including people it's forwarded to, without signing in, for 6 days or until you turn it off. They see the score ball by ball, the team names, date and venue, and every player by initials only. No full names, contact details or videos.";
 
 export function privacyRepository(db: SqlDriver) {
   return {

@@ -335,7 +335,9 @@ deliveries will be example data.
   not in backups, sync or the match itself. A deleted player keeps the flag, because their past
   scorecards still name them.
 - **What "initials" means:** `initialsOf` in `mobile/src/data/privacy.ts`: the first letter of
-  up to three words, accents stripped, digits and emoji dropped ("Seán O'Brien" → "S O").
+  up to three words, accents stripped, digits and emoji dropped ("Seán O'Brien" → "S O"). Follow
+  links use the same letters without spaces ("SO"); names in other scripts fall back to Latin
+  letters or "X" there, because the Firestore rules accept only A–Z.
 - **Every share on the Share screen** (QR code, share code for a match, team or handover, the
   exported file, CSV, PDF) shows juniors by initials. `shareScorecard` privatises every PDF itself;
   other match exports call `shareableMatch(match)` once, right before building output. If the
@@ -343,13 +345,17 @@ deliveries will be example data.
   they restore your own data.
 - **Practice clips:** opening a junior's session asks first ("Open a junior's practice clip?")
   unless the current profile is that junior's. Once per visit.
+- **Speed spells:** a junior's spell isn't offered for sharing before #9 (DECISIONS 2026-10-06,
+  no shareable junior speeds); the card says "Sharing is off for juniors' speeds."
 - **Follow links:** next to *Share a live link*, one plain paragraph says who can follow (anyone
-  with the link, no sign-in, 6 days or until turned off) and what they see (score, team names,
+  who has the link, including people it's forwarded to, no sign-in, 6 days or until turned off) and what they see (score, team names,
   date, venue, every player by initials). It's the `followAudience` string; a test ties it to
   `syncProtocol.lineup()`. Change both together.
 - **Header icons get a word:** `IconButton` takes `text` (one word: *Import*, *More*, *Reload*,
-  *Settings*) and `hint`. Above the large-text cap there's no room, so it falls back to a round
-  icon with its spoken label and hint.
+  *Settings*) and `hint`. The word stays through every standard size (xxxLarge included) and
+  gives way to a round icon only at the accessibility sizes (`accessibilityTextAt`). The spoken
+  label starts with the visible word (WCAG 2.5.3: "More session options"); a test checks every
+  IconButton.
 - **Not colour alone:** team rows show the short name in the ring; player rows name the team's
   short name next to the ring colour; the live badge says *LIVE MATCH*.
 - **Photos scan:** the Camera Link card says what it reads (name, date and length of new videos,

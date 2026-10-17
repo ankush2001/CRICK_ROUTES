@@ -155,6 +155,12 @@ export function useFontScale(): number {
 /** Above this, rows stack, tab labels give way to icons and side-by-side buttons go full width. */
 export const largeTextAt = 1.3;
 
+/**
+ * Between the largest standard size (xxxLarge, about 1.35) and the first accessibility size
+ * (AX1, about 1.65). Visible words that must not vanish at standard sizes switch here.
+ */
+export const accessibilityTextAt = 1.5;
+
 /** True at the larger accessibility text sizes (panel #4: words breaking mid-word). */
 export function useLargeText(): boolean {
   return useFontScale() > largeTextAt;

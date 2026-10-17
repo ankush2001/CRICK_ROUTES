@@ -1,3 +1,4 @@
+import { humanDate, humanDateTime, plural, sessionTitle } from "../../design";
 import { CameraLinkPanel } from "../cameraLink/CameraLinkPanel";
 import { auth } from "../../data/auth";
 import { saveVideoToPhotos } from "../../data/photoExport";
@@ -206,7 +207,7 @@ export default function AnalysisScreen() {
           key={d.id}
           icon="camera"
           title={d.id === pending?.id ? "This video" : "Recorded video"}
-          caption={new Date(d.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+          caption={humanDateTime(d.createdAt)}
           disabled={analyzing}
           onPress={() => setPending(d)}
         />
@@ -226,7 +227,7 @@ export default function AnalysisScreen() {
                 revision: 0,
                 ownerAccountId: pending.ownerAccountId,
                 batterId,
-                title: `${result.context.mode} · ${new Date(result.createdAt).toLocaleDateString()}`,
+                title: sessionTitle(`${result.context.mode} · `, result.context.mode, result.createdAt),
                 result,
                 videoUri: pending.videoUri,
               });
@@ -269,8 +270,8 @@ export default function AnalysisScreen() {
           <ListRow
             key={s.id}
             icon="ball"
-            title={s.title}
-            caption={`${new Date(s.result.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${s.result.deliveries.length} balls · ${statusWords[s.result.status] ?? ""}`}
+            title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
+            caption={`${humanDate(s.result.createdAt)} · ${plural(s.result.deliveries.length, "ball")} · ${statusWords[s.result.status] ?? ""}`}
             trailing={s.result.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
             onPress={() => setActive(s)}
           />

@@ -22,7 +22,7 @@ import type { ConfidenceLevel } from "../../components/confidence";
 import { netsMiddle, type NetsMiddle } from "./netsMiddle";
 import { Icon, type IconName } from "../../components/Icon";
 import { spokenOvers, spokenScore } from "../../components/a11y";
-import { useTheme, withAlpha } from "../../design";
+import { useTheme, withAlpha, humanDate, plural, sessionTitle } from "../../design";
 import { database } from "../../data/database";
 import type { StoredMatch } from "../../data/matchRepository";
 import type { Session } from "../../data/sessionRepository";
@@ -45,8 +45,7 @@ const statusWords: Record<string, string> = {
   PARTIALLY_ANALYZED: "Partly analysed",
 };
 
-const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const shortDate = (iso: string) => humanDate(iso);
 
 export default function HomeScreen() {
   const t = useTheme();
@@ -325,7 +324,7 @@ function SessionRow({ session: s }: { session: Session }) {
     <ListRow
       icon={failed ? "close" : "ball"}
       iconColor={failed ? t.color.wicket : weak ? t.color.warning : t.color.textPrimary}
-      title={s.title}
+      title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
       caption={caption}
       trailing={r.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
       onPress={() =>
@@ -374,7 +373,7 @@ function NetsMiddleCard({ link }: { link: NetsMiddle }) {
                 {link.middle.of < 3
                   ? // Too few dismissals to call it a pattern (Maya, nice-to-have).
                     `Last out: ${link.middle.last} (${link.middle.of} ${link.middle.of === 1 ? "dismissal" : "dismissals"} so far)`
-                  : `Out ${link.middle.howOut} in ${link.middle.count} of the last ${link.middle.of} dismissals`}
+                  : `Out ${link.middle.howOut} in ${link.middle.count} of the last ${plural(link.middle.of, "dismissal")}`}
               </Text>
             ) : (
               <Body size="callout">Score your next match to link it to this session.</Body>

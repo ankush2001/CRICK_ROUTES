@@ -26,7 +26,7 @@ import {
   Row,
   EmptyState,
 } from "../../components/ui";
-import { useTheme, withAlpha } from "../../design";
+import { useTheme, withAlpha, plural } from "../../design";
 import { PlayerEditorSheet, TeamEditorSheet } from "./TeamEditor";
 import { nextColour } from "./teamEditing";
 
@@ -265,12 +265,12 @@ export default function TeamsScreen() {
                     size="display"
                     label="Runs"
                     value={String(stats.batting.runs)}
-                    caption={`${stats.batting.innings} innings · ${stats.batting.balls} balls`}
+                    caption={`${plural(stats.batting.innings, "innings")} · ${plural(stats.batting.balls, "ball")}`}
                   />
                   <StatBlock
                     label="Average"
                     value={stats.batting.average?.toFixed(2) ?? "—"}
-                    caption={`${stats.batting.notOuts} not outs`}
+                    caption={plural(stats.batting.notOuts, "not out")}
                   />
                   <StatBlock label="Strike rate" value={stats.batting.strikeRate?.toFixed(1) ?? "—"} />
                   <StatBlock
@@ -280,8 +280,8 @@ export default function TeamsScreen() {
                         ? `${stats.batting.highest}${stats.batting.highestNotOut ? "*" : ""}`
                         : "—"
                     }
-                    caption={`${stats.batting.fours} fours · ${stats.batting.sixes} sixes`}
-                    accessibilityLabel={`Highest score: ${stats.batting.innings ? `${stats.batting.highest}${stats.batting.highestNotOut ? " not out" : ""}` : "none yet"}, ${stats.batting.fours} fours, ${stats.batting.sixes} sixes`}
+                    caption={`${plural(stats.batting.fours, "four")} · ${plural(stats.batting.sixes, "six")}`}
+                    accessibilityLabel={`Highest score: ${stats.batting.innings ? `${stats.batting.highest}${stats.batting.highestNotOut ? " not out" : ""}` : "none yet"}, ${plural(stats.batting.fours, "four")}, ${plural(stats.batting.sixes, "six")}`}
                   />
                 </Row>
                 <Row gap={16} style={{ alignItems: "flex-start" }}>
@@ -344,7 +344,7 @@ export default function TeamsScreen() {
                     leading={<Initials name={t.shortName || t.name} color={t.colorHex} />}
                     title={t.name}
                     caption={`${t.shortName} · ${t.playerIDs.length} ${t.playerIDs.length === 1 ? "player" : "players"}`}
-                    accessibilityLabel={`${t.shortName} · ${t.name} · ${t.playerIDs.length} players`}
+                    accessibilityLabel={`${t.shortName} · ${t.name} · ${plural(t.playerIDs.length, "player")}`}
                     onPress={() => {
                       setError("");
                       setTeam({ ...t, playerIDs: [...t.playerIDs] });
@@ -408,7 +408,7 @@ export default function TeamsScreen() {
                     key={row.player}
                     leading={<RankNumeral rank={i + 1} />}
                     title={knownPlayers.find((p) => p.id === row.player)?.name ?? ""}
-                    accessibilityLabel={`${i + 1}. ${knownPlayers.find((p) => p.id === row.player)?.name}, ${row.value} runs`}
+                    accessibilityLabel={`${i + 1}. ${knownPlayers.find((p) => p.id === row.player)?.name}, ${plural(row.value, "run")}`}
                     trailing={<RunsValue value={row.value} />}
                     onPress={() => setProfile(row.player)}
                   />

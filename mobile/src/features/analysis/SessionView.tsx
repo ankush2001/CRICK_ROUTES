@@ -30,7 +30,7 @@ import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import { aggregateLevel, type ConfidenceLevel } from "../../components/confidence";
 import { ContactMarker, contactKind } from "../../components/ContactMarker";
 import { announce } from "../../components/a11y";
-import { useTheme } from "../../design";
+import { useTheme, humanDateLong, sessionTitle } from "../../design";
 import type { Session } from "../../data/sessionRepository";
 import { saveVideoToPhotos, exportVideo } from "../../data/photoExport";
 import { shareJSON, pickVideo, deleteOwnedVideo } from "../../data/portableFiles";
@@ -122,7 +122,7 @@ export function SessionView({
             numberOfLines={2}
             style={[t.type.headline, { color: c.textPrimary, flex: 1, textAlign: "center" }]}
           >
-            {active.title}
+            {sessionTitle(active.title, active.result.context.mode, active.result.createdAt)}
           </Text>
           <IconButton icon="more" label="Session options" onPress={() => setMore(true)} />
         </View>
@@ -184,7 +184,7 @@ export function SessionView({
             <Body size="callout">
               {simulated
                 ? "Example data from the simulated engine, not your batting."
-                : `Analysed on this phone · ${new Date(active.result.createdAt).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}`}
+                : `Analysed on this phone · ${humanDateLong(active.result.createdAt)}`}
             </Body>
             {active.result.warnings.map((w, i) => (
               <Body key={i} tone="warning" size="callout">

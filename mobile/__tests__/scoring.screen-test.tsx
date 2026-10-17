@@ -25,6 +25,11 @@ jest.mock("../src/data/auth", () => ({
   },
 }));
 jest.mock("../src/data/cloudSync", () => ({ queueMatchForSync: async () => {} }));
+const mockShareScorecard = jest.fn<(match: unknown, fileName?: string) => Promise<void>>();
+jest.mock("../src/features/sharing/shareScorecard", () => ({
+  shareScorecard: (m: unknown, f?: string) => mockShareScorecard(m, f),
+  shareCSV: async () => {},
+}));
 jest.mock("expo-haptics", () => ({
   notificationAsync: jest.fn(async () => {}),
   impactAsync: jest.fn(async () => {}),
@@ -951,5 +956,47 @@ describe("the Matches list at large text", () => {
     await render(<MatchScreen />);
     await screen.findByRole("button", { name: "Start scoring" });
     expect(screen.getAllByText(/^format$/i)).toHaveLength(1);
+  });
+});
+
+describe("sharing the scorecard (panel #5)", () => {
+  const router = jest.requireMock("expo-router") as { router: { push: jest.Mock } };
+  const finished = () => {
+    let m = record(mockMatch, { type: "ball", batRuns: 0, wicket: { kind: "bowled", batter: mockMatch.teams[0].playerIDs[0] } });
+    m = record(m, { type: "startInnings", batting: "b", striker: m.teams[1].playerIDs[0], nonStriker: m.teams[1].playerIDs[1], bowler: m.teams[0].playerIDs[0] });
+    return record(m, { type: "ball", batRuns: 1 });
+  };
+  beforeEach(() => {
+    mockShareScorecard.mockReset();
+    router.router.push.mockClear();
+  });
+  it("puts Share in plain sight on a finished match, shows progress, and names the file after the match", async () => {
+    let done!: () => void;
+    mockShareScorecard.mockImplementation(() => new Promise<void>((r) => { done = r; }));
+    mockMatch = finished();
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Share scorecard" }));
+    expect(screen.getByRole("button", { name: "Preparing PDF…" })).toBeTruthy();
+    // The share sheet waits for anything still closing.
+    expect(mockShareScorecard).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockShareScorecard).toHaveBeenCalledTimes(1));
+    const [shared, fileName] = mockShareScorecard.mock.calls[0];
+    expect((shared as Match).config.id).toBe("m1");
+    expect(fileName).toMatch(/^Aces-v-Bees-\d{4}-\d{2}-\d{2}\.pdf$/);
+    await act(async () => done());
+    expect(await screen.findByRole("button", { name: "Share scorecard" })).toBeTruthy();
+  });
+  it("offers Share during a match too, and shows a plain error if it fails", async () => {
+    mockShareScorecard.mockRejectedValue(new Error("File sharing is unavailable on this device."));
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Share scorecard" }));
+    expect(await screen.findByText("File sharing is unavailable on this device.")).toBeTruthy();
+  });
+  it("opens the share screen from Match actions only after the menu has closed", async () => {
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "More actions" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Share match / PDF" }));
+    expect(router.router.push).not.toHaveBeenCalled();
+    await waitFor(() => expect(router.router.push).toHaveBeenCalledWith({ pathname: "/share", params: { matchId: "m1" } }));
   });
 });

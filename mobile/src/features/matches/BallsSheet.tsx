@@ -13,7 +13,7 @@ import { BallGlyph, describeBall } from "../../components/BallGlyph";
 import { FieldMap, FieldSides } from "../../components/FieldMap";
 import { placementWords } from "../../components/fieldGeometry";
 import { strokeWords } from "../../components/wagonWheelText";
-import { Body, Button, Card, Choices, MicroLabel } from "../../components/ui";
+import { Body, Button, Card, Choices, ErrorText, MicroLabel } from "../../components/ui";
 import { useTheme } from "../../design";
 import { CorrectionPanel } from "./CorrectionPanel";
 import { placementFor } from "./ShotSheet";
@@ -42,6 +42,7 @@ export function BallsSheet({
   onEvent,
   onEvents,
   onPlaceShot,
+  error = "",
 }: {
   view: BallsView | null;
   setView: (v: BallsView | null) => void;
@@ -57,6 +58,8 @@ export function BallsSheet({
   onEvent: (e: MatchEvent) => void;
   onEvents: (list: MatchEvent[]) => void;
   onPlaceShot: (eventIndex: number, shot: ShotPlacement | null) => Promise<boolean>;
+  /** The latest error, shown inside the sheet (the screen behind it is covered). */
+  error?: string;
 }) {
   const t = useTheme(),
     c = t.color;
@@ -76,6 +79,7 @@ export function BallsSheet({
       title={editing ? `Ball ${editing.label} · ${name(editing.striker)}` : `Innings ${innings + 1}, ball by ball`}
       onClose={() => setView(null)}
     >
+      <ErrorText message={error} />
       {!!view && !editing && (
         <>
           {state.innings.length > 1 && (

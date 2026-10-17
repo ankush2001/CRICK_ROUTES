@@ -33,6 +33,7 @@ export function OverCard({
   onSelect,
   onLooksRight,
   onFix,
+  compact = false,
 }: {
   over: Over;
   bowlerName: string;
@@ -45,6 +46,8 @@ export function OverCard({
   onSelect: (id: string) => void;
   onLooksRight: () => void;
   onFix: () => void;
+  /** Large text: no glyph row or footnote, so the card and the pad both fit. */
+  compact?: boolean;
 }) {
   const t = useTheme(),
     c = t.color;
@@ -76,11 +79,11 @@ export function OverCard({
             </Text>
           )}
         </View>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {!compact && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {over.balls.map((b, i) => (
             <BallGlyph key={i} ball={b} size={24} />
           ))}
-        </View>
+        </View>}
       </View>
       <MicroLabel>Next bowler</MicroLabel>
       {eligible.length ? (
@@ -109,7 +112,7 @@ export function OverCard({
           <Button variant="primary" icon="check" title="Looks right" disabled={busy || !selected} onPress={onLooksRight} />
         </View>
       </View>
-      <Text style={[t.type.caption, { color: c.textTertiary }]}>Or just score the next ball.</Text>
+      {!compact && <Text style={[t.type.caption, { color: c.textTertiary }]}>Or just score the next ball.</Text>}
     </View>
   );
 }

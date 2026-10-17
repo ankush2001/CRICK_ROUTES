@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Animated, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   shotRegion,
   shotRegions,
@@ -46,6 +47,7 @@ export function ShotSheet({
   mode,
   onPlace,
   onSkip,
+  fullScreen = false,
 }: {
   request: ShotRequest;
   batterName: string;
@@ -53,13 +55,15 @@ export function ShotSheet({
   mode: ShotPrompt;
   onPlace: (shot: ShotPlacement) => void;
   onSkip: () => void;
+  /** Large text (panel #3): the whole screen, regions as a list by default, one per row. */
+  fullScreen?: boolean;
 }) {
   const t = useTheme(),
     c = t.color,
     reduced = useReducedMotion(),
     screenReader = useScreenReader();
   const [stroke, setStroke] = useState<StrokeType | "auto">("auto"),
-    [listMode, setListMode] = useState(false),
+    [listMode, setListMode] = useState(fullScreen),
     [distance, setDistance] = useState<ShotDistance>(request.boundary ? "boundary" : "outer");
   const [enter] = useState(() => new Animated.Value(0));
   const focus = useFocusOnMount<View>();
@@ -73,6 +77,14 @@ export function ShotSheet({
   const list = listMode || screenReader;
   const runs = request.boundary ? (request.runs === 6 ? "SIX" : "FOUR") : `${request.runs} ${request.runs === 1 ? "run" : "runs"}`;
   const place = (at: { angleDeg: number; distance: ShotDistance }) => onPlace(placementFor(request, at, stroke));
+  if (fullScreen)
+    return (
+      <SafeAreaView testID="shotSheet" edges={["top", "left", "right", "bottom"]} style={{ flex: 1, backgroundColor: c.backgroundRaised }}>
+        <ScrollView testID="shotSheet.fullScreen" contentContainerStyle={{ padding: t.space.m, gap: t.space.s }} keyboardShouldPersistTaps="handled">
+          {body()}
+        </ScrollView>
+      </SafeAreaView>
+    );
   return (
     <Animated.View
       testID="shotSheet"
@@ -91,6 +103,12 @@ export function ShotSheet({
         gap: t.space.xs,
       }}
     >
+      {body()}
+    </Animated.View>
+  );
+  function body() {
+    return (
+    <>
       <View style={{ flexDirection: "row", alignItems: "center", gap: t.space.xs }}>
         <View
           ref={focus}
@@ -179,7 +197,7 @@ export function ShotSheet({
                 accessibilityHint="Records where the ball went"
                 onPress={() => place({ angleDeg: r.centreAngle, distance })}
                 style={({ pressed }) => ({
-                  flexBasis: "47%",
+                  flexBasis: fullScreen ? "100%" : "47%",
                   flexGrow: 1,
                   minHeight: 48,
                   justifyContent: "center",
@@ -198,13 +216,14 @@ export function ShotSheet({
         </View>
       ) : (
         <View style={{ gap: 2 }}>
-          <FieldMap hand={hand} maxWidth={220} onPlace={place} testID="shotSheet.field" />
+          <FieldMap hand={hand} maxWidth={fullScreen ? 380 : 220} onPlace={place} testID="shotSheet.field" />
           <FieldSides hand={hand} />
         </View>
       )}
       <Text style={[t.type.caption, { color: c.textTertiary }]}>
         {`Asked after ${mode === "every" ? "every scoring shot" : "boundaries"}. Change it in More actions.`}
       </Text>
-    </Animated.View>
-  );
+    </>
+    );
+  }
 }

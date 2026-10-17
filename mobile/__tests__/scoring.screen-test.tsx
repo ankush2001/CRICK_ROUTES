@@ -6,9 +6,15 @@ import { day, sunlight } from "../src/design/palette";
 import * as Haptics from "expo-haptics";
 import { createMatch } from "../src/features/matches/matchSetup";
 import { record, type Match } from "@crick-routes/core/src/scoring/match";
-import MatchScreen from "../src/features/matches/MatchScreen";
+import MatchScreen, { bannerMs } from "../src/features/matches/MatchScreen";
 import { direction, fieldGeometry } from "../src/components/fieldGeometry";
 
+/** The phone's window and text size (jest-expo's default reports a 2× font scale). */
+let mockWindow = { width: 390, height: 844, scale: 3, fontScale: 1 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => mockWindow,
+}));
 let mockAccount: { id: string } | null = null;
 jest.mock("../src/data/auth", () => ({
   auth: {
@@ -66,6 +72,7 @@ jest.mock("../src/data/database", () => ({
 const notify = Haptics.notificationAsync as unknown as jest.Mock;
 
 beforeEach(() => {
+  mockWindow = { width: 390, height: 844, scale: 3, fontScale: 1 };
   mockAccount = null;
   mockParams = {};
   mockPrefs = null;
@@ -759,5 +766,89 @@ describe("quick match and naming players later", () => {
     expect(mockSave).not.toHaveBeenCalled();
     expect(await screen.findByText("3 players have a placeholder name")).toBeTruthy();
     expect(screen.getAllByText("Kohli").length).toBeGreaterThan(0);
+  });
+});
+
+describe("the scoring screen at large text (panel #3, #9)", () => {
+  const fullScreenSheet = () =>
+    !!screen.queryByTestId("shotSheet.fullScreen");
+  for (const fontScale of [1, 2, 3]) {
+    it(`keeps the score, the keypad and the shot sheet usable at text size ${fontScale}×`, async () => {
+      mockWindow = { ...mockWindow, fontScale };
+      const large = fontScale > 1;
+      await open();
+      // The score is always on screen: the full card at normal size, a pinned line at large text.
+      if (large) {
+        expect(screen.getByTestId("scoring.compactScore")).toBeTruthy();
+        expect(screen.queryByTestId("scoring.score")).toBeNull();
+      } else {
+        expect(screen.queryByTestId("scoring.compactScore")).toBeNull();
+        expect(screen.getByTestId("scoring.score")).toBeTruthy();
+      }
+      // The keypad is there and every key answers.
+      expect(screen.getByTestId("keypad")).toBeTruthy();
+      await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+      expect(await screen.findByTestId("shotSheet")).toBeTruthy();
+      expect(fullScreenSheet()).toBe(large);
+      if (large) {
+        // Regions as a list by default, labels in scalable text.
+        await fireEvent.press(screen.getByRole("button", { name: "Cover, off side, boundary" }));
+        await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+        expect(mockSave.mock.calls.at(-1)![0].events.at(-1)).toMatchObject({ shot: { angleDeg: 58, distance: "boundary" } });
+      } else {
+        expect(screen.getByRole("button", { name: "Pick a region from a list" })).toBeTruthy();
+      }
+    });
+  }
+  it("uses the compact layout on a small phone too", async () => {
+    mockWindow = { ...mockWindow, height: 640, fontScale: 1 };
+    await open();
+    expect(screen.getByTestId("scoring.compactScore")).toBeTruthy();
+  });
+  it("expands the pinned score into the full card on tap", async () => {
+    mockWindow = { ...mockWindow, fontScale: 3 };
+    await open();
+    const line = screen.getByTestId("scoring.compactScore");
+    expect(line.props.accessibilityLabel).toMatch(/^Aces 0 for 0, 0\.0 overs, .+ on strike, 0 off 0 balls$/);
+    await fireEvent.press(line);
+    expect(screen.getByTestId("scoring.score")).toBeTruthy();
+  });
+  it("keeps the pad (and Undo in its place) after a wicket, with the scoring keys resting", async () => {
+    mockMatch = started(3);
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "Wicket" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Bowled" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Record wicket: Bowled" }));
+    await waitFor(() => expect(screen.getByText("Choose the next batter above to carry on.")).toBeTruthy());
+    const pad = within(screen.getByTestId("keypad"));
+    expect(pad.getByRole("button", { name: "Undo last event" }).props.accessibilityState.disabled).toBe(false);
+    expect(pad.getByRole("button", { name: "1 run" }).props.accessibilityState.disabled).toBe(true);
+  });
+  it("toggles Sunlight from anywhere on its row, and keeps End innings apart", async () => {
+    mockPrefs = { haptics: true, sunlight: false };
+    await open();
+    await fireEvent.press(screen.getByRole("button", { name: "More actions" }));
+    expect(screen.getByText("Ends the innings")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("switch", { name: "Sunlight mode" }));
+    await waitFor(() => expect(mockPrefSave).toHaveBeenCalledWith(expect.objectContaining({ sunlight: true })));
+  });
+});
+
+describe("banners clear themselves (panel #2)", () => {
+  it("dismisses an error after a few seconds, and Back still works while it shows", async () => {
+    mockSave.mockRejectedValue(new Error("Disk full"));
+    await open();
+    jest.useFakeTimers({ doNotFake: ["queueMicrotask", "nextTick", "setImmediate"] });
+    try {
+      await fireEvent.press(screen.getByRole("button", { name: "Four" }));
+      await waitFor(() => expect(screen.getByText("Disk full")).toBeTruthy());
+      expect(screen.getByRole("button", { name: "All matches" }).props.accessibilityState.disabled).toBe(false);
+      await act(async () => {
+        jest.advanceTimersByTime(bannerMs + 100);
+      });
+      expect(screen.queryByText("Disk full")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

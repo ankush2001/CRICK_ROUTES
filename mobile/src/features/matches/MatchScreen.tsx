@@ -11,6 +11,7 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -43,6 +44,7 @@ import { BallsSheet, type BallsView } from "./BallsSheet";
 import { withRosterNames } from "../../data/playerNames";
 import { ShotSheet } from "./ShotSheet";
 import { OverCard } from "./OverCard";
+import { useScoringLayout } from "./layout";
 import { NamePlayersCard, QuickMatchCard } from "./QuickMatch";
 import { planQuickMatch, renamePlayers, unnamedPlayers } from "./quickMatchPlan";
 import { usualNextBowler } from "./ballList";
@@ -68,7 +70,6 @@ import {
   MicroLabel,
   SectionHeader,
   EmptyState,
-  Toggle,
   Row,
 } from "../../components/ui";
 import { BallGlyph, describeBall } from "../../components/BallGlyph";
@@ -179,6 +180,8 @@ export function eventWords(match: StoredMatch["match"], index = match.events.len
 }
 
 const conflictMessage = /^Save conflict/;
+/** How long an error or notice banner stays before it clears itself. */
+export const bannerMs = 6000;
 /** How long the "Undone · Redo" bar stays when nothing else happens. */
 export const redoBarMs = 8000;
 
@@ -369,6 +372,13 @@ export default function MatchScreen() {
       .then((db) => db.preferences.save(next))
       .catch(() => setError("Shot placement changed for now but couldn't be saved."));
   }
+  // Every banner clears itself (panel #2: "Nothing changed." stayed and trapped people at large
+  // text). A save conflict stays a little longer, with its Reload button.
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => setError(""), conflictMessage.test(error) ? bannerMs * 2 : bannerMs);
+    return () => clearTimeout(timer);
+  }, [error]);
   // The Redo bar stays until the next action, or about 8 seconds.
   useEffect(() => {
     if (!redo.stack.length) return;
@@ -806,6 +816,26 @@ function ScoringBody({
   const asking =
     !readOnly && shotRequest && shotRequest.eventIndex === m.events.length - 1 ? shotRequest : null;
   const wheelLine = wheelFor && inn ? inn.batting.find((b) => b.player === wheelFor) : undefined;
+  // Large text or a small phone (panel #3): a pinned one-line score, a tight pad, and a
+  // full-screen shot sheet.
+  const { compact } = useScoringLayout();
+  const [expanded, setExpanded] = useState(false);
+  const canBowl = live || (overBreak && !!nextBowler);
+  // After a wicket the pad stays where it is (Undo in the same place, panel #9); the scoring
+  // keys wait until the next batter is in.
+  const waiting = !canBowl && !!inn && !inn.isComplete && state.prompt === "newBatter";
+  const shotSheet = asking && (
+    <ShotSheet
+      key={asking.eventIndex}
+      request={asking}
+      batterName={name(asking.batter)}
+      hand={hand(asking.batter)}
+      mode={shotMode}
+      fullScreen={compact}
+      onSkip={onSkipShot}
+      onPlace={(shot) => void onPlaceShot(asking.eventIndex, shot)}
+    />
+  );
   return (
     <SafeAreaView edges={["top", "left", "right", "bottom"]} style={{ flex: 1, backgroundColor: c.background }}>
       <View
@@ -827,6 +857,15 @@ function ScoringBody({
         </Text>
         <IconButton icon="more" label="More actions" onPress={() => setActions(true)} />
       </View>
+      {compact && !!inn && (
+        <CompactScore
+          stored={stored}
+          state={state}
+          inn={inn}
+          expanded={expanded}
+          onToggle={() => setExpanded(!expanded)}
+        />
+      )}
       <View style={{ flex: 1 }}>
         <ScrollView
           style={{ flex: 1 }}
@@ -838,7 +877,7 @@ function ScoringBody({
               Read only · Sign in as the owner or an assigned scorer to change this match.
             </Body>
           )}
-          {inn ? (
+          {compact && inn && !expanded ? null : inn ? (
             <ScoreHeader
               stored={stored}
               state={state}
@@ -895,20 +934,16 @@ function ScoringBody({
             )}
           </Card>
         </ScrollView>
-        {asking && (
-          <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
-            <ShotSheet
-              key={asking.eventIndex}
-              request={asking}
-              batterName={name(asking.batter)}
-              hand={hand(asking.batter)}
-              mode={shotMode}
-              onSkip={onSkipShot}
-              onPlace={(shot) => void onPlaceShot(asking.eventIndex, shot)}
-            />
-          </View>
+        {!!shotSheet && !compact && (
+          <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>{shotSheet}</View>
         )}
       </View>
+      {compact && (
+        // At large text the sheet needs the whole screen (Sam couldn't place a four in a strip).
+        <Modal visible={!!shotSheet} animationType="slide" presentationStyle="fullScreen" onRequestClose={onSkipShot}>
+          {shotSheet}
+        </Modal>
+      )}
       <View
         style={{
           paddingHorizontal: t.space.m,
@@ -938,21 +973,24 @@ function ScoringBody({
             onSelect={(id) => setPicked({ key: breakKey, id })}
             onLooksRight={() => nextBowler && fire({ type: "newBowler", player: nextBowler })}
             onFix={() => openBalls(finishedOver.number)}
+            compact={compact}
           />
         )}
-        {(live || (overBreak && !!nextBowler)) && (
+        {(canBowl || waiting) && (
           <Keypad
             match={m}
             state={state}
             busy={busy}
             readOnly={readOnly}
+            waiting={waiting}
+            compact={compact}
             canUndo={!readOnly && m.events.length > 0}
             onEvent={(e) => void sendBall(e)}
             onUndo={onUndo}
             onSheet={setSheet}
           />
         )}
-        {!live && !(overBreak && !!nextBowler) && m.events.length > 0 && (
+        {!canBowl && !waiting && m.events.length > 0 && (
           <Button
             title="Undo last event"
             icon="undo"
@@ -988,6 +1026,7 @@ function ScoringBody({
         onEvent={fire}
         onEvents={(list) => void onEvents(list)}
         onPlaceShot={onPlaceShot}
+        error={error}
       />
       <Sheet
         visible={!!wheelFor}
@@ -1100,18 +1139,88 @@ function RedoBar({
         accessibilityHint={count > 1 ? `${count} events can be redone, newest first` : undefined}
         disabled={disabled}
         onPress={onRedo}
+        // A real button (panel #9: it was a small underlined word): outlined, full height, icon.
         style={({ pressed }) => ({
-          minHeight: target.min,
-          minWidth: 72,
+          minHeight: target.min - 8,
+          minWidth: 88,
+          margin: 4,
           paddingHorizontal: t.space.m,
+          flexDirection: "row",
+          gap: 6,
           alignItems: "center",
           justifyContent: "center",
-          opacity: pressed ? 0.7 : 1,
+          borderRadius: t.radius.control,
+          backgroundColor: pressed ? c.surface : c.backgroundRaised,
+          borderWidth: t.name === "sunlight" ? 2 : 1.5,
+          borderColor: c.textPrimary,
+          opacity: disabled ? 0.45 : 1,
         })}
       >
-        <Text style={[t.type.headline, { color: c.textPrimary, textDecorationLine: "underline" }]}>Redo</Text>
+        <View style={{ transform: [{ scaleX: -1 }] }}>
+          <Icon name="undo" size={18} color={c.textPrimary} />
+        </View>
+        <Text style={[t.type.headline, { color: c.textPrimary }]}>Redo</Text>
       </Pressable>
     </View>
+  );
+}
+
+/**
+ * Large text (panel #3): the score as one pinned line that never scrolls away, "124/3 (15.2) ·
+ * Kohli* 48 (31)". Tap it to show the full score card below.
+ */
+function CompactScore({
+  stored,
+  state,
+  inn,
+  expanded,
+  onToggle,
+}: {
+  stored: StoredMatch;
+  state: MatchState;
+  inn: Innings;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const t = useTheme(),
+    c = t.color;
+  const m = stored.match,
+    team = m.teams.find((x) => x.id === inn.battingTeam),
+    striker = state.striker ? m.players.find((p) => p.id === state.striker)?.name : undefined,
+    line = state.striker ? inn.batting.find((b) => b.player === state.striker) : undefined,
+    bpo = m.config.ballsPerOver ?? 6,
+    chase =
+      inn.target !== null && inn.runsNeeded !== null
+        ? `need ${inn.runsNeeded} from ${Math.max(0, m.config.oversPerInnings * bpo - inn.legalBalls)}`
+        : null;
+  const text = `${team?.shortName ?? ""} ${inn.runs}/${inn.wickets} (${inn.oversText})${striker ? ` · ${striker}* ${line?.runs ?? 0} (${line?.balls ?? 0})` : ""}${chase ? ` · ${chase}` : ""}`;
+  return (
+    <Pressable
+      testID="scoring.compactScore"
+      accessibilityRole="button"
+      accessibilityLabel={`${team?.name ?? ""} ${spokenScore(inn.runs, inn.wickets)}, ${spokenOvers(inn.oversText)}${striker ? `, ${striker} on strike, ${line?.runs ?? 0} off ${line?.balls ?? 0} balls` : ""}${chase ? `, ${chase} balls` : ""}`}
+      accessibilityHint={expanded ? "Hides the full score card" : "Shows the full score card"}
+      accessibilityState={{ expanded }}
+      onPress={onToggle}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: t.space.xs,
+        minHeight: target.min,
+        marginHorizontal: t.space.m,
+        marginBottom: t.space.xs,
+        paddingHorizontal: t.space.s,
+        borderRadius: t.radius.control,
+        backgroundColor: pressed ? c.surfaceHigh : c.surface,
+        borderWidth: t.name === "sunlight" ? 2 : 1,
+        borderColor: c.strokeStrong,
+      })}
+    >
+      <Text numberOfLines={2} style={[t.type.headline, { color: c.textPrimary, flex: 1, fontVariant: ["tabular-nums"] }]}>
+        {text}
+      </Text>
+      <Text style={[t.type.caption, { color: c.textSecondary, fontWeight: "700" }]}>{expanded ? "Less" : "More"}</Text>
+    </Pressable>
   );
 }
 
@@ -1601,12 +1710,17 @@ function Prompts({
 }
 
 type SheetMode = "bye" | "legBye" | "wicket" | "other";
-
-/** The one-thumb pad: 0 1 2 3 / 4 6 Wd Nb / B LB OUT Undo. No volt on any key. */
+/**
+ * The one-thumb pad: 0 1 2 3 / 4 6 Wd Nb / B LB OUT Undo. No volt on any key.
+ * Every key's hit area fills its whole cell, so the gaps between keys still take taps (panel
+ * #9). At large text the keys drop to their minimum height and the gaps shrink (panel #3).
+ */
 function Keypad({
   match: m,
   state,
   readOnly,
+  waiting = false,
+  compact = false,
   canUndo,
   onEvent,
   onUndo,
@@ -1618,6 +1732,9 @@ function Keypad({
   busy: boolean;
   /** Only a read-only match dims the keys. */
   readOnly: boolean;
+  /** Waiting for the next batter: scoring keys rest, Undo stays where it always is. */
+  waiting?: boolean;
+  compact?: boolean;
   canUndo: boolean;
   onEvent: (e: MatchEvent) => void;
   onUndo: () => void;
@@ -1626,6 +1743,8 @@ function Keypad({
   const t = useTheme(),
     c = t.color,
     strong = t.name === "sunlight";
+  const off = readOnly || waiting;
+  const cell = { pad: compact ? 2 : t.space.xs / 2, height: compact ? target.min : target.key };
   const run = (r: number) =>
     onEvent({ type: "ball", batRuns: r, isBoundary: r === 4 || r === 6 });
   const runLabel = (r: number) =>
@@ -1634,6 +1753,7 @@ function Keypad({
   const runKey = (r: number, caption?: string) => (
     <Key
       key={r}
+      cell={cell}
       title={String(r)}
       caption={caption}
       label={runLabel(r)}
@@ -1641,13 +1761,14 @@ function Keypad({
       fg={c.textPrimary}
       bg={c.surface}
       border={r >= 4 ? c.boundary : strong ? c.textPrimary : c.stroke}
-      disabled={readOnly}
+      disabled={off}
       onPress={() => run(r)}
     />
   );
   const extraKey = (title: string, caption: string, label: string, hint: string, onPress: () => void) => (
     <Key
       key={title}
+      cell={cell}
       title={title}
       caption={caption}
       label={label}
@@ -1656,14 +1777,20 @@ function Keypad({
       fg={c.warning}
       bg={strong ? c.surface : withAlpha(c.warning, 0.1)}
       border={strong ? c.warning : withAlpha(c.warning, 0.4)}
-      disabled={readOnly}
+      disabled={off}
       onPress={onPress}
     />
   );
+  const row = { flexDirection: "row" as const };
   return (
-    <View style={{ gap: t.space.xs }}>
+    <View testID="keypad" style={{ marginHorizontal: -cell.pad }}>
+      {waiting && (
+        <Text style={[t.type.callout, { color: c.textPrimary, fontWeight: "600", paddingHorizontal: cell.pad, paddingBottom: 4 }]}>
+          Choose the next batter above to carry on.
+        </Text>
+      )}
       {walls.length > 0 && (
-        <View style={{ flexDirection: "row", gap: t.space.xs }}>
+        <View style={row}>
           {walls.map((w) => {
             const rule = m.config.houseRules![w]!,
               out = !!rule.out && !state.isFreeHit,
@@ -1671,6 +1798,7 @@ function Keypad({
             return (
               <Key
                 key={w}
+                cell={cell}
                 title={out ? "OUT" : `+${rule.out ? 0 : (rule.runs ?? 0)}`}
                 caption={where}
                 label={out ? `${where}: out caught` : `${where}: ${rule.out ? 0 : (rule.runs ?? 0)} runs`}
@@ -1679,7 +1807,7 @@ function Keypad({
                 fg={out ? c.onWicket : c.textPrimary}
                 bg={out ? c.wicket : c.surface}
                 border={out ? c.wicket : c.strokeStrong}
-                disabled={readOnly}
+                disabled={off}
                 onPress={() =>
                   onEvent({
                     type: "ball",
@@ -1695,22 +1823,23 @@ function Keypad({
           })}
         </View>
       )}
-      <View style={{ flexDirection: "row", gap: t.space.xs }}>
+      <View style={row}>
         {runKey(0, "dot")}
         {runKey(1)}
         {runKey(2)}
         {runKey(3)}
       </View>
-      <View style={{ flexDirection: "row", gap: t.space.xs }}>
+      <View style={row}>
         {runKey(4, "four")}
         {runKey(6, "six")}
         {extraKey("Wd", "wide", "Wide", "Records a wide", () => onEvent({ type: "ball", extra: "wide" }))}
         {extraKey("Nb", "no ball", "No-ball", "Records a no-ball", () => onEvent({ type: "ball", extra: "noBall" }))}
       </View>
-      <View style={{ flexDirection: "row", gap: t.space.xs }}>
+      <View style={row}>
         {extraKey("B", "byes", "Byes", "Choose the byes", () => onSheet("bye"))}
         {extraKey("LB", "leg byes", "Leg byes", "Choose the leg byes", () => onSheet("legBye"))}
         <Key
+          cell={cell}
           title="OUT"
           caption="wicket"
           label="Wicket"
@@ -1720,10 +1849,11 @@ function Keypad({
           fg={c.onWicket}
           bg={c.wicket}
           border={c.wicket}
-          disabled={readOnly}
+          disabled={off}
           onPress={() => onSheet("wicket")}
         />
         <Key
+          cell={cell}
           title="Undo"
           icon
           label="Undo last event"
@@ -1738,9 +1868,9 @@ function Keypad({
         accessibilityRole="button"
         accessibilityLabel="Other runs, extras and wickets"
         accessibilityHint="Opens the full delivery form"
-        disabled={readOnly}
+        disabled={off}
         onPress={() => onSheet("other")}
-        style={{ minHeight: 36, alignItems: "center", justifyContent: "center" }}
+        style={{ minHeight: compact ? 32 : 36, alignItems: "center", justifyContent: "center", opacity: off ? 0.35 : 1 }}
       >
         <Text style={[t.type.caption, { color: c.textSecondary, fontWeight: "600" }]}>
           Other runs (5, 7…), extras with runs, run outs
@@ -1751,6 +1881,7 @@ function Keypad({
 }
 
 function Key({
+  cell,
   title,
   caption,
   label,
@@ -1764,6 +1895,8 @@ function Key({
   heavy = false,
   icon = false,
 }: {
+  /** The whole cell takes the tap; `pad` is the visual gap, `height` the key's minimum. */
+  cell: { pad: number; height: number };
   title: string;
   caption?: string;
   label: string;
@@ -1787,51 +1920,56 @@ function Key({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        minHeight: target.key,
-        borderRadius: t.radius.key,
-        borderCurve: "continuous",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: pressed ? t.color.surfaceHigh : bg,
-        borderWidth: strong ? 2 : 1,
-        borderColor: border,
-        opacity: disabled ? 0.35 : 1,
-        transform: [{ scale: pressed && !disabled ? 0.96 : 1 }],
-      })}
+      style={{ flex: 1, padding: cell.pad, opacity: disabled ? 0.35 : 1 }}
     >
-      {icon ? (
-        <>
-          <Icon name="undo" size={22} color={fg} />
-          <Text maxFontSizeMultiplier={fontScaleCap.key} style={[t.type.micro, { color: fg }]}>
-            {title}
-          </Text>
-        </>
-      ) : (
-        <>
-          <Text
-            maxFontSizeMultiplier={fontScaleCap.key}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={[
-              t.type.key,
-              small && { fontSize: 22, lineHeight: 26 },
-              { color: fg, fontWeight: heavy || strong ? "900" : "700" },
-            ]}
-          >
-            {title}
-          </Text>
-          {!!caption && (
-            <Text
-              maxFontSizeMultiplier={fontScaleCap.key}
-              numberOfLines={1}
-              style={[t.type.micro, { color: fg, opacity: 0.85, textTransform: "none", letterSpacing: 0 }]}
-            >
-              {caption}
-            </Text>
+      {({ pressed }) => (
+        <View
+          style={{
+            flex: 1,
+            minHeight: cell.height,
+            borderRadius: t.radius.key,
+            borderCurve: "continuous",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: pressed ? t.color.surfaceHigh : bg,
+            borderWidth: strong ? 2 : 1,
+            borderColor: border,
+            transform: [{ scale: pressed && !disabled ? 0.96 : 1 }],
+          }}
+        >
+          {icon ? (
+            <>
+              <Icon name="undo" size={22} color={fg} />
+              <Text maxFontSizeMultiplier={fontScaleCap.key} style={[t.type.micro, { color: fg }]}>
+                {title}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text
+                maxFontSizeMultiplier={fontScaleCap.key}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[
+                  t.type.key,
+                  small && { fontSize: 22, lineHeight: 26 },
+                  { color: fg, fontWeight: heavy || strong ? "900" : "700" },
+                ]}
+              >
+                {title}
+              </Text>
+              {!!caption && cell.height >= target.key && (
+                <Text
+                  maxFontSizeMultiplier={fontScaleCap.key}
+                  numberOfLines={1}
+                  style={[t.type.micro, { color: fg, opacity: 0.85, textTransform: "none", letterSpacing: 0 }]}
+                >
+                  {caption}
+                </Text>
+              )}
+            </>
           )}
-        </>
+        </View>
       )}
     </Pressable>
   );
@@ -1898,7 +2036,22 @@ function DeliverySheet({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SheetFrame title={title} onClose={onClose}>
+      <SheetFrame
+        title={title}
+        onClose={onClose}
+        // Pinned, so "Record wicket" stays put when Batter out appears (panel #9).
+        footer={
+          <>
+            <ErrorText message={error} />
+            <Button
+              variant={dismissal !== "none" ? "destructive" : "primary"}
+              title={dismissal !== "none" ? `Record wicket: ${dismissalWords[dismissal]}` : "Record delivery"}
+              disabled={busy || (wicketMode && dismissal === "none")}
+              onPress={() => void onRecord(ball())}
+            />
+          </>
+        }
+      >
         {wicketMode && state.isFreeHit && (
           <Body tone="warning" size="callout">Free hit: only a run out counts.</Body>
         )}
@@ -1936,13 +2089,6 @@ function DeliverySheet({
             />
           </View>
         </Row>
-        <Button
-          variant={dismissal !== "none" ? "destructive" : "primary"}
-          title={dismissal !== "none" ? `Record wicket: ${dismissalWords[dismissal]}` : "Record delivery"}
-          disabled={busy || (wicketMode && dismissal === "none")}
-          onPress={() => void onRecord(ball())}
-        />
-        <ErrorText message={error} />
         <Text style={[t.type.caption, { color: c.textSecondary }]}>
           Recorded balls can be corrected later from Ball by ball.
         </Text>
@@ -1978,7 +2124,7 @@ function ActionsSheet({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SheetFrame title="Match actions" onClose={onClose}>
         <Card>
-          <Toggle
+          <RowSwitch
             label="Sunlight mode"
             caption="Black on white with heavier keys, for scoring in bright sun"
             value={sunlight}
@@ -1991,21 +2137,88 @@ function ActionsSheet({
             onSelect={(v) => setShotMode(v as ShotPrompt)}
           />
         </Card>
-        {items.map((item) => (
-          <Button
-            key={item.title}
-            title={item.title}
-            icon={item.icon}
-            variant={item.destructive ? "destructive" : "secondary"}
-            disabled={item.disabled}
-            onPress={() => {
-              onClose();
-              item.onPress();
-            }}
-          />
-        ))}
+        {items
+          .filter((item) => !item.destructive)
+          .map((item) => (
+            <Button
+              key={item.title}
+              title={item.title}
+              icon={item.icon}
+              disabled={item.disabled}
+              onPress={() => {
+                onClose();
+                item.onPress();
+              }}
+            />
+          ))}
+        {/* Destructive actions sit apart, under their own heading (panel #9: End innings was right under Reload). */}
+        <View style={{ marginTop: 24, gap: 8 }}>
+          <MicroLabel>Ends the innings</MicroLabel>
+          {items
+            .filter((item) => item.destructive)
+            .map((item) => (
+              <Button
+                key={item.title}
+                title={item.title}
+                icon={item.icon}
+                variant="destructive"
+                disabled={item.disabled}
+                onPress={() => {
+                  onClose();
+                  item.onPress();
+                }}
+              />
+            ))}
+        </View>
       </SheetFrame>
     </Modal>
+  );
+}
+
+/**
+ * An on/off setting where the whole row takes the tap (panel #9: the Sunlight switch only
+ * answered on one half). Spoken as one switch with its state.
+ */
+function RowSwitch({
+  label,
+  caption,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  caption?: string;
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={caption}
+      accessibilityState={{ checked: value }}
+      onPress={() => onValueChange(!value)}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: t.space.s,
+        minHeight: target.min,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[t.type.body, { color: t.color.textPrimary }]}>{label}</Text>
+        {!!caption && <Text style={[t.type.caption, { color: t.color.textSecondary }]}>{caption}</Text>}
+      </View>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Switch
+          value={value}
+          trackColor={{ true: t.color.accent, false: t.color.strokeStrong }}
+          thumbColor={t.dark && value ? t.color.onAccent : undefined}
+          ios_backgroundColor={t.color.strokeStrong}
+        />
+      </View>
+    </Pressable>
   );
 }
 
@@ -2013,10 +2226,13 @@ function SheetFrame({
   title,
   onClose,
   children,
+  footer,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Pinned under the scroll, so the main action never moves as the form above it grows. */
+  footer?: ReactNode;
 }) {
   const t = useTheme();
   return (
@@ -2043,6 +2259,20 @@ function SheetFrame({
       >
         {children}
       </ScrollView>
+      {!!footer && (
+        <View
+          style={{
+            padding: t.space.m,
+            paddingBottom: t.space.l,
+            gap: t.space.xs,
+            borderTopWidth: 1,
+            borderTopColor: t.color.stroke,
+            backgroundColor: t.color.backgroundRaised,
+          }}
+        >
+          {footer}
+        </View>
+      )}
     </View>
   );
 }

@@ -1,12 +1,19 @@
 import React from "react";
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+import { Alert } from "react-native";
 import { decodeAnalysis, evaluateAnalysis } from "@crick-routes/core/src/analysis";
 import sample from "../../contract/fixtures/session-nets-pace-rhb.json";
 import AnalysisScreen from "../src/features/analysis/AnalysisScreen";
 
 const result = decodeAnalysis(sample);
-const mockSession = { id: "s1", revision: 1, title: "Nets · 12 Oct", result };
+const mockSession: { id: string; revision: number; title: string; result: typeof result; batterId?: string } = {
+  id: "s1",
+  revision: 1,
+  title: "Nets · 12 Oct",
+  result,
+};
+const mockJuniors = new Set<string>();
 const mockSave = jest.fn(async (s: typeof mockSession) => ({ ...s, revision: s.revision + 1 }));
 let mockParams: Record<string, string> = {};
 let mockList: (typeof mockSession)[] = [];
@@ -42,12 +49,14 @@ jest.mock("../src/data/database", () => ({
     },
     preferences: { get: async () => ({ defaultHand: "RIGHT", autoSavePhotos: false, haptics: true, sunlight: false }) },
     videoDrafts: { list: async () => [] },
-    roster: { get: async () => ({ teams: [], players: [], revision: 0 }) },
+    roster: { get: async () => ({ teams: [], players: [{ id: "kid", name: "Aarav Sharma" }], revision: 0 }) },
+    privacy: { juniors: async () => new Set(mockJuniors) },
     cameraLink: { settings: async () => ({ lookForClips: false, lastCheck: null, answers: {} }) },
   }),
 }));
 
 beforeEach(() => {
+  mockJuniors.clear();
   mockParams = {};
   mockList = [mockSession];
   mockSave.mockClear();
@@ -117,5 +126,44 @@ describe("Analysis", () => {
     expect(screen.getByLabelText("Simulated analysis. Not based on your real batting.")).toBeTruthy();
     // Its old automatic title reads as words.
     expect(screen.getByText(/^Nets · /)).toBeTruthy();
+  });
+});
+
+describe("a junior's practice clip on a shared phone (panel #10)", () => {
+  type Buttons = { text?: string; onPress?: () => void }[];
+  it("asks before opening from the list, and stays on the list on Cancel", async () => {
+    mockJuniors.add("kid");
+    mockList = [{ ...mockSession, batterId: "kid" }];
+    const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
+      (buttons as Buttons).find((b) => b.text === "Cancel")!.onPress!();
+    });
+    await render(<AnalysisScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: /Nets · 12 Oct/ }));
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    expect(alert.mock.calls[0]![0]).toBe("Open a junior's practice clip?");
+    expect(alert.mock.calls[0]![1]).toMatch(/Aarav Sharma is marked as a junior/);
+    expect(screen.queryByRole("tab", { name: "Pitch map" })).toBeNull();
+    alert.mockRestore();
+  });
+  it("opens a linked clip after Open clip, and asks once per visit", async () => {
+    mockJuniors.add("kid");
+    mockList = [{ ...mockSession, batterId: "kid" }];
+    mockParams = { sessionId: "s1" };
+    const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
+      (buttons as Buttons).find((b) => b.text === "Open clip")!.onPress!();
+    });
+    await render(<AnalysisScreen />);
+    expect(await screen.findByRole("tab", { name: "Pitch map" })).toBeTruthy();
+    expect(alert).toHaveBeenCalledTimes(1);
+    alert.mockRestore();
+  });
+  it("doesn't ask for an adult's clip", async () => {
+    mockList = [{ ...mockSession, batterId: "kid" }];
+    const alert = jest.spyOn(Alert, "alert");
+    mockParams = { sessionId: "s1" };
+    await render(<AnalysisScreen />);
+    expect(await screen.findByRole("tab", { name: "Pitch map" })).toBeTruthy();
+    expect(alert).not.toHaveBeenCalled();
+    alert.mockRestore();
   });
 });

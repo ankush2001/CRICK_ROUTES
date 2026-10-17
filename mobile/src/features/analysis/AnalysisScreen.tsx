@@ -29,6 +29,7 @@ import { pickJSON, pickVideo, deleteOwnedVideo } from "../../data/portableFiles"
 import sample from "../../../../contract/fixtures/session-nets-pace-rhb.json";
 import { SessionView } from "./SessionView";
 import { statusWords } from "./analysisWords";
+import { mayOpenClip } from "./juniorClip";
 
 const recordSteps = [
   {
@@ -68,7 +69,22 @@ export default function AnalysisScreen() {
     [exampleError, setExampleError] = useState(""),
     [startAt, setStartAt] = useState<string | null>(null),
     [players, setPlayers] = useState<{ id: string; name: string }[]>([]);
-  const lock = useRef(false);
+  const lock = useRef(false),
+    // Sessions already let through the junior check on this visit, so a refocus doesn't ask again.
+    allowed = useRef(new Set<string>());
+  /** Opens a session, asking first if it's a junior's and this profile isn't theirs (panel #10). */
+  const openSession = useCallback(
+    async (s: Session, at: string | null, names: readonly { id: string; name: string }[]) => {
+      if (!allowed.current.has(s.id)) {
+        const name = names.find((p) => p.id === s.batterId)?.name;
+        if (!(await mayOpenClip(s.batterId, name))) return;
+        allowed.current.add(s.id);
+      }
+      setActive(s);
+      setStartAt(at);
+    },
+    [],
+  );
   const refresh = useCallback(() => {
     let live = true;
     database()
@@ -83,10 +99,9 @@ export default function AnalysisScreen() {
           setSessions(v.sessions);
           if (sessionId) {
             const selected = v.sessions.find((s) => s.id === sessionId);
-            if (selected) {
-              setActive(selected);
-              setStartAt(deliveryId ?? null);
-            } else setError("This practice session is no longer on this phone.");
+            if (selected)
+              void openSession(selected, deliveryId ?? null, v.players).catch((e) => setError(String(e)));
+            else setError("This practice session is no longer on this phone.");
           }
           setDefaultHand(v.preferences.defaultHand);
           setDrafts(v.drafts.filter((d) => !v.sessions.some((s) => s.id === d.id)));
@@ -102,7 +117,7 @@ export default function AnalysisScreen() {
     return () => {
       live = false;
     };
-  }, [sessionId, deliveryId]);
+  }, [sessionId, deliveryId, openSession]);
   useFocusEffect(refresh);
   async function run(work: () => Promise<void>) {
     if (lock.current) return;
@@ -296,7 +311,7 @@ export default function AnalysisScreen() {
             title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
             caption={`${humanDate(s.result.createdAt)} · ${plural(s.result.deliveries.length, "ball")} · ${statusWords[s.result.status] ?? ""}`}
             trailing={s.result.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
-            onPress={() => setActive(s)}
+            onPress={() => void openSession(s, null, players).catch((e) => setError(String(e)))}
           />
         ))
       ) : (

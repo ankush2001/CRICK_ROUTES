@@ -182,7 +182,7 @@ export default function SettingsScreen() {
       {videos.map((v) => (
           <Card key={v.uri} micro={!v.linked ? "Not linked to a session" : undefined} title={v.name}>
             <Body size="caption">{`${(v.size / 1024 / 1024).toFixed(1)} MB`}</Body>
-            <Row>
+            <Row stackWhenLarge>
             <Button
               icon="camera"
               title="Save to Photos"

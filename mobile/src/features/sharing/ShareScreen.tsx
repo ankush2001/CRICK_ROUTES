@@ -1,3 +1,4 @@
+import { plural } from "../../design";
 import { auth } from "../../data/auth";
 import { canScore } from "@crick-routes/core/src/scoring/access";
 import { receiveSharedMatch } from "../../data/shareAccess";
@@ -34,6 +35,9 @@ import { matchCSV } from "@crick-routes/core/src/scoring/csv";
 import { withRosterNames } from "../../data/playerNames";
 import { scorecardFileName } from "../matches/shareFiles";
 import { shareScorecard, shareCSV } from "./shareScorecard";
+// Juniors are shown by initials in everything this screen sends (4e, panel #10).
+import { privatisePayload } from "../../data/privacy";
+import { juniorIds, shareableMatch } from "../../data/privacyStore";
 export default function ShareScreen() {
   const { matchId, teamId } = useLocalSearchParams<{
     matchId?: string;
@@ -48,7 +52,8 @@ export default function ShareScreen() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
-    [preparing, setPreparing] = useState<"pdf" | "csv" | null>(null);
+    [preparing, setPreparing] = useState<"pdf" | "csv" | null>(null),
+    [juniors, setJuniors] = useState<ReadonlySet<string> | null>(null);
   const lock = useRef(false),
     scanLock = useRef(false);
   const [permission, requestPermission] = useCameraPermissions();
@@ -57,7 +62,8 @@ export default function ShareScreen() {
       let live = true;
       void (async () => {
         const db = await database(),
-          r = await db.roster.get();
+          r = await db.roster.get(),
+          j = await juniorIds();
         let p: SharePayload | null = null;
         if (matchId) {
           const m = await db.matches.get(matchId);
@@ -76,6 +82,7 @@ export default function ShareScreen() {
         }
         if (live) {
           setRoster(r);
+          setJuniors(j);
           setPayload(p);
         }
       })().catch((e) => {
@@ -119,9 +126,12 @@ export default function ShareScreen() {
       setScanning(false);
     }
   }
+  // What leaves the phone: the payload with juniors by initials. Until the junior list has
+  // loaded (or if it can't be read) there is nothing to send.
+  const outgoing = payload && juniors ? privatisePayload(payload, juniors) : null;
   let code = "";
   try {
-    if (payload) code = encodeShare(payload, null);
+    if (outgoing) code = encodeShare(outgoing, null);
   } catch {
     /* show validation through export actions */
   }
@@ -147,6 +157,10 @@ export default function ShareScreen() {
             Shares names and match details only: no contact details, videos or
             sign-in details.
           </Body>
+          {!!juniors &&
+            (payload.kind === "team" ? payload.players : payload.match.players).some((p) =>
+              juniors.has(p.id),
+            ) && <Body size="callout">Juniors appear by initials only.</Body>}
           {code && code.length <= QR_CAPACITY ? (
             <View
               accessible
@@ -171,25 +185,27 @@ export default function ShareScreen() {
             variant={payload.kind === "team" ? "primary" : "secondary"}
             icon="share"
             title="Share code"
-            disabled={busy}
+            disabled={busy || !outgoing}
             onPress={() =>
               void run(async () => {
-                await Share.share({ message: encodeShare(payload, null) });
+                if (!outgoing) return;
+                await Share.share({ message: encodeShare(outgoing, null) });
               })
             }
           />
           <Button
             title="Export as a file"
-            disabled={busy}
+            disabled={busy || !outgoing}
             onPress={() =>
-              void run(() =>
-                shareJSON(
-                  payload.kind === "team"
-                    ? payload.team.id
-                    : payload.match.config.id,
-                  payload.kind === "team" ? payload : payload.match,
-                ),
-              )
+              void run(async () => {
+                if (!outgoing) return;
+                await shareJSON(
+                  outgoing.kind === "team"
+                    ? outgoing.team.id
+                    : outgoing.match.config.id,
+                  outgoing.kind === "team" ? outgoing : outgoing.match,
+                );
+              })
             }
           />
           {payload.kind !== "team" && (
@@ -202,10 +218,8 @@ export default function ShareScreen() {
                   void run(async () => {
                     setPreparing("csv");
                     try {
-                      await shareCSV(
-                        scorecardFileName(payload.match, "csv"),
-                        matchCSV(withRosterNames(payload.match, roster?.players ?? [])),
-                      );
+                      const m = await shareableMatch(withRosterNames(payload.match, roster?.players ?? []));
+                      await shareCSV(scorecardFileName(payload.match, "csv"), matchCSV(m));
                     } finally {
                       setPreparing(null);
                     }
@@ -362,7 +376,7 @@ export default function ShareScreen() {
         <Card title="Review import" focusOnMount>
           <Body>
             {incoming.kind === "team"
-              ? `${incoming.team.name} · ${incoming.players.length} players`
+              ? `${incoming.team.name} · ${plural(incoming.players.length, "player")}`
               : `${incoming.match.teams.map((t) => t.name).join(" v ")} · ${incoming.match.events.length} scoring events`}
           </Body>
           {incoming.kind === "team" ? (

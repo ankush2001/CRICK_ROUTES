@@ -1,3 +1,4 @@
+import { humanDate, humanDateTime, plural, sessionTitle } from "../../design";
 import { CameraLinkPanel } from "../cameraLink/CameraLinkPanel";
 import { auth } from "../../data/auth";
 import { saveVideoToPhotos } from "../../data/photoExport";
@@ -28,6 +29,7 @@ import { pickJSON, pickVideo, deleteOwnedVideo } from "../../data/portableFiles"
 import sample from "../../../../contract/fixtures/session-nets-pace-rhb.json";
 import { SessionView } from "./SessionView";
 import { statusWords } from "./analysisWords";
+import { mayOpenClip } from "./juniorClip";
 
 const recordSteps = [
   {
@@ -63,9 +65,26 @@ export default function AnalysisScreen() {
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [guide, setGuide] = useState(false),
+    [opening, setOpening] = useState(false),
+    [exampleError, setExampleError] = useState(""),
     [startAt, setStartAt] = useState<string | null>(null),
     [players, setPlayers] = useState<{ id: string; name: string }[]>([]);
-  const lock = useRef(false);
+  const lock = useRef(false),
+    // Sessions already let through the junior check on this visit, so a refocus doesn't ask again.
+    allowed = useRef(new Set<string>());
+  /** Opens a session, asking first if it's a junior's and this profile isn't theirs (panel #10). */
+  const openSession = useCallback(
+    async (s: Session, at: string | null, names: readonly { id: string; name: string }[]) => {
+      if (!allowed.current.has(s.id)) {
+        const name = names.find((p) => p.id === s.batterId)?.name;
+        if (!(await mayOpenClip(s.batterId, name))) return;
+        allowed.current.add(s.id);
+      }
+      setActive(s);
+      setStartAt(at);
+    },
+    [],
+  );
   const refresh = useCallback(() => {
     let live = true;
     database()
@@ -80,10 +99,9 @@ export default function AnalysisScreen() {
           setSessions(v.sessions);
           if (sessionId) {
             const selected = v.sessions.find((s) => s.id === sessionId);
-            if (selected) {
-              setActive(selected);
-              setStartAt(deliveryId ?? null);
-            } else setError("This practice session is no longer on this phone.");
+            if (selected)
+              void openSession(selected, deliveryId ?? null, v.players).catch((e) => setError(String(e)));
+            else setError("This practice session is no longer on this phone.");
           }
           setDefaultHand(v.preferences.defaultHand);
           setDrafts(v.drafts.filter((d) => !v.sessions.some((s) => s.id === d.id)));
@@ -99,7 +117,7 @@ export default function AnalysisScreen() {
     return () => {
       live = false;
     };
-  }, [sessionId, deliveryId]);
+  }, [sessionId, deliveryId, openSession]);
   useFocusEffect(refresh);
   async function run(work: () => Promise<void>) {
     if (lock.current) return;
@@ -130,6 +148,27 @@ export default function AnalysisScreen() {
     const linked = batterId ? await (await database()).sessions.save({ ...saved, batterId }) : saved;
     setSessions((rows) => [linked, ...rows]);
     setActive(linked);
+  }
+  /**
+   * Opens the example session with visible feedback (panel #8: three people tapped it and saw
+   * nothing). It shows progress on the button, reuses the example if it's already saved, and
+   * reports a failure next to the button instead of at the top of the screen.
+   */
+  async function openExample() {
+    if (opening) return;
+    setOpening(true);
+    setExampleError("");
+    try {
+      const saved = (await (await database()).sessions.list()).find((s) => s.id === sample.sessionId);
+      if (saved) setActive(saved);
+      else await importData(sample);
+    } catch (e) {
+      setExampleError(
+        `The example couldn't open. ${e instanceof Error ? e.message : "Please try again."}`,
+      );
+    } finally {
+      setOpening(false);
+    }
   }
   async function keepVideo(videoUri: string) {
     const draft = {
@@ -206,7 +245,7 @@ export default function AnalysisScreen() {
           key={d.id}
           icon="camera"
           title={d.id === pending?.id ? "This video" : "Recorded video"}
-          caption={new Date(d.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+          caption={humanDateTime(d.createdAt)}
           disabled={analyzing}
           onPress={() => setPending(d)}
         />
@@ -226,7 +265,7 @@ export default function AnalysisScreen() {
                 revision: 0,
                 ownerAccountId: pending.ownerAccountId,
                 batterId,
-                title: `${result.context.mode} · ${new Date(result.createdAt).toLocaleDateString()}`,
+                title: sessionTitle(`${result.context.mode} · `, result.context.mode, result.createdAt),
                 result,
                 videoUri: pending.videoUri,
               });
@@ -269,10 +308,10 @@ export default function AnalysisScreen() {
           <ListRow
             key={s.id}
             icon="ball"
-            title={s.title}
-            caption={`${new Date(s.result.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${s.result.deliveries.length} balls · ${statusWords[s.result.status] ?? ""}`}
+            title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
+            caption={`${humanDate(s.result.createdAt)} · ${plural(s.result.deliveries.length, "ball")} · ${statusWords[s.result.status] ?? ""}`}
             trailing={s.result.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
-            onPress={() => setActive(s)}
+            onPress={() => void openSession(s, null, players).catch((e) => setError(String(e)))}
           />
         ))
       ) : (
@@ -282,17 +321,13 @@ export default function AnalysisScreen() {
           message="Record or import a video above and your sessions will show here."
         >
           <Button
-            variant="quiet"
-            title="Try the example session"
-            disabled={busy}
-            onPress={() =>
-              void run(async () => {
-                const existing = sessions.find((s) => s.id === sample.sessionId);
-                if (existing) setActive(existing);
-                else await importData(sample);
-              })
-            }
+            icon="play"
+            title={opening ? "Opening the example…" : "Try the example session"}
+            accessibilityHint="Opens a made-up session so you can see what an analysis looks like"
+            disabled={opening}
+            onPress={() => void openExample()}
           />
+          <ErrorText message={exampleError} />
         </EmptyState>
       )}
       <SectionHeader title="Tools" />
@@ -323,9 +358,10 @@ export default function AnalysisScreen() {
       {sessions.length > 0 && !sessions.some((s) => s.id === sample.sessionId) && (
         <Button
           variant="quiet"
-          title="Open the example session"
-          disabled={busy}
-          onPress={() => void run(() => importData(sample))}
+          icon="play"
+          title={opening ? "Opening the example…" : "Open the example session"}
+          disabled={opening}
+          onPress={() => void openExample()}
         />
       )}
       <Sheet visible={guide} title="How to record" onClose={() => setGuide(false)}>

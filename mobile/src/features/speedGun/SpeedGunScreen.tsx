@@ -11,6 +11,7 @@ import {
   EmptyState,
   ListRow,
   Tag,
+  wholeWords,
 } from "../../components/ui";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import type { ConfidenceLevel } from "../../components/confidence";
@@ -18,6 +19,7 @@ import { database } from "../../data/database";
 import type { Session } from "../../data/sessionRepository";
 import { shareJSON } from "../../data/portableFiles";
 import { analysisEngine } from "../../data/nativeAnalysisEngine";
+import { juniorIds } from "../../data/privacyStore";
 import {
   reconcileSpell,
   spellStats,
@@ -30,7 +32,7 @@ import {
 } from "@crick-routes/core/src/speedGun";
 import type { ScoringPlayer } from "@crick-routes/core/src/scoring/types";
 import type { SavedSpell } from "./repository";
-import { useTheme } from "../../design";
+import { useTheme, humanDate, humanDateTime, sessionTitle } from "../../design";
 export default function SpeedGunScreen() {
   const [sessions, setSessions] = useState<Session[]>([]),
     [saved, setSaved] = useState<SavedSpell[]>([]),
@@ -43,6 +45,8 @@ export default function SpeedGunScreen() {
     [capability, setCapability] = useState(
       "Checking this build’s measurement capabilities…",
     ),
+    // Juniors on this phone; null until read (or if it can't be), which hides sharing.
+    [juniors, setJuniors] = useState<ReadonlySet<string> | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -54,7 +58,9 @@ export default function SpeedGunScreen() {
       d.roster.get(),
       analysisEngine.capabilities(),
     ]);
+    const j = await juniorIds().catch(() => null);
     if (!active()) return;
+    setJuniors(j);
     setSessions(s);
     setSaved(sp);
     setRoster(r.players);
@@ -150,7 +156,7 @@ export default function SpeedGunScreen() {
           label="Analysed session"
           values={candidates.map((s) => ({
             id: s.id,
-            name: `${s.title} · ${new Date(s.result.createdAt).toLocaleDateString()}`,
+            name: `${sessionTitle(s.title, s.result.context.mode, s.result.createdAt)} · ${humanDate(s.result.createdAt)}`,
           }))}
           selected={sessionId}
           onSelect={(id) => {
@@ -199,7 +205,8 @@ export default function SpeedGunScreen() {
             <Button
               variant="primary"
               title="Save spell"
-              disabled={busy || !bowlerId}
+              loading={busy}
+            disabled={!bowlerId}
               onPress={() =>
                 run(async () => {
                   const id = `speed_${source.id}_${bowlerId}`,
@@ -245,7 +252,7 @@ export default function SpeedGunScreen() {
                 ?.result.context.bowlers.find((b) => b.id === s.bowlerId)?.name ??
               "Bowler"
             }
-            caption={`${new Date(s.recordedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${selected?.id === s.id ? " · Showing below" : ""}`}
+            caption={`${humanDateTime(s.recordedAt)}${selected?.id === s.id ? " · Showing below" : ""}`}
             onPress={() => setSelected(s)}
           />
         ))}
@@ -293,7 +300,16 @@ export default function SpeedGunScreen() {
                 )
               }
             />
-            {spell && (
+            {/* No shareable junior speeds before #9 (DECISIONS 2026-10-06, Maya on 4e): a junior's
+                spell, or any spell while the junior list can't be read, isn't offered for sharing. */}
+            {spell && (!juniors || (selected.bowlerPlayerId && juniors.has(selected.bowlerPlayerId))) && (
+              <Body size="caption">
+                {juniors
+                  ? "Sharing is off for juniors' speeds."
+                  : "Sharing is off: couldn't check which players are juniors."}
+              </Body>
+            )}
+            {spell && !!juniors && !(selected.bowlerPlayerId && juniors.has(selected.bowlerPlayerId)) && (
               <Button
                 icon="share"
                 title="Share spell summary"
@@ -324,6 +340,7 @@ export function SpellSummary({ spell }: { spell: SpeedSpell }) {
     <>
       <Card title={spell.bowlerName ?? "Spell summary"}>
         <Text
+        {...wholeWords}
           accessibilityLabel={
             last?.speed
               ? `${speedSpoken(last.speed)}. Beta estimate.`

@@ -15,14 +15,16 @@ import {
   Tag,
   Row,
   MicroLabel,
+  wholeWords,
 } from "../../components/ui";
 import { BallGlyph } from "../../components/BallGlyph";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import type { ConfidenceLevel } from "../../components/confidence";
 import { netsMiddle, type NetsMiddle } from "./netsMiddle";
+import { PractiseSection } from "../practice/PractiseSection";
 import { Icon, type IconName } from "../../components/Icon";
 import { spokenOvers, spokenScore } from "../../components/a11y";
-import { useTheme, withAlpha } from "../../design";
+import { useTheme, withAlpha, humanDate, plural, sessionTitle } from "../../design";
 import { database } from "../../data/database";
 import type { StoredMatch } from "../../data/matchRepository";
 import type { Session } from "../../data/sessionRepository";
@@ -45,8 +47,7 @@ const statusWords: Record<string, string> = {
   PARTIALLY_ANALYZED: "Partly analysed",
 };
 
-const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const shortDate = (iso: string) => humanDate(iso);
 
 export default function HomeScreen() {
   const t = useTheme();
@@ -86,7 +87,10 @@ export default function HomeScreen() {
       };
     }, []),
   );
-  const active = matches.filter((m) => !replay(m.match).result);
+  // Each unfinished match once, even if storage returns it twice (panel #6).
+  const active = [...new Map(matches.map((m) => [m.match.config.id, m])).values()].filter(
+    (m) => !replay(m.match).result,
+  );
   const link = netsMiddle(
     sessions,
     matches.map((m) => m.match),
@@ -105,7 +109,7 @@ export default function HomeScreen() {
       title="Your cricket"
       eyebrow={greeting(new Date().getHours())}
       trailing={
-        <IconButton icon="settings" label="Settings" onPress={() => router.push("/settings")} />
+        <IconButton icon="settings" text="Settings" label="Settings" onPress={() => router.push("/settings")} />
       }
     >
       <ErrorText message={error} />
@@ -125,8 +129,9 @@ export default function HomeScreen() {
           />
         </Card>
       )}
+      <PractiseSection />
       {link && <NetsMiddleCard link={link} />}
-      <Row gap={t.space.s} style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
+      <Row testID="home.tiles" gap={t.space.s} stackWhenLarge style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
         <Tile
           icon="matches"
           title="Score a match"
@@ -235,8 +240,8 @@ function Tile({
         <Icon name={icon} color={fg} size={24} />
       </View>
       <View style={{ gap: 2 }}>
-        <Text style={[t.type.headline, { color: fg }]}>{title}</Text>
-        <Text style={[t.type.caption, { color: primary ? fg : c.textSecondary }]}>
+        <Text {...wholeWords} style={[t.type.headline, { color: fg }]}>{title}</Text>
+        <Text {...wholeWords} style={[t.type.caption, { color: primary ? fg : c.textSecondary }]}>
           {caption}
         </Text>
       </View>
@@ -263,23 +268,23 @@ function LiveMatchCard({ stored, primary }: { stored: StoredMatch; primary: bool
     <Card>
       <Row style={{ justifyContent: "space-between" }}>
         <Tag kind="live" text="Live match" />
-        <Text style={[t.type.caption, { color: c.textSecondary }]}>
+        <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary }]}>
           {shortDate(m.config.date)}
         </Text>
       </Row>
-      <Text accessibilityRole="header" style={[t.type.headline, { color: c.textPrimary }]}>
+      <Text {...wholeWords} accessibilityRole="header" style={[t.type.headline, { color: c.textPrimary }]}>
         {title}
       </Text>
       <View accessible accessibilityLabel={spoken} style={{ gap: t.space.xs }}>
         {inn ? (
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: t.space.xs, flexWrap: "wrap" }}>
-            <Text style={[t.type.caption, { color: c.textSecondary, fontWeight: "600" }]}>
+            <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary, fontWeight: "600" }]}>
               {batting?.shortName}
             </Text>
-            <Text maxFontSizeMultiplier={1.3} style={[t.type.display, { color: c.textPrimary }]}>
+            <Text {...wholeWords} maxFontSizeMultiplier={1.3} style={[t.type.display, { color: c.textPrimary }]}>
               {inn.runs}/{inn.wickets}
             </Text>
-            <Text style={[t.type.number, { color: c.textSecondary }]}>({inn.oversText})</Text>
+            <Text {...wholeWords} style={[t.type.number, { color: c.textSecondary }]}>({inn.oversText})</Text>
           </View>
         ) : (
           <Body>Awaiting toss</Body>
@@ -325,7 +330,7 @@ function SessionRow({ session: s }: { session: Session }) {
     <ListRow
       icon={failed ? "close" : "ball"}
       iconColor={failed ? t.color.wicket : weak ? t.color.warning : t.color.textPrimary}
-      title={s.title}
+      title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
       caption={caption}
       trailing={r.engine.isSimulated ? <Tag kind="simulated" /> : undefined}
       onPress={() =>
@@ -350,7 +355,7 @@ function NetsMiddleCard({ link }: { link: NetsMiddle }) {
             <MicroLabel>From the nets</MicroLabel>
             {link.nets ? (
               <>
-                <Text style={[t.type.headline, { color: c.textPrimary }]}>{link.nets.title}</Text>
+                <Text {...wholeWords} style={[t.type.headline, { color: c.textPrimary }]}>{link.nets.title}</Text>
                 <ConfidenceBadge
                   level={link.nets.confidence.toLowerCase() as ConfidenceLevel}
                   sampleSize={link.nets.sampleSize}
@@ -370,11 +375,11 @@ function NetsMiddleCard({ link }: { link: NetsMiddle }) {
           <>
             <MicroLabel>In matches</MicroLabel>
             {link.middle ? (
-              <Text style={[t.type.headline, { color: c.textPrimary }]}>
+              <Text {...wholeWords} style={[t.type.headline, { color: c.textPrimary }]}>
                 {link.middle.of < 3
                   ? // Too few dismissals to call it a pattern (Maya, nice-to-have).
                     `Last out: ${link.middle.last} (${link.middle.of} ${link.middle.of === 1 ? "dismissal" : "dismissals"} so far)`
-                  : `Out ${link.middle.howOut} in ${link.middle.count} of the last ${link.middle.of} dismissals`}
+                  : `Out ${link.middle.howOut} in ${link.middle.count} of the last ${plural(link.middle.of, "dismissal")}`}
               </Text>
             ) : (
               <Body size="callout">Score your next match to link it to this session.</Body>

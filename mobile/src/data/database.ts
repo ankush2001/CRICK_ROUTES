@@ -3,6 +3,7 @@ import { speedGunRepository } from "../features/speedGun/repository";
 import { cameraLinkRepository } from "../features/cameraLink/repository";
 import { removeAccountData } from "./accountData";
 import { preferencesRepository } from "./preferencesRepository";
+import { privacyRepository } from "./privacy";
 import { openDatabaseAsync } from "expo-sqlite";
 import { matchRepository } from "./matchRepository";
 import { teamRepository } from "./teamRepository";
@@ -88,7 +89,10 @@ async function initialize() {
     cameraLink = cameraLinkRepository(extraDriver);
   await spells.initialize();
   await cameraLink.initialize();
+  const privacy = privacyRepository(extraDriver);
+  await privacy.initialize();
   return {
+    privacy,
     dismissals,
     spells,
     cameraLink,

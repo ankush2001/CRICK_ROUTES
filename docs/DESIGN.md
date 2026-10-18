@@ -42,6 +42,11 @@ The founder found the Expo app "very very bad" next to the SwiftUI app. Mei audi
 - **Components added** (backward-compatible): `Segmented`, `StepGuide`, `Sheet` (a real modal so VoiceOver focus moves into it), `ContactMarker`, `EmptyArt` (strip, stumps, camera, scorebook, teams, gauge, cloud, share: each screen gets its own drawing via `EmptyState art`), `Card focusOnMount`, `useScreenReader`, `focusOn`. Disabled controls stay at full opacity with secondary text and a dashed outline. A forced palette also sets the status bar.
 - **Accessibility:** M7 (opened panels are sheets or move focus to their heading), M8 (pitch map), M9 (switches for voice callouts and camera clips), M11 (with VoiceOver on, calibration explains that it needs sight and offers Skip; no point is ever guessed) are done outside `features/matches`. Tab labels cap at 1.3×.
 
+### Cycle 4 (2026-10-17): large text and What to practise
+
+- **Large text (4a-text, panel #4/#8):** `wholeWords` (word-boundary wrapping) on every text; `useFontScale` / `useLargeText` (from `useWindowDimensions`, so layouts follow a text-size change live); above 1.3× the tab bar is icons only, rows put their value under the title, `Row stackWhenLarge` stacks buttons and tiles, `Segmented` stacks, stat numbers scale, `Toggle` rows toggle anywhere. `Button loading` shows a spinner and "busy" so no action is silent. Shared formatter in `design/format.ts`: "16 Oct, 7:18 pm", "1 four", "3 sixes", "Nets · 16 Oct".
+- **What to practise (4c, panel #1)** — `features/practice/`: a card on Home and on each player profile with up to three focus areas. Nets items come from detected focus-area patterns in the last 3 **real** sessions (ball counts, sample size, confidence badge, Watch the N balls, drill); matches items from a way of getting out that repeats in the last 5 dismissals (only from 3 outs and 2 alike; scored records, so no badge; linked clips counted). Too little data: "Nothing to suggest yet" with one action. No profile-linking step: unlinked sessions count for the phone's own player, and the latest can be linked to a player in one tap. Every number in the card is a count from recorded facts.
+
 ### Remaining (in order)
 
 1. **Device check** by Quinn on the founder's iPhone in light, dark, Sunlight and the largest text size, with VoiceOver: `ui-rounded`, the sticky video, the keypad at AX sizes, haptics.
@@ -326,6 +331,40 @@ deliveries will be example data.
   toggle is the only place we ask for Photos access. Denied: the toggle stays off and says how to
   import by hand. Analyse goes to the session setup (pitch map preselected), then the check.
 - Brand names describe compatibility only; SF Symbols, no camera makers' logos or photos.
+
+## Junior privacy and labels (cycle 4e, panel #10)
+
+- **Junior (under 18):** a whole-row toggle in the player editor, captioned "Shares, PDFs and
+  follow links show initials only." The profile shows a neutral *Junior · initials on shares* tag
+  and the player row says *Junior*. The flag lives on this phone only (`mobile_junior_players`):
+  not in backups, sync or the match itself. A deleted player keeps the flag, because their past
+  scorecards still name them.
+- **What "initials" means:** `initialsOf` in `mobile/src/data/privacy.ts`: the first letter of
+  up to three words, accents stripped, digits and emoji dropped ("Seán O'Brien" → "S O"). Follow
+  links use the same letters without spaces ("SO"); names in other scripts fall back to Latin
+  letters or "X" there, because the Firestore rules accept only A–Z.
+- **Every share on the Share screen** (QR code, share code for a match, team or handover, the
+  exported file, CSV, PDF) shows juniors by initials. `shareScorecard` privatises every PDF itself;
+  other match exports call `shareableMatch(match)` once, right before building output. If the
+  junior list can't be read, nothing is shared (fail closed). Portable backups keep full names:
+  they restore your own data.
+- **Practice clips:** opening a junior's session asks first ("Open a junior's practice clip?")
+  unless the current profile is that junior's. Once per visit.
+- **Speed spells:** a junior's spell isn't offered for sharing before #9 (DECISIONS 2026-10-06,
+  no shareable junior speeds); the card says "Sharing is off for juniors' speeds."
+- **Follow links:** next to *Share a live link*, one plain paragraph says who can follow (anyone
+  who has the link, including people it's forwarded to, no sign-in, 6 days or until turned off) and what they see (score, team names,
+  date, venue, every player by initials). It's the `followAudience` string; a test ties it to
+  `syncProtocol.lineup()`. Change both together.
+- **Header icons get a word:** `IconButton` takes `text` (one word: *Import*, *More*, *Reload*,
+  *Settings*) and `hint`. The word stays through every standard size (xxxLarge included) and
+  gives way to a round icon only at the accessibility sizes (`accessibilityTextAt`). The spoken
+  label starts with the visible word (WCAG 2.5.3: "More session options"); a test checks every
+  IconButton.
+- **Not colour alone:** team rows show the short name in the ring; player rows name the team's
+  short name next to the ring colour; the live badge says *LIVE MATCH*.
+- **Photos scan:** the Camera Link card says what it reads (name, date and length of new videos,
+  up to 200 at a time, on the phone) before the toggle asks for access.
 
 ## Brand mark and opening
 

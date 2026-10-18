@@ -22,6 +22,15 @@ import {
   saveVideoSourceInfo,
 } from "../../data/videoRepository";
 import type { CameraSettings } from "./repository";
+/**
+ * What the clip scan reads from Photos, shown before the permission prompt. load() queries only
+ * video metadata (file name, creation time, duration) for up to 200 videos created since
+ * `lastCheck`, which starts at midnight on the day the scan is turned on. A video file is read
+ * only when someone taps "Analyse this clip". Nothing here uploads anything.
+ */
+export const photosExplainer =
+  "If you turn this on, the app asks for Photos access, then reads only the name, date and length of videos added since that day (up to 200 at a time) to spot camera clips. It all stays on this phone. A video opens only when you tap Analyse this clip.";
+
 export function CameraLinkPanel({
   onVideo,
 }: {
@@ -89,9 +98,11 @@ export function CameraLinkPanel({
         Filmed on a DJI, Osmo or GoPro? Record with the camera, then import the
         clip here. The app reads the original file&apos;s details.
       </Body>
+      {/* Said before iOS asks for Photos access (panel #10), and true to load() below. */}
+      <Body size="caption">{photosExplainer}</Body>
       <Toggle
         label="Look for new camera clips"
-        caption="Checks Photos for new DJI, Osmo or GoPro clips when you open this screen"
+        caption="Checks Photos for new DJI, Osmo or GoPro clips when you open this screen. Asks for Photos access first."
         value={!!settings?.lookForClips}
         disabled={busy || !settings}
         onValueChange={(enabled) =>

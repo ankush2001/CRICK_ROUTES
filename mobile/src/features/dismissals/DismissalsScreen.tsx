@@ -1,3 +1,4 @@
+import { humanDate, plural, sessionTitle } from "../../design";
 import { useCallback, useRef, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { canScore } from "@crick-routes/core/src/scoring/access";
@@ -162,7 +163,9 @@ export default function DismissalsScreen() {
       trailing={
         <IconButton
           icon="reload"
+          text="Reload"
           label="Reload"
+          hint="Reloads dismissals and practice clips from this phone"
           disabled={busy}
           onPress={() => void refresh().catch((e) => setError(String(e)))}
         />
@@ -192,7 +195,7 @@ export default function DismissalsScreen() {
       ) : (
         <>
           <Card
-            title={`${model.total} dismissals · ${filter === "houseRules" ? "House rules" : filter === "all" ? "All formats" : "Standard cricket"}`}
+            title={`${plural(model.total, "dismissal")} · ${filter === "houseRules" ? "House rules" : filter === "all" ? "All formats" : "Standard cricket"}`}
           >
             {model.counts.map(([kind, n]) => (
               <Body key={kind} tone="primary">
@@ -221,7 +224,7 @@ export default function DismissalsScreen() {
                 title={`${dismissalName(d.howOut)} · ${d.score}`}
               >
                 <Body>
-                  {d.matchTitle} · {d.date} · Ball {d.label}
+                  {`${d.matchTitle} · ${humanDate(d.date)} · Ball ${d.label}`}
                   {d.isEdited ? " · Edited" : ""}
                 </Body>
                 <Body>
@@ -315,7 +318,7 @@ export default function DismissalsScreen() {
           {shownSessions.map((s) => (
             <Card
               key={s.id}
-              title={s.title}
+              title={sessionTitle(s.title, s.result.context.mode, s.result.createdAt)}
             >
               {s.result.engine.isSimulated && <Tag kind="simulated" />}
               <Row>
@@ -370,7 +373,7 @@ export default function DismissalsScreen() {
           <Button
             variant="primary"
             title="Save linked clips"
-            disabled={busy}
+            loading={busy}
             onPress={() =>
               void run(async (current) => {
                 await (

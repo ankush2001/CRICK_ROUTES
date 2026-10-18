@@ -7,6 +7,7 @@ import {
 } from "react";
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Pressable,
   ScrollView,
   Switch,
@@ -20,11 +21,18 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { target, useTheme, withAlpha } from "../design";
+import { accessibilityTextAt, target, useFontScale, useLargeText, useTheme, withAlpha } from "../design";
 import { Icon, type IconName } from "./Icon";
 import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
 import { announce, focusOn } from "./a11y";
 import { KeyboardReveal, useKeepFocusedFieldVisible, useRevealOnFocus } from "./keyboard";
+
+/** Text props that wrap at word boundaries, never inside a word (panel #4: "Matc/hes"). */
+export const wholeWords = {
+  textBreakStrategy: "simple",
+  lineBreakStrategyIOS: "standard",
+  android_hyphenationFrequency: "none",
+} as const;
 
 /**
  * Shared building blocks for every screen (docs/UI_DIRECTION.md §2.4). Colours, type and spacing
@@ -82,6 +90,11 @@ export function Screen({
             )}
             <Text
               accessibilityRole="header"
+              accessibilityLabel={title}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
+              {...wholeWords}
               style={[t.type.largeTitle, { color: t.color.textPrimary }]}
             >
               {title}
@@ -162,6 +175,10 @@ export function Card({
             <Text
               ref={heading}
               accessibilityRole="header"
+              accessibilityLabel={title}
+              numberOfLines={4}
+              ellipsizeMode="tail"
+              {...wholeWords}
               style={[t.type.title2, { color: t.color.textPrimary }]}
             >
               {title}
@@ -194,7 +211,7 @@ export function Body({
     warning: t.color.warning,
     accent: t.color.accent,
   }[tone];
-  return <Text style={[t.type[size], { color }, style]}>{children}</Text>;
+  return <Text {...wholeWords} style={[t.type[size], { color }, style]}>{children}</Text>;
 }
 
 export function MicroLabel({
@@ -203,7 +220,7 @@ export function MicroLabel({
 }: PropsWithChildren<{ color?: string }>) {
   const t = useTheme();
   return (
-    <Text style={[t.type.micro, { color: color ?? t.color.textTertiary }]}>
+    <Text {...wholeWords} style={[t.type.micro, { color: color ?? t.color.textTertiary }]}>
       {children}
     </Text>
   );
@@ -254,10 +271,16 @@ export function Button({
   icon,
   accessibilityLabel,
   accessibilityHint,
+  loading = false,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
+  /**
+   * Work in progress after a tap: a spinner on the button and "busy" for VoiceOver, so an
+   * action never looks like it did nothing (panel #8). The button ignores taps meanwhile.
+   */
+  loading?: boolean;
   /** For choice-like buttons: shown as a selected chip and announced as selected. */
   selected?: boolean;
   variant?: ButtonVariant;
@@ -288,9 +311,13 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled, selected: selected === undefined ? undefined : isSelected }}
+      accessibilityState={{
+        disabled,
+        busy: loading || undefined,
+        selected: selected === undefined ? undefined : isSelected,
+      }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={loading ? undefined : onPress}
       style={({ pressed }) => [
         {
           minHeight: look.h,
@@ -312,8 +339,10 @@ export function Button({
       ]}
     >
       {isSelected && <Icon name="check" size={18} color={c.accent} />}
-      {!!icon && !isSelected && <Icon name={icon} size={20} color={shown.fg} />}
+      {loading && <ActivityIndicator size="small" color={shown.fg} />}
+      {!!icon && !isSelected && !loading && <Icon name={icon} size={20} color={shown.fg} />}
       <Text
+        {...wholeWords}
         style={[
           variant === "primary" ? t.type.headline : t.type.callout,
           {
@@ -330,31 +359,52 @@ export function Button({
   );
 }
 
-/** A round icon-only button (header actions). Always carries a spoken label. */
+/**
+ * A header action. With `text` it shows the icon and a short visible word ("Import", "More"),
+ * so nobody has to guess what a bare icon does (panel #10). At the accessibility text sizes
+ * there's no room for the word, so it becomes a round icon button; the spoken `label` (which
+ * starts with the word, WCAG 2.5.3) and `hint` are there at every size.
+ */
 export function IconButton({
   icon,
   label,
+  text,
+  hint,
   onPress,
   disabled = false,
 }: {
   icon: IconName;
+  /** What VoiceOver says. Required, even when `text` is shown. */
   label: string;
+  /** A short visible word next to the icon (one word is best). */
+  text?: string;
+  /** What happens on tap, for VoiceOver ("Opens Share & import"). */
+  hint?: string;
   onPress: () => void;
   disabled?: boolean;
 }) {
   const t = useTheme();
+  // The word stays through every standard size, xxxLarge included (Maya on 4e), and gives way
+  // only at the accessibility sizes, where the header has no room.
+  const fontScale = useFontScale();
+  const showText = !!text && fontScale <= accessibilityTextAt;
+  const color = disabled ? t.color.textSecondary : t.color.textPrimary;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => ({
-        width: 44,
+        minWidth: 44,
         height: 44,
         borderRadius: 22,
+        flexDirection: "row",
+        gap: 6,
+        paddingHorizontal: showText ? t.space.s : 0,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: t.color.surface,
@@ -363,7 +413,17 @@ export function IconButton({
         opacity: pressed && !disabled ? 0.7 : 1,
       })}
     >
-      <Icon name={icon} size={22} color={disabled ? t.color.textSecondary : t.color.textPrimary} />
+      <Icon name={icon} size={showText ? 18 : 22} color={color} />
+      {showText && (
+        <Text
+          {...wholeWords}
+          numberOfLines={1}
+          maxFontSizeMultiplier={accessibilityTextAt}
+          style={[t.type.callout, { color, fontWeight: "600" }]}
+        >
+          {text}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -524,11 +584,13 @@ export function Chip({
     >
       {selected && <Icon name="check" size={16} color={c.accent} />}
       <Text
+        {...wholeWords}
         style={[
           t.type.callout,
           {
             color: disabled && !selected ? c.textSecondary : c.textPrimary,
             fontWeight: selected ? "600" : "500",
+            flexShrink: 1,
           },
         ]}
       >
@@ -553,14 +615,20 @@ export function Toggle({
   caption?: string;
 }) {
   const t = useTheme();
+  // The whole row toggles, not just the switch (panel #9: the Sunlight switch answered on half
+  // its row). The Switch stays the one accessible element, so VoiceOver reads it once.
   return (
-    <View
-      style={{
+    <Pressable
+      accessible={false}
+      disabled={disabled}
+      onPress={() => onValueChange(!value)}
+      style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: t.space.s,
         minHeight: target.min,
-      }}
+        opacity: pressed && !disabled ? 0.8 : 1,
+      })}
     >
       <View style={{ flex: 1, gap: 2 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <Text style={[t.type.body, { color: t.color.textPrimary }]}>{label}</Text>
@@ -578,7 +646,7 @@ export function Toggle({
         thumbColor={t.dark && value ? t.color.onAccent : undefined}
         ios_backgroundColor={t.color.strokeStrong}
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -679,7 +747,7 @@ export function StatBlock({
     >
       <MicroLabel>{label}</MicroLabel>
       <Text
-        maxFontSizeMultiplier={size === "display" ? 1.3 : 1.6}
+        {...wholeWords}
         style={[t.type[size], { color: t.color.textPrimary }]}
       >
         {value}
@@ -717,7 +785,8 @@ export function ListRow({
 }) {
   const t = useTheme(),
     c = t.color,
-    tint = iconColor ?? c.textPrimary;
+    tint = iconColor ?? c.textPrimary,
+    large = useLargeText();
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
@@ -756,14 +825,21 @@ export function ListRow({
           </View>
         ))}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[t.type.headline, { color: disabled ? c.textSecondary : c.textPrimary }]}>
+        <Text
+          {...wholeWords}
+          style={[t.type.headline, { color: disabled ? c.textSecondary : c.textPrimary }]}
+        >
           {title}
         </Text>
         {!!caption && (
-          <Text style={[t.type.caption, { color: c.textSecondary }]}>{caption}</Text>
+          <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary }]}>
+            {caption}
+          </Text>
         )}
+        {/* At large text the value sits under the title so neither is squeezed. */}
+        {large && trailing}
       </View>
-      {trailing}
+      {!large && trailing}
       {!!onPress && <Icon name="chevronRight" size={16} color={c.textTertiary} />}
     </Pressable>
   );
@@ -871,13 +947,24 @@ export function Row({
   children,
   gap,
   style,
-}: PropsWithChildren<{ gap?: number; style?: StyleProp<ViewStyle> }>) {
+  stackWhenLarge = false,
+  testID,
+}: PropsWithChildren<{
+  testID?: string;
+  gap?: number;
+  style?: StyleProp<ViewStyle>;
+  /** Lay the children out full width, one under another, at large text (buttons, tiles). */
+  stackWhenLarge?: boolean;
+}>) {
   const t = useTheme();
+  const stack = useLargeText() && stackWhenLarge;
   return (
     <View
+      testID={testID}
       style={[
         { flexDirection: "row", flexWrap: "wrap", gap: gap ?? t.space.xs, alignItems: "center" },
         style,
+        stack && { flexDirection: "column", flexWrap: "nowrap", alignItems: "stretch" },
       ]}
     >
       {children}
@@ -901,13 +988,14 @@ export function Segmented<T extends string>({
   onSelect: (id: T) => void;
 }) {
   const t = useTheme(),
-    c = t.color;
+    c = t.color,
+    large = useLargeText();
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
       style={{
-        flexDirection: "row",
+        flexDirection: large ? "column" : "row",
         flexWrap: "wrap",
         padding: 4,
         gap: 4,

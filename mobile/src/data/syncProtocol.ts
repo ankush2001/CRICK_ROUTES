@@ -1,5 +1,6 @@
 import { decodeMatch, replay } from "@crick-routes/core/src/scoring/match";
 import type { Match, MatchEvent } from "@crick-routes/core/src/scoring/types";
+import { initialsOf } from "./privacy";
 export type Fields = Record<string, unknown>;
 export type RemoteOperation =
   | { kind: "append"; event: MatchEvent }
@@ -51,7 +52,16 @@ export function applyOperation(
       ? events.slice(0, -1)
       : op.events;
 }
+/**
+ * Initials for a follow link: the same letters as PDFs and share codes (`initialsOf`), without
+ * spaces. The rules accept only A–Z here, so names in other scripts fall back to Latin letters
+ * in the name, else "X".
+ */
 export function initials(name: string) {
+  const shared = initialsOf(name).replace(/ /g, "");
+  return /^[A-Z]{1,3}$/.test(shared) ? shared : latinInitials(name);
+}
+function latinInitials(name: string) {
   return (
     name
       .normalize("NFKD")

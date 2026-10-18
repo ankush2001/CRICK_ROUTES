@@ -9,6 +9,7 @@ import {
   AccessibilityInfo,
   Platform,
   useColorScheme,
+  useWindowDimensions,
   type TextStyle,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -142,6 +143,29 @@ export function useTheme(): Theme {
 }
 
 /** True while the phone's Reduce Motion setting is on: animations become 150 ms fades. */
+/**
+ * The phone's text size as a multiplier (1 at the default "Large"). It comes from
+ * useWindowDimensions, so every component using it re-renders when the setting changes, with no
+ * app reload (panel #8: a stale layout after changing text size).
+ */
+export function useFontScale(): number {
+  return useWindowDimensions().fontScale || 1;
+}
+
+/** Above this, rows stack, tab labels give way to icons and side-by-side buttons go full width. */
+export const largeTextAt = 1.3;
+
+/**
+ * Between the largest standard size (xxxLarge, about 1.35) and the first accessibility size
+ * (AX1, about 1.65). Visible words that must not vanish at standard sizes switch here.
+ */
+export const accessibilityTextAt = 1.5;
+
+/** True at the larger accessibility text sizes (panel #4: words breaking mid-word). */
+export function useLargeText(): boolean {
+  return useFontScale() > largeTextAt;
+}
+
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {

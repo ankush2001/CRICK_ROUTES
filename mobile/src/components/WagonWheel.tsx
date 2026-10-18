@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Pressable, Text, View, type GestureResponderEvent } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
-import { useTheme, withAlpha } from "../design";
+import { useLargeText, useTheme, withAlpha } from "../design";
 import { FieldCanvas, FieldSides, useFieldWidth } from "./FieldMap";
 import { fieldGeometry, lineKind, nearestLine } from "./fieldGeometry";
 import { shotWords, wheelSummary, zonesFor, type WheelShot } from "./wagonWheelText";
-import { MicroLabel } from "./ui";
+import { MicroLabel, wholeWords } from "./ui";
 
 /**
  * A wagon wheel: a line from the striker to where each placed ball went, a run-total legend by
@@ -44,7 +44,7 @@ export function WagonWheel({
   };
   if (!shots.length)
     return (
-      <Text style={[t.type.callout, { color: c.textSecondary }]}>
+      <Text {...wholeWords} style={[t.type.callout, { color: c.textSecondary }]}>
         No placed shots yet. After a run or a boundary, tap where the ball went.
       </Text>
     );
@@ -82,7 +82,7 @@ export function WagonWheel({
             borderColor: c.accent,
           }}
         >
-          <Text accessibilityLiveRegion="polite" style={[t.type.callout, { color: c.textPrimary, fontWeight: "600" }]}>
+          <Text {...wholeWords} accessibilityLiveRegion="polite" style={[t.type.callout, { color: c.textPrimary, fontWeight: "600" }]}>
             {words(chosen)}
           </Text>
           <View style={{ flexDirection: "row", gap: t.space.m, flexWrap: "wrap" }}>
@@ -92,16 +92,16 @@ export function WagonWheel({
                 onPress={() => onOpenBall(chosen.eventIndex)}
                 style={{ minHeight: 44, justifyContent: "center" }}
               >
-                <Text style={[t.type.callout, { color: c.accent, fontWeight: "700" }]}>Open this ball</Text>
+                <Text {...wholeWords} style={[t.type.callout, { color: c.accent, fontWeight: "700" }]}>Open this ball</Text>
               </Pressable>
             )}
             <Pressable accessibilityRole="button" onPress={() => setSelected(null)} style={{ minHeight: 44, justifyContent: "center" }}>
-              <Text style={[t.type.callout, { color: c.textSecondary, fontWeight: "600" }]}>Show all</Text>
+              <Text {...wholeWords} style={[t.type.callout, { color: c.textSecondary, fontWeight: "600" }]}>Show all</Text>
             </Pressable>
           </View>
         </View>
       ) : (
-        <Text style={[t.type.caption, { color: c.textTertiary }]}>Tap a line to see the ball.</Text>
+        <Text {...wholeWords} style={[t.type.caption, { color: c.textTertiary }]}>Tap a line to see the ball.</Text>
       )}
       <Legend />
       <ZoneList shots={shots} />
@@ -121,7 +121,7 @@ function Legend() {
         {end === "four" && <Rect x={16} y={2.5} width={7} height={7} fill={c.boundary} />}
         {end === "six" && <Circle cx={20} cy={6} r={4.5} fill="none" stroke={c.boundary} strokeWidth={2} />}
       </Svg>
-      <Text style={[t.type.caption, { color: c.textSecondary }]}>{label}</Text>
+      <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary }]}>{label}</Text>
     </View>
   );
   return (
@@ -141,6 +141,7 @@ function Legend() {
 export function ZoneList({ shots }: { shots: readonly WheelShot[] }) {
   const t = useTheme(),
     c = t.color;
+  const large = useLargeText();
   const zones = zonesFor(shots),
     top = Math.max(1, zones.ranked[0]?.runs ?? 1);
   if (!zones.ranked.length) return null;
@@ -150,7 +151,7 @@ export function ZoneList({ shots }: { shots: readonly WheelShot[] }) {
       <View style={{ flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: t.space.xs }}>
         <MicroLabel>Runs by region</MicroLabel>
         {off !== null && (
-          <Text style={[t.type.caption, { color: c.textSecondary }]}>{`Off ${off}% · Leg ${100 - off}%`}</Text>
+          <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary }]}>{`Off ${off}% · Leg ${100 - off}%`}</Text>
         )}
       </View>
       {zones.ranked.map((z) => {
@@ -164,14 +165,25 @@ export function ZoneList({ shots }: { shots: readonly WheelShot[] }) {
             key={z.region.id}
             accessible
             accessibilityLabel={`${z.region.title}: ${z.runs} ${z.runs === 1 ? "run" : "runs"} from ${z.shots} ${z.shots === 1 ? "shot" : "shots"}, ${share} percent${boundaries.length ? `, ${boundaries.join(", ")}` : ""}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: t.space.xs, minHeight: 28, flexWrap: "wrap" }}
+            testID={`zone.${z.region.id}`}
+            // At large text the region name gets its own full-width line, so "Mid-wicket" is
+            // never squeezed into a column and broken mid-word (panel rerun, Ravi).
+            style={
+              large
+                ? { gap: 2, minHeight: 28 }
+                : { flexDirection: "row", alignItems: "center", gap: t.space.xs, minHeight: 28, flexWrap: "wrap" }
+            }
           >
-            <Text style={[t.type.callout, { color: c.textPrimary, minWidth: 92 }]}>{z.region.title}</Text>
-            <View style={{ flex: 1, minWidth: 60, height: 6, borderRadius: 3, backgroundColor: withAlpha(c.textSecondary, 0.15) }}>
-              <View style={{ width: `${Math.max(4, (z.runs / top) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.textSecondary }} />
+            <Text {...wholeWords} style={[t.type.callout, { color: c.textPrimary }, !large && { minWidth: 92 }]}>
+              {z.region.title}
+            </Text>
+            <View style={large ? { flexDirection: "row", alignItems: "center", gap: t.space.xs } : { flex: 1, flexDirection: "row", alignItems: "center", gap: t.space.xs, minWidth: 140 }}>
+              <View style={{ flex: 1, minWidth: 40, height: 6, borderRadius: 3, backgroundColor: withAlpha(c.textSecondary, 0.15) }}>
+                <View style={{ width: `${Math.max(4, (z.runs / top) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.textSecondary }} />
+              </View>
+              <Text {...wholeWords} style={[t.type.number, { fontSize: 15, color: c.textPrimary, minWidth: 28, textAlign: "right" }]}>{z.runs}</Text>
+              <Text {...wholeWords} style={[t.type.caption, { color: c.textSecondary, minWidth: 36, textAlign: "right" }]}>{`${share}%`}</Text>
             </View>
-            <Text style={[t.type.number, { fontSize: 15, color: c.textPrimary, minWidth: 28, textAlign: "right" }]}>{z.runs}</Text>
-            <Text style={[t.type.caption, { color: c.textSecondary, minWidth: 36, textAlign: "right" }]}>{`${share}%`}</Text>
           </View>
         );
       })}

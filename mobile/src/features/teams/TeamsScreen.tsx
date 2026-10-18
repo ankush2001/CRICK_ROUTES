@@ -12,6 +12,8 @@ import {
 import { database } from "../../data/database";
 import type { Roster } from "../../data/rosterRepository";
 import type { StoredMatch } from "../../data/matchRepository";
+import { CareerWheelSection } from "./CareerWheelSection";
+import { TeamView } from "./TeamView";
 import { Text, View } from "react-native";
 import {
   Screen,
@@ -25,10 +27,14 @@ import {
   StatBlock,
   Row,
   EmptyState,
+  Tag,
+  wholeWords,
 } from "../../components/ui";
-import { useTheme, withAlpha } from "../../design";
+import { useTheme, withAlpha, plural } from "../../design";
 import { PlayerEditorSheet, TeamEditorSheet } from "./TeamEditor";
+import { announce } from "../../components/a11y";
 import { nextColour } from "./teamEditing";
+import { PractiseSection } from "../practice/PractiseSection";
 
 const initials = (name: string) =>
   name
@@ -54,7 +60,7 @@ function Initials({ name, color }: { name: string; color?: string }) {
         borderColor: color ?? t.color.strokeStrong,
       }}
     >
-      <Text style={[t.type.headline, { color: t.color.textPrimary }]}>{initials(name)}</Text>
+      <Text {...wholeWords} style={[t.type.headline, { color: t.color.textPrimary }]}>{initials(name)}</Text>
     </View>
   );
 }
@@ -75,11 +81,15 @@ export default function TeamsScreen() {
   const [roster, setRoster] = useState<Roster | null>(null),
     [matches, setMatches] = useState<StoredMatch[]>([]),
     [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [team, setTeam] = useState<ScoringTeam | null>(null),
+    // The team whose own page is open (panel #7); Edit opens the sheet from there.
+    [teamView, setTeamView] = useState<string | null>(null),
     [player, setPlayer] = useState<ScoringPlayer | null>(null),
     [memberships, setMemberships] = useState<string[]>([]),
     [profile, setProfile] = useState<string | null>(null),
+    [juniors, setJuniors] = useState<ReadonlySet<string>>(new Set()),
     [filter, setFilter] = useState<FormatFilter>("standard");
   const lock = useRef(false);
   const refresh = useCallback(() => {
@@ -88,11 +98,13 @@ export default function TeamsScreen() {
       .then(async (db) => ({
         r: await db.roster.get(),
         m: await db.matches.list(),
+        j: await db.privacy.juniors(),
       }))
       .then((v) => {
         if (live) {
           setRoster(v.r);
           setMatches(v.m);
+          setJuniors(v.j);
           setError("");
         }
       })
@@ -104,15 +116,28 @@ export default function TeamsScreen() {
     };
   }, []);
   useFocusEffect(refresh);
-  async function save(next: Roster) {
+  /**
+   * Saves the roster; `done` is the confirmation shown and spoken afterwards (panel #8).
+   * `junior` sets a player's junior flag first, so a failed roster save never leaves a player
+   * shared by full name when they were just marked junior.
+   */
+  async function save(next: Roster, done = "Saved.", junior?: { id: string; value: boolean }) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    setNotice("");
     try {
-      setRoster(await (await database()).roster.save(next));
+      const db = await database();
+      if (junior) {
+        await db.privacy.setJunior(junior.id, junior.value);
+        setJuniors(await db.privacy.juniors());
+      }
+      setRoster(await db.roster.save(next));
       setTeam(null);
       setPlayer(null);
       setError("");
+      setNotice(done);
+      announce(done);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to save roster.");
     } finally {
@@ -154,11 +179,22 @@ export default function TeamsScreen() {
       title="Teams"
       eyebrow="Teams & players"
       trailing={
-        <IconButton icon="share" label="Import shared team" onPress={() => router.push("/share")} />
+        <IconButton
+          icon="share"
+          text="Import"
+          label="Import shared team"
+          hint="Opens Share & import, to add a team from another phone"
+          onPress={() => router.push("/share")}
+        />
       }
     >
       {/* While a team or player is open, the error shows in its sheet, next to Save. */}
       <ErrorText message={team || player ? "" : error} />
+      {!!notice && !team && !player && (
+        <Body tone="primary" size="callout">
+          {notice}
+        </Body>
+      )}
       {roster && team && (
         <TeamEditorSheet
           key={team.id}
@@ -176,14 +212,14 @@ export default function TeamsScreen() {
             void save({
               ...roster,
               teams: [...roster.teams.filter((t) => t.id !== next.id), next],
-            })
+            }, `Saved ${next.name}.`)
           }
           onShare={(t) => {
             setTeam(null);
             router.push({ pathname: "/share", params: { teamId: t.id } });
           }}
           onDelete={(t) =>
-            void save({ ...roster, teams: roster.teams.filter((x) => x.id !== t.id) })
+            void save({ ...roster, teams: roster.teams.filter((x) => x.id !== t.id) }, `Deleted ${t.name}.`)
           }
         />
       )}
@@ -192,6 +228,7 @@ export default function TeamsScreen() {
           key={player.id}
           initial={player}
           initialTeams={memberships}
+          initialJunior={juniors.has(player.id)}
           isSaved={roster.players.some((p) => p.id === player.id)}
           teams={roster.teams}
           busy={busy}
@@ -200,7 +237,7 @@ export default function TeamsScreen() {
             setPlayer(null);
             setError("");
           }}
-          onSave={(next, teamIds) =>
+          onSave={(next, teamIds, junior) =>
             void save({
               ...roster,
               players: [...roster.players.filter((p) => p.id !== next.id), next],
@@ -212,8 +249,9 @@ export default function TeamsScreen() {
                     : [...t.playerIDs, next.id]
                   : t.playerIDs.filter((id) => id !== next.id),
               })),
-            })
+            }, `Saved ${next.name}.`, { id: next.id, value: junior })
           }
+          // A deleted player keeps their junior flag: their past scorecards still name them.
           onDelete={(gone) =>
             void save({
               ...roster,
@@ -222,7 +260,7 @@ export default function TeamsScreen() {
                 ...t,
                 playerIDs: t.playerIDs.filter((id) => id !== gone.id),
               })),
-            })
+            }, `Deleted ${gone.name}.`)
           }
         />
       )}
@@ -231,6 +269,21 @@ export default function TeamsScreen() {
       )}
       {!roster ? (
         <Body>Loading roster…</Body>
+      ) : !selected && roster.teams.some((t) => t.id === teamView) ? (
+        <TeamView
+          team={roster.teams.find((t) => t.id === teamView)!}
+          players={roster.players}
+          matches={matches}
+          onBack={() => setTeamView(null)}
+          onEdit={() => {
+            const t = roster.teams.find((x) => x.id === teamView)!;
+            setError("");
+            setTeam({ ...t, playerIDs: [...t.playerIDs] });
+            setPlayer(null);
+          }}
+          onShare={() => router.push({ pathname: "/share", params: { teamId: teamView! } })}
+          onOpenPlayer={(id) => setProfile(id)}
+        />
       ) : (
         <>
           {selected && stats ? (
@@ -242,6 +295,9 @@ export default function TeamsScreen() {
                 onPress={() => setProfile(null)}
               />
               <Card title={selected.name} micro="Player profile">
+                {juniors.has(selected.id) && (
+                  <Tag kind="neutral" text="Junior · initials on shares" />
+                )}
                 {[selected.role, selected.battingHand, selected.bowlingStyle].some(Boolean) && (
                   <Body>
                     {[selected.role, selected.battingHand, selected.bowlingStyle]
@@ -265,12 +321,12 @@ export default function TeamsScreen() {
                     size="display"
                     label="Runs"
                     value={String(stats.batting.runs)}
-                    caption={`${stats.batting.innings} innings · ${stats.batting.balls} balls`}
+                    caption={`${plural(stats.batting.innings, "innings")} · ${plural(stats.batting.balls, "ball")}`}
                   />
                   <StatBlock
                     label="Average"
                     value={stats.batting.average?.toFixed(2) ?? "—"}
-                    caption={`${stats.batting.notOuts} not outs`}
+                    caption={plural(stats.batting.notOuts, "not out")}
                   />
                   <StatBlock label="Strike rate" value={stats.batting.strikeRate?.toFixed(1) ?? "—"} />
                   <StatBlock
@@ -280,8 +336,8 @@ export default function TeamsScreen() {
                         ? `${stats.batting.highest}${stats.batting.highestNotOut ? "*" : ""}`
                         : "—"
                     }
-                    caption={`${stats.batting.fours} fours · ${stats.batting.sixes} sixes`}
-                    accessibilityLabel={`Highest score: ${stats.batting.innings ? `${stats.batting.highest}${stats.batting.highestNotOut ? " not out" : ""}` : "none yet"}, ${stats.batting.fours} fours, ${stats.batting.sixes} sixes`}
+                    caption={`${plural(stats.batting.fours, "four")} · ${plural(stats.batting.sixes, "six")}`}
+                    accessibilityLabel={`Highest score: ${stats.batting.innings ? `${stats.batting.highest}${stats.batting.highestNotOut ? " not out" : ""}` : "none yet"}, ${plural(stats.batting.fours, "four")}, ${plural(stats.batting.sixes, "six")}`}
                   />
                 </Row>
                 <Row gap={16} style={{ alignItems: "flex-start" }}>
@@ -298,6 +354,7 @@ export default function TeamsScreen() {
                   />
                   <StatBlock label="Matches" value={String(stats.batting.matches)} />
                 </Row>
+                <CareerWheelSection player={selected} matches={matches.map((m) => m.match)} filter={filter} />
                 {stats.skippedMatchIds.length > 0 && (
                   <Body>
                     {stats.skippedMatchIds.length} unreadable matches excluded.
@@ -320,6 +377,8 @@ export default function TeamsScreen() {
                   />
                 )}
               </Card>
+              {/* A coach opens a player and sees what to work on next (4c). */}
+              <PractiseSection key={selected.id} playerId={selected.id} owner={selected.name} />
             </>
           ) : (
             <>
@@ -344,12 +403,9 @@ export default function TeamsScreen() {
                     leading={<Initials name={t.shortName || t.name} color={t.colorHex} />}
                     title={t.name}
                     caption={`${t.shortName} · ${t.playerIDs.length} ${t.playerIDs.length === 1 ? "player" : "players"}`}
-                    accessibilityLabel={`${t.shortName} · ${t.name} · ${t.playerIDs.length} players`}
-                    onPress={() => {
-                      setError("");
-                      setTeam({ ...t, playerIDs: [...t.playerIDs] });
-                      setPlayer(null);
-                    }}
+                    accessibilityLabel={`${t.shortName} · ${t.name} · ${plural(t.playerIDs.length, "player")}`}
+                    accessibilityHint="Opens the team: squad, recent matches and top performers"
+                    onPress={() => setTeamView(t.id)}
                   />
                 ))}
                 <Button
@@ -383,10 +439,20 @@ export default function TeamsScreen() {
                       />
                     }
                     title={p.name}
+                    // The team's short name sits next to the ring colour, so the team isn't
+                    // shown by colour alone (panel #10).
                     caption={
-                      [p.role, p.battingHand, p.bowlingStyle]
-                        .filter((v): v is NonNullable<typeof v> => !!v)
-                        .map((v) => choiceWords[v] ?? v)
+                      [
+                        roster.teams
+                          .filter((t) => t.playerIDs.includes(p.id))
+                          .map((t) => t.shortName || t.name)
+                          .join(", "),
+                        ...[p.role, p.battingHand, p.bowlingStyle]
+                          .filter((v): v is NonNullable<typeof v> => !!v)
+                          .map((v) => choiceWords[v] ?? v),
+                        juniors.has(p.id) ? "Junior" : "",
+                      ]
+                        .filter(Boolean)
                         .join(" · ") || undefined
                     }
                     onPress={() => {
@@ -408,7 +474,7 @@ export default function TeamsScreen() {
                     key={row.player}
                     leading={<RankNumeral rank={i + 1} />}
                     title={knownPlayers.find((p) => p.id === row.player)?.name ?? ""}
-                    accessibilityLabel={`${i + 1}. ${knownPlayers.find((p) => p.id === row.player)?.name}, ${row.value} runs`}
+                    accessibilityLabel={`${i + 1}. ${knownPlayers.find((p) => p.id === row.player)?.name}, ${plural(row.value, "run")}`}
                     trailing={<RunsValue value={row.value} />}
                     onPress={() => setProfile(row.player)}
                   />
@@ -428,7 +494,7 @@ export default function TeamsScreen() {
 function RankNumeral({ rank }: { rank: number }) {
   const t = useTheme();
   return (
-    <Text style={[t.type.number, { width: 32, textAlign: "center", color: t.color.textSecondary }]}>
+    <Text {...wholeWords} style={[t.type.number, { width: 32, textAlign: "center", color: t.color.textSecondary }]}>
       {rank}
     </Text>
   );
@@ -436,5 +502,5 @@ function RankNumeral({ rank }: { rank: number }) {
 
 function RunsValue({ value }: { value: number }) {
   const t = useTheme();
-  return <Text style={[t.type.number, { color: t.color.textPrimary }]}>{value}</Text>;
+  return <Text {...wholeWords} style={[t.type.number, { color: t.color.textPrimary }]}>{value}</Text>;
 }

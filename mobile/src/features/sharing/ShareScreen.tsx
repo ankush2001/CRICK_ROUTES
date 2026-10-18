@@ -33,6 +33,7 @@ import type { Roster } from "../../data/rosterRepository";
 import { matchCSV } from "@crick-routes/core/src/scoring/csv";
 // Exports show each player's current roster name; the stored match is never rewritten.
 import { withRosterNames } from "../../data/playerNames";
+import { scorecardFileName } from "../matches/shareFiles";
 import { shareScorecard, shareCSV } from "./shareScorecard";
 // Juniors are shown by initials in everything this screen sends (4e, panel #10).
 import { privatisePayload } from "../../data/privacy";
@@ -51,6 +52,7 @@ export default function ShareScreen() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
+    [preparing, setPreparing] = useState<"pdf" | "csv" | null>(null),
     [juniors, setJuniors] = useState<ReadonlySet<string> | null>(null);
   const lock = useRef(false),
     scanLock = useRef(false);
@@ -208,21 +210,40 @@ export default function ShareScreen() {
           />
           {payload.kind !== "team" && (
             <>
+              {/* Named files and a visible "Preparing…" state (panel #5, Theo's 4d-share). */}
               <Button
-                title="Share scorecard (CSV)"
+                title={preparing === "csv" ? "Preparing CSV…" : "Share scorecard (CSV)"}
                 disabled={busy}
                 onPress={() =>
-                  void run(() =>
-                    shareableMatch(withRosterNames(payload.match, roster?.players ?? [])).then((m) => shareCSV(payload.match.config.id, matchCSV(m))),
-                  )
+                  void run(async () => {
+                    setPreparing("csv");
+                    try {
+                      const m = await shareableMatch(withRosterNames(payload.match, roster?.players ?? []));
+                      await shareCSV(scorecardFileName(payload.match, "csv"), matchCSV(m));
+                    } finally {
+                      setPreparing(null);
+                    }
+                  })
                 }
               />
               <Button
                 variant="primary"
                 icon="share"
-                title="Share scorecard (PDF)"
+                title={preparing === "pdf" ? "Preparing PDF…" : "Share scorecard (PDF)"}
                 disabled={busy}
-                onPress={() => void run(() => shareScorecard(withRosterNames(payload.match, roster?.players ?? [])))}
+                onPress={() =>
+                  void run(async () => {
+                    setPreparing("pdf");
+                    try {
+                      await shareScorecard(
+                        withRosterNames(payload.match, roster?.players ?? []),
+                        scorecardFileName(payload.match, "pdf"),
+                      );
+                    } finally {
+                      setPreparing(null);
+                    }
+                  })
+                }
               />
               <Button
                 icon="swap"

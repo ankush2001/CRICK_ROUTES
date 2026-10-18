@@ -34,6 +34,8 @@ jest.mock("../src/data/database", () => ({
       save: async (r: unknown) => r,
     },
     matches: { list: async () => mockMatches },
+    // No juniors here; the junior toggle is covered in teams.screen-test (4e).
+    privacy: { juniors: async () => new Set<string>(), setJunior: async () => {} },
   }),
 }));
 

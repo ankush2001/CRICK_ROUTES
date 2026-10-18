@@ -31,6 +31,7 @@ import { useTheme, withAlpha, plural } from "../../design";
 import { PlayerEditorSheet, TeamEditorSheet } from "./TeamEditor";
 import { announce } from "../../components/a11y";
 import { nextColour } from "./teamEditing";
+import { PractiseSection } from "../practice/PractiseSection";
 
 const initials = (name: string) =>
   name
@@ -332,6 +333,8 @@ export default function TeamsScreen() {
                   />
                 )}
               </Card>
+              {/* A coach opens a player and sees what to work on next (4c). */}
+              <PractiseSection key={selected.id} playerId={selected.id} owner={selected.name} />
             </>
           ) : (
             <>

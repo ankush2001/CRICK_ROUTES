@@ -21,6 +21,7 @@ import { BallGlyph } from "../../components/BallGlyph";
 import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import type { ConfidenceLevel } from "../../components/confidence";
 import { netsMiddle, type NetsMiddle } from "./netsMiddle";
+import { PractiseSection } from "../practice/PractiseSection";
 import { Icon, type IconName } from "../../components/Icon";
 import { spokenOvers, spokenScore } from "../../components/a11y";
 import { useTheme, withAlpha, humanDate, plural, sessionTitle } from "../../design";
@@ -128,6 +129,7 @@ export default function HomeScreen() {
           />
         </Card>
       )}
+      <PractiseSection />
       {link && <NetsMiddleCard link={link} />}
       <Row testID="home.tiles" gap={t.space.s} stackWhenLarge style={{ flexWrap: "nowrap", alignItems: "stretch" }}>
         <Tile

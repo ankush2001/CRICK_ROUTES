@@ -1982,9 +1982,13 @@ function Key({
                 maxFontSizeMultiplier={fontScaleCap.key}
                 numberOfLines={1}
                 adjustsFontSizeToFit
+                // Never a speck: iOS shrinks text to fit and, with a fixed line height that can't fit,
+                // keeps shrinking (Sunlight's 2 pt border left the 0–6 digits blank at AX sizes, panel rerun).
+                minimumFontScale={0.6}
                 style={[
                   t.type.key,
-                  small && { fontSize: 22, lineHeight: 26 },
+                  // A compact key (large text, small phone) gets a digit whose capped line fits its 48 pt.
+                  (small || cell.height < target.key) && { fontSize: 22, lineHeight: 26 },
                   { color: fg, fontWeight: heavy || strong ? "900" : "700" },
                 ]}
               >

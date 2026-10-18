@@ -810,6 +810,19 @@ describe("the scoring screen at large text (panel #3, #9)", () => {
       }
     });
   }
+  it("keeps the run digits readable on compact keys in Sunlight mode (panel rerun: blank 0–6 keys)", async () => {
+    mockPrefs = { haptics: true, sunlight: true };
+    mockWindow = { ...mockWindow, fontScale: 3 };
+    await open();
+    const pad = within(screen.getByTestId("keypad"));
+    for (const [name, digit] of [["Dot ball", "0"], ["1 run", "1"], ["Four", "4"], ["Six", "6"]] as const) {
+      const text = within(pad.getByRole("button", { name })).getByText(digit);
+      const style = StyleSheet.flatten(text.props.style);
+      // Capped at 1.35×, the line (26 × 1.35 ≈ 35 pt) fits inside a 48 pt key with Sunlight's 2 pt border.
+      expect(style.lineHeight * 1.35).toBeLessThanOrEqual(48 - 2 * 2);
+      expect(text.props.minimumFontScale).toBeGreaterThanOrEqual(0.5);
+    }
+  });
   it("uses the compact layout on a small phone too", async () => {
     mockWindow = { ...mockWindow, height: 640, fontScale: 1 };
     await open();

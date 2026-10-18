@@ -314,7 +314,7 @@ function AnalysisSetupSession({
           {screenReader ? (
             <Body>
               Measuring length and speed needs someone who can see the picture to mark the
-              pitch. We'll still analyse batting movement; length and speed will show as not
+              pitch. We’ll still analyse batting movement; length and speed will show as not
               measured instead of a guess.
             </Body>
           ) : pitch?.ok ? (
@@ -339,7 +339,7 @@ function AnalysisSetupSession({
                   setMarking(true);
                 }}
               />
-              <Body size="caption">Skip: we'll still analyse batting movement.</Body>
+              <Body size="caption">Skip: we’ll still analyse batting movement.</Body>
             </>
           )}
         </View>
@@ -426,7 +426,7 @@ function AnalysisSetupSession({
             <Body size="caption">
               {metadata.width} × {metadata.height} · {metadata.fps.toFixed(2)} fps ·{" "}
               {metadata.durationSeconds.toFixed(1)} seconds. Times come from the video itself, so
-              speeds don't rely on the frame rate alone.
+              speeds don’t rely on the frame rate alone.
             </Body>
           )}
           {quality?.canAnalyse &&

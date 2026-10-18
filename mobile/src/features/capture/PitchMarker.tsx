@@ -112,6 +112,7 @@ export function PitchMarker({
           )}
         </View>
         <View
+          testID="pitch-frame"
           style={{ flex: 1, margin: t.space.s }}
           onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
         >
@@ -154,7 +155,7 @@ export function PitchMarker({
           {cantSee ? (
             <>
               <Body tone="primary">
-                Without both stump bases and both crease lines we can't measure length or speed from this video. We'll still analyse batting movement.
+                Without both stump bases and both crease lines we can’t measure length or speed from this video. We’ll still analyse batting movement.
               </Body>
               <Button variant="primary" title="Skip length and speed" onPress={onSkip} />
               <Button title="Keep marking" onPress={() => setCantSee(false)} />

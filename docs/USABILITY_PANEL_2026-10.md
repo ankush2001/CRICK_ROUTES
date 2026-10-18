@@ -69,3 +69,51 @@ Ranked by personas affected × severity. **Owner:** M = Mei (screens and compone
 3. **Rerun the panel** after 4a and 4b, and **add 3 real club players** using the interview guide.
 
 Raw per-persona reports and screenshots are in `docs/usability/2026-10/` (copied from the session scratchpad).
+
+## Rerun after cycle 4a and 4b (2026-10-17/18)
+
+**Build:** `main` at 56fb7b7 (4a-scoring, 4a-text and 4b merged; #62, #63, #65 and #66 **not** included), as a Debug dev client on the iPhone 17 Pro simulator with JS from Metro.
+**Who:** the three most affected personas: Ravi, Sam and Farah. Same harness and tasks as above; prompts are in [plans/2026-10-17-cycle4-resume.md](plans/2026-10-17-cycle4-resume.md).
+
+> These are still **AI agents role-playing users**, not real people, and the Mac was heavily loaded again. Treat any change of one point as a signal, not proof. The real-player kit (PR #67) is how we check this with people.
+
+### Scores
+
+| Persona | Conditions | October | Now | Notes |
+|---|---|---|---|---|
+| Ravi Uncle | AX-XL, one thumb | 2 / 5 | **2.5 / 5** | Ball fix and Quick match better; scoring an over got worse (blank run keys) |
+| Sam | AX-XXXL, labels | 2 / 5 | **2.5 / 5** | Ball fix 1 → 4; the region list lets him record where a four went |
+| Coach Farah | default text, counts taps | 2.5 / 5 (5/10 vs CricHeroes) | **3.5 / 5 (6/10)** | 47 taps vs 53; fixing a ball dropped from 12 taps to 5 |
+
+Per-task ease, averaged over these three (1 = hard, 5 = easy):
+
+| # | Task | October | Now | Change |
+|---|---|---|---|---|
+| 1 | Set up a match | 2.3 | 2.7 | Slightly better: Quick match with placeholder players |
+| 2 | Score an over | 3.0 | 2.7 | **Worse at large text**: blank run keys, cramped panel |
+| 3 | Fix a wrong ball | 1.3 | **4.0** | **Fixed (4b)**: run buttons, "Will change: 2 → 3 runs.", "Edited" tag |
+| 4 | Find a batter's wagon wheel | 2.0 | 1.7 | Not addressed yet (4d-coach, #66, isn't merged) |
+| 5 | Find nets record/import | 4.0 | 4.0 | Same |
+| 6 | Find "what should I practise" | 1.3 | 2.3 | Better only because the example session now opens (#8); the real card (#62) isn't merged |
+| 7 | Share the scorecard | 3.3 | 3.3 | Not addressed yet (4d-share, #63, isn't merged) |
+
+### Friction points: what closed
+- **#2 Fixing a ball:** closed for all three. Runs are buttons, the change is previewed, and the ball shows "Edited".
+- **#8 Silent actions:** the example session opens and dates and plurals read correctly ("16 Oct", "1 four").
+- **#3 and #4 Large text:** only partly. The region list for "where did it go" works at AX sizes, but words still break mid-word ("Matc/hes", "Team/s", "Choo/se to/bat") and the scoring panel is still too short at AX sizes.
+
+### New or still open
+1. **Blank run keys (new, regression).** With Sunlight mode on at accessibility text sizes, the 0–6 keys draw their digits at about 3–4 pt, so they look empty. Wd, Nb, B, LB, OUT and Undo are fine, and taps still register. In dark mode the digits are fine. Seen by Ravi and Sam. Owner: Theo (`MatchScreen` key text shrinking to fit a compact key).
+2. **The scoring panel at AX sizes is still a "porthole".** "Choose the next batter above to carry on." points at a strip with no height. The end-of-over card and the wagon wheel in "More" are cut off. (Ravi, Sam.)
+3. **Mid-word breaks remain** on the Matches and Teams titles, the toss choice and the shot sheet heading. The first text-size change garbles Home until a reload. (Ravi, Sam.)
+4. **Home shows three identical live-match cards.** These are different unfinished matches with the same teams and score, so dedupe by id doesn't merge them. Show the start time, or group them. (Ravi, Farah.)
+5. **A caught wicket doesn't ask for the fielder while scoring.** The fielder exists only when fixing a ball later. (Farah.)
+6. Smaller:
+   - tabs don't respond on the scoring screen;
+   - the "Save fix" error flashes and scrolls away;
+   - the next-bowler chip is clipped on the over card;
+   - ball-list glyphs and avatar initials don't scale.
+
+Waiting on open PRs: team rows open "Edit team" and there's no wagon wheel on the profile (#66); share still names the PDF with a UUID and shows no progress (#63); what to practise only exists in the simulated example session (#62).
+
+Raw reports and screenshots: `docs/usability/2026-10/rerun/`.

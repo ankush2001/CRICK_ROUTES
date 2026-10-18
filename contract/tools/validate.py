@@ -85,6 +85,14 @@ def semantic_result_errors(doc: dict) -> list[str]:
     errs += capture_errors(doc)
     if not v13(doc) and any(w["code"] == "SPEED_NOT_MEASURABLE" for w in doc["warnings"]):
         errs.append("warning SPEED_NOT_MEASURABLE needs analysisVersion 1.3")
+    v14 = doc["analysisVersion"] not in ("1.0", "1.1", "1.2", "1.3")
+    if not v14 and any(w["code"] == "BATTER_NOT_VISIBLE" for w in doc["warnings"]):
+        errs.append("warning BATTER_NOT_VISIBLE needs analysisVersion 1.4")
+    for d in doc["deliveries"]:
+        if "movementGap" in d and not v14:
+            errs.append(f"delivery {d['id']}: movementGap needs analysisVersion 1.4")
+        if "movementGap" in d and "movement" in d:
+            errs.append(f"delivery {d['id']}: movementGap says why movement is missing, so never both")
     for m in doc.get("metrics", []):
         unknown = set(m["evidenceDeliveryIds"]) - ids
         if unknown:

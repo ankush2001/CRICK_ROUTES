@@ -237,10 +237,13 @@ public struct Delivery: Codable, Sendable, Equatable, Identifiable {
     public var outcome: Outcome?
     public var overallConfidence: Double
     public var reviewState: ReviewState
+    /// Contract 1.4: why the batter's body movement was not measured on this ball (`movement` is
+    /// then omitted). Only set by engines that know, for example when the bowler hid the batter.
+    public var movementGap: MovementGap?
 
     public init(id: String, index: Int, bowlerId: String? = nil, timing: Timing, ball: Ball? = nil,
                 movement: Movement? = nil, contact: Contact? = nil, shot: Shot? = nil, outcome: Outcome? = nil,
-                overallConfidence: Double, reviewState: ReviewState = .unreviewed) {
+                overallConfidence: Double, reviewState: ReviewState = .unreviewed, movementGap: MovementGap? = nil) {
         self.id = id
         self.index = index
         self.bowlerId = bowlerId
@@ -252,6 +255,7 @@ public struct Delivery: Codable, Sendable, Equatable, Identifiable {
         self.outcome = outcome
         self.overallConfidence = overallConfidence
         self.reviewState = reviewState
+        self.movementGap = movementGap
     }
 
     public struct Timing: Codable, Sendable, Equatable {
@@ -359,7 +363,7 @@ public enum ContractError: Error, Equatable, Sendable {
 extension AnalysisResult {
     public static let supportedMajorVersion = 1
     /// The newest version this build writes. Older 1.x results still decode unchanged.
-    public static let currentVersion = "1.3"
+    public static let currentVersion = "1.4"
 
     public static func decode(from data: Data) throws -> AnalysisResult {
         let result = try makeDecoder().decode(AnalysisResult.self, from: data)

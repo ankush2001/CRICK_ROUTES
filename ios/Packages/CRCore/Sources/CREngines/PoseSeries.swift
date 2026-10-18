@@ -71,30 +71,7 @@ public enum PoseSeriesBuilder {
     public static func build(_ sequence: PoseSequence, thresholds t: PoseThresholds = .standard) -> PoseSeries {
         let aspect = sequence.aspect
         let frames = sequence.frames
-
-        // Pass 1: largest person per frame, to find where the batter usually stands.
-        let largest: [PosePerson?] = frames.map { f in
-            f.people.max { size($0, aspect, t) < size($1, aspect, t) }.flatMap { size($0, aspect, t) > 0 ? $0 : nil }
-        }
-        let anchors = largest.compactMap { $0.flatMap { centre($0, aspect, t) } }
-        let anchor = PoseVector(x: median(anchors.map(\.x)) ?? 0, y: median(anchors.map(\.y)) ?? 0)
-
-        // Pass 2: the person nearest the anchor in each frame.
-        var picked: [PosePerson?] = []
-        var withBatter = 0, crowded = 0
-        for f in frames {
-            let candidates = f.people.compactMap { p -> (PosePerson, Double, Double)? in
-                guard let c = centre(p, aspect, t) else { return nil }
-                return (p, (c - anchor).length, size(p, aspect, t))
-            }
-            let batter = candidates.filter { $0.1 <= t.trackGate }.min { $0.1 < $1.1 }
-            picked.append(batter?.0)
-            if let batter {
-                withBatter += 1
-                // Someone else at least 60% of the batter's size also in frame.
-                if candidates.contains(where: { $0.0 != batter.0 && $0.2 >= 0.6 * batter.2 }) { crowded += 1 }
-            }
-        }
+        let (picked, withBatter, crowded) = follow(sequence, thresholds: t)
 
         var raw: [BodyPoint: [PoseVector?]] = [:]
         var conf: [BodyPoint: [Double]] = [:]
@@ -121,6 +98,40 @@ public enum PoseSeriesBuilder {
             otherPersonShare: withBatter == 0 ? 0 : Double(crowded) / Double(withBatter),
             aspect: aspect,
             sampleRate: sequence.sampleRate)
+    }
+
+    /// The person followed as the batter in each frame (`nil` where nobody was close enough to
+    /// their usual spot), plus how many frames had the batter and how many of those someone else
+    /// of similar size. Public so the A/B harness counts exactly what the engine uses.
+    public static func follow(_ sequence: PoseSequence, thresholds t: PoseThresholds = .standard)
+        -> (picked: [PosePerson?], withBatter: Int, crowded: Int) {
+        let aspect = sequence.aspect
+        let frames = sequence.frames
+
+        // Pass 1: largest person per frame, to find where the batter usually stands.
+        let largest: [PosePerson?] = frames.map { f in
+            f.people.max { size($0, aspect, t) < size($1, aspect, t) }.flatMap { size($0, aspect, t) > 0 ? $0 : nil }
+        }
+        let anchors = largest.compactMap { $0.flatMap { centre($0, aspect, t) } }
+        let anchor = PoseVector(x: median(anchors.map(\.x)) ?? 0, y: median(anchors.map(\.y)) ?? 0)
+
+        // Pass 2: the person nearest the anchor in each frame.
+        var picked: [PosePerson?] = []
+        var withBatter = 0, crowded = 0
+        for f in frames {
+            let candidates = f.people.compactMap { p -> (PosePerson, Double, Double)? in
+                guard let c = centre(p, aspect, t) else { return nil }
+                return (p, (c - anchor).length, size(p, aspect, t))
+            }
+            let batter = candidates.filter { $0.1 <= t.trackGate }.min { $0.1 < $1.1 }
+            picked.append(batter?.0)
+            if let batter {
+                withBatter += 1
+                // Someone else at least 60% of the batter's size also in frame.
+                if candidates.contains(where: { $0.0 != batter.0 && $0.2 >= 0.6 * batter.2 }) { crowded += 1 }
+            }
+        }
+        return (picked, withBatter, crowded)
     }
 
     // MARK: Helpers

@@ -161,7 +161,7 @@ struct CaptureTimingTests {
         for try await _ in engine.progress(of: job) {}
         let r = try await engine.result(of: job)
         #expect(spy.askedRate == 15.0 / 8)
-        #expect(r.analysisVersion == "1.3")
+        #expect(r.analysisVersion == AnalysisResult.currentVersion)
         #expect(r.input.capture == capture8x)
         #expect(r.input.fps == 240)
         #expect(r.input.durationSeconds == 80)   // file seconds, as the player needs

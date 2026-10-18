@@ -37,10 +37,14 @@ public struct PoseFrame: Codable, Sendable, Equatable {
     /// Seconds from the start of the video.
     public var time: Double
     public var people: [PosePerson]
+    /// Striker-crop mode only: why the striker's body wasn't measured in this frame (`people` is
+    /// then empty, never a guess). `nil` when the striker was visible, or in full-frame mode.
+    public var gap: StrikerGap?
 
-    public init(time: Double, people: [PosePerson]) {
+    public init(time: Double, people: [PosePerson], gap: StrikerGap? = nil) {
         self.time = time
         self.people = people
+        self.gap = gap
     }
 }
 

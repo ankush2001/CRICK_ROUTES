@@ -27,6 +27,7 @@ import {
   StatBlock,
   Row,
   EmptyState,
+  Tag,
   wholeWords,
 } from "../../components/ui";
 import { useTheme, withAlpha, plural } from "../../design";
@@ -88,6 +89,7 @@ export default function TeamsScreen() {
     [player, setPlayer] = useState<ScoringPlayer | null>(null),
     [memberships, setMemberships] = useState<string[]>([]),
     [profile, setProfile] = useState<string | null>(null),
+    [juniors, setJuniors] = useState<ReadonlySet<string>>(new Set()),
     [filter, setFilter] = useState<FormatFilter>("standard");
   const lock = useRef(false);
   const refresh = useCallback(() => {
@@ -96,11 +98,13 @@ export default function TeamsScreen() {
       .then(async (db) => ({
         r: await db.roster.get(),
         m: await db.matches.list(),
+        j: await db.privacy.juniors(),
       }))
       .then((v) => {
         if (live) {
           setRoster(v.r);
           setMatches(v.m);
+          setJuniors(v.j);
           setError("");
         }
       })
@@ -112,14 +116,23 @@ export default function TeamsScreen() {
     };
   }, []);
   useFocusEffect(refresh);
-  /** Saves the roster; `done` is the confirmation shown and spoken afterwards (panel #8). */
-  async function save(next: Roster, done = "Saved.") {
+  /**
+   * Saves the roster; `done` is the confirmation shown and spoken afterwards (panel #8).
+   * `junior` sets a player's junior flag first, so a failed roster save never leaves a player
+   * shared by full name when they were just marked junior.
+   */
+  async function save(next: Roster, done = "Saved.", junior?: { id: string; value: boolean }) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setNotice("");
     try {
-      setRoster(await (await database()).roster.save(next));
+      const db = await database();
+      if (junior) {
+        await db.privacy.setJunior(junior.id, junior.value);
+        setJuniors(await db.privacy.juniors());
+      }
+      setRoster(await db.roster.save(next));
       setTeam(null);
       setPlayer(null);
       setError("");
@@ -166,7 +179,13 @@ export default function TeamsScreen() {
       title="Teams"
       eyebrow="Teams & players"
       trailing={
-        <IconButton icon="share" label="Import shared team" onPress={() => router.push("/share")} />
+        <IconButton
+          icon="share"
+          text="Import"
+          label="Import shared team"
+          hint="Opens Share & import, to add a team from another phone"
+          onPress={() => router.push("/share")}
+        />
       }
     >
       {/* While a team or player is open, the error shows in its sheet, next to Save. */}
@@ -209,6 +228,7 @@ export default function TeamsScreen() {
           key={player.id}
           initial={player}
           initialTeams={memberships}
+          initialJunior={juniors.has(player.id)}
           isSaved={roster.players.some((p) => p.id === player.id)}
           teams={roster.teams}
           busy={busy}
@@ -217,7 +237,7 @@ export default function TeamsScreen() {
             setPlayer(null);
             setError("");
           }}
-          onSave={(next, teamIds) =>
+          onSave={(next, teamIds, junior) =>
             void save({
               ...roster,
               players: [...roster.players.filter((p) => p.id !== next.id), next],
@@ -229,8 +249,9 @@ export default function TeamsScreen() {
                     : [...t.playerIDs, next.id]
                   : t.playerIDs.filter((id) => id !== next.id),
               })),
-            }, `Saved ${next.name}.`)
+            }, `Saved ${next.name}.`, { id: next.id, value: junior })
           }
+          // A deleted player keeps their junior flag: their past scorecards still name them.
           onDelete={(gone) =>
             void save({
               ...roster,
@@ -274,6 +295,9 @@ export default function TeamsScreen() {
                 onPress={() => setProfile(null)}
               />
               <Card title={selected.name} micro="Player profile">
+                {juniors.has(selected.id) && (
+                  <Tag kind="neutral" text="Junior · initials on shares" />
+                )}
                 {[selected.role, selected.battingHand, selected.bowlingStyle].some(Boolean) && (
                   <Body>
                     {[selected.role, selected.battingHand, selected.bowlingStyle]
@@ -415,10 +439,20 @@ export default function TeamsScreen() {
                       />
                     }
                     title={p.name}
+                    // The team's short name sits next to the ring colour, so the team isn't
+                    // shown by colour alone (panel #10).
                     caption={
-                      [p.role, p.battingHand, p.bowlingStyle]
-                        .filter((v): v is NonNullable<typeof v> => !!v)
-                        .map((v) => choiceWords[v] ?? v)
+                      [
+                        roster.teams
+                          .filter((t) => t.playerIDs.includes(p.id))
+                          .map((t) => t.shortName || t.name)
+                          .join(", "),
+                        ...[p.role, p.battingHand, p.bowlingStyle]
+                          .filter((v): v is NonNullable<typeof v> => !!v)
+                          .map((v) => choiceWords[v] ?? v),
+                        juniors.has(p.id) ? "Junior" : "",
+                      ]
+                        .filter(Boolean)
                         .join(" · ") || undefined
                     }
                     onPress={() => {

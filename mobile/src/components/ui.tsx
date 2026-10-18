@@ -21,7 +21,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { target, useLargeText, useTheme, withAlpha } from "../design";
+import { accessibilityTextAt, target, useFontScale, useLargeText, useTheme, withAlpha } from "../design";
 import { Icon, type IconName } from "./Icon";
 import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
 import { announce, focusOn } from "./a11y";
@@ -359,31 +359,52 @@ export function Button({
   );
 }
 
-/** A round icon-only button (header actions). Always carries a spoken label. */
+/**
+ * A header action. With `text` it shows the icon and a short visible word ("Import", "More"),
+ * so nobody has to guess what a bare icon does (panel #10). At the accessibility text sizes
+ * there's no room for the word, so it becomes a round icon button; the spoken `label` (which
+ * starts with the word, WCAG 2.5.3) and `hint` are there at every size.
+ */
 export function IconButton({
   icon,
   label,
+  text,
+  hint,
   onPress,
   disabled = false,
 }: {
   icon: IconName;
+  /** What VoiceOver says. Required, even when `text` is shown. */
   label: string;
+  /** A short visible word next to the icon (one word is best). */
+  text?: string;
+  /** What happens on tap, for VoiceOver ("Opens Share & import"). */
+  hint?: string;
   onPress: () => void;
   disabled?: boolean;
 }) {
   const t = useTheme();
+  // The word stays through every standard size, xxxLarge included (Maya on 4e), and gives way
+  // only at the accessibility sizes, where the header has no room.
+  const fontScale = useFontScale();
+  const showText = !!text && fontScale <= accessibilityTextAt;
+  const color = disabled ? t.color.textSecondary : t.color.textPrimary;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => ({
-        width: 44,
+        minWidth: 44,
         height: 44,
         borderRadius: 22,
+        flexDirection: "row",
+        gap: 6,
+        paddingHorizontal: showText ? t.space.s : 0,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: t.color.surface,
@@ -392,7 +413,17 @@ export function IconButton({
         opacity: pressed && !disabled ? 0.7 : 1,
       })}
     >
-      <Icon name={icon} size={22} color={disabled ? t.color.textSecondary : t.color.textPrimary} />
+      <Icon name={icon} size={showText ? 18 : 22} color={color} />
+      {showText && (
+        <Text
+          {...wholeWords}
+          numberOfLines={1}
+          maxFontSizeMultiplier={accessibilityTextAt}
+          style={[t.type.callout, { color, fontWeight: "600" }]}
+        >
+          {text}
+        </Text>
+      )}
     </Pressable>
   );
 }

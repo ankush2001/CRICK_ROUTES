@@ -9,7 +9,18 @@ type RosterArg = {
   players: { id: string; name: string }[];
 };
 const mockSave = jest.fn<(r: RosterArg) => Promise<RosterArg>>();
+const mockJuniors = new Set<string>();
+const mockSetJunior = jest.fn(async (id: string, junior: boolean) => {
+  if (junior) mockJuniors.add(id);
+  else mockJuniors.delete(id);
+});
 
+// React Native's test default is fontScale 2 (large text); one test below checks the default size.
+let mockFontScale = 2;
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: 375, height: 812, scale: 2, fontScale: mockFontScale }),
+}));
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
   useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]),
@@ -25,10 +36,17 @@ jest.mock("../src/data/database", () => ({
       save: (r: RosterArg) => mockSave(r),
     },
     matches: { list: async () => [] },
+    privacy: {
+      juniors: async () => new Set(mockJuniors),
+      setJunior: (id: string, junior: boolean) => mockSetJunior(id, junior),
+    },
   }),
 }));
 
 beforeEach(() => {
+  mockFontScale = 2;
+  mockJuniors.clear();
+  mockSetJunior.mockClear();
   mockSave.mockReset();
   mockSave.mockImplementation(async (r) => ({ ...r, revision: r.revision + 1 }));
 });
@@ -47,7 +65,7 @@ describe("Teams", () => {
   });
   it("lists players with words for their role and opens a profile with one title", async () => {
     await render(<TeamsScreen />);
-    expect(await screen.findByText("Batter")).toBeTruthy();
+    expect(await screen.findByText("AC · Batter")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: /Ravi Kumar/ }));
     expect(await screen.findAllByText("Player profile")).toHaveLength(1);
   });
@@ -90,5 +108,59 @@ describe("Teams", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
     await waitFor(() => expect(mockSave).toHaveBeenCalled());
     expect(mockSave.mock.calls[0]![0].players.map((p) => p.name)).toContain("Rohit Sharma");
+  });
+});
+
+describe("Junior (under 18) on the player editor (panel #10)", () => {
+  it("explains itself in one line, saves the flag, and shows it on the profile", async () => {
+    await render(<TeamsScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: /Ravi Kumar/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit player" }));
+    const toggle = screen.getByLabelText("Junior (under 18)");
+    expect(toggle.props.accessibilityHint).toBe("Shares, PDFs and follow links show initials only.");
+    expect(toggle.props.value).toBe(false);
+    await fireEvent(toggle, "valueChange", true);
+    await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    expect(mockSetJunior).toHaveBeenCalledWith("p1", true);
+    // Saved before the roster, so a failed roster save can't leave the junior unprotected.
+    expect(mockSetJunior.mock.invocationCallOrder[0]!).toBeLessThan(mockSave.mock.invocationCallOrder[0]!);
+    // Still on the profile after saving.
+    expect(await screen.findByLabelText("Junior · initials on shares")).toBeTruthy();
+  });
+  it("opens with the saved flag on, and can turn it off", async () => {
+    mockJuniors.add("p1");
+    await render(<TeamsScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: /Ravi Kumar/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit player" }));
+    const toggle = screen.getByLabelText("Junior (under 18)");
+    expect(toggle.props.value).toBe(true);
+    await fireEvent(toggle, "valueChange", false);
+    await fireEvent.press(screen.getByRole("button", { name: "Save player" }));
+    await waitFor(() => expect(mockSetJunior).toHaveBeenCalledWith("p1", false));
+  });
+});
+
+describe("labels, not bare icons or colour alone (panel #10)", () => {
+  it("shows Import as a word next to the share icon, with a hint", async () => {
+    mockFontScale = 1;
+    await render(<TeamsScreen />);
+    const button = await screen.findByRole("button", { name: "Import shared team" });
+    expect(button.props.accessibilityHint).toBe("Opens Share & import, to add a team from another phone");
+    expect(screen.getByText("Import")).toBeTruthy();
+  });
+  it.each([
+    [1.35, "keeps the word at xxxLarge, a standard size", true],
+    [1.65, "drops the word at AX1, an accessibility size", false],
+  ])("fontScale %d: %s", async (scale, _what, shown) => {
+    mockFontScale = scale;
+    await render(<TeamsScreen />);
+    await screen.findByRole("button", { name: "Import shared team" });
+    expect(!!screen.queryByText("Import")).toBe(shown);
+  });
+  it("names each player's team beside the ring colour, and says Junior", async () => {
+    mockJuniors.add("p1");
+    await render(<TeamsScreen />);
+    expect(await screen.findByText("AC · Batter · Junior")).toBeTruthy();
   });
 });

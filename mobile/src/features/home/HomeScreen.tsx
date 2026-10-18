@@ -109,7 +109,7 @@ export default function HomeScreen() {
       title="Your cricket"
       eyebrow={greeting(new Date().getHours())}
       trailing={
-        <IconButton icon="settings" label="Settings" onPress={() => router.push("/settings")} />
+        <IconButton icon="settings" text="Settings" label="Settings" onPress={() => router.push("/settings")} />
       }
     >
       <ErrorText message={error} />

@@ -44,6 +44,7 @@ jest.mock("../src/data/database", () => ({
       }),
     },
     sessions: { list: async () => [] },
+    privacy: { juniors: async () => new Set<string>() },
   }),
 }));
 
@@ -133,7 +134,12 @@ describe("largest text sizes (panel #4)", () => {
     await render(<TeamsScreen />);
     const name = await screen.findByText("Chennai Super Strikers Cricket Club");
     expect(expectWholeWords([name])).toEqual([]);
-    expect(screen.getByText("Batter")).toBeTruthy();
+    // The team's short name sits beside its ring colour (panel #10: not colour alone).
+    expect(screen.getByText("CSS · Batter")).toBeTruthy();
+    // At this size the header action is a round icon: no visible word, but a label and hint.
+    const importTeam = screen.getByRole("button", { name: "Import shared team" });
+    expect(importTeam.props.accessibilityHint).toMatch(/Share & import/);
+    expect(screen.queryByText("Import")).toBeNull();
     expect(screen.getByRole("button", { name: /CSS · Chennai Super Strikers Cricket Club · 1 player/ })).toBeTruthy();
   });
   it("updates the layout when the text size changes, without a reload (panel #8)", async () => {

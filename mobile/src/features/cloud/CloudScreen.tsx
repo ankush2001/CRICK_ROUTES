@@ -25,6 +25,7 @@ import {
 } from "../../data/cloudFirestore";
 import { drainSync } from "../../data/syncEngine";
 import { parseFollowID, type Fields } from "../../data/syncProtocol";
+import { followAudience } from "../../data/privacy";
 import type { SyncRecord } from "../../data/syncRepository";
 import type { StoredMatch } from "../../data/matchRepository";
 export default function CloudScreen() {
@@ -389,6 +390,8 @@ export default function CloudScreen() {
                 )}
                 {r && r.status === "synced" && (
                   <>
+                    {/* Panel #10: say plainly who can see a follow link, and what. */}
+                    <Body size="callout">{followAudience}</Body>
                     <Button
                       icon="share"
                       title="Share a live link (6 days)"

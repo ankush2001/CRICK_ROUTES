@@ -163,7 +163,9 @@ export default function DismissalsScreen() {
       trailing={
         <IconButton
           icon="reload"
+          text="Reload"
           label="Reload"
+          hint="Reloads dismissals and practice clips from this phone"
           disabled={busy}
           onPress={() => void refresh().catch((e) => setError(String(e)))}
         />

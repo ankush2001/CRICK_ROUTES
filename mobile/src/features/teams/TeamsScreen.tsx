@@ -12,6 +12,8 @@ import {
 import { database } from "../../data/database";
 import type { Roster } from "../../data/rosterRepository";
 import type { StoredMatch } from "../../data/matchRepository";
+import { CareerWheelSection } from "./CareerWheelSection";
+import { TeamView } from "./TeamView";
 import { Text, View } from "react-native";
 import {
   Screen,
@@ -81,6 +83,8 @@ export default function TeamsScreen() {
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [team, setTeam] = useState<ScoringTeam | null>(null),
+    // The team whose own page is open (panel #7); Edit opens the sheet from there.
+    [teamView, setTeamView] = useState<string | null>(null),
     [player, setPlayer] = useState<ScoringPlayer | null>(null),
     [memberships, setMemberships] = useState<string[]>([]),
     [profile, setProfile] = useState<string | null>(null),
@@ -244,6 +248,21 @@ export default function TeamsScreen() {
       )}
       {!roster ? (
         <Body>Loading roster…</Body>
+      ) : !selected && roster.teams.some((t) => t.id === teamView) ? (
+        <TeamView
+          team={roster.teams.find((t) => t.id === teamView)!}
+          players={roster.players}
+          matches={matches}
+          onBack={() => setTeamView(null)}
+          onEdit={() => {
+            const t = roster.teams.find((x) => x.id === teamView)!;
+            setError("");
+            setTeam({ ...t, playerIDs: [...t.playerIDs] });
+            setPlayer(null);
+          }}
+          onShare={() => router.push({ pathname: "/share", params: { teamId: teamView! } })}
+          onOpenPlayer={(id) => setProfile(id)}
+        />
       ) : (
         <>
           {selected && stats ? (
@@ -311,6 +330,7 @@ export default function TeamsScreen() {
                   />
                   <StatBlock label="Matches" value={String(stats.batting.matches)} />
                 </Row>
+                <CareerWheelSection player={selected} matches={matches.map((m) => m.match)} filter={filter} />
                 {stats.skippedMatchIds.length > 0 && (
                   <Body>
                     {stats.skippedMatchIds.length} unreadable matches excluded.
@@ -360,11 +380,8 @@ export default function TeamsScreen() {
                     title={t.name}
                     caption={`${t.shortName} · ${t.playerIDs.length} ${t.playerIDs.length === 1 ? "player" : "players"}`}
                     accessibilityLabel={`${t.shortName} · ${t.name} · ${plural(t.playerIDs.length, "player")}`}
-                    onPress={() => {
-                      setError("");
-                      setTeam({ ...t, playerIDs: [...t.playerIDs] });
-                      setPlayer(null);
-                    }}
+                    accessibilityHint="Opens the team: squad, recent matches and top performers"
+                    onPress={() => setTeamView(t.id)}
                   />
                 ))}
                 <Button

@@ -39,7 +39,9 @@ describe("Teams", () => {
   it("opens a saved team in a sheet without a text-node crash", async () => {
     await render(<TeamsScreen />);
     await fireEvent.press(await screen.findByRole("button", { name: /AC · Aces/ }));
-    expect(await screen.findByText("Edit team")).toBeTruthy();
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit team" }));
+    // The sheet title, as well as the team view's Edit button behind it.
+    expect(await screen.findAllByText("Edit team")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Delete team" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Share this team" })).toBeTruthy();
   });
@@ -53,6 +55,7 @@ describe("Teams", () => {
     mockSave.mockRejectedValue(new Error("The roster changed. Reload before saving your edits."));
     await render(<TeamsScreen />);
     await fireEvent.press(await screen.findByRole("button", { name: /AC · Aces/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit team" }));
     await fireEvent.press(screen.getByRole("button", { name: "Save team" }));
     const errors = await screen.findAllByText("The roster changed. Reload before saving your edits.");
     expect(errors).toHaveLength(1);

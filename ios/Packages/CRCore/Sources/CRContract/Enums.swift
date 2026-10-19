@@ -107,6 +107,9 @@ public enum WarningCode: String, ContractEnum {
     case lensNotCorrected = "LENS_NOT_CORRECTED"
     /// Contract 1.3: the named balls (or the whole video) have no speed; the message says why.
     case speedNotMeasurable = "SPEED_NOT_MEASURABLE"
+    /// Contract 1.4: on the named balls the batter's body couldn't be followed (hidden by the
+    /// bowler, or too far from the camera); each ball's `movementGap` says which.
+    case batterNotVisible = "BATTER_NOT_VISIBLE"
     case unknown = "UNKNOWN"
 }
 
@@ -216,5 +219,16 @@ public enum ReviewState: String, ContractEnum {
     case confirmed = "CONFIRMED"
     case corrected = "CORRECTED"
     case rejected = "REJECTED"
+    case unknown = "UNKNOWN"
+}
+
+/// Contract 1.4: why a ball has no body-movement measurements (`deliveries[].movementGap`).
+public enum MovementGap: String, ContractEnum {
+    /// Someone nearer the camera (usually the bowler) covered the batter around the release.
+    case batterHidden = "BATTER_HIDDEN"
+    /// The batter was too small in the video, even zoomed in, for body tracking.
+    case batterTooFar = "BATTER_TOO_FAR"
+    /// The batter wasn't found at the crease around this ball.
+    case batterNotFound = "BATTER_NOT_FOUND"
     case unknown = "UNKNOWN"
 }

@@ -12,9 +12,9 @@ export type AnalysisResult = {
   [k: string]: unknown;
 } & {
   /**
-   * Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE. 1.3 adds input.capture (where the video came from, its true capture rate and lens mode) and warning LENS_NOT_CORRECTED. 1.3 (ball speed) adds ball.speedRangeKph, ball.speedMethod and warning SPEED_NOT_MEASURABLE.
+   * Contract version. Minor bumps add optional fields only; major bumps require a migration. 1.1 adds movement.frontFootStrideLegLengths. 1.2 adds ball.lengthM, calibration.extraImagePoints, calibration method TAP_STUMPS_BOTH_ENDS and warnings BOUNCE_NOT_FOUND, BALL_OUT_OF_FRAME, STUMPS_NOT_VISIBLE. 1.3 adds input.capture (where the video came from, its true capture rate and lens mode) and warning LENS_NOT_CORRECTED. 1.3 (ball speed) adds ball.speedRangeKph, ball.speedMethod and warning SPEED_NOT_MEASURABLE. 1.4 adds deliveries[].movementGap and warning BATTER_NOT_VISIBLE.
    */
-  analysisVersion: "1.0" | "1.1" | "1.2" | "1.3";
+  analysisVersion: "1.0" | "1.1" | "1.2" | "1.3" | "1.4";
   engine: Engine;
   sessionId: Id;
   createdAt: string;
@@ -240,6 +240,10 @@ export interface Delivery {
   };
   overallConfidence: Confidence;
   reviewState: "UNREVIEWED" | "CONFIRMED" | "CORRECTED" | "REJECTED";
+  /**
+   * Since 1.4. Why this ball has no body-movement measurements (movement is then omitted): BATTER_HIDDEN (someone nearer the camera, usually the bowler, covered the batter at release), BATTER_TOO_FAR (the batter was too small in the video for body tracking, even zoomed in), BATTER_NOT_FOUND (the batter was not found at the crease). Only engines that know set it; never set alongside movement.
+   */
+  movementGap?: "BATTER_HIDDEN" | "BATTER_TOO_FAR" | "BATTER_NOT_FOUND";
 }
 /**
  * Where the ball bounced. Absent for full tosses or when not detectable.
@@ -329,7 +333,7 @@ export interface EngineMetric {
 }
 export interface Warning {
   /**
-   * Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used). Since 1.3: LENS_NOT_CORRECTED (filmed with a wide lens and no validated lens profile, so lengths are not measurable). Since 1.3: SPEED_NOT_MEASURABLE (the balls named before the colon, or the whole video, have no speed; the message says why).
+   * Since 1.2: BOUNCE_NOT_FOUND (ball tracked, no bounce seen), BALL_OUT_OF_FRAME (the ball left the picture before bouncing), STUMPS_NOT_VISIBLE (the calibration at one end could not be used). Since 1.3: LENS_NOT_CORRECTED (filmed with a wide lens and no validated lens profile, so lengths are not measurable). Since 1.3: SPEED_NOT_MEASURABLE (the balls named before the colon, or the whole video, have no speed; the message says why). Since 1.4: BATTER_NOT_VISIBLE (on the balls named before the colon the batter's body could not be followed: hidden at release or too far from the camera; each ball's movementGap says which).
    */
   code:
     | "SIMULATED_DATA"
@@ -345,7 +349,8 @@ export interface Warning {
     | "BALL_OUT_OF_FRAME"
     | "STUMPS_NOT_VISIBLE"
     | "LENS_NOT_CORRECTED"
-    | "SPEED_NOT_MEASURABLE";
+    | "SPEED_NOT_MEASURABLE"
+    | "BATTER_NOT_VISIBLE";
   message: string;
   affects?: Capability[];
 }

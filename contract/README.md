@@ -1,6 +1,13 @@
-# Analysis contract v1.3
+# Analysis contract v1.4
 
 > **Current context — 2026-10-12:** This remains the versioned analysis authority. The current Expo app consumes it through `packages/core/` and native adapters in `mobile/modules/cr-analysis/`; original Swift/Kotlin references remain preserved. Validate changes with `make validate` and shared/native tests relevant to the change.
+
+**1.4** (additive, 2026-10-18, Vision Lab, striker crop): `deliveries[].movementGap`
+(`BATTER_HIDDEN`, `BATTER_TOO_FAR`, `BATTER_NOT_FOUND`), why a ball has no body-movement
+measurements (`movement` is then omitted; never both), and warning `BATTER_NOT_VISIBLE` naming those
+balls before the colon. Set by the on-device engine's striker crop (behind the bowler), which marks
+frames where the batter is hidden or too small as not visible instead of guessing. Engines on this
+contract write `"1.4"`.
 
 **1.3** (additive, 2026-10-06, Camera Lab, Camera Link phase 1): `input.capture` with `source`
 (`PHONE`/`IMPORT`), `cameraModel`, `recordedFps` (the true rate), `fileFps` and `lensMode`

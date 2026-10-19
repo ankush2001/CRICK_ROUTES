@@ -132,7 +132,7 @@ struct CameraLinkTests {
             #expect(rec.camera?.captureRate.slowMotionFactor == 8)
             #expect(rec.camera?.rateSource == .userAnswer)
             #expect(rec.result?.input.capture?.recordedFps == 200)
-            #expect(rec.result?.analysisVersion == "1.3")
+            #expect(rec.result?.analysisVersion == AnalysisResult.currentVersion)
         }
     }
 

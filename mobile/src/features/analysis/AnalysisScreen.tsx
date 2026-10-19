@@ -68,7 +68,7 @@ export default function AnalysisScreen() {
     [opening, setOpening] = useState(false),
     [exampleError, setExampleError] = useState(""),
     [startAt, setStartAt] = useState<string | null>(null),
-    [players, setPlayers] = useState<{ id: string; name: string }[]>([]);
+    [players, setPlayers] = useState<{ id: string; name: string; battingHand?: string }[]>([]);
   const lock = useRef(false),
     // Sessions already let through the junior check on this visit, so a refocus doesn't ask again.
     allowed = useRef(new Set<string>());
@@ -255,16 +255,18 @@ export default function AnalysisScreen() {
           <AnalysisSetup
             key={pending.id}
             defaultHand={defaultHand}
+            players={players}
+            batterId={batterId}
             sessionId={pending.id}
             videoUri={pending.videoUri}
             onBusyChange={setAnalyzing}
-            onResult={async (result) => {
+            onResult={async (result, choice) => {
               const db = await database();
               const saved = await db.sessions.save({
                 id: pending.id,
                 revision: 0,
                 ownerAccountId: pending.ownerAccountId,
-                batterId,
+                batterId: choice.batterId ?? batterId,
                 title: sessionTitle(`${result.context.mode} · `, result.context.mode, result.createdAt),
                 result,
                 videoUri: pending.videoUri,

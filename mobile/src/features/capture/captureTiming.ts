@@ -123,3 +123,26 @@ export function calibrationFromTaps(
     homography: [1, 0, 0, 0, 1, 0, 0, 0, 1],
   };
 }
+
+/**
+ * The simpler "Mark the pitch" order (analysis rescue B): both stump bases first, then the ends
+ * of each popping crease. Six points, because the engine needs them: two stump bases alone
+ * can't fit a camera (four equations, seven unknowns, and the two points sit on one line), and
+ * four points fit exactly with nothing left over to catch a bad tap: with 3 px of tap error the
+ * length was off by a median 0.9–1.9 m in our synthetic check, against 0.13–0.64 m with six
+ * (analysisSetupModel.test.ts).
+ */
+export const pitchPointSteps = [
+  { label: "Tap the bottom of the far stumps", short: "Far stumps, bottom" },
+  { label: "Tap the bottom of the near stumps", short: "Near stumps, bottom" },
+  { label: "Tap the left end of the far crease line", short: "Far crease, left end" },
+  { label: "Tap the right end of the far crease line", short: "Far crease, right end" },
+  { label: "Tap the left end of the near crease line", short: "Near crease, left end" },
+  { label: "Tap the right end of the near crease line", short: "Near crease, right end" },
+] as const;
+/** Points in `pitchPointSteps` order → the engine's `tapLabels` order. */
+export function tapsFromPitchPoints<T>(points: readonly T[]): T[] {
+  if (points.length !== 6) throw new Error("Mark all six pitch points.");
+  const [farBase, nearBase, farLeft, farRight, nearLeft, nearRight] = points as [T, T, T, T, T, T];
+  return [nearBase, nearLeft, nearRight, farBase, farLeft, farRight];
+}

@@ -217,6 +217,42 @@ Code: `Features/Calibration/`; maths in `CREngines/PitchTapSequence.swift` (uses
   stumps?" note says to ask someone to tap, or skip. The arrow and number buttons let Switch and
   Voice Control users adjust points without dragging.
 
+## Analyse this video: three questions (Expo, analysis rescue B and C, 2026-10-18)
+
+Code: `mobile/src/features/capture/AnalysisSetup.tsx`, `analysisSetupModel.ts`, `PhoneSpotPicker.tsx`,
+`CameraAdvice.tsx`, `PitchMarker.tsx`. Founder: "very complicated in analyze thing or tap".
+
+- **Three questions, in this order:** "Where was the phone?" (three drawn tiles: Side-on, *best for
+  batting*; Behind the bowler; Behind the batter. The pitch from above with the phone marked),
+  "Who's batting?" (saved players as chips, at most 6, plus "Not in the list"; a player's saved
+  hand answers the hand, otherwise "Which hand do they bat with?" appears), "Nets or match?".
+- **Remembered:** the answers (never names) are kept on this phone in `analysis-setup.json`. First
+  video: 3 taps to Analyse (where, nets or match, Analyse). Next videos: 1 tap. "Where" and "Nets or
+  match" are never pre-filled the first time: a wrong camera spot silently spoils the analysis.
+- **More details** (closed, with a one-line summary under it): side of the pitch (side-on only),
+  bowler name, bowler (pace, spin, bowling machine), ball, how it was filmed, the file facts. The
+  camera check (`CameraImportReview`) stays mounted and hidden; it opens by itself only when there's
+  something to fix (recording speed unknown, wide or unknown lens), otherwise "Change camera
+  details" is in More details.
+- **Behind the bowler** shows the camera advice card (C): "From here we can measure length and
+  speed. For footwork and head position, film side-on from about 10–15 m at waist height.", with a
+  drawing of today's spot and the better one. The per-delivery "why it's missing" reasons after
+  analysis wait for Ravi's striker-crop reasons.
+- **Length and speed** appears only behind the bowler with a lens that allows geometry. "Mark the
+  pitch" or "Skip: we'll still analyse batting movement." VoiceOver users are never asked to tap;
+  the card says length and speed will show as not measured.
+- **Mark the pitch** is full screen and pinch-zooms (to 6×). Six taps, stump bases first: far
+  stumps bottom, near stumps bottom, far crease left and right ends, near crease left and right
+  ends. "Back 1 second / Forward 1 second" before the first tap to find a clear frame. After six,
+  the fitted pitch (edges, creases, stumps) is drawn back on the frame: "Does this pitch line up?"
+  Yes / "Adjust a dot" (tap a dot, then where it goes). A failed fit says why in plain words and is
+  never sent. "I can't see this" explains that length and speed need both creases and skips.
+- **Why six points, not two:** two stump bases can't fit a camera (four equations for seven
+  unknowns, and both sit on one line). Four points fit exactly, with nothing left to catch a bad tap:
+  3 px of error moved length by a median 0.9 m (tripod) to 1.9 m (ground level). Six: 0.13–0.64 m.
+  Tests in `analysisSetupModel.test.ts`.
+- **Large text:** the spot tiles stack with the drawing beside the words; button rows stack.
+
 ## Length strip (Cycle 2 #1)
 
 `Features/Analysis/LengthStripView.swift`, model `CRDomain/LengthStrip.swift`. Replaces "Pitch map

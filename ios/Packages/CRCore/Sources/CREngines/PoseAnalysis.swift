@@ -84,6 +84,7 @@ public enum PoseAnalysis {
         result.overallConfidence = PoseConfidence.round(result.deliveries.map(\.overallConfidence).reduce(0, +) / Double(result.deliveries.count))
         result.metrics = sessionMetrics(perDelivery)
         result.warnings = warnings(series: series, context: context, input: input, deliveries: result.deliveries.count)
+        StrikerGaps.annotate(&result, frames: sequence.frames, preRoll: t.preRollSeconds)
 
         if result.deliveries.count < sessionMinimumDeliveries {
             result.status = .insufficientData

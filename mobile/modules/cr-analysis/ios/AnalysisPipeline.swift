@@ -158,11 +158,21 @@ actor AnalysisCoordinator {
       fileFps: video.fps, lensMode: request.capture?.lensMode)
     // The merged authoritative engine converts to real time and back exactly once.
     let engine = OnDeviceAnalyticsEngine(
-      poseSource: VisionPoseSource(), ballSource: AVBallFrameSource())
+      poseSource: VisionPoseSource(mode: poseMode(request)), ballSource: AVBallFrameSource())
     let job = try await engine.submit(videoURL: url, context: context)
     for try await _ in engine.progress(of: job) { try Task.checkCancellation() }
     try Task.checkCancellation()
     let result = try await engine.result(of: job)
     return String(decoding: try AnalysisResult.makeEncoder().encode(result), as: UTF8.self)
+  }
+
+  /// Behind the bowler the striker is small and the bowler walks through the picture, so body pose
+  /// runs on a crop around the striker (measured on the founder's 4K match video: the striker was
+  /// found in 82 % of sampled frames instead of under 1 %). Side-on and behind-the-batter keep the
+  /// full-frame path until the crop has been measured on those videos.
+  private static func poseMode(_ request: BridgeRequest) -> VisionPoseSource.Mode {
+    guard request.cameraPosition == .behindBowler else { return .fullFrame }
+    return .strikerCrop(
+      StrikerHint.make(cameraPosition: request.cameraPosition, calibration: request.calibration))
   }
 }

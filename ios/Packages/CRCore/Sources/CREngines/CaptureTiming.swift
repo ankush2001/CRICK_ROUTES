@@ -61,7 +61,7 @@ public struct SlowMotionPoseSource: PoseSource {
     public func poses(in url: URL, sampleRate: Double, progress: @escaping @Sendable (Double) -> Void) async throws -> PoseSequence {
         // `sampleRate` real frames a second is `sampleRate / factor` per second of the file.
         var seq = try await base.poses(in: url, sampleRate: sampleRate / factor, progress: progress)
-        seq.frames = seq.frames.map { PoseFrame(time: $0.time / factor, people: $0.people) }
+        seq.frames = seq.frames.map { PoseFrame(time: $0.time / factor, people: $0.people, gap: $0.gap) }
         seq.sampleRate *= factor
         seq.videoFPS *= factor
         seq.durationSeconds /= factor

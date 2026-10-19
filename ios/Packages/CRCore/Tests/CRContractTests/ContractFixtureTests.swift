@@ -33,9 +33,11 @@ struct ContractFixtureTests {
     @Test(arguments: try fixtureURLs())
     func everyFixtureDecodes(url: URL) throws {
         let result = try AnalysisResult.decode(from: Data(contentsOf: url))
-        #expect(["1.0", "1.1", "1.2", "1.3"].contains(result.analysisVersion))
+        #expect(["1.0", "1.1", "1.2", "1.3", "1.4"].contains(result.analysisVersion))
         // input.capture is a 1.3 field.
-        if result.input.capture != nil { #expect(result.analysisVersion == "1.3") }
+        if result.input.capture != nil { #expect(["1.3", "1.4"].contains(result.analysisVersion)) }
+        // movementGap (1.4) only explains a missing movement.
+        #expect(result.deliveries.allSatisfy { $0.movementGap == nil || ($0.movement == nil && result.analysisVersion == "1.4") })
         // Simulated results always say so; real ones never contain a simulated value.
         #expect(result.engine.isSimulated == result.warnings.contains { $0.code == .simulatedData })
         if !result.engine.isSimulated {
@@ -69,7 +71,7 @@ struct ContractFixtureTests {
     @Test func onDevicePoseSessionShape() throws {
         // Written by the pose engine itself (CREnginesTests/PoseGoldenFixtureTests).
         let r = try loadFixture("session-ondevice-pose")
-        #expect(r.analysisVersion == "1.3")
+        #expect(r.analysisVersion == "1.4")
         #expect(r.input.capture == nil)
         #expect(r.engine.id == "ondevice-pose")
         #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation])
@@ -81,7 +83,7 @@ struct ContractFixtureTests {
     @Test func onDevicePoseAndBallSessionShape() throws {
         // Written by the combined engine (CREnginesTests/OnDeviceCombineTests): contract 1.3, length and speed.
         let r = try loadFixture("session-ondevice-pose-ball")
-        #expect(r.analysisVersion == "1.3")
+        #expect(r.analysisVersion == "1.4")
         #expect(r.engine.id == "ondevice-pose" && !r.engine.isSimulated)
         #expect(Set(r.engine.capabilities) == [.pose, .deliverySegmentation, .pitchLocation, .ballSpeed])
         #expect(r.input.calibration?.method == .tapStumpsBothEnds)
@@ -218,6 +220,23 @@ struct SpeedContractTests {
         #expect(future.speedMethod == .unknown)
         #expect(Delivery.Ball(speedRangeKph: [120, 100]).speedRange == nil, "a reversed range is not a range")
         #expect(WarningCode(rawValue: "SPEED_NOT_MEASURABLE") == .speedNotMeasurable)
-        #expect(AnalysisResult.currentVersion == "1.3")
+        #expect(["1.3", "1.4"].contains(AnalysisResult.currentVersion))
+    }
+}
+
+@Suite("Contract 1.4: why a ball has no body movement")
+struct MovementGapContractTests {
+    @Test func movementGapRoundTripsAndOlderResultsStillDecode() throws {
+        #expect(AnalysisResult.currentVersion == "1.4")
+        let d = Delivery(id: "d001", index: 1, timing: .init(start: 1, end: 2), overallConfidence: 0.4, movementGap: .batterHidden)
+        let json = String(decoding: try AnalysisResult.makeEncoder().encode(d), as: UTF8.self)
+        #expect(json.contains(#""movementGap":"BATTER_HIDDEN""#) || json.contains(#""movementGap" : "BATTER_HIDDEN""#))
+        #expect(try AnalysisResult.makeDecoder().decode(Delivery.self, from: Data(json.utf8)) == d)
+        // Without the field (1.3 and older) it is nil; a future reason decodes as unknown.
+        let old = try AnalysisResult.makeDecoder().decode(Delivery.self, from: Data(#"{"id":"d1","index":1,"timing":{"start":0,"end":1},"overallConfidence":0.5,"reviewState":"UNREVIEWED"}"#.utf8))
+        #expect(old.movementGap == nil)
+        let future = try AnalysisResult.makeDecoder().decode(Delivery.self, from: Data(#"{"id":"d1","index":1,"timing":{"start":0,"end":1},"overallConfidence":0.5,"reviewState":"UNREVIEWED","movementGap":"BATTER_BLURRED"}"#.utf8))
+        #expect(future.movementGap == .unknown)
+        #expect(WarningCode(rawValue: "BATTER_NOT_VISIBLE") == .batterNotVisible)
     }
 }

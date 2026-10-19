@@ -30,6 +30,9 @@ let package = Package(
         // `make eval` (docs/ML.md §5): the on-device engine over labelled clips, on the Mac only. Not linked by the app.
         .executableTarget(name: "cr-eval", dependencies: ["CRPoseVision", "CRBallVision", "CREngines", "CRDomain", "CRContract"],
                           path: "Sources/CREval"),
+        // `cr-pose-ab` (analysis rescue, step A): full-frame vs striker-crop pose on one local video, on the Mac only.
+        .executableTarget(name: "cr-pose-ab", dependencies: ["CRPoseVision", "CREngines", "CRDomain", "CRContract"],
+                          path: "Sources/CRPoseAB"),
         // Camera Link (docs/CAMERA_LINK.md): camera recognition, capture rate, lens profiles, import card
         // and delivery-cut planning. Foundation only, so Android can mirror it.
         .target(name: "CRCamera", dependencies: ["CRContract"]),

@@ -468,7 +468,7 @@ struct OnDeviceCombineTests {
 
     @Test func speedsComeWithTheirRangeMethodAndCapability() throws {
         let r = Self.goldenResult()
-        #expect(r.analysisVersion == "1.3")
+        #expect(r.analysisVersion == AnalysisResult.currentVersion)
         #expect(r.engine.version == "0.3.0")
         #expect(r.engine.capabilities.contains(.ballSpeed), "BALL_SPEED once a speed is measured")
         let first = try #require(r.deliveries.first?.ball)

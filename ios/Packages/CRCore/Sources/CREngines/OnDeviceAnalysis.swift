@@ -410,10 +410,12 @@ public actor OnDeviceAnalyticsEngine: AnalyticsEngine {
             let poseShare = ballMayRun ? 0.45 : 0.85
 
             let pose: AnalysisResult
+            var poseFrames: [PoseFrame] = []
             do {
                 let seq = try await poseSource.poses(in: job.url, sampleRate: sampleRate) { f in
                     out.yield(AnalysisProgress(status: .processing, stage: .preparingVideo, fraction: f * poseShare))
                 }
+                poseFrames = seq.frames
                 pose = PoseAnalysis.result(for: seq, context: ctx, createdAt: job.submittedAt, thresholds: poseThresholds)
             } catch let error as PoseSourceError {
                 pose = PoseAnalyticsEngine.failed(context: ctx, createdAt: job.submittedAt, error)
@@ -435,8 +437,10 @@ public actor OnDeviceAnalyticsEngine: AnalyticsEngine {
             }
             try advance(id, to: .processing)
             out.yield(AnalysisProgress(status: .processing, stage: .generatingInsights, fraction: 0.96))
-            var result = OnDeviceAnalysis.combine(pose: pose, ball: ball, context: ctx, thresholds: ballThresholds)
-                .timingsInFileSeconds(factor: factor)
+            var combined = OnDeviceAnalysis.combine(pose: pose, ball: ball, context: ctx, thresholds: ballThresholds)
+            // Ball-only deliveries (no body measurements) learn why from the striker crop's frames.
+            StrikerGaps.annotate(&combined, frames: poseFrames, preRoll: poseThresholds.preRollSeconds)
+            var result = combined.timingsInFileSeconds(factor: factor)
             result.input.capture = job.context.capture
             jobs[id]?.result = result
             try advance(id, to: result.status)

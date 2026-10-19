@@ -7,6 +7,7 @@ import { ConfidenceBadge } from "../../components/ConfidenceBadge";
 import { singleLevel } from "../../components/confidence";
 import { ContactMarker, contactKind, contactWords } from "../../components/ContactMarker";
 import { reviewWords, words } from "./analysisWords";
+import { MovementGapNote } from "./MovementGapNote";
 
 const shots = [
   "LEAVE",
@@ -139,6 +140,7 @@ function ReviewBody({
           <ConfidenceBadge level={singleLevel(d.ball.lengthM.confidence)} simulated={simulated} />
         </View>
       )}
+      <MovementGapNote delivery={d} />
       {!!onPlay && <Button icon="play" title={`Play ball ${d.index}`} onPress={onPlay} />}
       <Button variant="destructive" title="Not a delivery" disabled={busy} onPress={() => review({ type: "reject" })} />
       <Disclosure title="Something's wrong? Correct it" expanded={fixing} onToggle={() => setFixing(!fixing)} />

@@ -38,7 +38,7 @@ import { shareJSON, pickVideo, deleteOwnedVideo } from "../../data/portableFiles
 import { DeliveryCutPreview } from "../cameraLink/DeliveryCutPreview";
 import { PitchMap } from "./PitchMap";
 import { ReviewSheet } from "./ReviewSheet";
-import { deliverySummary, statusWords, words } from "./analysisWords";
+import { deliverySummary, movementSummary, statusWords, words } from "./analysisWords";
 
 type Segment = "pitch" | "deliveries" | "skills";
 type Reel = { title: string; ids: string[] } | null;
@@ -108,6 +108,7 @@ export function SessionView({
     else setReviewing(null);
   }
   const insights = result.patterns.filter((p) => p.status === "detected");
+  const movement = movementSummary(all);
   const level = aggregateLevel(result.usableDeliveries, active.result.overallConfidence);
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: c.background }}>
@@ -188,11 +189,25 @@ export function SessionView({
                 ? "Example data from the simulated engine, not your batting."
                 : `Analysed on this phone · ${humanDateLong(active.result.createdAt)}`}
             </Body>
-            {active.result.warnings.map((w, i) => (
-              <Body key={i} tone="warning" size="callout">
-                {w.message}
-              </Body>
-            ))}
+            {/* The per-ball reasons and this count say what BATTER_NOT_VISIBLE says, ball by ball. */}
+            {active.result.warnings
+              .filter((w) => !(movement && w.code === "BATTER_NOT_VISIBLE"))
+              .map((w, i) => (
+                <Body key={i} tone="warning" size="callout">
+                  {w.message}
+                </Body>
+              ))}
+            {movement && (
+              <>
+                <Body tone="primary" size="callout">{movement.text}</Body>
+                <Button
+                  variant="secondary"
+                  icon="play"
+                  title={`Watch the ${movement.gapIds.length} ${movement.gapIds.length === 1 ? "ball" : "balls"} without body movement`}
+                  onPress={() => watch("No body movement", movement.gapIds)}
+                />
+              </>
+            )}
           </Card>
           <InsightCards insights={insights} simulated={simulated} onWatch={watch} onDrill={setDrill} />
           <Segmented

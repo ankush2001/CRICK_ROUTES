@@ -100,3 +100,25 @@ A, B and C can run in parallel: A is native/engine code, B and C are screens. At
 2. C follows on Mei's branch once A reports its reasons.
 3. After A merges: a native Release rebuild, the founder's phone reinstall, and a rerun on `IMG_4060.mov` to compare.
 4. D only after the founder's yes.
+
+## Follow-up E: show why a measurement is missing (Mei), after #70 and #71 merged
+> You are Mei (read `.claude/agents/mei.md`). Branch `feature/analysis-missing-reasons` from `origin/main` (10f54e7 or later). This is part C's "after analysing" half.
+>
+> Contract 1.4 (#71) adds two things:
+> - `deliveries[].movementGap`: `BATTER_HIDDEN`, `BATTER_TOO_FAR` or `BATTER_NOT_FOUND`;
+> - a `BATTER_NOT_VISIBLE` warning that names those balls.
+>
+> The types are in `packages/core/src/analysis/contract.generated.ts`. Show them:
+> - **On each delivery** in the session view and review sheet, where a body metric would be, show a plain reason instead of a blank:
+>   - "Batter hidden by the bowler";
+>   - "Batter too far from the camera";
+>   - "Couldn't find the batter".
+>
+>   Each comes with a one-line tip. For example, too far: "Film side-on from about 10–15 m."
+> - **At session level**, a summary: "Body movement measured on 10 of 12 balls · 2 hidden by the bowler".
+> - **Not colour alone**, with VoiceOver labels, and working at large text.
+> - Older results without the field show what they show today. Never invent a reason.
+>
+> **Tests:** each reason's wording, the summary counts, an old result without the field, and large text.
+>
+> Use `design:ux-copy`. Run the four checks, commit and push often, and open a PR. No native builds or simulator.

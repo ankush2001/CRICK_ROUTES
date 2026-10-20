@@ -236,8 +236,7 @@ Code: `mobile/src/features/capture/AnalysisSetup.tsx`, `analysisSetupModel.ts`, 
   details" is in More details.
 - **Behind the bowler** shows the camera advice card (C): "From here we can measure length and
   speed. For footwork and head position, film side-on from about 10–15 m at waist height.", with a
-  drawing of today's spot and the better one. The per-delivery "why it's missing" reasons after
-  analysis wait for Ravi's striker-crop reasons.
+  drawing of today's spot and the better one. After analysis, see "Why body movement is missing".
 - **Length and speed** appears only behind the bowler with a lens that allows geometry. "Mark the
   pitch" or "Skip: we'll still analyse batting movement." VoiceOver users are never asked to tap;
   the card says length and speed will show as not measured.
@@ -252,6 +251,32 @@ Code: `mobile/src/features/capture/AnalysisSetup.tsx`, `analysisSetupModel.ts`, 
   3 px of error moved length by a median 0.9 m (tripod) to 1.9 m (ground level). Six: 0.13–0.64 m.
   Tests in `analysisSetupModel.test.ts`.
 - **Large text:** the spot tiles stack with the drawing beside the words; button rows stack.
+
+## Why body movement is missing (Expo, analysis rescue E, 2026-10-19)
+
+Code: `mobile/src/features/analysis/analysisWords.ts` (`movementGapWords`, `movementSummary`),
+`MovementGapNote.tsx`, wired into `ReviewSheet` and `SessionView`. Data: contract 1.4
+`deliveries[].movementGap` from the striker crop (#71).
+
+| Code | On screen | Tip |
+|---|---|---|
+| `BATTER_HIDDEN` | Batter hidden by the bowler | Film side-on so no one stands between the phone and the batter. |
+| `BATTER_TOO_FAR` | Batter too far from the camera | Film side-on from about 10–15 m. |
+| `BATTER_NOT_FOUND` | Couldn't find the batter | Keep the batter's whole body in the picture at the crease. |
+
+- **Review sheet:** under the contact (and length), a bordered note with the camera icon, "Body
+  movement not measured", the reason as a headline and the tip. VoiceOver reads it as one element:
+  "Body movement not measured. Batter too far from the camera. Film side-on from about 10–15 m."
+- **Ball rows, ball strip and the current-ball line:** the reason is added to the ball's words
+  ("Ball 2 · Leave · No contact · Batter hidden by the bowler"), so it is in text, never colour.
+- **Session card:** "Body movement measured on 10 of 12 balls · 2 hidden by the bowler", then
+  "Watch the 2 balls without body movement" (an evidence reel). Balls marked "Not a delivery" are
+  left out. A ball with neither measurements nor a reason counts as "not measured", never given a
+  reason. This count replaces the engine's long `BATTER_NOT_VISIBLE` warning text, which says the
+  same ball by ball; other warnings still show.
+- **Older results** (no `movementGap` on any ball): nothing new shows, not even the count.
+- **Large text:** the note wraps in whole words with no line limit; the reel button is full width.
+- Tests: `analysisWords.test.ts`, `__tests__/movementGap.screen-test.tsx`.
 
 ## Length strip (Cycle 2 #1)
 
